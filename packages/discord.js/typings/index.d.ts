@@ -3665,6 +3665,8 @@ export class ShardingManager extends EventEmitter {
   public token: string | null;
   public totalShards: number | 'auto';
   public shardList: number[] | 'auto';
+  public api: string;
+  public version: string;
   public broadcast(message: unknown): Promise<Shard[]>;
   public broadcastEval<Result>(fn: (client: Client) => Awaitable<Result>): Promise<Serialized<Result>[]>;
   public broadcastEval<Result, Context>(
@@ -3691,8 +3693,10 @@ export class ShardingManager extends EventEmitter {
 }
 
 export interface FetchRecommendedShardCountOptions {
+  api?: string;
   guildsPerShard?: number;
   multipleOf?: number;
+  version?: string;
 }
 
 export {
@@ -7942,6 +7946,8 @@ export interface ShardingManagerOptions {
   shardArgs?: readonly string[];
   token?: string;
   execArgv?: readonly string[];
+  api?: string;
+  version?: string;
 }
 
 export interface ShowModalOptions {

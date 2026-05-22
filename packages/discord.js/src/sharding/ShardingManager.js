@@ -6,6 +6,7 @@ const path = require('node:path');
 const process = require('node:process');
 const { setTimeout: sleep } = require('node:timers/promises');
 const { Collection } = require('@discordjs/collection');
+const { APIVersion } = require('discord-api-types/v10');
 const Shard = require('./Shard');
 const { DiscordjsError, DiscordjsTypeError, DiscordjsRangeError, ErrorCodes } = require('../errors');
 const { fetchRecommendedShardCount } = require('../util/Util');
@@ -39,6 +40,8 @@ class ShardingManager extends EventEmitter {
    * @property {string[]} [shardArgs=[]] Arguments to pass to the shard script when spawning
    * @property {string[]} [execArgv=[]] Arguments to pass to the shard script executable when spawning
    * @property {string} [token] Token to use for automatic shard count and passing to shards
+   * @property {string} [api='https://discord.com/api'] The base API URL
+   * @property {string} [version='10'] The API version to use
    */
 
   /**
@@ -147,6 +150,18 @@ class ShardingManager extends EventEmitter {
     this.token = _options.token?.replace(/^Bot\s*/i, '') ?? null;
 
     /**
+     * The base API URL
+     * @type {string}
+     */
+    this.api = _options.api ?? 'https://discord.com/api';
+
+    /**
+     * The API version to use
+     * @type {string}
+     */
+    this.version = _options.version ?? APIVersion;
+
+    /**
      * A collection of shards that this manager has spawned
      * @type {Collection<number, Shard>}
      */
@@ -192,7 +207,10 @@ class ShardingManager extends EventEmitter {
   async spawn({ amount = this.totalShards, delay = 5500, timeout = 30_000 } = {}) {
     // Obtain/verify the number of shards to spawn
     if (amount === 'auto') {
-      amount = await fetchRecommendedShardCount(this.token);
+      amount = await fetchRecommendedShardCount(this.token, {
+        api: this.api,
+        version: this.version,
+      });
     } else {
       if (typeof amount !== 'number' || isNaN(amount)) {
         throw new DiscordjsTypeError(ErrorCodes.ClientInvalidOption, 'Amount of shards', 'a number.');
