@@ -236,6 +236,16 @@ export function linkedRoleMention<RoleId extends Snowflake>(roleId: RoleId): `<i
 }
 
 /**
+ * Formats a game id into a game profile mention.
+ *
+ * @typeParam GameId - This is inferred by the supplied game id
+ * @param gameId - The game id to format
+ */
+export function gameProfileMention<GameId extends Snowflake>(gameId: GameId): `<@$${GameId}>` {
+	return `<@$${gameId}>`;
+}
+
+/**
  * Formats an application command name, subcommand group name, subcommand name, and id into an application command mention.
  *
  * @typeParam CommandName - This is inferred by the supplied command name
