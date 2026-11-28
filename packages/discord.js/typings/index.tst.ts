@@ -32,6 +32,7 @@ import type {
   APISelectMenuComponent,
   APIStringSelectComponent,
   APITextInputComponent,
+  FileUploadType,
   Locale,
   ThreadChannelType,
   WebhookType,
@@ -1958,18 +1959,18 @@ declare const applicationCommandManager: ApplicationCommandManager;
   // Test inference of choice values.
   if ('choices' in applicationCommandOptionData) {
     if (applicationCommandOptionData.type === ApplicationCommandOptionType.String) {
-      expect(applicationCommandOptionData.choices[0]!.value).type.toBe<string>();
-      expect(applicationCommandOptionData.choices[0]!.value).type.not.toBe<number>();
+      expect(applicationCommandOptionData.choices![0]!.value).type.toBe<string>();
+      expect(applicationCommandOptionData.choices![0]!.value).type.not.toBe<number>();
     }
 
     if (applicationCommandOptionData.type === ApplicationCommandOptionType.Integer) {
-      expect(applicationCommandOptionData.choices[0]!.value).type.toBe<number>();
-      expect(applicationCommandOptionData.choices[0]!.value).type.not.toBe<string>();
+      expect(applicationCommandOptionData.choices![0]!.value).type.toBe<number>();
+      expect(applicationCommandOptionData.choices![0]!.value).type.not.toBe<string>();
     }
 
     if (applicationCommandOptionData.type === ApplicationCommandOptionType.Number) {
-      expect(applicationCommandOptionData.choices[0]!.value).type.toBe<number>();
-      expect(applicationCommandOptionData.choices[0]!.value).type.not.toBe<string>();
+      expect(applicationCommandOptionData.choices![0]!.value).type.toBe<number>();
+      expect(applicationCommandOptionData.choices![0]!.value).type.not.toBe<string>();
     }
   }
 }
@@ -3134,7 +3135,7 @@ await chatInputInteraction.showModal({
       component: {
         type: ComponentType.FileUpload,
         custom_id: 'upload',
-        file_types: ['image', '.pdf'],
+        file_types: ['image', '.pdf'] satisfies FileUploadType[],
       },
       type: ComponentType.Label,
       label: 'upload',
