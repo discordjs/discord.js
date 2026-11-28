@@ -269,9 +269,9 @@ export function createComponentBuilder(
 			return new LabelBuilder(data);
 		case ComponentType.FileUpload:
 			return new FileUploadBuilder(data);
-		case ComponentType.OverflowMenu:
+		case 25: // TODO: ComponentType.OverflowMenu:
 			return new OverflowMenuBuilder(data);
-		case ComponentType.MenuActionItem:
+		case 26: // TODO: ComponentType.MenuActionItem:
 			return createMenuActionItemBuilder(data);
 		default:
 			// TODO: add back @ts-expect-error This case can still occur if we get a newer unsupported component type

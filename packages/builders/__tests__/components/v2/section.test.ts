@@ -1,6 +1,14 @@
 import { ButtonStyle, ComponentType } from 'discord-api-types/v10';
 import { describe, expect, test, vi } from 'vitest';
-import { PrimaryButtonBuilder } from '../../../src/components/button/CustomIdButton.js';
+import {
+	DangerButtonBuilder,
+	PrimaryButtonBuilder,
+	SecondaryButtonBuilder,
+	SuccessButtonBuilder,
+} from '../../../src/components/button/CustomIdButton.js';
+import { LinkButtonBuilder } from '../../../src/components/button/LinkButton.js';
+import { PremiumButtonBuilder } from '../../../src/components/button/PremiumButton.js';
+import { OverflowMenuBuilder } from '../../../src/components/overflowMenu/OverflowMenu.js';
 import { SectionBuilder } from '../../../src/components/v2/Section.js';
 import { TextDisplayBuilder } from '../../../src/components/v2/TextDisplay.js';
 import { ThumbnailBuilder } from '../../../src/components/v2/Thumbnail.js';
@@ -31,6 +39,18 @@ describe('Section', () => {
 			const section = new SectionBuilder()
 				.addTextDisplayComponents(new TextDisplayBuilder().setContent('Hello world'))
 				.setPrimaryButtonAccessory(new PrimaryButtonBuilder().setCustomId('click_me'));
+
+			expect(() => section.toJSON()).toThrow();
+		});
+
+		test('GIVEN an invalid overflow menu accessory THEN the section rejects it', () => {
+			const section = new SectionBuilder()
+				.addTextDisplayComponents(new TextDisplayBuilder().setContent('Hello world'))
+				.setOverflowMenuAccessory(
+					new OverflowMenuBuilder().addGroups((group) =>
+						group.addDefaultMenuActionItemComponents((item) => item.setCustomId('click_me')),
+					),
+				);
 
 			expect(() => section.toJSON()).toThrow();
 		});
@@ -151,6 +171,90 @@ describe('Section', () => {
 			});
 		});
 
+		test('GIVEN section with seconday button accessory THEN returns valid toJSON data', () => {
+			const section = new SectionBuilder()
+				.addTextDisplayComponents(new TextDisplayBuilder().setContent('Hello world'))
+				.setSecondaryButtonAccessory(new SecondaryButtonBuilder().setCustomId('click_me').setLabel('Click me'));
+
+			expect(section.toJSON()).toEqual({
+				type: ComponentType.Section,
+				components: [{ type: ComponentType.TextDisplay, content: 'Hello world' }],
+				accessory: {
+					type: ComponentType.Button,
+					style: 2,
+					custom_id: 'click_me',
+					label: 'Click me',
+				},
+			});
+		});
+
+		test('GIVEN section with success button accessory THEN returns valid toJSON data', () => {
+			const section = new SectionBuilder()
+				.addTextDisplayComponents(new TextDisplayBuilder().setContent('Hello world'))
+				.setSuccessButtonAccessory(new SuccessButtonBuilder().setCustomId('click_me').setLabel('Click me'));
+
+			expect(section.toJSON()).toEqual({
+				type: ComponentType.Section,
+				components: [{ type: ComponentType.TextDisplay, content: 'Hello world' }],
+				accessory: {
+					type: ComponentType.Button,
+					style: 3,
+					custom_id: 'click_me',
+					label: 'Click me',
+				},
+			});
+		});
+
+		test('GIVEN section with danger button accessory THEN returns valid toJSON data', () => {
+			const section = new SectionBuilder()
+				.addTextDisplayComponents(new TextDisplayBuilder().setContent('Hello world'))
+				.setDangerButtonAccessory(new DangerButtonBuilder().setCustomId('click_me').setLabel('Click me'));
+
+			expect(section.toJSON()).toEqual({
+				type: ComponentType.Section,
+				components: [{ type: ComponentType.TextDisplay, content: 'Hello world' }],
+				accessory: {
+					type: ComponentType.Button,
+					style: 4,
+					custom_id: 'click_me',
+					label: 'Click me',
+				},
+			});
+		});
+
+		test('GIVEN section with primary button accessory THEN returns valid toJSON data', () => {
+			const section = new SectionBuilder()
+				.addTextDisplayComponents(new TextDisplayBuilder().setContent('Hello world'))
+				.setLinkButtonAccessory(new LinkButtonBuilder().setURL('https://discord.js.org').setLabel('Click me'));
+
+			expect(section.toJSON()).toEqual({
+				type: ComponentType.Section,
+				components: [{ type: ComponentType.TextDisplay, content: 'Hello world' }],
+				accessory: {
+					type: ComponentType.Button,
+					style: 5,
+					url: 'https://discord.js.org',
+					label: 'Click me',
+				},
+			});
+		});
+
+		test('GIVEN section with premium button accessory THEN returns valid toJSON data', () => {
+			const section = new SectionBuilder()
+				.addTextDisplayComponents(new TextDisplayBuilder().setContent('Hello world'))
+				.setPremiumButtonAccessory(new PremiumButtonBuilder().setSKUId('123'));
+
+			expect(section.toJSON()).toEqual({
+				type: ComponentType.Section,
+				components: [{ type: ComponentType.TextDisplay, content: 'Hello world' }],
+				accessory: {
+					type: ComponentType.Button,
+					style: 6,
+					sku_id: '123',
+				},
+			});
+		});
+
 		test('GIVEN section with primary button accessory JSON THEN returns valid toJSON data', () => {
 			const section = new SectionBuilder()
 				.addTextDisplayComponents(new TextDisplayBuilder().setContent('Hello world'))
@@ -169,6 +273,36 @@ describe('Section', () => {
 					style: 1,
 					custom_id: 'click_me',
 					label: 'Click me',
+				},
+			});
+		});
+
+		test('GIVEN section with overflow menu accessory THEN returns valid toJSON data', () => {
+			const section = new SectionBuilder()
+				.addTextDisplayComponents(new TextDisplayBuilder().setContent('Hello world'))
+				.setOverflowMenuAccessory(
+					new OverflowMenuBuilder().addGroups((group) =>
+						group.addDefaultMenuActionItemComponents((item) => item.setCustomId('click_me').setLabel('Click me')),
+					),
+				);
+
+			expect(section.toJSON()).toEqual({
+				type: ComponentType.Section,
+				components: [{ type: ComponentType.TextDisplay, content: 'Hello world' }],
+				accessory: {
+					type: 25, // TODO: ComponentType.OverflowMenu,
+					groups: [
+						{
+							components: [
+								{
+									type: 26, // TODO: ComponentType.MenuActionItem
+									style: 1,
+									custom_id: 'click_me',
+									label: 'Click me',
+								},
+							],
+						},
+					],
 				},
 			});
 		});

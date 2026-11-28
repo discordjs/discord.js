@@ -27,6 +27,8 @@ import { PremiumButtonBuilder } from './button/PremiumButton.js';
 import { ComponentBuilder } from './Component.js';
 import type { AnyActionRowComponentBuilder } from './Components.js';
 import { createComponentBuilder } from './Components.js';
+import { OverflowMenuBuilder } from './overflowMenu/OverflowMenu.js';
+import type { APIOverflowMenuComponent } from './overflowMenu/REMOVEBEFOREPRMERGE.js';
 import { ChannelSelectMenuBuilder } from './selectMenu/ChannelSelectMenu.js';
 import { MentionableSelectMenuBuilder } from './selectMenu/MentionableSelectMenu.js';
 import { RoleSelectMenuBuilder } from './selectMenu/RoleSelectMenu.js';
@@ -209,6 +211,23 @@ export class ActionRowBuilder extends ComponentBuilder<APIActionRowComponent<API
 	): this {
 		const normalized = normalizeArray(input);
 		const resolved = normalized.map((component) => resolveBuilder(component, LinkButtonBuilder));
+
+		this.data.components.push(...resolved);
+		return this;
+	}
+
+	/**
+	 * Adds overflow menu components to this action row.
+	 *
+	 * @param input - The overflow menus to add
+	 */
+	public addOverflowMenuComponents(
+		...input: RestOrArray<
+			APIOverflowMenuComponent | OverflowMenuBuilder | ((builder: OverflowMenuBuilder) => OverflowMenuBuilder)
+		>
+	): this {
+		const normalized = normalizeArray(input);
+		const resolved = normalized.map((component) => resolveBuilder(component, OverflowMenuBuilder));
 
 		this.data.components.push(...resolved);
 		return this;

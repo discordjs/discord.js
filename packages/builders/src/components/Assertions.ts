@@ -168,7 +168,7 @@ export const actionRowPredicate = z.object({
 	type: z.literal(ComponentType.ActionRow),
 	components: z.union([
 		z
-			.object({ type: z.literal(ComponentType.Button) })
+			.object({ type: z.literal([ComponentType.Button, 25]) }) // TODO: ComponentType.OverflowMenu
 			.array()
 			.min(1)
 			.max(5),
@@ -188,27 +188,23 @@ export const actionRowPredicate = z.object({
 	]),
 });
 
-const menuActionItemPredicateBase = z
-	.strictObject({
-		id: idPredicate,
-		type: z.literal(26), //TODO: ComponentType.MenuActionItem
-		label: z.string().min(1).max(80),
-		description: z.string().min(1).max(100).optional(),
-		emoji: emojiPredicate.optional(),
-		disabled: z.boolean().optional(),
-	})
-	.refine((data) => data.emoji !== undefined || data.label !== undefined, {
-		message: 'Menu action items must have either an emoji or a label.',
-	});
+const menuActionItemPredicateBase = z.strictObject({
+	id: idPredicate,
+	type: z.literal(26), //TODO: ComponentType.MenuActionItem
+	label: z.string().min(1).max(80),
+	description: z.string().min(1).max(100).optional(),
+	emoji: emojiPredicate.optional(),
+	disabled: z.boolean().optional(),
+});
 
 const menuActionItemCustomIdPredicateBase = menuActionItemPredicateBase.extend({
-	customId: customIdPredicate,
+	custom_id: customIdPredicate,
 });
 
-const menuActionItemDefaultPredicate = menuActionItemCustomIdPredicateBase.safeExtend({
+const menuActionItemDefaultPredicate = menuActionItemCustomIdPredicateBase.extend({
 	style: z.literal(MenuActionItemStyle.Default),
 });
-const menuActionItemDangerPredicate = menuActionItemCustomIdPredicateBase.safeExtend({
+const menuActionItemDangerPredicate = menuActionItemCustomIdPredicateBase.extend({
 	style: z.literal(MenuActionItemStyle.Danger),
 });
 

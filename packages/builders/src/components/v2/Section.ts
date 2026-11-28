@@ -21,11 +21,13 @@ import { LinkButtonBuilder } from '../button/LinkButton.js';
 import { PremiumButtonBuilder } from '../button/PremiumButton.js';
 import { ComponentBuilder } from '../Component.js';
 import { resolveAccessoryComponent, type ButtonBuilder } from '../Components.js';
+import { OverflowMenuBuilder } from '../overflowMenu/OverflowMenu.js';
+import type { APIOverflowMenuComponent } from '../overflowMenu/REMOVEBEFOREPRMERGE.js';
 import { sectionPredicate } from './Assertions.js';
 import { TextDisplayBuilder } from './TextDisplay.js';
 import { ThumbnailBuilder } from './Thumbnail.js';
 
-export type SectionBuilderAccessory = ButtonBuilder | ThumbnailBuilder;
+export type SectionBuilderAccessory = ButtonBuilder | ThumbnailBuilder | OverflowMenuBuilder;
 
 export interface SectionBuilderData extends Partial<Omit<APISectionComponent, 'accessory' | 'components'>> {
 	accessory?: SectionBuilderAccessory;
@@ -207,6 +209,20 @@ export class SectionBuilder extends ComponentBuilder<APISectionComponent> {
 		input: APIButtonComponentWithURL | LinkButtonBuilder | ((builder: LinkButtonBuilder) => LinkButtonBuilder),
 	): this {
 		const builder = resolveBuilder(input, LinkButtonBuilder);
+
+		this.data.accessory = builder;
+		return this;
+	}
+
+	/**
+	 * Sets a URL button component to be the accessory of this section.
+	 *
+	 * @param input - The button to set as the accessory
+	 */
+	public setOverflowMenuAccessory(
+		input: APIOverflowMenuComponent | OverflowMenuBuilder | ((builder: OverflowMenuBuilder) => OverflowMenuBuilder),
+	): this {
+		const builder = resolveBuilder(input, OverflowMenuBuilder);
 
 		this.data.accessory = builder;
 		return this;
