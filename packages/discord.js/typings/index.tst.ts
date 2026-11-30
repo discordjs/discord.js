@@ -26,6 +26,7 @@ import type {
   APIInteractionDataResolvedChannel,
   APIInteractionDataResolvedGuildMember,
   APIInteractionGuildMember,
+  APIMenuActionItemComponentWithCustomId,
   APIPartialChannel,
   APIPartialGuild,
   APIRole,
@@ -2429,7 +2430,12 @@ if (interaction.inGuild()) {
 client.on('interactionCreate', async interaction => {
   if (interaction.type === InteractionType.MessageComponent) {
     expect(interaction).type.toBe<ButtonInteraction | SelectMenuInteraction>();
-    expect(interaction.component).type.toBe<APIButtonComponent | APISelectMenuComponent | MessageActionRowComponent>();
+    expect(interaction.component).type.toBe<
+      | APIButtonComponentWithCustomId
+      | APISelectMenuComponent
+      | APIMenuActionItemComponentWithCustomId
+      | MessageActionRowComponent
+    >();
     expect(interaction.message).type.toBe<Message>();
     if (interaction.inCachedGuild()) {
       expect(interaction).type.toBeAssignableTo<MessageComponentInteraction>();
@@ -2467,7 +2473,9 @@ client.on('interactionCreate', async interaction => {
       >();
     } else if (interaction.inRawGuild()) {
       expect(interaction).type.toBeAssignableTo<MessageComponentInteraction>();
-      expect(interaction.component).type.toBe<APIButtonComponent | APISelectMenuComponent>();
+      expect(interaction.component).type.toBe<
+        APIButtonComponentWithCustomId | APISelectMenuComponent | APIMenuActionItemComponentWithCustomId
+      >();
       expect(interaction.message).type.toBe<Message<false>>();
       expect(interaction.guild).type.toBe<null>();
       expect(interaction.reply({ content: 'a', withResponse: true })).type.toBe<
@@ -2506,7 +2514,10 @@ client.on('interactionCreate', async interaction => {
     } else if (interaction.inGuild()) {
       expect(interaction).type.toBeAssignableTo<MessageComponentInteraction>();
       expect(interaction.component).type.toBe<
-        APIButtonComponent | APISelectMenuComponent | MessageActionRowComponent
+        | APIButtonComponentWithCustomId
+        | APISelectMenuComponent
+        | APIMenuActionItemComponentWithCustomId
+        | MessageActionRowComponent
       >();
       expect(interaction.message).type.toBe<Message>();
       expect(interaction.guild).type.toBe<Guild | null>();
@@ -2688,7 +2699,7 @@ client.on('interactionCreate', async interaction => {
 
   if (interaction.type === InteractionType.MessageComponent && interaction.componentType === ComponentType.Button) {
     expect(interaction).type.toBe<ButtonInteraction>();
-    expect(interaction.component).type.toBe<APIButtonComponent | ButtonComponent>();
+    expect(interaction.component).type.toBe<APIButtonComponentWithCustomId | ButtonComponent>();
     expect(interaction.message).type.toBe<Message>();
     if (interaction.inCachedGuild()) {
       expect(interaction).type.toBeAssignableTo<ButtonInteraction>();
@@ -2698,13 +2709,13 @@ client.on('interactionCreate', async interaction => {
       expect(interaction.reply({ withResponse: true })).type.toBe<Promise<InteractionCallbackResponse<true>>>();
     } else if (interaction.inRawGuild()) {
       expect(interaction).type.toBeAssignableTo<ButtonInteraction>();
-      expect(interaction.component).type.toBe<APIButtonComponent>();
+      expect(interaction.component).type.toBe<APIButtonComponentWithCustomId>();
       expect(interaction.message).type.toBe<Message<false>>();
       expect(interaction.guild).type.toBe<null>();
       expect(interaction.reply({ withResponse: true })).type.toBe<Promise<InteractionCallbackResponse<false>>>();
     } else if (interaction.inGuild()) {
       expect(interaction).type.toBeAssignableTo<ButtonInteraction>();
-      expect(interaction.component).type.toBe<APIButtonComponent | ButtonComponent>();
+      expect(interaction.component).type.toBe<APIButtonComponentWithCustomId | ButtonComponent>();
       expect(interaction.message).type.toBe<Message>();
       expect(interaction.guild).type.toBeAssignableTo<Guild | null>();
       expect(interaction.reply({ withResponse: true })).type.toBe<Promise<InteractionCallbackResponse>>();
