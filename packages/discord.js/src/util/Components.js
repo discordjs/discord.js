@@ -265,10 +265,8 @@ const ComponentTypeToClass = {
   [ComponentType.Separator]: SeparatorComponent,
   [ComponentType.Thumbnail]: ThumbnailComponent,
   [ComponentType.Label]: LabelComponent,
-  // TODO: [ComponentType.OverflowMenu]: OverflowMenuComponent,
-  // TODO: [ComponentType.MenuActionItem]: MenuActionItemComponent,
-  25: OverflowMenuComponent,
-  26: MenuActionItemComponent,
+  [ComponentType.OverflowMenu]: OverflowMenuComponent,
+  [ComponentType.MenuActionItem]: MenuActionItemComponent,
 };
 
 /**

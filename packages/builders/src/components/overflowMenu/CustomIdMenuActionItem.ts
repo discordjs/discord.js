@@ -1,6 +1,5 @@
-// import { MenuActionItemStyle, type APIMenuActionItemComponentWithCustomId, ComponentType } from 'discord-api-types/v10';
+import { MenuActionItemStyle, type APIMenuActionItemComponentWithCustomId, ComponentType } from 'discord-api-types/v10';
 import { BaseMenuActionItemBuilder } from './MenuActionItem.js';
-import { MenuActionItemStyle, type APIMenuActionItemComponentWithCustomId } from './REMOVEBEFOREPRMERGE.js';
 
 /**
  * A builder that creates API-compatible JSON data for menu action items with custom IDs.
@@ -35,7 +34,7 @@ export abstract class CustomIdMenuActionItemBuilder extends BaseMenuActionItemBu
 
 		this.data = {
 			...structuredClone(data),
-			type: 26, //TODO: ComponentType.MenuActionItem,
+			type: ComponentType.MenuActionItem,
 		};
 	}
 

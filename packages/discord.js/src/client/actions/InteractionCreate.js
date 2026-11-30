@@ -74,7 +74,7 @@ export class InteractionCreateAction extends Action {
           case ComponentType.ChannelSelect:
             InteractionClass = ChannelSelectMenuInteraction;
             break;
-          case 26: // TODO: ComponentType.MenuActionItem
+          case ComponentType.MenuActionItem:
             InteractionClass = MenuActionItemInteraction;
             break;
           default:

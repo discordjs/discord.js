@@ -2,7 +2,6 @@ import { Buffer } from 'node:buffer';
 import { ChildProcess } from 'node:child_process';
 import { Stream } from 'node:stream';
 import { MessagePort, Worker } from 'node:worker_threads';
-import type { APIMenuActionItemComponent, APIOverflowMenuComponent } from '@discordjs/builders'; // TODO: import from dtypes
 import { Collection, ReadonlyCollection } from '@discordjs/collection';
 import { BaseImageURLOptions, ImageURLOptions, RawFile, REST, RESTOptions, EmojiURLOptions } from '@discordjs/rest';
 import { Awaitable, FileBodyEncodable, JSONEncodable, RawFileEncodable } from '@discordjs/util';
@@ -69,9 +68,11 @@ import {
   APIMessageStringSelectInteractionData,
   APIMessageTopLevelComponent,
   APIMessageUserSelectInteractionData,
+  APIMenuActionItemComponent,
   APIModalComponent,
   APIModalInteractionResponseCallbackData,
   APIModalSubmitInteraction,
+  APIOverflowMenuComponent,
   APIOverwrite,
   APIPartialChannel,
   APIPartialEmoji,
@@ -227,6 +228,7 @@ import {
   VoiceChannelEffectSendAnimationType,
   WebhookType,
   APIInviteRole,
+  type MenuActionItemStyle,
 } from 'discord-api-types/v10';
 
 // #region Classes
@@ -733,9 +735,7 @@ export type AnyComponent =
   | AnyComponentV2
   | APIActionRowComponent<APIComponentInMessageActionRow | APIComponentInModalActionRow>
   | APIMessageComponent
-  | APIModalComponent
-  | APIOverflowMenuComponent
-  | APIMenuActionItemComponent; // TODO: remove special handling
+  | APIModalComponent;
 
 export class Component<RawComponentData extends AnyComponent = AnyComponent> {
   public readonly data: Readonly<RawComponentData>;
@@ -6858,12 +6858,6 @@ export interface MenuActionItemComponentWithCustomIdData extends BaseMenuActionI
 export interface MenuActionItemComponentWithURLData extends BaseMenuActionItemComponentData<MenuActionItemStyle.Link> {
   url: string;
 }
-
-export enum MenuActionItemStyle {
-  Default = 1,
-  Danger = 2,
-  Link = 3,
-} // TODO: import from dtypes
 
 export type MenuActionItemComponentData = MenuActionItemComponentWithCustomIdData | MenuActionItemComponentWithURLData;
 

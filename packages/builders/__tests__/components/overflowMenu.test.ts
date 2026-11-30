@@ -1,20 +1,23 @@
+import {
+	ComponentType,
+	MenuActionItemStyle,
+	type APIMenuActionItemComponentWithCustomId,
+	type APIMenuActionItemComponentWithURL,
+} from 'discord-api-types/v10';
 import { describe, test, expect } from 'vitest';
 import {
-	OverflowMenuBuilder,
 	DangerMenuActionItemBuilder,
 	DefaultMenuActionItemBuilder,
-	LinkMenuActionItemBuilder,
-	type APIMenuActionItemComponentWithCustomId,
-	MenuActionItemStyle,
-	type APIMenuActionItemComponentWithURL,
-	OverflowMenuGroupBuilder,
-} from '../../src/index.js';
+} from '../../src/components/overflowMenu/CustomIdMenuActionItem.js';
+import { LinkMenuActionItemBuilder } from '../../src/components/overflowMenu/LinkMenuActionItem.js';
+import { OverflowMenuBuilder } from '../../src/components/overflowMenu/OverflowMenu.js';
+import { OverflowMenuGroupBuilder } from '../../src/components/overflowMenu/OverflowMenuGroup.js';
 
 const longStr =
 	'looooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooong';
 
 const interactionData: APIMenuActionItemComponentWithCustomId = {
-	type: 26, // TODO: ComponentType.MenuActionItem,
+	type: ComponentType.MenuActionItem,
 	custom_id: 'test',
 	label: 'test',
 	description: 'description',
@@ -128,7 +131,7 @@ describe('Menu Action Components', () => {
 			).toEqual(interactionData);
 
 			const linkData: APIMenuActionItemComponentWithURL = {
-				type: 26, // TODO: ComponentType.MenuActionItem,
+				type: ComponentType.MenuActionItem,
 				label: 'test',
 				style: MenuActionItemStyle.Link,
 				disabled: true,

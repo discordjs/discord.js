@@ -1,11 +1,12 @@
 import type {
 	APIBaseComponent,
 	APIButtonComponent,
+	APIMenuActionItemComponent,
 	APIMessageComponent,
 	APIModalComponent,
 	APISectionAccessoryComponent,
 } from 'discord-api-types/v10';
-import { ButtonStyle, ComponentType } from 'discord-api-types/v10';
+import { ButtonStyle, ComponentType, MenuActionItemStyle } from 'discord-api-types/v10';
 import { ActionRowBuilder } from './ActionRow.js';
 import type { BaseButtonBuilder } from './button/Button.js';
 import {
@@ -22,11 +23,6 @@ import { LabelBuilder } from './label/Label.js';
 import { DangerMenuActionItemBuilder, DefaultMenuActionItemBuilder } from './overflowMenu/CustomIdMenuActionItem.js';
 import { LinkMenuActionItemBuilder } from './overflowMenu/LinkMenuActionItem.js';
 import { OverflowMenuBuilder } from './overflowMenu/OverflowMenu.js';
-import {
-	MenuActionItemStyle,
-	type APIMenuActionItemComponent,
-	type APIOverflowMenuComponent,
-} from './overflowMenu/REMOVEBEFOREPRMERGE.js';
 import { ChannelSelectMenuBuilder } from './selectMenu/ChannelSelectMenu.js';
 import { MentionableSelectMenuBuilder } from './selectMenu/MentionableSelectMenu.js';
 import { RoleSelectMenuBuilder } from './selectMenu/RoleSelectMenu.js';
@@ -206,8 +202,7 @@ export interface MappedComponentTypes {
  * @param data - The API data to transform to a component class
  */
 export function createComponentBuilder<ComponentType extends keyof MappedComponentTypes>(
-	data: (APIModalComponent | APIMessageComponent | APIOverflowMenuComponent | APIMenuActionItemComponent) & {
-		// TODO: remove special handling
+	data: (APIModalComponent | APIMessageComponent) & {
 		type: ComponentType;
 	},
 ): MappedComponentTypes[ComponentType];
@@ -223,12 +218,7 @@ export function createComponentBuilder<ComponentBuilder extends MessageComponent
 ): ComponentBuilder;
 
 export function createComponentBuilder(
-	data:
-		| APIMessageComponent
-		| APIModalComponent
-		| MessageComponentBuilder
-		| APIOverflowMenuComponent
-		| APIMenuActionItemComponent, // TODO: remove special handling
+	data: APIMessageComponent | APIModalComponent | MessageComponentBuilder,
 ): ComponentBuilder<APIBaseComponent<ComponentType>> {
 	if (data instanceof ComponentBuilder) {
 		return data;
@@ -269,9 +259,9 @@ export function createComponentBuilder(
 			return new LabelBuilder(data);
 		case ComponentType.FileUpload:
 			return new FileUploadBuilder(data);
-		case 25: // TODO: ComponentType.OverflowMenu:
+		case ComponentType.OverflowMenu:
 			return new OverflowMenuBuilder(data);
-		case 26: // TODO: ComponentType.MenuActionItem:
+		case ComponentType.MenuActionItem:
 			return createMenuActionItemBuilder(data);
 		default:
 			// TODO: add back @ts-expect-error This case can still occur if we get a newer unsupported component type
@@ -319,6 +309,8 @@ export function resolveAccessoryComponent(component: APISectionAccessoryComponen
 			return createButtonBuilder(component);
 		case ComponentType.Thumbnail:
 			return new ThumbnailBuilder(component);
+		case ComponentType.OverflowMenu:
+			return new OverflowMenuBuilder(component);
 		default:
 			// @ts-expect-error This case can still occur if we get a newer unsupported component type
 			throw new Error(`Cannot properly serialize section accessory component: ${component.type}`);

@@ -5,6 +5,7 @@ import type {
 	APIThumbnailComponent,
 	APIButtonComponentWithSKUId,
 	APIButtonComponentWithURL,
+	APIOverflowMenuComponent,
 	ButtonStyle,
 } from 'discord-api-types/v10';
 import { ComponentType } from 'discord-api-types/v10';
@@ -22,7 +23,6 @@ import { PremiumButtonBuilder } from '../button/PremiumButton.js';
 import { ComponentBuilder } from '../Component.js';
 import { resolveAccessoryComponent, type ButtonBuilder } from '../Components.js';
 import { OverflowMenuBuilder } from '../overflowMenu/OverflowMenu.js';
-import type { APIOverflowMenuComponent } from '../overflowMenu/REMOVEBEFOREPRMERGE.js';
 import { sectionPredicate } from './Assertions.js';
 import { TextDisplayBuilder } from './TextDisplay.js';
 import { ThumbnailBuilder } from './Thumbnail.js';

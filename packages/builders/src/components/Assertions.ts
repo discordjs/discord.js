@@ -1,12 +1,12 @@
 import {
-	/* MenuActionItemStyle,*/ ButtonStyle,
+	MenuActionItemStyle,
+	ButtonStyle,
 	ChannelType,
 	ComponentType,
 	SelectMenuDefaultValueType,
 } from 'discord-api-types/v10';
 import { z } from 'zod';
 import { idPredicate, customIdPredicate, snowflakePredicate } from '../Assertions.js';
-import { MenuActionItemStyle } from './overflowMenu/REMOVEBEFOREPRMERGE.js';
 
 export const emojiPredicate = z
 	.strictObject({
@@ -168,7 +168,7 @@ export const actionRowPredicate = z.object({
 	type: z.literal(ComponentType.ActionRow),
 	components: z.union([
 		z
-			.object({ type: z.literal([ComponentType.Button, 25]) }) // TODO: ComponentType.OverflowMenu
+			.object({ type: z.literal([ComponentType.Button, ComponentType.OverflowMenu]) })
 			.array()
 			.min(1)
 			.max(5),
@@ -190,7 +190,7 @@ export const actionRowPredicate = z.object({
 
 const menuActionItemPredicateBase = z.strictObject({
 	id: idPredicate,
-	type: z.literal(26), //TODO: ComponentType.MenuActionItem
+	type: z.literal(ComponentType.MenuActionItem),
 	label: z.string().min(1).max(80),
 	description: z.string().min(1).max(100).optional(),
 	emoji: emojiPredicate.optional(),
@@ -226,6 +226,6 @@ export const overflowMenuGroupPredicate = z.object({
 
 export const overflowMenuPredicate = z.object({
 	id: idPredicate,
-	type: z.literal(25), //TODO: ComponentType.OverflowMenu
+	type: z.literal(ComponentType.OverflowMenu),
 	groups: overflowMenuGroupPredicate.array().min(1).max(8),
 });

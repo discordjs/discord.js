@@ -1,4 +1,4 @@
-import { ButtonStyle, ComponentType } from 'discord-api-types/v10';
+import { ButtonStyle, ComponentType, MenuActionItemStyle } from 'discord-api-types/v10';
 import { describe, expect, test, vi } from 'vitest';
 import {
 	DangerButtonBuilder,
@@ -290,13 +290,13 @@ describe('Section', () => {
 				type: ComponentType.Section,
 				components: [{ type: ComponentType.TextDisplay, content: 'Hello world' }],
 				accessory: {
-					type: 25, // TODO: ComponentType.OverflowMenu,
+					type: ComponentType.OverflowMenu,
 					groups: [
 						{
 							components: [
 								{
-									type: 26, // TODO: ComponentType.MenuActionItem
-									style: 1,
+									type: ComponentType.MenuActionItem,
+									style: MenuActionItemStyle.Default,
 									custom_id: 'click_me',
 									label: 'Click me',
 								},

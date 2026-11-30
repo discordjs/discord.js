@@ -1,5 +1,9 @@
 import type { JSONEncodable } from '@discordjs/util';
-// import { type APIMenuActionItemComponentWithCustomId, type APIMenuActionItemComponentWithURL, type APIOverflowMenuGroup } from 'discord-api-types/v10';
+import {
+	type APIMenuActionItemComponentWithCustomId,
+	type APIMenuActionItemComponentWithURL,
+	type APIOverflowMenuGroup,
+} from 'discord-api-types/v10';
 import { normalizeArray, type RestOrArray } from '../../util/normalizeArray.js';
 import { resolveBuilder } from '../../util/resolveBuilder.js';
 import { validate } from '../../util/validation.js';
@@ -7,11 +11,6 @@ import { overflowMenuGroupPredicate } from '../Assertions.js';
 import { createComponentBuilder, type MenuActionItemBuilder } from '../Components.js';
 import { DangerMenuActionItemBuilder, DefaultMenuActionItemBuilder } from './CustomIdMenuActionItem.js';
 import { LinkMenuActionItemBuilder } from './LinkMenuActionItem.js';
-import type {
-	APIMenuActionItemComponentWithCustomId,
-	APIMenuActionItemComponentWithURL,
-	APIOverflowMenuGroup,
-} from './REMOVEBEFOREPRMERGE.js';
 
 export interface OverflowMenuGroupBuilderData extends Partial<Omit<APIOverflowMenuGroup, 'components'>> {
 	components: MenuActionItemBuilder[];

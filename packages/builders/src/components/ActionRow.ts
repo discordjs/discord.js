@@ -10,6 +10,7 @@ import type {
 	APIButtonComponentWithCustomId,
 	APIButtonComponentWithSKUId,
 	APIButtonComponentWithURL,
+	APIOverflowMenuComponent,
 } from 'discord-api-types/v10';
 import { ComponentType } from 'discord-api-types/v10';
 import { normalizeArray, type RestOrArray } from '../util/normalizeArray.js';
@@ -28,7 +29,6 @@ import { ComponentBuilder } from './Component.js';
 import type { AnyActionRowComponentBuilder } from './Components.js';
 import { createComponentBuilder } from './Components.js';
 import { OverflowMenuBuilder } from './overflowMenu/OverflowMenu.js';
-import type { APIOverflowMenuComponent } from './overflowMenu/REMOVEBEFOREPRMERGE.js';
 import { ChannelSelectMenuBuilder } from './selectMenu/ChannelSelectMenu.js';
 import { MentionableSelectMenuBuilder } from './selectMenu/MentionableSelectMenu.js';
 import { RoleSelectMenuBuilder } from './selectMenu/RoleSelectMenu.js';

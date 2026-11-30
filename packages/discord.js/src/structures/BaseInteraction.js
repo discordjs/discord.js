@@ -369,7 +369,7 @@ export class BaseInteraction extends Base {
    * @returns {boolean}
    */
   isMenuActionItem() {
-    return this.type === InteractionType.MessageComponent && this.componentType === 26; // TODO: ComponentType.MenuActionItem
+    return this.type === InteractionType.MessageComponent && this.componentType === ComponentType.MenuActionItem;
   }
 
   /**

@@ -1,11 +1,10 @@
-// import { type APIOverflowMenuComponent, type APIOverflowMenuGroup, ComponentType } from 'discord-api-types/v10';
+import { type APIOverflowMenuComponent, type APIOverflowMenuGroup, ComponentType } from 'discord-api-types/v10';
 import { normalizeArray, type RestOrArray } from '../../util/normalizeArray.js';
 import { resolveBuilder } from '../../util/resolveBuilder.js';
 import { validate } from '../../util/validation.js';
 import { overflowMenuPredicate } from '../Assertions.js';
 import { ComponentBuilder } from '../Component.js';
 import { OverflowMenuGroupBuilder } from './OverflowMenuGroup.js';
-import type { APIOverflowMenuComponent, APIOverflowMenuGroup } from './REMOVEBEFOREPRMERGE.js';
 
 export interface OverflowMenuBuilderData extends Partial<Omit<APIOverflowMenuComponent, 'groups'>> {
 	groups: OverflowMenuGroupBuilder[];
@@ -75,7 +74,7 @@ export class OverflowMenuBuilder extends ComponentBuilder<APIOverflowMenuCompone
 		this.data = {
 			...structuredClone(rest),
 			groups: groups.map((group) => new OverflowMenuGroupBuilder(group)),
-			type: 25, // TODO: ComponentType.OverflowMenu,
+			type: ComponentType.OverflowMenu,
 		};
 	}
 

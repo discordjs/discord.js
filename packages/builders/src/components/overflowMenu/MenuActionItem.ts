@@ -1,8 +1,7 @@
-import { /* type APIMenuActionItemComponent,*/ type APIMessageComponentEmoji } from 'discord-api-types/v10';
+import { type APIMenuActionItemComponent, type APIMessageComponentEmoji } from 'discord-api-types/v10';
 import { validate } from '../../util/validation.js';
 import { menuActionItemPredicate } from '../Assertions.js';
 import { ComponentBuilder } from '../Component.js';
-import type { APIMenuActionItemComponent } from './REMOVEBEFOREPRMERGE.js';
 
 /**
  * A builder that creates API-compatible JSON data for menu action items.
