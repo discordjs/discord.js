@@ -1,6 +1,7 @@
 import { Response } from 'undici';
 import { afterEach, beforeEach, expect, test, vitest } from 'vitest';
-import { RateLimitError, REST } from '../src/index.js';
+import { RateLimitError, REST, RESTEvents } from '../src/index.js';
+import { incrementInvalidCount } from '../src/lib/handlers/Shared.js';
 
 beforeEach(() => {
 	vitest.useFakeTimers();
@@ -20,6 +21,58 @@ function withResolvers<Value>() {
 
 	return { promise, resolve: resolvePromise };
 }
+
+test('the global allowance is replenished at exactly the reset timestamp', async () => {
+	const makeRequest = vitest.fn(async () => new Response(null, { status: 204 }));
+	const api = new REST({
+		hashSweepInterval: 0,
+		handlerSweepInterval: 0,
+		offset: 0,
+		globalRequestsPerSecond: 2,
+		makeRequest,
+	}).setToken('A-Very-Fake-Token');
+	await api.get('/global');
+	await api.get('/global');
+	expect(api.globalRemaining).toBe(0);
+
+	const reset = api.globalReset;
+	vitest.setSystemTime(reset);
+	await api.get('/global', { rejectOnRateLimit: true });
+
+	expect(api.globalReset).toBe(reset + 1_000);
+	expect(api.globalRemaining).toBe(1);
+	await api.get('/another', { rejectOnRateLimit: true });
+	expect(api.globalReset).toBe(reset + 1_000);
+	expect(api.globalRemaining).toBe(0);
+
+	await expect(api.get('/global', { rejectOnRateLimit: true })).rejects.toMatchObject({
+		global: true,
+		limit: 2,
+		retryAfter: 1_000,
+	});
+	expect(api.globalRemaining).toBe(0);
+	expect(makeRequest).toHaveBeenCalledTimes(4);
+	expect(vitest.getTimerCount()).toBe(0);
+});
+
+test('the invalid request count resets at exactly the expiration timestamp', () => {
+	const api = new REST({ hashSweepInterval: 0, handlerSweepInterval: 0, invalidRequestWarningInterval: 1 });
+	const warning = vitest.fn();
+	api.on(RESTEvents.InvalidRequestWarning, warning);
+	const start = Date.now();
+	const duration = 1_000 * 60 * 10;
+
+	incrementInvalidCount(api);
+	expect(warning).toHaveBeenLastCalledWith({ count: 1, remainingTime: duration });
+	vitest.setSystemTime(start + duration - 1);
+	incrementInvalidCount(api);
+	expect(warning).toHaveBeenLastCalledWith({ count: 2, remainingTime: 1 });
+	vitest.setSystemTime(start + duration);
+	incrementInvalidCount(api);
+	expect(warning).toHaveBeenLastCalledWith({ count: 1, remainingTime: duration });
+	incrementInvalidCount(api);
+	expect(warning).toHaveBeenLastCalledWith({ count: 2, remainingTime: duration });
+});
 
 test('rejecting a global rate limit cancels its unused shared timer', async () => {
 	const makeRequest = vitest.fn();
