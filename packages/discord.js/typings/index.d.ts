@@ -1990,6 +1990,7 @@ export type Interaction<Cached extends CacheType = CacheType> =
   | ButtonInteraction<Cached>
   | ChatInputCommandInteraction<Cached>
   | MessageContextMenuCommandInteraction<Cached>
+  | MenuActionItemInteraction<Cached>
   | ModalSubmitInteraction<Cached>
   | PrimaryEntryPointCommandInteraction<Cached>
   | SelectMenuInteraction<Cached>

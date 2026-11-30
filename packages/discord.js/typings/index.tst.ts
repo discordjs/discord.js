@@ -20,7 +20,6 @@ import {
 } from '@discordjs/builders';
 import type { ReadonlyCollection } from '@discordjs/collection';
 import type {
-  APIButtonComponent,
   APIButtonComponentWithCustomId,
   APIEmbed,
   APIInteractionDataResolvedChannel,
@@ -156,7 +155,6 @@ import type {
   MentionableSelectMenuComponent,
   MentionableSelectMenuInteraction,
   Message,
-  MessageActionRowComponent,
   MessageActionRowComponentData,
   MessageCollector,
   MessageComponentInteraction,
@@ -232,6 +230,8 @@ import type {
   UserSelectMenuInteraction,
   Webhook,
   GuildScheduledEvent,
+  MenuActionItemInteraction,
+  MessageComponentInteractionComponent,
 } from './index.js';
 import {
   Client,
@@ -569,10 +569,16 @@ client.on('messageCreate', async message => {
   expect(channel.awaitMessageComponent()).type.toBeAssignableTo<Promise<MessageComponentInteraction>>();
   expect(defaultCollector).type.toBeAssignableTo<InteractionCollector<CollectedMessageInteraction>>();
 
-  defaultCollector.on('collect', (...args) => expect(args).type.toBe<[ButtonInteraction | SelectMenuInteraction]>());
-  defaultCollector.on('dispose', (...args) => expect(args).type.toBe<[ButtonInteraction | SelectMenuInteraction]>());
+  defaultCollector.on('collect', (...args) =>
+    expect(args).type.toBe<[ButtonInteraction | SelectMenuInteraction | MenuActionItemInteraction]>(),
+  );
+  defaultCollector.on('dispose', (...args) =>
+    expect(args).type.toBe<[ButtonInteraction | SelectMenuInteraction | MenuActionItemInteraction]>(),
+  );
   defaultCollector.on('end', (...args) =>
-    expect(args).type.toBe<[ReadonlyCollection<Snowflake, ButtonInteraction | SelectMenuInteraction>, string]>(),
+    expect(args).type.toBe<
+      [ReadonlyCollection<Snowflake, ButtonInteraction | SelectMenuInteraction | MenuActionItemInteraction>, string]
+    >(),
   );
 
   // Verify that additional options don't affect default collector types.
@@ -2429,17 +2435,17 @@ if (interaction.inGuild()) {
 
 client.on('interactionCreate', async interaction => {
   if (interaction.type === InteractionType.MessageComponent) {
-    expect(interaction).type.toBe<ButtonInteraction | SelectMenuInteraction>();
+    expect(interaction).type.toBe<ButtonInteraction | SelectMenuInteraction | MenuActionItemInteraction>();
     expect(interaction.component).type.toBe<
       | APIButtonComponentWithCustomId
       | APISelectMenuComponent
       | APIMenuActionItemComponentWithCustomId
-      | MessageActionRowComponent
+      | MessageComponentInteractionComponent
     >();
     expect(interaction.message).type.toBe<Message>();
     if (interaction.inCachedGuild()) {
       expect(interaction).type.toBeAssignableTo<MessageComponentInteraction>();
-      expect(interaction.component).type.toBe<MessageActionRowComponent>();
+      expect(interaction.component).type.toBe<MessageComponentInteractionComponent>();
       expect(interaction.message).type.toBe<Message<true>>();
       expect(interaction.guild).type.toBe<Guild>();
       expect(interaction.reply({ content: 'a', withResponse: true })).type.toBe<
@@ -2517,7 +2523,7 @@ client.on('interactionCreate', async interaction => {
         | APIButtonComponentWithCustomId
         | APISelectMenuComponent
         | APIMenuActionItemComponentWithCustomId
-        | MessageActionRowComponent
+        | MessageComponentInteractionComponent
       >();
       expect(interaction.message).type.toBe<Message>();
       expect(interaction.guild).type.toBe<Guild | null>();
