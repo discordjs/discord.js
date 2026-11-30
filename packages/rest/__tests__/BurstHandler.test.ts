@@ -1,6 +1,6 @@
 /* eslint-disable promise/prefer-await-to-then */
 import { MockAgent, Response, setGlobalDispatcher } from 'undici';
-import type { Interceptable, MockInterceptor } from 'undici/types/mock-interceptor';
+import type { Interceptable, MockInterceptor } from 'undici/types/mock-interceptor.js';
 import { beforeEach, afterEach, test, expect, vitest } from 'vitest';
 import { DiscordAPIError, RateLimitError, REST, BurstHandlerMajorIdKey } from '../src/index.js';
 import { BurstHandler } from '../src/lib/handlers/BurstHandler.js';
@@ -90,7 +90,7 @@ test('Handle 404', async () => {
 		auth: false,
 		body: { type: 4, data: { content: 'Malicious' } },
 	});
-	await expect(promise).rejects.toThrowError('Unknown interaction');
+	await expect(promise).rejects.toThrow('Unknown interaction');
 	await expect(promise).rejects.toBeInstanceOf(DiscordAPIError);
 });
 
@@ -186,7 +186,7 @@ test('server responding too slow', async () => {
 		body: { type: 4, data: { content: 'Reply' } },
 	});
 
-	await expect(promise).rejects.toThrowError('aborted');
+	await expect(promise).rejects.toThrow('aborted');
 }, 1_000);
 
 test('Handle temp server outage', async () => {
