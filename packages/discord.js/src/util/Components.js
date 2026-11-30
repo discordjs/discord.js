@@ -295,6 +295,8 @@ function extractInteractiveComponents(component) {
       return [...component.components, component.accessory];
     case ComponentType.Container:
       return component.components.flatMap(extractInteractiveComponents);
+    case ComponentType.OverflowMenu:
+      return component.groups.flatMap(group => group.components);
     default:
       return [component];
   }

@@ -7,28 +7,6 @@ import { BaseMenuActionItemBuilder } from './MenuActionItem.js';
 export abstract class CustomIdMenuActionItemBuilder extends BaseMenuActionItemBuilder<APIMenuActionItemComponentWithCustomId> {
 	protected override readonly data: Partial<APIMenuActionItemComponentWithCustomId>;
 
-	/**
-	 * Creates a new menu action item with custom ID.
-	 *
-	 * @param data - The API data to create this menu action item with
-	 * @example
-	 * Creating a menu action item from an API data object:
-	 * ```ts
-	 * const customIdMenuActionItem = new CustomIdMenuActionItemBuilder({
-	 * 	label: 'Click me!',
-	 * 	style: APIMenuItemStyle.Default,
-	 *  customId: 'id',
-	 * });
-	 * ```
-	 * @example
-	 * Creating a menu action item using setters and API data:
-	 * ```ts
-	 * const customIdMenuActionItem = new CustomIdMenuActionItemBuilder({
-	 * 	label: 'Click me!',
-	 * 	style: APIMenuItemStyle.Default,
-	 * 	.setCustomId('id');
-	 * ```
-	 */
 	public constructor(data: Partial<APIMenuActionItemComponentWithCustomId> = {}) {
 		super();
 
@@ -55,6 +33,26 @@ export abstract class CustomIdMenuActionItemBuilder extends BaseMenuActionItemBu
  * A builder that creates API-compatible JSON data for menu action items with custom IDs (using the default style).
  */
 export class DefaultMenuActionItemBuilder extends CustomIdMenuActionItemBuilder {
+	/**
+	 * Creates a new default  menu action item with custom ID.
+	 *
+	 * @param data - The API data to create this menu action item with
+	 * @example
+	 * Creating a menu action item from an API data object:
+	 * ```ts
+	 * const menuActionItem = new DefaultMenuActionItemBuilder({
+	 * 	label: 'Click me!',
+	 *  custom_id: 'id',
+	 * });
+	 * ```
+	 * @example
+	 * Creating a menu action item using setters and API data:
+	 * ```ts
+	 * const menuActionItem = new DefaultMenuActionItemBuilder({
+	 * 	label: 'Click me!',
+	 * }).setCustomId('id');
+	 * ```
+	 */
 	public constructor(data: Partial<APIMenuActionItemComponentWithCustomId> = {}) {
 		super({ ...data, style: MenuActionItemStyle.Default });
 	}
@@ -64,6 +62,26 @@ export class DefaultMenuActionItemBuilder extends CustomIdMenuActionItemBuilder 
  * A builder that creates API-compatible JSON data for menu action items with custom IDs (using the danger style).
  */
 export class DangerMenuActionItemBuilder extends CustomIdMenuActionItemBuilder {
+	/**
+	 * Creates a new default  menu action item with custom ID.
+	 *
+	 * @param data - The API data to create this menu action item with
+	 * @example
+	 * Creating a menu action item from an API data object:
+	 * ```ts
+	 * const menuActionItem = new DangerMenuActionItemBuilder({
+	 * 	label: 'Click me!',
+	 *  custom_id: 'id',
+	 * });
+	 * ```
+	 * @example
+	 * Creating a menu action item using setters and API data:
+	 * ```ts
+	 * const menuActionItem = new DangerMenuActionItemBuilder({
+	 * 	label: 'Click me!',
+	 * }).setCustomId('id');
+	 * ```
+	 */
 	public constructor(data: Partial<APIMenuActionItemComponentWithCustomId> = {}) {
 		super({ ...data, style: MenuActionItemStyle.Danger });
 	}

@@ -24,11 +24,11 @@ export class OverflowMenuGroup {
   /**
    * The label of the group
    *
-   * @type {string}
+   * @type {?string}
    * @readonly
    */
   get label() {
-    return this.data.label;
+    return this.data.label ?? null;
   }
 
   /**
@@ -37,6 +37,6 @@ export class OverflowMenuGroup {
    * @returns {APIOverflowMenuGroup}
    */
   toJSON() {
-    return { ...this.data, groups: this.groups.map(item => item.toJSON()) };
+    return { ...this.data, components: this.components.map(item => item.toJSON()) };
   }
 }

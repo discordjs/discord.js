@@ -53,8 +53,10 @@ export class OverflowMenuGroupBuilder implements JSONEncodable<APIOverflowMenuGr
 	 * 	label: "Some text here",
 	 * 	components: [
 	 * 		{
+	 * 			type: ComponentType.MenuActionItem,
+	 * 			custom_id: 'click',
 	 * 			label: 'Click me!',
-	 * 			style: APIMenuActionItemStyle.Default,
+	 * 			style: MenuActionItemStyle.Default,
 	 * 		},
 	 * 	],
 	 * });
@@ -66,8 +68,10 @@ export class OverflowMenuGroupBuilder implements JSONEncodable<APIOverflowMenuGr
 	 * 	label: "Some text here",
 	 * 	components: [
 	 * 		{
+	 * 			type: ComponentType.MenuActionItem,
+	 * 			custom_id: 'click',
 	 * 			label: 'Click me!',
-	 * 			style: APIMenuActionItemStyle.Default,
+	 * 			style: MenuActionItemStyle.Default,
 	 * 		},
 	 * 	],
 	 * })
