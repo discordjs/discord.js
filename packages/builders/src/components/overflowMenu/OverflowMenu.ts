@@ -67,7 +67,7 @@ export class OverflowMenuBuilder extends ComponentBuilder<APIOverflowMenuCompone
 	 * 		},
 	 * 	],
 	 * })
-	 * 	.addItems(item2, item3);
+	 * 	.addGroups(group => group.addComponents(item2, item3));
 	 * ```
 	 */
 	public constructor(data: Partial<APIOverflowMenuComponent> = {}) {
