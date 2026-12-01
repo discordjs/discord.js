@@ -101,6 +101,10 @@ describe('Markdown escapers', () => {
 				expect(escapeItalic(url + input)).toBe(url + output);
 			}
 		});
+
+		test('url with embed suppressed', () => {
+			for (const url of testURLs.slice(0, 5)) expect(escapeItalic(`<${url}>`)).toBe(`<${url}>`);
+		});
 	});
 
 	describe('escapeUnderline', () => {
