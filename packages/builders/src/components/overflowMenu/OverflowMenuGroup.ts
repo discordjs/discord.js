@@ -33,7 +33,7 @@ export class OverflowMenuGroupBuilder implements JSONEncodable<APIOverflowMenuGr
 	}
 
 	/**
-	 * Sets the label for this option.
+	 * Sets the label for this group.
 	 *
 	 * @param label - The label to use
 	 */
@@ -62,7 +62,7 @@ export class OverflowMenuGroupBuilder implements JSONEncodable<APIOverflowMenuGr
 	 * });
 	 * ```
 	 * @example
-	 * Creating a media gallery using setters and API data:
+	 * Creating an overflow menu group using setters and API data:
 	 * ```ts
 	 * const overflowMenuGroup = new OverflowMenuGroupBuilder({
 	 * 	label: "Some text here",
@@ -119,7 +119,7 @@ export class OverflowMenuGroupBuilder implements JSONEncodable<APIOverflowMenuGr
 	}
 
 	/**
-	 * Adds drfault menu action items to this overflow menu group.
+	 * Adds default menu action items to this overflow menu group.
 	 *
 	 * @param input - The items to add
 	 */
@@ -138,7 +138,7 @@ export class OverflowMenuGroupBuilder implements JSONEncodable<APIOverflowMenuGr
 	}
 
 	/**
-	 * Adds drfault menu action items to this overflow menu group.
+	 * Adds default menu action items to this overflow menu group.
 	 *
 	 * @param input - The items to add
 	 */

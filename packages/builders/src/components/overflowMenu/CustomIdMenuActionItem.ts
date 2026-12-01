@@ -34,7 +34,7 @@ export abstract class CustomIdMenuActionItemBuilder extends BaseMenuActionItemBu
  */
 export class DefaultMenuActionItemBuilder extends CustomIdMenuActionItemBuilder {
 	/**
-	 * Creates a new default  menu action item with custom ID.
+	 * Creates a new default menu action item with custom ID.
 	 *
 	 * @param data - The API data to create this menu action item with
 	 * @example
@@ -63,7 +63,7 @@ export class DefaultMenuActionItemBuilder extends CustomIdMenuActionItemBuilder 
  */
 export class DangerMenuActionItemBuilder extends CustomIdMenuActionItemBuilder {
 	/**
-	 * Creates a new default  menu action item with custom ID.
+	 * Creates a new default menu action item with custom ID.
 	 *
 	 * @param data - The API data to create this menu action item with
 	 * @example

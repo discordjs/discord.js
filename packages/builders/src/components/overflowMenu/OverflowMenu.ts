@@ -29,7 +29,7 @@ export class OverflowMenuBuilder extends ComponentBuilder<APIOverflowMenuCompone
 	/**
 	 * Creates a new overflow menu.
 	 *
-	 * @param data - The API data to create this container with
+	 * @param data - The API data to create this overflow menu with
 	 * @example
 	 * Creating an overflow menu from an API data object:
 	 * ```ts
@@ -102,7 +102,7 @@ export class OverflowMenuBuilder extends ComponentBuilder<APIOverflowMenuCompone
 	}
 
 	/**
-	 * Removes, replaces, or inserts oberflow menu groups for this overflow menu.
+	 * Removes, replaces, or inserts overflow menu groups for this overflow menu.
 	 *
 	 * @param index - The index to start removing, replacing or inserting groups
 	 * @param deleteCount - The amount of groups to remove
