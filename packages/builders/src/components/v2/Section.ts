@@ -215,7 +215,7 @@ export class SectionBuilder extends ComponentBuilder<APISectionComponent> {
 	}
 
 	/**
-	 * Sets a URL button component to be the accessory of this section.
+	 * Sets an overflow menu component to be the accessory of this section.
 	 *
 	 * @param input - The button to set as the accessory
 	 */

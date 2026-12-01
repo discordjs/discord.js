@@ -227,5 +227,11 @@ export const overflowMenuGroupPredicate = z.object({
 export const overflowMenuPredicate = z.object({
 	id: idPredicate,
 	type: z.literal(ComponentType.OverflowMenu),
-	groups: overflowMenuGroupPredicate.array().min(1).max(8),
+	groups: overflowMenuGroupPredicate
+		.array()
+		.min(1)
+		.max(8)
+		.refine((groups) => groups.reduce((total, group) => total + group.components.length, 0) <= 8, {
+			message: 'An overflow menu can have at most 8 items across all groups',
+		}),
 });
