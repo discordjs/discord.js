@@ -49,8 +49,11 @@ jobs:
 
       - name: Build main
         shell: bash
+        env:
+          COREPACK_ENABLE_STRICT: 0
         run: |
           cd main
+          pnpm self-update 12
           pnpm install --frozen-lockfile --prefer-offline --loglevel error
           pnpm run build
           cd ..
