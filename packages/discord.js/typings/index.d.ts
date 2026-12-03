@@ -2122,6 +2122,10 @@ export class GuildInvite<WithCounts extends boolean = boolean> extends BaseInvit
   public get deletable(): boolean;
   public delete(reason?: string): Promise<void>;
   public updateTargetUsers(targetUsersFile: BufferResolvable | readonly UserResolvable[]): Promise<void>;
+  public addTargetUser(user: UserResolvable): Promise<void>;
+  public removeTargetUser(user: UserResolvable): Promise<void>;
+  public bulkAddTargetUsers(users: readonly UserResolvable[]): Promise<void>;
+  public bulkDeleteTargetUsers(users: readonly UserResolvable[]): Promise<void>;
   public fetchTargetUsersJobStatus(): Promise<TargetUsersJobStatusForInvite>;
   public fetchTargetUsers(): Promise<Buffer>;
   public toJSON(): unknown;
@@ -4641,6 +4645,10 @@ export class GuildInviteManager extends DataManager<string, GuildInvite, GuildIn
     invite: InviteResolvable,
     targetUsersFile: BufferResolvable | readonly UserResolvable[],
   ): Promise<void>;
+  public addTargetUser(invite: InviteResolvable, user: UserResolvable): Promise<void>;
+  public removeTargetUser(invite: InviteResolvable, user: UserResolvable): Promise<void>;
+  public bulkAddTargetUsers(invite: InviteResolvable, users: readonly UserResolvable[]): Promise<void>;
+  public bulkDeleteTargetUsers(invite: InviteResolvable, users: readonly UserResolvable[]): Promise<void>;
   public fetchTargetUsers(invite: InviteResolvable): Promise<Buffer>;
   public fetchTargetUsersJobStatus(invite: InviteResolvable): Promise<TargetUsersJobStatusForInvite>;
   public fetch(options: FetchInviteOptions | InviteResolvable): Promise<GuildInvite>;
