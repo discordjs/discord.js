@@ -34,6 +34,11 @@ runs:
         restore-keys: |
           ${{ runner.os }}-pnpm-store-cache-${{ steps.cache-rotation.outputs.YEAR_MONTH }}-
 
+    # The standalone pnpm 9 that pnpm/action-setup installs on Node.js < 22.13 has no bundled node-gyp
+    - name: Install node-gyp
+      shell: bash
+      run: npm install --global node-gyp
+
     - name: Install dependencies
       shell: bash
       run: |
