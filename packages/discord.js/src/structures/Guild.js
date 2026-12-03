@@ -3,6 +3,7 @@
 const { setTimeout: sleep } = require('node:timers/promises');
 const { Collection } = require('@discordjs/collection');
 const { makeURLSearchParams } = require('@discordjs/rest');
+const { lazy } = require('@discordjs/util');
 const { DiscordSnowflake } = require('@sapphire/snowflake');
 const { ChannelType, GuildPremiumTier, Routes, GuildFeature, RESTJSONErrorCodes } = require('discord-api-types/v10');
 const AnonymousGuild = require('./AnonymousGuild');
@@ -11,7 +12,6 @@ const { GuildOnboarding } = require('./GuildOnboarding');
 const GuildPreview = require('./GuildPreview');
 const GuildTemplate = require('./GuildTemplate');
 const Integration = require('./Integration');
-const { Message } = require('./Message.js');
 const Webhook = require('./Webhook');
 const WelcomeScreen = require('./WelcomeScreen');
 const { DiscordjsError, DiscordjsTypeError, ErrorCodes } = require('../errors');
@@ -34,6 +34,9 @@ const Status = require('../util/Status');
 const SystemChannelFlagsBitField = require('../util/SystemChannelFlagsBitField');
 const { _transformAPIIncidentsData } = require('../util/Transformers.js');
 const { discordSort, getSortableGroupTypes, resolvePartialEmoji } = require('../util/Util');
+
+// Fixes circular dependencies.
+const getMessage = lazy(() => require('./Message').Message);
 
 /**
  * Represents a guild (or a server) on Discord.
@@ -1142,7 +1145,9 @@ class Guild extends AnonymousGuild {
       mentions_role_id: mentionsRoleIds?.map(role => this.roles.resolveId(role)),
       mention_everyone: mentionEveryone,
       replied_to_user_id: repliedToUserIds?.map(user => this.client.users.resolveId(user)),
-      replied_to_message_id: repliedToMessageIds?.map(message => (message instanceof Message ? message.id : message)),
+      replied_to_message_id: repliedToMessageIds?.map(message =>
+        message instanceof getMessage() ? message.id : message,
+      ),
       pinned,
       has,
       embed_type: embedTypes,
@@ -1183,7 +1188,7 @@ class Guild extends AnonymousGuild {
       const channel = threads.get(message.channel_id) ?? this.client.channels.cache.get(message.channel_id);
       return collection.set(
         message.id,
-        channel?.messages._add(message, cache) ?? new Message(this.client, { ...message, guild_id: this.id }),
+        channel?.messages._add(message, cache) ?? new (getMessage())(this.client, { ...message, guild_id: this.id }),
       );
     }, new Collection());
 
