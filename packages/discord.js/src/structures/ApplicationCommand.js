@@ -531,7 +531,16 @@ class ApplicationCommand extends Base {
         const newChoices = new Map(option.choices.map(choice => [choice.name, choice]));
         for (const choice of existing.choices) {
           const foundChoice = newChoices.get(choice.name);
-          if (!foundChoice || foundChoice.value !== choice.value) return false;
+          if (
+            !foundChoice ||
+            foundChoice.value !== choice.value ||
+            !isEqual(
+              choice.nameLocalizations ?? {},
+              foundChoice.nameLocalizations ?? foundChoice.name_localizations ?? {},
+            )
+          ) {
+            return false;
+          }
         }
       }
     }
