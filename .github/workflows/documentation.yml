@@ -54,6 +54,8 @@ jobs:
         run: |
           cd main
           pnpm self-update 12
+          # pnpm/action-setup puts $PNPM_HOME/bin first on PATH, but self-update only replaces $PNPM_HOME/pnpm
+          export PATH="$PNPM_HOME:$PATH"
           pnpm install --frozen-lockfile --prefer-offline --loglevel error
           pnpm run build
           cd ..
