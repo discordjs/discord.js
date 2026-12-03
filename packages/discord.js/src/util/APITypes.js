@@ -421,6 +421,11 @@
  */
 
 /**
+ * @external GatewayRequestChannelInfoField
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/GatewayRequestChannelInfoField}
+ */
+
+/**
  * @external GuildDefaultMessageNotifications
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/GuildDefaultMessageNotifications}
  */

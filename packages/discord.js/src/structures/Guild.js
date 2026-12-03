@@ -1,11 +1,19 @@
 'use strict';
 
+const { clearTimeout, setTimeout } = require('node:timers');
 const { setTimeout: sleep } = require('node:timers/promises');
 const { Collection } = require('@discordjs/collection');
 const { makeURLSearchParams } = require('@discordjs/rest');
 const { lazy } = require('@discordjs/util');
 const { DiscordSnowflake } = require('@sapphire/snowflake');
-const { ChannelType, GuildPremiumTier, Routes, GuildFeature, RESTJSONErrorCodes } = require('discord-api-types/v10');
+const {
+  ChannelType,
+  GatewayOpcodes,
+  GuildPremiumTier,
+  Routes,
+  GuildFeature,
+  RESTJSONErrorCodes,
+} = require('discord-api-types/v10');
 const AnonymousGuild = require('./AnonymousGuild');
 const GuildAuditLogs = require('./GuildAuditLogs');
 const { GuildOnboarding } = require('./GuildOnboarding');
@@ -30,6 +38,7 @@ const RoleManager = require('../managers/RoleManager');
 const StageInstanceManager = require('../managers/StageInstanceManager');
 const VoiceStateManager = require('../managers/VoiceStateManager');
 const { resolveImage } = require('../util/DataResolver');
+const Events = require('../util/Events');
 const Status = require('../util/Status');
 const SystemChannelFlagsBitField = require('../util/SystemChannelFlagsBitField');
 const { _transformAPIIncidentsData } = require('../util/Transformers.js');
@@ -1603,6 +1612,61 @@ class Guild extends AnonymousGuild {
     const features = this.features.filter(feature => feature !== GuildFeature.InvitesDisabled);
     if (disabled) features.push(GuildFeature.InvitesDisabled);
     return this.edit({ features });
+  }
+
+  /**
+   * @typedef {Object} RequestChannelInfoOptions
+   * @property {GatewayRequestChannelInfoField[]} fields The fields to request
+   * @property {number} [time=10_000] The timeout for receipt of the channel info
+   */
+
+  /**
+   * Requests ephemeral channel data for channels in this guild via the gateway.
+   * The gateway responds with a {@link Events.ChannelInfo} event containing the requested
+   * fields for each channel that has them.
+   * @param {RequestChannelInfoOptions} options The options for requesting channel info for this guild
+   * @returns {Promise<Collection<Snowflake, VoiceChannel>>}
+   * @example
+   * // Request voice channel status and start time for all channels in a guild
+   * const channels = await guild.requestChannelInfo({
+   *  fields: [GatewayRequestChannelInfoField.Status, GatewayRequestChannelInfoField.VoiceStartTime],
+   * });
+   *
+   * for (const channel of channels.values()) {
+   *   if (channel.status && channel.voiceStartTimestamp) {
+   *     console.log(`${channel.name} has status ${channel.status}, started at ${channel.voiceStartTimestamp}.`);
+   *   }
+   * }
+   */
+  requestChannelInfo({ fields, time = 10_000 }) {
+    return new Promise((resolve, reject) => {
+      const handler = (channels, guild) => {
+        if (guild.id !== this.id) return;
+
+        clearTimeout(timeout);
+        this.client.removeListener(Events.ChannelInfo, handler);
+        this.client.decrementMaxListeners();
+
+        resolve(channels);
+      };
+
+      const timeout = setTimeout(() => {
+        this.client.removeListener(Events.ChannelInfo, handler);
+        this.client.decrementMaxListeners();
+        reject(new DiscordjsError(ErrorCodes.GuildChannelInfoTimeout));
+      }, time).unref();
+
+      this.client.incrementMaxListeners();
+      this.client.on(Events.ChannelInfo, handler);
+
+      this.shard.send({
+        op: GatewayOpcodes.RequestChannelInfo,
+        d: {
+          guild_id: this.id,
+          fields,
+        },
+      });
+    });
   }
 
   /**

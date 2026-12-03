@@ -107,6 +107,7 @@
  * @property {'GuildOwned'} GuildOwned
  * @property {'GuildMembersTimeout'} GuildMembersTimeout
  * @property {'GuildSoundboardSoundsTimeout'} GuildSoundboardSoundsTimeout
+ * @property {'GuildChannelInfoTimeout'} GuildChannelInfoTimeout
  * @property {'GuildUncachedMe'} GuildUncachedMe
  * @property {'ChannelNotCached'} ChannelNotCached
  * @property {'StageChannelResolve'} StageChannelResolve
@@ -274,6 +275,7 @@ const keys = [
   'GuildOwned',
   'GuildMembersTimeout',
   'GuildSoundboardSoundsTimeout',
+  'GuildChannelInfoTimeout',
   'GuildUncachedMe',
   'ChannelNotCached',
   'StageChannelResolve',
