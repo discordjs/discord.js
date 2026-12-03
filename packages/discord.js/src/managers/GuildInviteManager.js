@@ -1,7 +1,7 @@
 import { Buffer } from 'node:buffer';
 import { Collection } from '@discordjs/collection';
 import { Routes } from 'discord-api-types/v10';
-import { DiscordjsError, ErrorCodes } from '../errors/index.js';
+import { DiscordjsError, DiscordjsTypeError, ErrorCodes } from '../errors/index.js';
 import { GuildInvite } from '../structures/GuildInvite.js';
 import { resolveInviteCode, resolveInviteTargetUsersFile } from '../util/DataResolver.js';
 import { _transformAPIInviteTargetUsersJobStatus } from '../util/Transformers.js';
@@ -303,6 +303,66 @@ export class GuildInviteManager extends CachedManager {
           contentType: 'text/csv',
         },
       ],
+    });
+  }
+
+  /**
+   * Adds a single target user to an invite.
+   *
+   * @param {InviteResolvable} invite The invite to add the target user to
+   * @param {UserResolvable} user The user to add
+   * @returns {Promise<void>}
+   */
+  async addTargetUser(invite, user) {
+    const code = resolveInviteCode(invite);
+    const userId = this.client.users.resolveId(user);
+    if (!userId) throw new DiscordjsTypeError(ErrorCodes.InvalidType, 'user', 'UserResolvable');
+
+    await this.client.rest.put(Routes.inviteTargetUser(code, userId));
+  }
+
+  /**
+   * Removes a single target user from an invite.
+   *
+   * @param {InviteResolvable} invite The invite to remove the target user from
+   * @param {UserResolvable} user The user to remove
+   * @returns {Promise<void>}
+   */
+  async removeTargetUser(invite, user) {
+    const code = resolveInviteCode(invite);
+    const userId = this.client.users.resolveId(user);
+    if (!userId) throw new DiscordjsTypeError(ErrorCodes.InvalidType, 'user', 'UserResolvable');
+
+    await this.client.rest.delete(Routes.inviteTargetUser(code, userId));
+  }
+
+  /**
+   * Adds multiple target users to an invite.
+   *
+   * @param {InviteResolvable} invite The invite to add the target users to
+   * @param {UserResolvable[]} users The users to add (max 1000)
+   * @returns {Promise<void>}
+   */
+  async bulkAddTargetUsers(invite, users) {
+    const code = resolveInviteCode(invite);
+
+    await this.client.rest.post(Routes.inviteTargetUsersBulkAdd(code), {
+      body: { user_ids: users.map(user => this.client.users.resolveId(user)) },
+    });
+  }
+
+  /**
+   * Removes multiple target users from an invite.
+   *
+   * @param {InviteResolvable} invite The invite to remove the target users from
+   * @param {UserResolvable[]} users The users to remove (max 1000)
+   * @returns {Promise<void>}
+   */
+  async bulkDeleteTargetUsers(invite, users) {
+    const code = resolveInviteCode(invite);
+
+    await this.client.rest.post(Routes.inviteTargetUsersBulkDelete(code), {
+      body: { user_ids: users.map(user => this.client.users.resolveId(user)) },
     });
   }
 
