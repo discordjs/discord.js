@@ -7,7 +7,23 @@ import {
 	MessageReferenceType,
 } from 'discord-api-types/v10';
 import { z } from 'zod';
-import { snowflakePredicate } from '../Assertions.js';
+import { idPredicate, snowflakePredicate } from '../Assertions.js';
+import {
+	buttonPredicate,
+	selectMenuChannelPredicate,
+	selectMenuMentionablePredicate,
+	selectMenuRolePredicate,
+	selectMenuStringPredicate,
+	selectMenuUserPredicate,
+} from '../components/Assertions.js';
+import {
+	containerPredicate,
+	filePredicate,
+	mediaGalleryPredicate,
+	sectionPredicate,
+	separatorPredicate,
+	textDisplayPredicate,
+} from '../components/v2/Assertions.js';
 import { embedPredicate } from './embed/Assertions.js';
 import { pollPredicate } from './poll/Assertions.js';
 
@@ -69,20 +85,22 @@ const baseMessagePredicate = z.object({
 	enforce_nonce: z.boolean().optional(),
 });
 
-const basicActionRowPredicate = z.object({
+const messageActionRowPredicate = z.object({
+	id: idPredicate,
 	type: z.literal(ComponentType.ActionRow),
-	components: z
-		.object({
-			type: z.literal([
-				ComponentType.Button,
-				ComponentType.ChannelSelect,
-				ComponentType.MentionableSelect,
-				ComponentType.RoleSelect,
-				ComponentType.StringSelect,
-				ComponentType.UserSelect,
-			]),
-		})
-		.array(),
+	components: z.union([
+		buttonPredicate.array().min(1).max(5),
+		z
+			.union([
+				selectMenuChannelPredicate,
+				selectMenuMentionablePredicate,
+				selectMenuRolePredicate,
+				selectMenuStringPredicate,
+				selectMenuUserPredicate,
+			])
+			.array()
+			.length(1),
+	]),
 });
 
 export const sharedClientThemePredicate = z.object({
@@ -102,7 +120,7 @@ const messageNoComponentsV2Predicate = baseMessagePredicate
 		sticker_ids: z.array(z.string()).max(3).optional(),
 		poll: pollPredicate.optional(),
 		shared_client_theme: sharedClientThemePredicate.optional(),
-		components: basicActionRowPredicate.array().max(5).optional(),
+		components: messageActionRowPredicate.array().max(5).optional(),
 		flags: z
 			.int()
 			.optional()
@@ -126,19 +144,13 @@ const messageNoComponentsV2Predicate = baseMessagePredicate
 
 const allTopLevelComponentsPredicate = z
 	.union([
-		basicActionRowPredicate,
-		z.object({
-			type: z.literal([
-				// Components v2
-				ComponentType.Container,
-				ComponentType.File,
-				ComponentType.MediaGallery,
-				ComponentType.Section,
-				ComponentType.Separator,
-				ComponentType.TextDisplay,
-				ComponentType.Thumbnail,
-			]),
-		}),
+		messageActionRowPredicate,
+		containerPredicate,
+		filePredicate,
+		mediaGalleryPredicate,
+		sectionPredicate,
+		separatorPredicate,
+		textDisplayPredicate,
 	])
 	.array()
 	.min(1)
