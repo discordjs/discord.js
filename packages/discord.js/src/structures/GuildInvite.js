@@ -1,7 +1,7 @@
 import { Buffer } from 'node:buffer';
 import { Collection } from '@discordjs/collection';
 import { Routes, PermissionFlagsBits, InviteType } from 'discord-api-types/v10';
-import { DiscordjsError, ErrorCodes } from '../errors/index.js';
+import { DiscordjsError, DiscordjsTypeError, ErrorCodes } from '../errors/index.js';
 import { resolveInviteTargetUsersFile } from '../util/DataResolver.js';
 import { InviteFlagsBitField } from '../util/InviteFlagsBitField.js';
 import { _transformAPIInviteTargetUsersJobStatus } from '../util/Transformers.js';
@@ -241,6 +241,56 @@ export class GuildInvite extends BaseInvite {
           contentType: 'text/csv',
         },
       ],
+    });
+  }
+
+  /**
+   * Adds a single target user to this invite.
+   *
+   * @param {UserResolvable} user The user to add
+   * @returns {Promise<void>}
+   */
+  async addTargetUser(user) {
+    const userId = this.client.users.resolveId(user);
+    if (!userId) throw new DiscordjsTypeError(ErrorCodes.InvalidType, 'user', 'UserResolvable');
+
+    await this.client.rest.put(Routes.inviteTargetUser(this.code, userId));
+  }
+
+  /**
+   * Removes a single target user from this invite.
+   *
+   * @param {UserResolvable} user The user to remove
+   * @returns {Promise<void>}
+   */
+  async removeTargetUser(user) {
+    const userId = this.client.users.resolveId(user);
+    if (!userId) throw new DiscordjsTypeError(ErrorCodes.InvalidType, 'user', 'UserResolvable');
+
+    await this.client.rest.delete(Routes.inviteTargetUser(this.code, userId));
+  }
+
+  /**
+   * Adds multiple target users to this invite.
+   *
+   * @param {UserResolvable[]} users The users to add (max 1000)
+   * @returns {Promise<void>}
+   */
+  async bulkAddTargetUsers(users) {
+    await this.client.rest.post(Routes.inviteTargetUsersBulkAdd(this.code), {
+      body: { user_ids: users.map(user => this.client.users.resolveId(user)) },
+    });
+  }
+
+  /**
+   * Removes multiple target users from this invite.
+   *
+   * @param {UserResolvable[]} users The users to remove (max 1000)
+   * @returns {Promise<void>}
+   */
+  async bulkDeleteTargetUsers(users) {
+    await this.client.rest.post(Routes.inviteTargetUsersBulkDelete(this.code), {
+      body: { user_ids: users.map(user => this.client.users.resolveId(user)) },
     });
   }
 
