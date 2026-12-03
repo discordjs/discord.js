@@ -7,6 +7,7 @@ import {
 } from 'discord-api-types/v10';
 import { z } from 'zod';
 import { idPredicate, customIdPredicate, snowflakePredicate } from '../Assertions.js';
+import { textInputPredicate } from './textInput/Assertions.js';
 
 export const emojiPredicate = z
 	.strictObject({
@@ -163,31 +164,6 @@ export const selectMenuUserPredicate = selectMenuBasePredicate.extend({
 		.optional(),
 });
 
-export const actionRowPredicate = z.object({
-	id: idPredicate,
-	type: z.literal(ComponentType.ActionRow),
-	components: z.union([
-		z
-			.object({ type: z.literal([ComponentType.Button, ComponentType.OverflowMenu]) })
-			.array()
-			.min(1)
-			.max(5),
-		z
-			.object({
-				type: z.literal([
-					ComponentType.ChannelSelect,
-					ComponentType.MentionableSelect,
-					ComponentType.StringSelect,
-					ComponentType.RoleSelect,
-					ComponentType.TextInput,
-					ComponentType.UserSelect,
-				]),
-			})
-			.array()
-			.length(1),
-	]),
-});
-
 const menuActionItemPredicateBase = z.strictObject({
 	id: idPredicate,
 	type: z.literal(ComponentType.MenuActionItem),
@@ -234,4 +210,23 @@ export const overflowMenuPredicate = z.object({
 		.refine((groups) => groups.reduce((total, group) => total + group.components.length, 0) <= 8, {
 			message: 'An overflow menu can have at most 8 items across all groups',
 		}),
+});
+
+export const actionRowPredicate = z.object({
+	id: idPredicate,
+	type: z.literal(ComponentType.ActionRow),
+	components: z.union([
+		z.union([buttonPredicate, overflowMenuPredicate]).array().min(1).max(5),
+		z
+			.union([
+				selectMenuChannelPredicate,
+				selectMenuMentionablePredicate,
+				selectMenuRolePredicate,
+				selectMenuStringPredicate,
+				selectMenuUserPredicate,
+				textInputPredicate,
+			])
+			.array()
+			.length(1),
+	]),
 });
