@@ -243,7 +243,7 @@ export function escapeItalic(text: string): string {
 	);
 	idx = 0;
 	return newText.replaceAll(
-		/(?<=^|[^_])(?<!<a?:.+|(?<!<)https?:\/\/\S*|<[^\s:]:\/[^\s>]*)_(?!:\d+>)([^_]|__|$)/g,
+		/(?<=^|[^_])(?<!<a?:.+|(?<!<)https?:\/\/\S*|<[^\s:]+:\/[^\s>]*)_(?!:\d+>)([^_]|__|$)/g,
 		(_, match) => {
 			if (match === '__') return ++idx % 2 ? `\\_${match}` : `${match}\\_`;
 			return `\\_${match}`;
