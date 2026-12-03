@@ -148,7 +148,7 @@ export class ModalBuilder implements JSONEncodable<APIModalInteractionResponseCa
 
 		const data = {
 			...structuredClone(rest),
-			components: components.map((component) => component.toJSON(validationOverride)),
+			components: components.map((component) => component.toJSON(false)),
 		};
 
 		validate(modalPredicate, data, validationOverride);
