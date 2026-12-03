@@ -1,4 +1,10 @@
-import { ButtonStyle, ChannelType, ComponentType, SelectMenuDefaultValueType } from 'discord-api-types/v10';
+import {
+	MenuActionItemStyle,
+	ButtonStyle,
+	ChannelType,
+	ComponentType,
+	SelectMenuDefaultValueType,
+} from 'discord-api-types/v10';
 import { z } from 'zod';
 import { idPredicate, customIdPredicate, snowflakePredicate } from '../Assertions.js';
 import { textInputPredicate } from './textInput/Assertions.js';
@@ -158,11 +164,59 @@ export const selectMenuUserPredicate = selectMenuBasePredicate.extend({
 		.optional(),
 });
 
+const menuActionItemPredicateBase = z.strictObject({
+	id: idPredicate,
+	type: z.literal(ComponentType.MenuActionItem),
+	label: z.string().min(1).max(80),
+	description: z.string().min(1).max(100).optional(),
+	emoji: emojiPredicate.optional(),
+	disabled: z.boolean().optional(),
+});
+
+const menuActionItemCustomIdPredicateBase = menuActionItemPredicateBase.extend({
+	custom_id: customIdPredicate,
+});
+
+const menuActionItemDefaultPredicate = menuActionItemCustomIdPredicateBase.extend({
+	style: z.literal(MenuActionItemStyle.Default),
+});
+const menuActionItemDangerPredicate = menuActionItemCustomIdPredicateBase.extend({
+	style: z.literal(MenuActionItemStyle.Danger),
+});
+
+const menuActionItemLinkPredicate = menuActionItemPredicateBase.extend({
+	url: z.url({ protocol: /^(?:https?|discord)$/ }).max(512),
+	style: z.literal(MenuActionItemStyle.Link),
+});
+
+export const menuActionItemPredicate = z.union([
+	menuActionItemDefaultPredicate,
+	menuActionItemDangerPredicate,
+	menuActionItemLinkPredicate,
+]);
+
+export const overflowMenuGroupPredicate = z.object({
+	label: z.string().min(1).max(80).optional(),
+	components: menuActionItemPredicate.array().min(1).max(8),
+});
+
+export const overflowMenuPredicate = z.object({
+	id: idPredicate,
+	type: z.literal(ComponentType.OverflowMenu),
+	groups: overflowMenuGroupPredicate
+		.array()
+		.min(1)
+		.max(8)
+		.refine((groups) => groups.reduce((total, group) => total + group.components.length, 0) <= 8, {
+			message: 'An overflow menu can have at most 8 items across all groups',
+		}),
+});
+
 export const actionRowPredicate = z.object({
 	id: idPredicate,
 	type: z.literal(ComponentType.ActionRow),
 	components: z.union([
-		buttonPredicate.array().min(1).max(5),
+		z.union([buttonPredicate, overflowMenuPredicate]).array().min(1).max(5),
 		z
 			.union([
 				selectMenuChannelPredicate,

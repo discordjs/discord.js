@@ -8,6 +8,8 @@ import { FileComponent } from '../structures/FileComponent.js';
 import { LabelComponent } from '../structures/LabelComponent.js';
 import { MediaGalleryComponent } from '../structures/MediaGalleryComponent.js';
 import { MentionableSelectMenuComponent } from '../structures/MentionableSelectMenuComponent.js';
+import { MenuActionItemComponent } from '../structures/MenuActionItemComponent.js';
+import { OverflowMenuComponent } from '../structures/OverflowMenuComponent.js';
 import { RoleSelectMenuComponent } from '../structures/RoleSelectMenuComponent.js';
 import { SectionComponent } from '../structures/SectionComponent.js';
 import { SeparatorComponent } from '../structures/SeparatorComponent.js';
@@ -263,6 +265,8 @@ const ComponentTypeToClass = {
   [ComponentType.Separator]: SeparatorComponent,
   [ComponentType.Thumbnail]: ThumbnailComponent,
   [ComponentType.Label]: LabelComponent,
+  [ComponentType.OverflowMenu]: OverflowMenuComponent,
+  [ComponentType.MenuActionItem]: MenuActionItemComponent,
 };
 
 /**
@@ -291,6 +295,8 @@ function extractInteractiveComponents(component) {
       return [...component.components, component.accessory];
     case ComponentType.Container:
       return component.components.flatMap(extractInteractiveComponents);
+    case ComponentType.OverflowMenu:
+      return component.groups.flatMap(group => group.components);
     default:
       return [component];
   }

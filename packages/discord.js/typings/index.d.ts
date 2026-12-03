@@ -68,9 +68,11 @@ import {
   APIMessageStringSelectInteractionData,
   APIMessageTopLevelComponent,
   APIMessageUserSelectInteractionData,
+  APIMenuActionItemComponent,
   APIModalComponent,
   APIModalInteractionResponseCallbackData,
   APIModalSubmitInteraction,
+  APIOverflowMenuComponent,
   APIOverwrite,
   APIPartialChannel,
   APIPartialEmoji,
@@ -227,6 +229,10 @@ import {
   VoiceChannelEffectSendAnimationType,
   WebhookType,
   APIInviteRole,
+  type MenuActionItemStyle,
+  type APIMessageMenuActionItemInteractionData,
+  type APIButtonComponentWithCustomId,
+  type APIMenuActionItemComponentWithCustomId,
 } from 'discord-api-types/v10';
 
 // #region Classes
@@ -292,7 +298,8 @@ export type MessageActionRowComponentData =
   | MentionableSelectMenuComponentData
   | RoleSelectMenuComponentData
   | StringSelectMenuComponentData
-  | UserSelectMenuComponentData;
+  | UserSelectMenuComponentData
+  | OverflowMenuComponentData;
 
 export type ActionRowComponentData = MessageActionRowComponentData;
 
@@ -326,6 +333,16 @@ export type MessageActionRowComponent =
   | ButtonComponent
   | ChannelSelectMenuComponent
   | MentionableSelectMenuComponent
+  | OverflowMenuComponent
+  | RoleSelectMenuComponent
+  | StringSelectMenuComponent
+  | UserSelectMenuComponent;
+
+export type MessageComponentInteractionComponent =
+  | ButtonComponent
+  | ChannelSelectMenuComponent
+  | MentionableSelectMenuComponent
+  | MenuActionItemComponent
   | RoleSelectMenuComponent
   | StringSelectMenuComponent
   | UserSelectMenuComponent;
@@ -719,9 +736,9 @@ export class ButtonInteraction<Cached extends CacheType = CacheType> extends Mes
   public get component(): CacheTypeReducer<
     Cached,
     ButtonComponent,
-    APIButtonComponent,
-    APIButtonComponent | ButtonComponent,
-    APIButtonComponent | ButtonComponent
+    APIButtonComponentWithCustomId,
+    APIButtonComponentWithCustomId | ButtonComponent,
+    APIButtonComponentWithCustomId | ButtonComponent
   >;
   public inGuild(): this is ButtonInteraction<'cached' | 'raw'>;
   public inCachedGuild(): this is ButtonInteraction<'cached'>;
@@ -773,6 +790,24 @@ export class ButtonComponent extends Component<APIButtonComponent> {
 }
 
 export type ComponentEmojiResolvable = APIMessageComponentEmoji | string;
+
+export class OverflowMenuComponent extends Component<APIOverflowMenuComponent> {
+  public readonly groups: OverflowMenuGroup[];
+}
+
+export class OverflowMenuGroup {
+  public readonly components: MenuActionItemComponent[];
+  public get label(): string | null;
+}
+export class MenuActionItemComponent extends Component<APIMenuActionItemComponent> {
+  public get style(): MenuActionItemStyle;
+  public get description(): string | null;
+  public get label(): string;
+  public get emoji(): APIMessageComponentEmoji | null;
+  public get disabled(): boolean;
+  public get customId(): string | null;
+  public get url(): string | null;
+}
 
 export class TextInputComponent extends Component<APITextInputComponent> {
   public get customId(): string;
@@ -1962,6 +1997,7 @@ export type Interaction<Cached extends CacheType = CacheType> =
   | ButtonInteraction<Cached>
   | ChatInputCommandInteraction<Cached>
   | MessageContextMenuCommandInteraction<Cached>
+  | MenuActionItemInteraction<Cached>
   | ModalSubmitInteraction<Cached>
   | PrimaryEntryPointCommandInteraction<Cached>
   | SelectMenuInteraction<Cached>
@@ -2012,6 +2048,7 @@ export class BaseInteraction<Cached extends CacheType = CacheType> extends Base 
   public isCommand(): this is CommandInteraction<Cached>;
   public isContextMenuCommand(): this is ContextMenuCommandInteraction<Cached>;
   public isPrimaryEntryPointCommand(): this is PrimaryEntryPointCommandInteraction<Cached>;
+  public isMenuActionItem(): this is MenuActionItemInteraction<Cached>;
   public isMessageComponent(): this is MessageComponentInteraction<Cached>;
   public isMessageContextMenuCommand(): this is MessageContextMenuCommandInteraction<Cached>;
   public isModalSubmit(): this is ModalSubmitInteraction<Cached>;
@@ -2174,6 +2211,23 @@ export class MediaGalleryItem {
   public get spoiler(): boolean;
 }
 
+export class MenuActionItemInteraction<
+  Cached extends CacheType = CacheType,
+> extends MessageComponentInteraction<Cached> {
+  private constructor(client: Client<true>, data: APIMessageMenuActionItemInteractionData);
+  public componentType: ComponentType.MenuActionItem;
+  public get component(): CacheTypeReducer<
+    Cached,
+    MenuActionItemComponent,
+    APIMenuActionItemComponentWithCustomId,
+    APIMenuActionItemComponentWithCustomId | MenuActionItemComponent,
+    APIMenuActionItemComponentWithCustomId | MenuActionItemComponent
+  >;
+  public inGuild(): this is MenuActionItemInteraction<'cached' | 'raw'>;
+  public inCachedGuild(): this is MenuActionItemInteraction<'cached'>;
+  public inRawGuild(): this is MenuActionItemInteraction<'raw'>;
+}
+
 export interface MessageCall {
   get endedAt(): Date | null;
   endedTimestamp: number | null;
@@ -2191,6 +2245,7 @@ export type MessageComponentType =
   | ComponentType.Button
   | ComponentType.ChannelSelect
   | ComponentType.MentionableSelect
+  | ComponentType.MenuActionItem
   | ComponentType.RoleSelect
   | ComponentType.StringSelect
   | ComponentType.UserSelect;
@@ -2235,6 +2290,7 @@ export interface MappedInteractionTypes<Cached extends boolean = boolean> {
   [ComponentType.RoleSelect]: RoleSelectMenuInteraction<WrapBooleanCache<Cached>>;
   [ComponentType.MentionableSelect]: MentionableSelectMenuInteraction<WrapBooleanCache<Cached>>;
   [ComponentType.ChannelSelect]: ChannelSelectMenuInteraction<WrapBooleanCache<Cached>>;
+  [ComponentType.MenuActionItem]: MenuActionItemInteraction<WrapBooleanCache<Cached>>;
 }
 
 export class Message<InGuild extends boolean = boolean> extends Base {
@@ -2320,7 +2376,7 @@ export class Message<InGuild extends boolean = boolean> extends Base {
   public forward(
     channel: Exclude<TextBasedChannelResolvable, PartialGroupDMChannel>,
   ): Promise<OmitPartialGroupDMChannel<Message>>;
-  public resolveComponent(customId: string): MessageActionRowComponent | null;
+  public resolveComponent(customId: string): MessageComponentInteractionComponent | null;
   public startThread(options: StartThreadOptions): Promise<PublicThreadChannel<false>>;
   public suppressEmbeds(suppress?: boolean): Promise<OmitPartialGroupDMChannel<Message<InGuild>>>;
   public toJSON(): unknown;
@@ -2391,10 +2447,16 @@ export class MessageComponentInteraction<Cached extends CacheType = CacheType> e
   public type: InteractionType.MessageComponent;
   public get component(): CacheTypeReducer<
     Cached,
-    MessageActionRowComponent,
-    APIComponentInMessageActionRow,
-    APIComponentInMessageActionRow | MessageActionRowComponent,
-    APIComponentInMessageActionRow | MessageActionRowComponent
+    MessageComponentInteractionComponent,
+    APIButtonComponentWithCustomId | APISelectMenuComponent | APIMenuActionItemComponentWithCustomId,
+    | APIButtonComponentWithCustomId
+    | APISelectMenuComponent
+    | APIMenuActionItemComponentWithCustomId
+    | MessageComponentInteractionComponent,
+    | APIButtonComponentWithCustomId
+    | APISelectMenuComponent
+    | APIMenuActionItemComponentWithCustomId
+    | MessageComponentInteractionComponent
   >;
   public componentType: MessageComponentType;
   public customId: string;
@@ -3110,12 +3172,15 @@ export class RoleFlagsBitField extends BitField<RoleFlagsString> {
 }
 
 export interface SectionComponentData extends BaseComponentData<ComponentType.Section> {
-  accessory: ButtonComponentData | ThumbnailComponentData;
+  accessory: ButtonComponentData | ThumbnailComponentData | OverflowMenuComponentData;
   components: readonly TextDisplayComponentData[];
 }
 
 export class SectionComponent<
-  AccessoryType extends ButtonComponent | ThumbnailComponent = ButtonComponent | ThumbnailComponent,
+  AccessoryType extends ButtonComponent | ThumbnailComponent | OverflowMenuComponent =
+    | ButtonComponent
+    | ThumbnailComponent
+    | OverflowMenuComponent,
 > extends Component<APISectionComponent> {
   private constructor(data: APISectionComponent);
   public readonly accessory: AccessoryType;
@@ -6710,6 +6775,7 @@ export type CollectedInteraction<Cached extends CacheType = CacheType> =
   | ButtonInteraction<Cached>
   | ChannelSelectMenuInteraction<Cached>
   | MentionableSelectMenuInteraction<Cached>
+  | MenuActionItemInteraction<Cached>
   | ModalSubmitInteraction<Cached>
   | RoleSelectMenuInteraction<Cached>
   | StringSelectMenuInteraction<Cached>
@@ -6827,6 +6893,36 @@ export interface InteractionButtonComponentData extends BaseButtonComponentData 
 }
 
 export type ButtonComponentData = InteractionButtonComponentData | LinkButtonComponentData;
+
+export interface OverflowMenuComponentData extends BaseComponentData<ComponentType.OverflowMenu> {
+  groups: readonly OverflowMenuGroupData[];
+}
+
+export interface OverflowMenuGroupData {
+  label?: string;
+  components: readonly MenuActionItemComponentData[];
+}
+export interface BaseMenuActionItemComponentData<
+  Style extends MenuActionItemStyle,
+> extends BaseComponentData<ComponentType.MenuActionItem> {
+  label: string;
+  style: Style;
+  description?: string;
+  emoji?: ComponentEmojiResolvable;
+  disabled?: boolean;
+}
+
+export interface MenuActionItemComponentWithCustomIdData extends BaseMenuActionItemComponentData<
+  MenuActionItemStyle.Danger | MenuActionItemStyle.Default
+> {
+  customId: string;
+}
+
+export interface MenuActionItemComponentWithURLData extends BaseMenuActionItemComponentData<MenuActionItemStyle.Link> {
+  url: string;
+}
+
+export type MenuActionItemComponentData = MenuActionItemComponentWithCustomIdData | MenuActionItemComponentWithURLData;
 
 export interface MessageCollectorOptions extends CollectorOptions<[Message, Collection<Snowflake, Message>]> {
   max?: number;

@@ -1,11 +1,12 @@
 import type {
 	APIBaseComponent,
 	APIButtonComponent,
+	APIMenuActionItemComponent,
 	APIMessageComponent,
 	APIModalComponent,
 	APISectionAccessoryComponent,
 } from 'discord-api-types/v10';
-import { ButtonStyle, ComponentType } from 'discord-api-types/v10';
+import { ButtonStyle, ComponentType, MenuActionItemStyle } from 'discord-api-types/v10';
 import { ActionRowBuilder } from './ActionRow.js';
 import type { BaseButtonBuilder } from './button/Button.js';
 import {
@@ -19,6 +20,9 @@ import { PremiumButtonBuilder } from './button/PremiumButton.js';
 import { ComponentBuilder } from './Component.js';
 import { FileUploadBuilder } from './fileUpload/FileUpload.js';
 import { LabelBuilder } from './label/Label.js';
+import { DangerMenuActionItemBuilder, DefaultMenuActionItemBuilder } from './overflowMenu/CustomIdMenuActionItem.js';
+import { LinkMenuActionItemBuilder } from './overflowMenu/LinkMenuActionItem.js';
+import { OverflowMenuBuilder } from './overflowMenu/OverflowMenu.js';
 import { ChannelSelectMenuBuilder } from './selectMenu/ChannelSelectMenu.js';
 import { MentionableSelectMenuBuilder } from './selectMenu/MentionableSelectMenu.js';
 import { RoleSelectMenuBuilder } from './selectMenu/RoleSelectMenu.js';
@@ -51,7 +55,8 @@ export type MessageTopLevelComponentBuilder =
 export type MessageComponentBuilder =
 	| MessageActionRowComponentBuilder
 	| MessageTopLevelComponentBuilder
-	| ThumbnailBuilder;
+	| ThumbnailBuilder
+	| MenuActionItemBuilder;
 
 /**
  * The builders that may be used for modals.
@@ -74,6 +79,14 @@ export type ButtonBuilder =
 	| SuccessButtonBuilder;
 
 /**
+ * Any menu action item builder
+ */
+export type MenuActionItemBuilder =
+	| DefaultMenuActionItemBuilder
+	| DangerMenuActionItemBuilder
+	| LinkMenuActionItemBuilder;
+
+/**
  * The builders that may be used within an action row for messages.
  */
 export type MessageActionRowComponentBuilder =
@@ -82,7 +95,8 @@ export type MessageActionRowComponentBuilder =
 	| MentionableSelectMenuBuilder
 	| RoleSelectMenuBuilder
 	| StringSelectMenuBuilder
-	| UserSelectMenuBuilder;
+	| UserSelectMenuBuilder
+	| OverflowMenuBuilder;
 
 /**
  * The builders that may be used within an action row for modals.
@@ -171,6 +185,14 @@ export interface MappedComponentTypes {
 	 * The file upload component type is associated with a {@link FileUploadBuilder}.
 	 */
 	[ComponentType.FileUpload]: FileUploadBuilder;
+	/**
+	 * The overflow menu component type is associated with a {@link OverflowMenuBuilder}.
+	 */
+	[ComponentType.OverflowMenu]: OverflowMenuBuilder;
+	/**
+	 * The menu action item component type is associated with a {@link BaseMenuActionItemBuilder}.
+	 */
+	[ComponentType.MenuActionItem]: MenuActionItemBuilder;
 }
 
 /**
@@ -180,7 +202,9 @@ export interface MappedComponentTypes {
  * @param data - The API data to transform to a component class
  */
 export function createComponentBuilder<ComponentType extends keyof MappedComponentTypes>(
-	data: (APIModalComponent | APIMessageComponent) & { type: ComponentType },
+	data: (APIModalComponent | APIMessageComponent) & {
+		type: ComponentType;
+	},
 ): MappedComponentTypes[ComponentType];
 
 /**
@@ -235,6 +259,10 @@ export function createComponentBuilder(
 			return new LabelBuilder(data);
 		case ComponentType.FileUpload:
 			return new FileUploadBuilder(data);
+		case ComponentType.OverflowMenu:
+			return new OverflowMenuBuilder(data);
+		case ComponentType.MenuActionItem:
+			return createMenuActionItemBuilder(data);
 		default:
 			// TODO: add back @ts-expect-error This case can still occur if we get a newer unsupported component type
 			throw new Error(`Cannot properly serialize component type: ${data.type}`);
@@ -261,12 +289,28 @@ function createButtonBuilder(data: APIButtonComponent): ButtonBuilder {
 	}
 }
 
+function createMenuActionItemBuilder(data: APIMenuActionItemComponent): MenuActionItemBuilder {
+	switch (data.style) {
+		case MenuActionItemStyle.Default:
+			return new DefaultMenuActionItemBuilder(data);
+		case MenuActionItemStyle.Danger:
+			return new DangerMenuActionItemBuilder(data);
+		case MenuActionItemStyle.Link:
+			return new LinkMenuActionItemBuilder(data);
+		default:
+			// @ts-expect-error This case can still occur if we get a newer unsupported menu action item style
+			throw new Error(`Cannot properly serialize menu action item with style ${data.style}`);
+	}
+}
+
 export function resolveAccessoryComponent(component: APISectionAccessoryComponent) {
 	switch (component.type) {
 		case ComponentType.Button:
 			return createButtonBuilder(component);
 		case ComponentType.Thumbnail:
 			return new ThumbnailBuilder(component);
+		case ComponentType.OverflowMenu:
+			return new OverflowMenuBuilder(component);
 		default:
 			// @ts-expect-error This case can still occur if we get a newer unsupported component type
 			throw new Error(`Cannot properly serialize section accessory component: ${component.type}`);

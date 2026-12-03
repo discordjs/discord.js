@@ -8,6 +8,7 @@ import type {
 	APIMediaGalleryComponent,
 	APIMentionableSelectComponent,
 	APIMessage,
+	APIOverflowMenuComponent,
 	APIRoleSelectComponent,
 	APISectionComponent,
 	APISeparatorComponent,
@@ -25,6 +26,7 @@ import {
 	SeparatorSpacingSize,
 	ChannelType,
 	SelectMenuDefaultValueType,
+	MenuActionItemStyle,
 } from 'discord-api-types/v10';
 import { describe, expect, test } from 'vitest';
 import { Attachment } from '../src/messages/Attachment.js';
@@ -157,7 +159,7 @@ describe('message with embeds and attachments', () => {
 
 describe('message with components', () => {
 	const timestamp = '2025-10-10T15:48:20.192000+00:00';
-	const buttonRow: APIActionRowComponent<APIButtonComponent> = {
+	const buttonRow: APIActionRowComponent<APIButtonComponent | APIOverflowMenuComponent> = {
 		type: ComponentType.ActionRow,
 		id: 5,
 		components: [
@@ -189,6 +191,37 @@ describe('message with components', () => {
 				disabled: false,
 				id: 8,
 			},
+			{
+				type: ComponentType.OverflowMenu,
+				groups: [
+					{
+						label: 'menu',
+						components: [
+							{
+								type: ComponentType.MenuActionItem,
+								style: MenuActionItemStyle.Default,
+								custom_id: 'default',
+								disabled: false,
+								emoji: {
+									animated: true,
+									id: '54321',
+									name: 'emoji2',
+								},
+								id: 9,
+								label: 'Default action',
+							},
+							{
+								type: ComponentType.MenuActionItem,
+								style: MenuActionItemStyle.Link,
+								url: 'https://discord.js.org/',
+								disabled: false,
+								id: 10,
+								label: 'Link action',
+							},
+						],
+					},
+				],
+			},
 		],
 	};
 	const file: APIFileComponent = {
@@ -197,8 +230,6 @@ describe('message with components', () => {
 			url: 'attachment://file.txt',
 			attachment_id: '0',
 			content_type: 'text/plain',
-			// TODO: Eventually, this should allow `0`.
-			// @ts-expect-error: Eventually, this should allow `0`.
 			flags: 0,
 		},
 		id: 9,

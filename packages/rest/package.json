@@ -75,7 +75,7 @@
 		"@sapphire/async-queue": "^2.0.0",
 		"@sapphire/snowflake": "^4.0.0",
 		"@vladfrangu/async_event_emitter": "^2.4.7",
-		"discord-api-types": "^0.38.59",
+		"discord-api-types": "^0.38.62",
 		"magic-bytes.js": "^1.13.1",
 		"tslib": "^2.8.1",
 		"undici": "^8.12.4",

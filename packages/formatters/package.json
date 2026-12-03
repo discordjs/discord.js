@@ -53,7 +53,7 @@
 		"release": "cliff-jumper"
 	},
 	"dependencies": {
-		"discord-api-types": "^0.38.59"
+		"discord-api-types": "^0.38.62"
 	},
 	"devDependencies": {
 		"@discordjs/api-extractor": "workspace:^",
