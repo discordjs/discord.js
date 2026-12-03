@@ -3,7 +3,7 @@ import {
 	type APIApplicationCommandChannelOption,
 	ChannelType,
 } from 'discord-api-types/v10';
-import { normalizeArray, type RestOrArray } from '../../../../util/normalizeArray';
+import { normalizeArray, type RestOrArray } from '../../../../util/normalizeArray.js';
 
 export const ApplicationCommandOptionAllowedChannelTypes = [
 	ChannelType.GuildText,
@@ -16,6 +16,8 @@ export const ApplicationCommandOptionAllowedChannelTypes = [
 	ChannelType.GuildStageVoice,
 	ChannelType.GuildForum,
 	ChannelType.GuildMedia,
+	ChannelType.DM,
+	ChannelType.GroupDM,
 ] as const satisfies readonly ApplicationCommandOptionAllowedChannelType[];
 
 export interface ApplicationCommandOptionChannelTypesData extends Pick<

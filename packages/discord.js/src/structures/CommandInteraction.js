@@ -1,9 +1,8 @@
-'use strict';
-
-const { Attachment } = require('./Attachment.js');
-const { BaseInteraction } = require('./BaseInteraction.js');
-const { InteractionWebhook } = require('./InteractionWebhook.js');
-const { InteractionResponses } = require('./interfaces/InteractionResponses.js');
+import { resolveInteractionChannel } from '../util/Util.js';
+import { Attachment } from './Attachment.js';
+import { BaseInteraction } from './BaseInteraction.js';
+import { InteractionWebhook } from './InteractionWebhook.js';
+import { InteractionResponses } from './interfaces/InteractionResponses.js';
 
 /**
  * Represents a command interaction.
@@ -12,7 +11,7 @@ const { InteractionResponses } = require('./interfaces/InteractionResponses.js')
  * @implements {InteractionResponses}
  * @abstract
  */
-class CommandInteraction extends BaseInteraction {
+export class CommandInteraction extends BaseInteraction {
   constructor(client, data) {
     super(client, data);
 
@@ -150,7 +149,7 @@ class CommandInteraction extends BaseInteraction {
       if (member) result.member = this.guild?.members._add({ user, ...member }) ?? member;
 
       const channel = resolved.channels?.[option.value];
-      if (channel) result.channel = this.client.channels._add(channel, this.guild) ?? channel;
+      if (channel) result.channel = resolveInteractionChannel(this.client, this.guild, channel);
 
       const role = resolved.roles?.[option.value];
       if (role) result.role = this.guild?.roles._add(role) ?? role;
@@ -184,5 +183,3 @@ class CommandInteraction extends BaseInteraction {
 }
 
 InteractionResponses.applyToClass(CommandInteraction, ['deferUpdate', 'update']);
-
-exports.CommandInteraction = CommandInteraction;

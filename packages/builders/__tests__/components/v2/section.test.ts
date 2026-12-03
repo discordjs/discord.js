@@ -1,27 +1,55 @@
 import { ButtonStyle, ComponentType } from 'discord-api-types/v10';
-import { describe, expect, test } from 'vitest';
-import { PrimaryButtonBuilder } from '../../../src/components/button/CustomIdButton';
-import { SectionBuilder } from '../../../src/components/v2/Section';
-import { TextDisplayBuilder } from '../../../src/components/v2/TextDisplay';
-import { ThumbnailBuilder } from '../../../src/components/v2/Thumbnail';
+import { describe, expect, test, vi } from 'vitest';
+import { PrimaryButtonBuilder } from '../../../src/components/button/CustomIdButton.js';
+import { SectionBuilder } from '../../../src/components/v2/Section.js';
+import { TextDisplayBuilder } from '../../../src/components/v2/TextDisplay.js';
+import { ThumbnailBuilder } from '../../../src/components/v2/Thumbnail.js';
 
 describe('Section', () => {
 	describe('Validation', () => {
+		test('GIVEN a section accessory THEN serializes it without nested validation', () => {
+			const thumbnail = new ThumbnailBuilder().setURL('https://example.com/image.png');
+			const toJSON = vi.spyOn(thumbnail, 'toJSON');
+			const section = new SectionBuilder()
+				.addTextDisplayComponents(new TextDisplayBuilder().setContent('Hello world'))
+				.setThumbnailAccessory(thumbnail);
+
+			section.toJSON();
+
+			expect(toJSON).toHaveBeenCalledWith(false);
+		});
+
+		test('GIVEN an invalid thumbnail accessory THEN the section rejects it', () => {
+			const section = new SectionBuilder()
+				.addTextDisplayComponents(new TextDisplayBuilder().setContent('Hello world'))
+				.setThumbnailAccessory(new ThumbnailBuilder());
+
+			expect(() => section.toJSON()).toThrow();
+		});
+
+		test('GIVEN an invalid button accessory THEN the section rejects it', () => {
+			const section = new SectionBuilder()
+				.addTextDisplayComponents(new TextDisplayBuilder().setContent('Hello world'))
+				.setPrimaryButtonAccessory(new PrimaryButtonBuilder().setCustomId('click_me'));
+
+			expect(() => section.toJSON()).toThrow();
+		});
+
 		test('GIVEN empty section builder THEN throws error on toJSON', () => {
 			const section = new SectionBuilder();
-			expect(() => section.toJSON()).toThrowError();
+			expect(() => section.toJSON()).toThrow();
 		});
 
 		test('GIVEN section with text components but no accessory THEN throws error on toJSON', () => {
 			const section = new SectionBuilder().addTextDisplayComponents(new TextDisplayBuilder().setContent('Hello world'));
-			expect(() => section.toJSON()).toThrowError();
+			expect(() => section.toJSON()).toThrow();
 		});
 
 		test('GIVEN section with accessory but no text components THEN throws error on toJSON', () => {
 			const section = new SectionBuilder().setThumbnailAccessory(
 				new ThumbnailBuilder().setURL('https://example.com/image.png'),
 			);
-			expect(() => section.toJSON()).toThrowError();
+			expect(() => section.toJSON()).toThrow();
 		});
 	});
 

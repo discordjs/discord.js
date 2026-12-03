@@ -1,16 +1,14 @@
-'use strict';
-
-const { Collection } = require('@discordjs/collection');
-const { DiscordjsError, ErrorCodes } = require('../errors/index.js');
-const { Base } = require('./Base.js');
-const { PollAnswer } = require('./PollAnswer.js');
+import { Collection } from '@discordjs/collection';
+import { DiscordjsError, ErrorCodes } from '../errors/index.js';
+import { Base } from './Base.js';
+import { PollAnswer } from './PollAnswer.js';
 
 /**
  * Represents a Poll
  *
  * @extends {Base}
  */
-class Poll extends Base {
+export class Poll extends Base {
   constructor(client, data, message, channel) {
     super(client);
 
@@ -19,7 +17,7 @@ class Poll extends Base {
      *
      * @type {Snowflake}
      */
-    this.channelId = data.channel_id ?? channel.id;
+    this.channelId = data.channel_id ?? message.channelId;
 
     /**
      * The channel that this poll is in
@@ -168,6 +166,8 @@ class Poll extends Base {
    * @returns {Promise<Poll>}
    */
   async fetch() {
+    if (!this.channel) throw new DiscordjsError(ErrorCodes.ChannelNotCached);
+
     await this.channel.messages.fetch(this.messageId);
 
     return this;
@@ -179,6 +179,8 @@ class Poll extends Base {
    * @returns {Promise<Message>}
    */
   async end() {
+    if (!this.channel) throw new DiscordjsError(ErrorCodes.ChannelNotCached);
+
     if (this.expiresTimestamp !== null && Date.now() > this.expiresTimestamp) {
       throw new DiscordjsError(ErrorCodes.PollAlreadyExpired);
     }
@@ -186,5 +188,3 @@ class Poll extends Base {
     return this.channel.messages.endPoll(this.messageId);
   }
 }
-
-exports.Poll = Poll;

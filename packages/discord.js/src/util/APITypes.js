@@ -535,6 +535,11 @@
  */
 
 /**
+ * @external InviteTargetUsersJobStatus
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/InviteTargetUsersJobStatus}
+ */
+
+/**
  * @external InviteType
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/InviteType}
  */
@@ -562,6 +567,26 @@
 /**
  * @external MessageReferenceType
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/MessageReferenceType}
+ */
+
+/**
+ * @external MessageSearchAuthorType
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/MessageSearchAuthorType}
+ */
+
+/**
+ * @external MessageSearchEmbedType
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/MessageSearchEmbedType}
+ */
+
+/**
+ * @external MessageSearchHasType
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/MessageSearchHasType}
+ */
+
+/**
+ * @external MessageSearchSortMode
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/MessageSearchSortMode}
  */
 
 /**

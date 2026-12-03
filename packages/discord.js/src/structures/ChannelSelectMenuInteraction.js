@@ -1,14 +1,13 @@
-'use strict';
-
-const { Collection } = require('@discordjs/collection');
-const { MessageComponentInteraction } = require('./MessageComponentInteraction.js');
+import { Collection } from '@discordjs/collection';
+import { resolveInteractionChannel } from '../util/Util.js';
+import { MessageComponentInteraction } from './MessageComponentInteraction.js';
 
 /**
  * Represents a {@link ComponentType.ChannelSelect} select menu interaction.
  *
  * @extends {MessageComponentInteraction}
  */
-class ChannelSelectMenuInteraction extends MessageComponentInteraction {
+export class ChannelSelectMenuInteraction extends MessageComponentInteraction {
   constructor(client, data) {
     super(client, data);
     const { resolved, values } = data.data;
@@ -28,9 +27,7 @@ class ChannelSelectMenuInteraction extends MessageComponentInteraction {
     this.channels = new Collection();
 
     for (const channel of Object.values(resolved?.channels ?? {})) {
-      this.channels.set(channel.id, this.client.channels._add(channel, this.guild) ?? channel);
+      this.channels.set(channel.id, resolveInteractionChannel(this.client, this.guild, channel));
     }
   }
 }
-
-exports.ChannelSelectMenuInteraction = ChannelSelectMenuInteraction;
