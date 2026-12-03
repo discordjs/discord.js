@@ -251,21 +251,19 @@ export class Client extends AsyncEventEmitter<MappedEvents> {
 		const controller = new AbortController();
 		const timer = createTimer(controller, timeout);
 
-		await this.gateway.send(shardId, {
-			op: GatewayOpcodes.RequestChannelInfo,
-			// eslint-disable-next-line id-length
-			d: options,
+		const iterator = AsyncEventEmitter.on(this, GatewayDispatchEvents.ChannelInfo, {
+			signal: controller.signal,
 		});
 
 		try {
-			const iterator = AsyncEventEmitter.on(this, GatewayDispatchEvents.ChannelInfo, {
-				signal: controller.signal,
+			await this.gateway.send(shardId, {
+				op: GatewayOpcodes.RequestChannelInfo,
+				// eslint-disable-next-line id-length
+				d: options,
 			});
 
 			for await (const [{ data }] of iterator) {
 				if (data.guild_id !== options.guild_id) continue;
-
-				clearTimeout(timer);
 
 				return { channels: data.channels, guildId: data.guild_id };
 			}
@@ -278,7 +276,11 @@ export class Client extends AsyncEventEmitter<MappedEvents> {
 
 			throw error;
 		} finally {
-			clearTimeout(timer);
+			if (timer) {
+				clearTimeout(timer);
+			}
+
+			void iterator.return();
 		}
 	}
 
@@ -311,27 +313,20 @@ export class Client extends AsyncEventEmitter<MappedEvents> {
 			}
 		};
 
-		const cleanup = () => {
-			if (timer) {
-				clearTimeout(timer);
-			}
-
-			this.off(GatewayDispatchEvents.RateLimited, onRatelimit);
-		};
-
-		this.on(GatewayDispatchEvents.RateLimited, onRatelimit);
-		await this.gateway.send(shardId, {
-			op: GatewayOpcodes.RequestGuildMembers,
-			// eslint-disable-next-line id-length
-			d: {
-				...options,
-				nonce,
-			},
+		const iterator = AsyncEventEmitter.on(this, GatewayDispatchEvents.GuildMembersChunk, {
+			signal: controller.signal,
 		});
 
+		this.on(GatewayDispatchEvents.RateLimited, onRatelimit);
+
 		try {
-			const iterator = AsyncEventEmitter.on(this, GatewayDispatchEvents.GuildMembersChunk, {
-				signal: controller.signal,
+			await this.gateway.send(shardId, {
+				op: GatewayOpcodes.RequestGuildMembers,
+				// eslint-disable-next-line id-length
+				d: {
+					...options,
+					nonce,
+				},
 			});
 
 			for await (const [{ data }] of iterator) {
@@ -364,7 +359,12 @@ export class Client extends AsyncEventEmitter<MappedEvents> {
 
 			throw error;
 		} finally {
-			cleanup();
+			if (timer) {
+				clearTimeout(timer);
+			}
+
+			this.off(GatewayDispatchEvents.RateLimited, onRatelimit);
+			void iterator.return();
 		}
 	}
 
@@ -419,21 +419,21 @@ export class Client extends AsyncEventEmitter<MappedEvents> {
 
 		let timer: NodeJS.Timeout | undefined = createTimer(controller, timeout);
 
-		for (const [shardId, guildIds] of shardIds) {
-			await this.gateway.send(shardId, {
-				op: GatewayOpcodes.RequestSoundboardSounds,
-				// eslint-disable-next-line id-length
-				d: {
-					...options,
-					guild_ids: guildIds,
-				},
-			});
-		}
+		const iterator = AsyncEventEmitter.on(this, GatewayDispatchEvents.SoundboardSounds, {
+			signal: controller.signal,
+		});
 
 		try {
-			const iterator = AsyncEventEmitter.on(this, GatewayDispatchEvents.SoundboardSounds, {
-				signal: controller.signal,
-			});
+			for (const [shardId, guildIds] of shardIds) {
+				await this.gateway.send(shardId, {
+					op: GatewayOpcodes.RequestSoundboardSounds,
+					// eslint-disable-next-line id-length
+					d: {
+						...options,
+						guild_ids: guildIds,
+					},
+				});
+			}
 
 			const guildIds = new Set(options.guild_ids);
 
@@ -464,6 +464,8 @@ export class Client extends AsyncEventEmitter<MappedEvents> {
 			if (timer) {
 				clearTimeout(timer);
 			}
+
+			void iterator.return();
 		}
 	}
 
