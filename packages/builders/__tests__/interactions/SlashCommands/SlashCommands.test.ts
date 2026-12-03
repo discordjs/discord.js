@@ -21,6 +21,8 @@ import {
 	SlashCommandSubcommandBuilder,
 	SlashCommandSubcommandGroupBuilder,
 	SlashCommandUserOption,
+	disableValidators,
+	enableValidators,
 } from '../../../src/index.js';
 
 const largeArray = Array.from({ length: 26 }, () => 1 as unknown as APIApplicationCommandOptionChoice);
@@ -134,6 +136,32 @@ describe('Slash Commands', () => {
 		});
 
 		describe('Builder with simple options', () => {
+			test.each([undefined, false])('rejects a required option after an optional option (required: %s)', (required) => {
+				const optionalOption = getStringOption().setName('note');
+				if (required !== undefined) optionalOption.setRequired(required);
+
+				const builder = getNamedBuilder()
+					.addStringOption(optionalOption)
+					.addIntegerOption(getIntegerOption().setName('minutes').setRequired(true));
+
+				expect(() => builder.toJSON()).toThrowError('Required options must be listed before optional options');
+
+				disableValidators();
+				try {
+					expect(builder.toJSON().options?.map(({ name }) => name)).toEqual(['note', 'minutes']);
+				} finally {
+					enableValidators();
+				}
+			});
+
+			test('preserves the order of valid required and optional options', () => {
+				const builder = getNamedBuilder()
+					.addIntegerOption(getIntegerOption().setName('minutes').setRequired(true))
+					.addStringOption(getStringOption().setName('note'));
+
+				expect(builder.toJSON().options?.map(({ name }) => name)).toEqual(['minutes', 'note']);
+			});
+
 			test('GIVEN valid builder THEN returns type included', () => {
 				expect(getNamedBuilder().toJSON()).includes({ type: ApplicationCommandType.ChatInput });
 			});
@@ -453,6 +481,16 @@ describe('Slash Commands', () => {
 		});
 
 		describe('Subcommand builder', () => {
+			test('rejects a required option after an optional option in a nested subcommand', () => {
+				const subcommand = getSubcommand()
+					.addStringOption(getStringOption().setName('note'))
+					.addIntegerOption(getIntegerOption().setName('minutes').setRequired(true));
+				const builder = getNamedBuilder().addSubcommand(subcommand);
+
+				expect(() => subcommand.toJSON()).toThrowError('Required options must be listed before optional options');
+				expect(() => builder.toJSON()).toThrowError('Required options must be listed before optional options');
+			});
+
 			test('GIVEN a valid subcommand with options THEN does not throw error', () => {
 				expect(() => getSubcommand().addBooleanOption(getBooleanOption()).toJSON()).not.toThrowError();
 			});

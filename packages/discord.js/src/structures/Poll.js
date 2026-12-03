@@ -18,7 +18,7 @@ class Poll extends Base {
      * The id of the channel that this poll is in
      * @type {Snowflake}
      */
-    this.channelId = data.channel_id ?? channel.id;
+    this.channelId = data.channel_id ?? message.channelId;
 
     /**
      * The channel that this poll is in
@@ -154,6 +154,8 @@ class Poll extends Base {
    * @returns {Promise<Poll>}
    */
   async fetch() {
+    if (!this.channel) throw new DiscordjsError(ErrorCodes.ChannelNotCached);
+
     await this.channel.messages.fetch(this.messageId);
 
     return this;
@@ -164,6 +166,8 @@ class Poll extends Base {
    * @returns {Promise<Message>}
    */
   async end() {
+    if (!this.channel) throw new DiscordjsError(ErrorCodes.ChannelNotCached);
+
     if (this.expiresTimestamp !== null && Date.now() > this.expiresTimestamp) {
       throw new DiscordjsError(ErrorCodes.PollAlreadyExpired);
     }

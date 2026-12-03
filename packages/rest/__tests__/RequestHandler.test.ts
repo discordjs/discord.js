@@ -1,5 +1,6 @@
 /* eslint-disable id-length */
 /* eslint-disable promise/prefer-await-to-then */
+import { getEventListeners } from 'node:events';
 import { performance } from 'node:perf_hooks';
 import { setInterval, clearInterval } from 'node:timers';
 import { MockAgent, setGlobalDispatcher } from 'undici';
@@ -587,6 +588,8 @@ test('perm server outage', async () => {
 test('server responding too slow', async () => {
 	const api2 = new REST({ timeout: 1 }).setToken('A-Very-Really-Real-Token');
 
+	api2.setAgent(mockAgent);
+
 	mockPool
 		.intercept({
 			path: genPath('/slow'),
@@ -653,6 +656,22 @@ test('malformedRequest', async () => {
 		}));
 
 	await expect(api.get('/malformedRequest')).rejects.toBeInstanceOf(DiscordAPIError);
+});
+
+test('remove abort listeners after requests complete', async () => {
+	mockPool
+		.intercept({
+			path: genPath('/abort-listener-cleanup'),
+			method: 'GET',
+		})
+		.reply(200, { message: 'Hello World' }, responseOptions)
+		.times(2);
+
+	const controller = new AbortController();
+	for (let index = 0; index < 2; index++) {
+		await api.get('/abort-listener-cleanup', { signal: controller.signal });
+		expect(getEventListeners(controller.signal, 'abort')).toHaveLength(0);
+	}
 });
 
 // TODO: flaky due to changes in undici

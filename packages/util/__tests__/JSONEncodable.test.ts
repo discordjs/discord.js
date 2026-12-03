@@ -22,4 +22,8 @@ describe('isJSONEncodable', () => {
 		expect(isJSONEncodable([])).toBeFalsy();
 		expect(isJSONEncodable(() => {})).toBeFalsy();
 	});
+
+	test.each([null, undefined, true, 0, 'method', {}])('rejects a non-callable toJSON: %s', (value) => {
+		expect(isJSONEncodable({ toJSON: value })).toBe(false);
+	});
 });

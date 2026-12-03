@@ -23,7 +23,7 @@ let invalidCountResetTime: number | null = null;
  * @internal
  */
 export function incrementInvalidCount(manager: REST) {
-	if (!invalidCountResetTime || invalidCountResetTime < Date.now()) {
+	if (!invalidCountResetTime || invalidCountResetTime <= Date.now()) {
 		invalidCountResetTime = Date.now() + 1_000 * 60 * 10;
 		invalidCount = 0;
 	}
@@ -64,12 +64,17 @@ export async function makeNetworkRequest(
 ) {
 	const controller = new AbortController();
 	const timeout = setTimeout(() => controller.abort(), manager.options.timeout);
-	if (requestData.signal) {
+	const userSignal = requestData.signal;
+	let onUserAbort: (() => void) | undefined;
+	if (userSignal) {
 		// If the user signal was aborted, abort the controller, else abort the local signal.
 		// The reason why we don't re-use the user's signal, is because users may use the same signal for multiple
 		// requests, and we do not want to cause unexpected side-effects.
-		if (requestData.signal.aborted) controller.abort();
-		else requestData.signal.addEventListener('abort', () => controller.abort());
+		if (userSignal.aborted) controller.abort();
+		else {
+			onUserAbort = () => controller.abort();
+			userSignal.addEventListener('abort', onUserAbort);
+		}
 	}
 
 	let res: ResponseLike;
@@ -86,6 +91,7 @@ export async function makeNetworkRequest(
 		throw error;
 	} finally {
 		clearTimeout(timeout);
+		if (onUserAbort) userSignal!.removeEventListener('abort', onUserAbort);
 	}
 
 	if (manager.listenerCount(RESTEvents.Response)) {

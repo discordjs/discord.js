@@ -84,6 +84,7 @@ import {
   ComponentType,
   FileUploadType,
   GatewayDispatchEvents,
+  GatewayRequestChannelInfoField,
   GatewayVoiceServerUpdateDispatchData,
   GatewayVoiceStateUpdateDispatchData,
   GuildFeature,
@@ -96,6 +97,10 @@ import {
   InviteTargetType,
   InviteTargetUsersJobStatus,
   MessageType,
+  MessageSearchAuthorType,
+  MessageSearchEmbedType,
+  MessageSearchHasType,
+  MessageSearchSortMode,
   NameplatePalette,
   OAuth2Scopes,
   RESTPostAPIApplicationCommandsJSONBody,
@@ -1633,6 +1638,11 @@ export class Entitlement extends Base {
   public isGuildSubscription(): this is this & { guildId: Snowflake; guild: Guild };
 }
 
+export interface RequestChannelInfoOptions {
+  fields: readonly GatewayRequestChannelInfoField[];
+  time?: number;
+}
+
 export class Guild extends AnonymousGuild {
   private constructor(client: Client<true>, data: RawGuildData);
   private _sortedRoles(): Collection<Snowflake, Role>;
@@ -1717,6 +1727,7 @@ export class Guild extends AnonymousGuild {
   public widgetImageURL(style?: GuildWidgetStyle): string;
   public leave(): Promise<Guild>;
   public disableInvites(disabled?: boolean): Promise<Guild>;
+  public searchMessages(options?: GuildSearchMessagesOptions): Promise<GuildSearchMessagesResult>;
   public setIncidentActions(incidentActions: IncidentActionsEditOptions): Promise<IncidentActions>;
   public setAFKChannel(afkChannel: VoiceChannelResolvable | null, reason?: string): Promise<Guild>;
   public setAFKTimeout(afkTimeout: number, reason?: string): Promise<Guild>;
@@ -1749,6 +1760,7 @@ export class Guild extends AnonymousGuild {
   public setWidgetSettings(settings: GuildWidgetSettingsData, reason?: string): Promise<Guild>;
   /** @deprecated API related to guild ownership may no longer be used. */
   public setMFALevel(level: GuildMFALevel, reason?: string): Promise<Guild>;
+  public requestChannelInfo(options: RequestChannelInfoOptions): Promise<Collection<Snowflake, VoiceChannel>>;
   public toJSON(): unknown;
 }
 
@@ -2029,6 +2041,10 @@ export class GuildScheduledEvent<Status extends GuildScheduledEventStatus = Guil
   public fetch(force?: boolean): Promise<GuildScheduledEvent<Status>>;
   public delete(): Promise<GuildScheduledEvent<Status>>;
   public setName(name: string, reason?: string): Promise<GuildScheduledEvent<Status>>;
+  public setImage(
+    image: Base64Resolvable | BufferResolvable | null,
+    reason?: string,
+  ): Promise<GuildScheduledEvent<Status>>;
   public setScheduledStartTime(
     scheduledStartTime: DateResolvable,
     reason?: string,
@@ -3656,6 +3672,8 @@ export class ShardingManager extends EventEmitter {
   public token: string | null;
   public totalShards: number | 'auto';
   public shardList: number[] | 'auto';
+  public api: string;
+  public version: string;
   public broadcast(message: unknown): Promise<Shard[]>;
   public broadcastEval<Result>(fn: (client: Client) => Awaitable<Result>): Promise<Serialized<Result>[]>;
   public broadcastEval<Result, Context>(
@@ -3682,8 +3700,10 @@ export class ShardingManager extends EventEmitter {
 }
 
 export interface FetchRecommendedShardCountOptions {
+  api?: string;
   guildsPerShard?: number;
   multipleOf?: number;
+  version?: string;
 }
 
 export {
@@ -4281,7 +4301,11 @@ export interface SendSoundboardSoundOptions {
 export class VoiceChannel extends BaseGuildVoiceChannel {
   public get speakable(): boolean;
   public type: ChannelType.GuildVoice;
+  public status: string | null;
+  public voiceStartTimestamp: number | null;
+  public get voiceStartAt(): Date | null;
   public sendSoundboardSound(sound: SoundboardSound | SendSoundboardSoundOptions): Promise<void>;
+  public setStatus(status: string | null, reason?: string): Promise<void>;
 }
 
 export class VoiceChannelEffect {
@@ -4694,6 +4718,7 @@ export enum DiscordjsErrorCodes {
   GuildOwned = 'GuildOwned',
   GuildMembersTimeout = 'GuildMembersTimeout',
   GuildSoundboardSoundsTimeout = 'GuildSoundboardSoundsTimeout',
+  GuildChannelInfoTimeout = 'GuildChannelInfoTimeout',
   GuildUncachedMe = 'GuildUncachedMe',
   ChannelNotCached = 'ChannelNotCached',
   StageChannelResolve = 'StageChannelResolve',
@@ -4721,6 +4746,8 @@ export enum DiscordjsErrorCodes {
 
   NotGuildSoundboardSound = 'NotGuildSoundboardSound',
   NotGuildSticker = 'NotGuildSticker',
+
+  SearchIndexNotYetAvailable = 'SearchIndexNotYetAvailable',
 
   ReactionResolveUser = 'ReactionResolveUser',
 
@@ -6142,6 +6169,7 @@ export interface ClientEvents {
   cacheSweep: [message: string];
   channelCreate: [channel: NonThreadGuildBasedChannel];
   channelDelete: [channel: DMChannel | NonThreadGuildBasedChannel];
+  channelInfo: [channels: ReadonlyCollection<Snowflake, VoiceChannel>, guild: Guild];
   channelPinsUpdate: [channel: TextBasedChannel, date: Date];
   channelUpdate: [
     oldChannel: DMChannel | NonThreadGuildBasedChannel,
@@ -6227,6 +6255,8 @@ export interface ClientEvents {
   typingStart: [typing: Typing];
   userUpdate: [oldUser: User | PartialUser, newUser: User];
   voiceChannelEffectSend: [voiceChannelEffect: VoiceChannelEffect];
+  voiceChannelStartTimeUpdate: [oldChannel: VoiceChannel, newChannel: VoiceChannel];
+  voiceChannelStatusUpdate: [oldChannel: VoiceChannel, newChannel: VoiceChannel];
   voiceServerUpdate: [data: VoiceServerUpdateData];
   voiceStateUpdate: [oldState: VoiceState, newState: VoiceState];
   /** @deprecated Use {@link ClientEvents.webhooksUpdate} instead. */
@@ -6422,6 +6452,7 @@ export enum Events {
   GuildBanRemove = 'guildBanRemove',
   ChannelCreate = 'channelCreate',
   ChannelDelete = 'channelDelete',
+  ChannelInfo = 'channelInfo',
   ChannelUpdate = 'channelUpdate',
   ChannelPinsUpdate = 'channelPinsUpdate',
   MessageCreate = 'messageCreate',
@@ -6443,6 +6474,8 @@ export enum Events {
   UserUpdate = 'userUpdate',
   PresenceUpdate = 'presenceUpdate',
   VoiceChannelEffectSend = 'voiceChannelEffectSend',
+  VoiceChannelStartTimeUpdate = 'voiceChannelStartTimeUpdate',
+  VoiceChannelStatusUpdate = 'voiceChannelStatusUpdate',
   VoiceServerUpdate = 'voiceServerUpdate',
   VoiceStateUpdate = 'voiceStateUpdate',
   TypingStart = 'typingStart',
@@ -7064,6 +7097,45 @@ export interface GuildSearchMembersOptions {
   cache?: boolean;
 }
 
+export interface GuildSearchMessagesOptions {
+  attachmentExtensions?: readonly string[];
+  attachmentFilenames?: readonly string[];
+  authorIds?: readonly UserResolvable[];
+  authorTypes?: readonly MessageSearchAuthorType[];
+  cache?: boolean;
+  channelIds?: readonly ChannelResolvable[];
+  content?: string;
+  embedProviders?: readonly string[];
+  embedTypes?: readonly MessageSearchEmbedType[];
+  has?: readonly MessageSearchHasType[];
+  includeNsfw?: boolean;
+  limit?: number;
+  linkHostnames?: readonly string[];
+  maxId?: Snowflake;
+  mentionEveryone?: boolean;
+  mentions?: readonly UserResolvable[];
+  mentionsRoleIds?: readonly RoleResolvable[];
+  minId?: Snowflake;
+  offset?: number;
+  pinned?: boolean;
+  repliedToMessageIds?: readonly MessageResolvable[];
+  repliedToUserIds?: readonly UserResolvable[];
+  retryIfIndexNotYetAvailable?: boolean;
+  signal?: AbortSignal;
+  slop?: number;
+  sortBy?: MessageSearchSortMode;
+  sortOrder?: 'asc' | 'desc';
+}
+
+export interface GuildSearchMessagesResult {
+  documentsIndexed?: number;
+  doingDeepHistoricalIndex: boolean;
+  messages: ReadonlyCollection<Snowflake, Message<true>>;
+  threadMembers: ReadonlyCollection<Snowflake, ReadonlyCollection<Snowflake, ThreadMember>>;
+  threads: ReadonlyCollection<Snowflake, AnyThreadChannel>;
+  totalResults: number;
+}
+
 export interface GuildListMembersOptions {
   after?: Snowflake;
   limit?: number;
@@ -7520,7 +7592,7 @@ export interface BaseSelectMenuComponentData extends BaseComponentData {
   maxValues?: number;
   minValues?: number;
   placeholder?: string;
-  required?: true;
+  required?: boolean;
 }
 
 export interface StringSelectMenuComponentData extends BaseSelectMenuComponentData {
@@ -7892,6 +7964,8 @@ export interface ShardingManagerOptions {
   shardArgs?: readonly string[];
   token?: string;
   execArgv?: readonly string[];
+  api?: string;
+  version?: string;
 }
 
 export interface ShowModalOptions {

@@ -16,5 +16,10 @@ export interface JSONEncodable<Value> {
  * @param maybeEncodable - The object to check against
  */
 export function isJSONEncodable(maybeEncodable: unknown): maybeEncodable is JSONEncodable<unknown> {
-	return maybeEncodable !== null && typeof maybeEncodable === 'object' && 'toJSON' in maybeEncodable;
+	return (
+		maybeEncodable !== null &&
+		typeof maybeEncodable === 'object' &&
+		'toJSON' in maybeEncodable &&
+		typeof maybeEncodable.toJSON === 'function'
+	);
 }

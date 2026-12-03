@@ -42,6 +42,22 @@ export function validateMaxOptionsLength(options: unknown): asserts options is T
 	maxArrayLengthPredicate.parse(options);
 }
 
+export function validateRequiredOptionsOrder(options: ToAPIApplicationCommandOptions[]) {
+	if (!isValidationEnabled()) return;
+
+	let sawOptional = false;
+	for (const option of options) {
+		// Subcommands and subcommand groups cannot be required
+		if (!('required' in option)) continue;
+
+		if (!option.required) {
+			sawOptional = true;
+		} else if (sawOptional) {
+			throw new RangeError('Required options must be listed before optional options');
+		}
+	}
+}
+
 export function validateRequiredParameters(
 	name: string,
 	description: string,
@@ -55,6 +71,7 @@ export function validateRequiredParameters(
 
 	// Assert options conditions
 	validateMaxOptionsLength(options);
+	validateRequiredOptionsOrder(options);
 }
 
 const booleanPredicate = s.boolean();
