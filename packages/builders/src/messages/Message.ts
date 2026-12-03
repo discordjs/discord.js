@@ -700,8 +700,7 @@ export class MessageBuilder
 			allowed_mentions: allowed_mentions?.toJSON(false),
 			attachments: attachments.map((attachment) => attachment.toJSON(false)),
 			embeds: embeds.map((embed) => embed.toJSON(false)),
-			// Here, the messagePredicate does specific constraints rather than using the componentPredicate
-			components: components.map((component) => component.toJSON(validationOverride)),
+			components: components.map((component) => component.toJSON(false)),
 			message_reference: message_reference?.toJSON(false),
 			shared_client_theme: shared_client_theme?.toJSON(false),
 		};
