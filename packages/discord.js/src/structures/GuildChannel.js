@@ -404,7 +404,8 @@ class GuildChannel extends BaseChannel {
       this.id === channel.id &&
       this.type === channel.type &&
       this.topic === channel.topic &&
-      this.position === channel.position &&
+      this.rawPosition === channel.rawPosition &&
+      this.parentId === channel.parentId &&
       this.name === channel.name;
 
     if (equal) {
