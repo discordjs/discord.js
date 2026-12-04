@@ -187,7 +187,7 @@ importers:
     devDependencies:
       '@commitlint/cli':
         specifier: ^21.2.2
-        version: 21.2.4(conventional-commits-parser@7.1.4)(typescript@7.1.0-dev.20261114.1)
+        version: 21.2.4(conventional-commits-parser@7.1.4)(typescript@7.1.1-rc)
       '@commitlint/config-angular':
         specifier: ^21.2.2
         version: 21.2.4
@@ -205,7 +205,7 @@ importers:
         version: 5.0.0
       eslint-config-neon:
         specifier: ^0.5.4
-        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.1-rc)
       husky:
         specifier: ^9.1.7
         version: 9.1.7
@@ -225,8 +225,8 @@ importers:
         specifier: ^2.11.11
         version: 2.11.13
       typescript:
-        specifier: ~7.1.0-beta
-        version: 7.1.0-dev.20261114.1
+        specifier: ~7.1.1-rc
+        version: 7.1.1-rc
       unocss:
         specifier: ^66.13.0
         version: 66.13.0(@oxc-project/types@0.156.0)(cac@7.1.0)(rolldown@1.2.19)(srvx@1.0.8)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))
@@ -295,7 +295,7 @@ importers:
         version: 1.4.0
       twoslash:
         specifier: ^0.3.9
-        version: 0.3.9(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+        version: 0.3.9(supports-color@10.2.2)(typescript@7.1.1-rc)
     devDependencies:
       '@shikijs/rehype':
         specifier: ^4.6.0
@@ -329,7 +329,7 @@ importers:
         version: 10.1.0
       eslint-config-neon:
         specifier: ^0.5.4
-        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.1-rc)
       git-describe:
         specifier: ^4.1.1
         version: 4.1.1
@@ -358,8 +358,8 @@ importers:
         specifier: ^2.11.11
         version: 2.11.13
       typescript:
-        specifier: ~7.1.0-beta
-        version: 7.1.0-dev.20261114.1
+        specifier: ~7.1.1-rc
+        version: 7.1.1-rc
       vercel:
         specifier: ^65.16.0
         version: 65.17.0(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)(bufferutil@4.2.0)(encoding@0.1.14)(supports-color@10.2.2)
@@ -384,7 +384,7 @@ importers:
         version: 24.19.2
       eslint-config-neon:
         specifier: ^0.5.4
-        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.1-rc)
       oxfmt:
         specifier: ^0.78.0
         version: 0.78.0
@@ -395,8 +395,8 @@ importers:
         specifier: ^2.11.11
         version: 2.11.13
       typescript:
-        specifier: ~7.1.0-beta
-        version: 7.1.0-dev.20261114.1
+        specifier: ~7.1.1-rc
+        version: 7.1.1-rc
 
   apps/website:
     dependencies:
@@ -423,7 +423,7 @@ importers:
         version: 1.1.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       cva:
         specifier: 1.0.0-beta.3
-        version: 1.0.0-beta.3(typescript@7.1.0-dev.20261114.1)
+        version: 1.0.0-beta.3(typescript@7.1.1-rc)
       geist:
         specifier: ^1.9.2
         version: 1.9.2(next@16.4.6(@babel/core@7.29.13(supports-color@10.2.2))(@types/node@24.19.2)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
@@ -511,7 +511,7 @@ importers:
         version: 10.1.0
       eslint-config-neon:
         specifier: ^0.5.4
-        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.1-rc)
       git-describe:
         specifier: ^4.1.1
         version: 4.1.1
@@ -543,8 +543,8 @@ importers:
         specifier: ^2.11.11
         version: 2.11.13
       typescript:
-        specifier: ~7.1.0-beta
-        version: 7.1.0-dev.20261114.1
+        specifier: ~7.1.1-rc
+        version: 7.1.1-rc
       vercel:
         specifier: ^65.16.0
         version: 65.17.0(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)(bufferutil@4.2.0)(encoding@0.1.14)(supports-color@10.2.2)
@@ -605,7 +605,7 @@ importers:
         version: 5.1.1(@types/node@24.19.2)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))(vitest@5.1.1)
       eslint-config-neon:
         specifier: ^0.5.4
-        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.1-rc)
       oxfmt:
         specifier: ^0.78.0
         version: 0.78.0
@@ -616,8 +616,8 @@ importers:
         specifier: ^2.11.11
         version: 2.11.13
       typescript:
-        specifier: ~7.1.0-beta
-        version: 7.1.0-dev.20261114.1
+        specifier: ~7.1.1-rc
+        version: 7.1.1-rc
       vitest:
         specifier: ^5.1.1
         version: 5.1.1(@edge-runtime/vm@3.2.0)(@types/node@24.19.2)(@vitest/coverage-v8@5.1.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))
@@ -655,8 +655,8 @@ importers:
         specifier: ~0.6.1
         version: 0.6.1
       typescript:
-        specifier: ~7.1.0-beta
-        version: 7.1.0-dev.20261114.1
+        specifier: ~7.1.1-rc
+        version: 7.1.1-rc
     devDependencies:
       '@types/node':
         specifier: ^24.13.3
@@ -672,7 +672,7 @@ importers:
         version: 7.0.0
       eslint-config-neon:
         specifier: ^0.5.4
-        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.1-rc)
       oxfmt:
         specifier: ^0.78.0
         version: 0.78.0
@@ -700,7 +700,7 @@ importers:
         version: 24.19.2
       eslint-config-neon:
         specifier: ^0.5.4
-        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.1-rc)
       oxfmt:
         specifier: ^0.78.0
         version: 0.78.0
@@ -711,8 +711,8 @@ importers:
         specifier: ^2.11.11
         version: 2.11.13
       typescript:
-        specifier: ~7.1.0-beta
-        version: 7.1.0-dev.20261114.1
+        specifier: ~7.1.1-rc
+        version: 7.1.1-rc
 
   packages/api-extractor-utils:
     dependencies:
@@ -728,7 +728,7 @@ importers:
         version: 24.19.2
       eslint-config-neon:
         specifier: ^0.5.4
-        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.1-rc)
       oxfmt:
         specifier: ^0.78.0
         version: 0.78.0
@@ -739,8 +739,8 @@ importers:
         specifier: ^2.11.11
         version: 2.11.13
       typescript:
-        specifier: ~7.1.0-beta
-        version: 7.1.0-dev.20261114.1
+        specifier: ~7.1.1-rc
+        version: 7.1.1-rc
 
   packages/brokers:
     dependencies:
@@ -777,7 +777,7 @@ importers:
         version: 5.1.1(@types/node@24.19.2)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))(vitest@5.1.1)
       eslint-config-neon:
         specifier: ^0.5.4
-        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.1-rc)
       oxfmt:
         specifier: ^0.78.0
         version: 0.78.0
@@ -788,8 +788,8 @@ importers:
         specifier: ^2.11.11
         version: 2.11.13
       typescript:
-        specifier: ~7.1.0-beta
-        version: 7.1.0-dev.20261114.1
+        specifier: ~7.1.1-rc
+        version: 7.1.1-rc
       vitest:
         specifier: ^5.1.1
         version: 5.1.1(@edge-runtime/vm@3.2.0)(@types/node@24.19.2)(@vitest/coverage-v8@5.1.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))
@@ -829,7 +829,7 @@ importers:
         version: 5.1.1(@types/node@24.19.2)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))(vitest@5.1.1)
       eslint-config-neon:
         specifier: ^0.5.4
-        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.1-rc)
       oxfmt:
         specifier: ^0.78.0
         version: 0.78.0
@@ -840,8 +840,8 @@ importers:
         specifier: ^2.11.11
         version: 2.11.13
       typescript:
-        specifier: ~7.1.0-beta
-        version: 7.1.0-dev.20261114.1
+        specifier: ~7.1.1-rc
+        version: 7.1.1-rc
       vitest:
         specifier: ^5.1.1
         version: 5.1.1(@edge-runtime/vm@3.2.0)(@types/node@24.19.2)(@vitest/coverage-v8@5.1.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))
@@ -865,7 +865,7 @@ importers:
         version: 5.1.1(@types/node@24.19.2)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))(vitest@5.1.1)
       eslint-config-neon:
         specifier: ^0.5.4
-        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.1-rc)
       oxfmt:
         specifier: ^0.78.0
         version: 0.78.0
@@ -876,8 +876,8 @@ importers:
         specifier: ^2.11.11
         version: 2.11.13
       typescript:
-        specifier: ~7.1.0-beta
-        version: 7.1.0-dev.20261114.1
+        specifier: ~7.1.1-rc
+        version: 7.1.1-rc
       vitest:
         specifier: ^5.1.1
         version: 5.1.1(@edge-runtime/vm@3.2.0)(@types/node@24.19.2)(@vitest/coverage-v8@5.1.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))
@@ -920,7 +920,7 @@ importers:
         version: 5.1.1(@types/node@24.19.2)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))(vitest@5.1.1)
       eslint-config-neon:
         specifier: ^0.5.4
-        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.1-rc)
       oxfmt:
         specifier: ^0.78.0
         version: 0.78.0
@@ -931,8 +931,8 @@ importers:
         specifier: ^2.11.11
         version: 2.11.13
       typescript:
-        specifier: ~7.1.0-beta
-        version: 7.1.0-dev.20261114.1
+        specifier: ~7.1.1-rc
+        version: 7.1.1-rc
       vitest:
         specifier: ^5.1.1
         version: 5.1.1(@edge-runtime/vm@3.2.0)(@types/node@24.19.2)(@vitest/coverage-v8@5.1.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))
@@ -966,7 +966,7 @@ importers:
         version: 4.0.2
       eslint-config-neon:
         specifier: ^0.5.4
-        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.1-rc)
       oxfmt:
         specifier: ^0.78.0
         version: 0.78.0
@@ -974,8 +974,8 @@ importers:
         specifier: ^1.93.0
         version: 1.94.0
       typescript:
-        specifier: ~7.1.0-beta
-        version: 7.1.0-dev.20261114.1
+        specifier: ~7.1.1-rc
+        version: 7.1.1-rc
 
   packages/create-discord-bot/template/Bun/JavaScript:
     dependencies:
@@ -988,7 +988,7 @@ importers:
     devDependencies:
       eslint-config-neon:
         specifier: ^0.5.4
-        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.1-rc)
       oxfmt:
         specifier: ^0.78.0
         version: 0.78.0
@@ -1016,7 +1016,7 @@ importers:
         version: 1.4.4
       eslint-config-neon:
         specifier: ^0.5.4
-        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.1-rc)
       oxfmt:
         specifier: ^0.78.0
         version: 0.78.0
@@ -1024,8 +1024,8 @@ importers:
         specifier: ^1.93.0
         version: 1.94.0
       typescript:
-        specifier: ~7.1.0-beta
-        version: 7.1.0-dev.20261114.1
+        specifier: ~7.1.1-rc
+        version: 7.1.1-rc
       zod:
         specifier: ^4.6.6
         version: 4.6.7
@@ -1041,7 +1041,7 @@ importers:
     devDependencies:
       eslint-config-neon:
         specifier: ^0.5.4
-        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.1-rc)
       oxfmt:
         specifier: ^0.78.0
         version: 0.78.0
@@ -1069,7 +1069,7 @@ importers:
         version: 24.19.2
       eslint-config-neon:
         specifier: ^0.5.4
-        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.1-rc)
       oxfmt:
         specifier: ^0.78.0
         version: 0.78.0
@@ -1077,8 +1077,8 @@ importers:
         specifier: ^1.93.0
         version: 1.94.0
       typescript:
-        specifier: ~7.1.0-beta
-        version: 7.1.0-dev.20261114.1
+        specifier: ~7.1.1-rc
+        version: 7.1.1-rc
       zod:
         specifier: ^4.6.6
         version: 4.6.7
@@ -1145,7 +1145,7 @@ importers:
         version: 24.19.2
       eslint-config-neon:
         specifier: ^0.5.4
-        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.1-rc)
       oxfmt:
         specifier: ^0.78.0
         version: 0.78.0
@@ -1154,13 +1154,13 @@ importers:
         version: 1.94.0
       tstyche:
         specifier: ^7.2.4
-        version: 7.2.5(typescript@7.1.0-dev.20261114.1)
+        version: 7.2.5(typescript@7.1.1-rc)
       turbo:
         specifier: ^2.11.11
         version: 2.11.13
       typescript:
-        specifier: ~7.1.0-beta
-        version: 7.1.0-dev.20261114.1
+        specifier: ~7.1.1-rc
+        version: 7.1.1-rc
 
   packages/docgen:
     dependencies:
@@ -1179,7 +1179,7 @@ importers:
         version: 24.19.2
       eslint-config-neon:
         specifier: ^0.5.4
-        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.1-rc)
       oxfmt:
         specifier: ^0.78.0
         version: 0.78.0
@@ -1190,8 +1190,8 @@ importers:
         specifier: ^2.11.11
         version: 2.11.13
       typescript:
-        specifier: ~7.1.0-beta
-        version: 7.1.0-dev.20261114.1
+        specifier: ~7.1.1-rc
+        version: 7.1.1-rc
 
   packages/formatters:
     dependencies:
@@ -1219,7 +1219,7 @@ importers:
         version: 5.1.1(@types/node@24.19.2)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))(vitest@5.1.1)
       eslint-config-neon:
         specifier: ^0.5.4
-        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.1-rc)
       oxfmt:
         specifier: ^0.78.0
         version: 0.78.0
@@ -1230,8 +1230,8 @@ importers:
         specifier: ^2.11.11
         version: 2.11.13
       typescript:
-        specifier: ~7.1.0-beta
-        version: 7.1.0-dev.20261114.1
+        specifier: ~7.1.1-rc
+        version: 7.1.1-rc
       vitest:
         specifier: ^5.1.1
         version: 5.1.1(@edge-runtime/vm@3.2.0)(@types/node@24.19.2)(@vitest/coverage-v8@5.1.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))
@@ -1280,7 +1280,7 @@ importers:
         version: 5.1.1(@types/node@24.19.2)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))(vitest@5.1.1)
       eslint-config-neon:
         specifier: ^0.5.4
-        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.1-rc)
       oxfmt:
         specifier: ^0.78.0
         version: 0.78.0
@@ -1291,8 +1291,8 @@ importers:
         specifier: ^2.11.11
         version: 2.11.13
       typescript:
-        specifier: ~7.1.0-beta
-        version: 7.1.0-dev.20261114.1
+        specifier: ~7.1.1-rc
+        version: 7.1.1-rc
       vitest:
         specifier: ^5.1.1
         version: 5.1.1(@edge-runtime/vm@3.2.0)(@types/node@24.19.2)(@vitest/coverage-v8@5.1.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))
@@ -1332,7 +1332,7 @@ importers:
         version: 5.1.1(@types/node@24.19.2)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))(vitest@5.1.1)
       eslint-config-neon:
         specifier: ^0.5.4
-        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.1-rc)
       oxfmt:
         specifier: ^0.78.0
         version: 0.78.0
@@ -1346,8 +1346,8 @@ importers:
         specifier: ^2.11.11
         version: 2.11.13
       typescript:
-        specifier: ~7.1.0-beta
-        version: 7.1.0-dev.20261114.1
+        specifier: ~7.1.1-rc
+        version: 7.1.1-rc
       vitest:
         specifier: ^5.1.1
         version: 5.1.1(@edge-runtime/vm@3.2.0)(@types/node@24.19.2)(@vitest/coverage-v8@5.1.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))
@@ -1402,7 +1402,7 @@ importers:
         version: 5.1.1(@types/node@24.19.2)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))(vitest@5.1.1)
       eslint-config-neon:
         specifier: ^0.5.4
-        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.1-rc)
       oxfmt:
         specifier: ^0.78.0
         version: 0.78.0
@@ -1413,8 +1413,8 @@ importers:
         specifier: ^2.11.11
         version: 2.11.13
       typescript:
-        specifier: ~7.1.0-beta
-        version: 7.1.0-dev.20261114.1
+        specifier: ~7.1.1-rc
+        version: 7.1.1-rc
       vitest:
         specifier: ^5.1.1
         version: 5.1.1(@edge-runtime/vm@3.2.0)(@types/node@24.19.2)(@vitest/coverage-v8@5.1.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))
@@ -1442,7 +1442,7 @@ importers:
         version: 24.19.2
       eslint-config-neon:
         specifier: ^0.5.4
-        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.1-rc)
       oxfmt:
         specifier: ^0.78.0
         version: 0.78.0
@@ -1453,8 +1453,8 @@ importers:
         specifier: ^2.11.11
         version: 2.11.13
       typescript:
-        specifier: ~7.1.0-beta
-        version: 7.1.0-dev.20261114.1
+        specifier: ~7.1.1-rc
+        version: 7.1.1-rc
 
   packages/scripts:
     dependencies:
@@ -1500,7 +1500,7 @@ importers:
         version: 24.19.2
       eslint-config-neon:
         specifier: ^0.5.4
-        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.1-rc)
       oxfmt:
         specifier: ^0.78.0
         version: 0.78.0
@@ -1511,8 +1511,8 @@ importers:
         specifier: ^2.11.11
         version: 2.11.13
       typescript:
-        specifier: ~7.1.0-beta
-        version: 7.1.0-dev.20261114.1
+        specifier: ~7.1.1-rc
+        version: 7.1.1-rc
 
   packages/structures:
     dependencies:
@@ -1546,7 +1546,7 @@ importers:
         version: 7.0.0
       eslint-config-neon:
         specifier: ^0.5.4
-        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.1-rc)
       oxfmt:
         specifier: ^0.78.0
         version: 0.78.0
@@ -1557,8 +1557,8 @@ importers:
         specifier: ^2.11.11
         version: 2.11.13
       typescript:
-        specifier: ~7.1.0-beta
-        version: 7.1.0-dev.20261114.1
+        specifier: ~7.1.1-rc
+        version: 7.1.1-rc
       vitest:
         specifier: ^5.1.1
         version: 5.1.1(@edge-runtime/vm@3.2.0)(@types/node@24.19.2)(@vitest/coverage-v8@5.1.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))
@@ -1595,10 +1595,10 @@ importers:
         version: 10.6.7(storybook@10.6.7(@types/react@19.3.0)(bufferutil@4.2.0)(react@19.3.1))(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))
       '@storybook/react':
         specifier: ^10.6.7
-        version: 10.6.7(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.7(@types/react@19.3.0)(bufferutil@4.2.0)(react@19.3.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+        version: 10.6.7(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.7(@types/react@19.3.0)(bufferutil@4.2.0)(react@19.3.1))(supports-color@10.2.2)(typescript@7.1.1-rc)
       '@storybook/react-vite':
         specifier: ^10.6.7
-        version: 10.6.7(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.7(@types/react@19.3.0)(bufferutil@4.2.0)(react@19.3.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))
+        version: 10.6.7(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.7(@types/react@19.3.0)(bufferutil@4.2.0)(react@19.3.1))(supports-color@10.2.2)(typescript@7.1.1-rc)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))
       '@types/node':
         specifier: ^24.13.3
         version: 24.19.2
@@ -1619,7 +1619,7 @@ importers:
         version: 18.15.0
       eslint-config-neon:
         specifier: ^0.5.4
-        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.1-rc)
       oxfmt:
         specifier: ^0.78.0
         version: 0.78.0
@@ -1636,14 +1636,14 @@ importers:
         specifier: ^2.11.11
         version: 2.11.13
       typescript:
-        specifier: ~7.1.0-beta
-        version: 7.1.0-dev.20261114.1
+        specifier: ~7.1.1-rc
+        version: 7.1.1-rc
       unocss:
         specifier: ^66.13.0
         version: 66.13.0(@oxc-project/types@0.156.0)(cac@7.1.0)(rolldown@1.2.19)(srvx@1.0.8)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))
       unplugin-dts:
         specifier: ^1.0.3
-        version: 1.1.2(esbuild@0.28.2)(rolldown@1.2.19)(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))
+        version: 1.1.2(esbuild@0.28.2)(rolldown@1.2.19)(supports-color@10.2.2)(typescript@7.1.1-rc)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))
       vite:
         specifier: ^8.3.8
         version: 8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1)
@@ -1671,7 +1671,7 @@ importers:
         version: 5.1.1(@types/node@24.19.2)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))(vitest@5.1.1)
       eslint-config-neon:
         specifier: ^0.5.4
-        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.1-rc)
       oxfmt:
         specifier: ^0.78.0
         version: 0.78.0
@@ -1682,8 +1682,8 @@ importers:
         specifier: ^2.11.11
         version: 2.11.13
       typescript:
-        specifier: ~7.1.0-beta
-        version: 7.1.0-dev.20261114.1
+        specifier: ~7.1.1-rc
+        version: 7.1.1-rc
       vitest:
         specifier: ^5.1.1
         version: 5.1.1(@edge-runtime/vm@3.2.0)(@types/node@24.19.2)(@vitest/coverage-v8@5.1.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))
@@ -1732,7 +1732,7 @@ importers:
         version: 5.1.1(@types/node@24.19.2)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))(vitest@5.1.1)
       eslint-config-neon:
         specifier: ^0.5.4
-        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.1-rc)
       oxfmt:
         specifier: ^0.78.0
         version: 0.78.0
@@ -1743,8 +1743,8 @@ importers:
         specifier: ^2.11.11
         version: 2.11.13
       typescript:
-        specifier: ~7.1.0-beta
-        version: 7.1.0-dev.20261114.1
+        specifier: ~7.1.1-rc
+        version: 7.1.1-rc
       vitest:
         specifier: ^5.1.1
         version: 5.1.1(@edge-runtime/vm@3.2.0)(@types/node@24.19.2)(@vitest/coverage-v8@5.1.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))
@@ -1796,7 +1796,7 @@ importers:
         version: 5.1.1(@types/node@24.19.2)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))(vitest@5.1.1)
       eslint-config-neon:
         specifier: ^0.5.4
-        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+        version: 0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.1-rc)
       mock-socket:
         specifier: ^9.3.1
         version: 9.3.1
@@ -1810,8 +1810,8 @@ importers:
         specifier: ^2.11.11
         version: 2.11.13
       typescript:
-        specifier: ~7.1.0-beta
-        version: 7.1.0-dev.20261114.1
+        specifier: ~7.1.1-rc
+        version: 7.1.1-rc
       vitest:
         specifier: ^5.1.1
         version: 5.1.1(@edge-runtime/vm@3.2.0)(@types/node@24.19.2)(@vitest/coverage-v8@5.1.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))
@@ -6215,44 +6215,128 @@ packages:
     resolution: {integrity: sha512-k4lsFVpRZICbltkIEEH4hZRkwXkqDF1GHBpClKQOHQY+RkoZAAuyc1ci3I6p+CB6v3U4jaHIUshc4RzzQXZWLg==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
-  '@typescript/typescript-darwin-arm64@7.1.0-dev.20261114.1':
-    resolution: {integrity: sha512-toj/9PfxNSHtH0v6RCYVNea8zRrBpI5opyPo68gHaJJ7K+korbJ1TEbzRfeFCeBZcT/xcsMutO7HRbiv52OTig==}
+  '@typescript/typescript-aix-ppc64@7.1.1-rc':
+    resolution: {integrity: sha512-A4w6SXmeiCvQ634pXF0uOkSy71F+sox5D/gLaZSkvVi7bhaV8DF+lygrYx4VqFZCnK1mlK2VPUJsLAjix3MhIA==}
+    engines: {node: '>=16.20.0'}
+    cpu: [ppc64]
+    os: [aix]
+
+  '@typescript/typescript-android-arm64@7.1.1-rc':
+    resolution: {integrity: sha512-4ApWgFCkpkxVg5LSJqR0DUvstN71Cx2nkdkREougUsycuURmfmDvgQD5zcEzBHAJKAHWuP1hhDak6Sz6ga7rVQ==}
+    engines: {node: '>=16.20.0'}
+    cpu: [arm64]
+    os: [android]
+
+  '@typescript/typescript-darwin-arm64@7.1.1-rc':
+    resolution: {integrity: sha512-tDIUuPQ93gwgsbuihcx9P+at7hERjA2GzD6UTDcWr866htKfXPlsNP1ZFk5gupy7VqV2NOgRU9ySLkYUoV12Zw==}
     engines: {node: '>=16.20.0'}
     cpu: [arm64]
     os: [darwin]
 
-  '@typescript/typescript-darwin-x64@7.1.0-dev.20261114.1':
-    resolution: {integrity: sha512-cvOytfAJEiHxUgAjLd1A++zdsliEOC5l/WyJq3dpx95u8XIuS8/ku+R72/6LyTwWprHt8hvmbcuMP1pKy31taw==}
+  '@typescript/typescript-darwin-x64@7.1.1-rc':
+    resolution: {integrity: sha512-AvI90uGM3PU/N/dRiMxx4ptQB22p0/GNFzKRhGqj1hKB4bSFghaFbiWbYYQwD/PW7iWsenrAiivAu0/TWpgYcA==}
     engines: {node: '>=16.20.0'}
     cpu: [x64]
     os: [darwin]
 
-  '@typescript/typescript-linux-arm64@7.1.0-dev.20261114.1':
-    resolution: {integrity: sha512-Bs6XVmJ9UwBnfzjFRN0DSrJQRPaHRjHYxxTtFzy7GMZoQuEOGJ0lPLDax4EUvrzd+N4yUyXU9jsGtQvrxACwSA==}
+  '@typescript/typescript-freebsd-arm64@7.1.1-rc':
+    resolution: {integrity: sha512-jMSdYpmNcSZXowveJgfbwvW2b9QTfi3Ceb4M2Yej9KKc2iJSK2Wrn/5juBA7xmYXFSEaWtxazXV2Pw+BCwjbYQ==}
+    engines: {node: '>=16.20.0'}
+    cpu: [arm64]
+    os: [freebsd]
+
+  '@typescript/typescript-freebsd-x64@7.1.1-rc':
+    resolution: {integrity: sha512-SfIXX+6hwJ63gU7Vv27lwNKOsshaXd4+pcv7UQzC4ztdDnYwKZI7P4NziiJ/ltibJ0fohL01ElhieggC0mYvLg==}
+    engines: {node: '>=16.20.0'}
+    cpu: [x64]
+    os: [freebsd]
+
+  '@typescript/typescript-linux-arm64@7.1.1-rc':
+    resolution: {integrity: sha512-ErmrZiVDmcGamESqbZlT5LzazOY7BGrgb11pwFOdB03fkb8bAAsodxSqvGhzHvVy1J2egPU1ioGLSFgIwm3TBQ==}
     engines: {node: '>=16.20.0'}
     cpu: [arm64]
     os: [linux]
 
-  '@typescript/typescript-linux-arm@7.1.0-dev.20261114.1':
-    resolution: {integrity: sha512-hhDwgprafNFBWMYnc25tdieuNlCIYlPiSaHk07ZZ/GvFVcRNKNyYXvHym29VLsUPrrSoTg/y0j563uhNgCdq9w==}
+  '@typescript/typescript-linux-arm@7.1.1-rc':
+    resolution: {integrity: sha512-dz1xJhzb1PW1JDxUh8FTfZx866dimt+hmgVS/3MuWhDEjGN/6SwbW7LGXaMzh6fYbwmzetoFtMqb4Szi/KvUfw==}
     engines: {node: '>=16.20.0'}
     cpu: [arm]
     os: [linux]
 
-  '@typescript/typescript-linux-x64@7.1.0-dev.20261114.1':
-    resolution: {integrity: sha512-wc7hgAYqq+SHmXl0JZmDD4nvWb1ZEzryDiHp645K+huEllrfE4xlReUdkSqRKuEUheUgTAFsVPYCWy7XshxHMg==}
+  '@typescript/typescript-linux-loong64@7.1.1-rc':
+    resolution: {integrity: sha512-HG6dsMWtAKJGuGE7paSIHaPr86ZgVxqvmsphpXhaSlayjmfYykZajUOxc1WTGLN2aVqOtgFu6+gOqszlYj0pyg==}
+    engines: {node: '>=16.20.0'}
+    cpu: [loong64]
+    os: [linux]
+
+  '@typescript/typescript-linux-mips64el@7.1.1-rc':
+    resolution: {integrity: sha512-+p0bdIkkO5ZbMOf6miW5qMYf4+TnFqubl3g0NGcW0mzqe4S9uh0MeeeWo6pFVD3wnHr9YSGsuHUaJ+CBDoMdYQ==}
+    engines: {node: '>=16.20.0'}
+    cpu: [mips64el]
+    os: [linux]
+
+  '@typescript/typescript-linux-ppc64@7.1.1-rc':
+    resolution: {integrity: sha512-QX6q4gS0+rUkLecprR6IgifQJWfqlD1ykEEoPFDVxxR+EwyWeg3zAujSAYXpZvqdqcVVkFYkwELpQCHfPZvEug==}
+    engines: {node: '>=16.20.0'}
+    cpu: [ppc64]
+    os: [linux]
+
+  '@typescript/typescript-linux-riscv64@7.1.1-rc':
+    resolution: {integrity: sha512-PEFoeMgDQNQJ3h8H8b87VGoPv7d4Ui24nZlkSkhNkiofrmm/Cych1w+EFHU75fIuEpB17pfnwT5PnNRX+halZA==}
+    engines: {node: '>=16.20.0'}
+    cpu: [riscv64]
+    os: [linux]
+
+  '@typescript/typescript-linux-s390x@7.1.1-rc':
+    resolution: {integrity: sha512-lPgkut29s/0qf4pMgEMhmMZUtDd/tEgLGTaj9UT7LN+/OmEXuyOmFhcvdPRETvMGE9eN6Ta0pIrqg+V4Jreq6w==}
+    engines: {node: '>=16.20.0'}
+    cpu: [s390x]
+    os: [linux]
+
+  '@typescript/typescript-linux-x64@7.1.1-rc':
+    resolution: {integrity: sha512-LNBMfa46T4ENnklipKrmutbPK+oUaU0f9zf35z+9xNy3eT9OGUyNP0ggDk2pEvBXxn/JkH3GsxPL0BPHarhuXg==}
     engines: {node: '>=16.20.0'}
     cpu: [x64]
     os: [linux]
 
-  '@typescript/typescript-win32-arm64@7.1.0-dev.20261114.1':
-    resolution: {integrity: sha512-YOeyEN/70OrE6hZDshnwZN45SS8Q9mPAE1oGqFgMonirhDllp2ls1ChjgUJ5Qz8o0wc7NWNb1JnBISRDfmH5oA==}
+  '@typescript/typescript-netbsd-arm64@7.1.1-rc':
+    resolution: {integrity: sha512-gtOtQe0F5ZmKrGK8fM0SIl+LB/Au2ERlRK5iUOH8dUW2+TvkMpJvy+7Jc3r0sPNc9v6ESL6TUQsEorGVFD3lIA==}
+    engines: {node: '>=16.20.0'}
+    cpu: [arm64]
+    os: [netbsd]
+
+  '@typescript/typescript-netbsd-x64@7.1.1-rc':
+    resolution: {integrity: sha512-6Y0jfH6JBr4aPajy2tj+XaEUmpAFICa5yiFIgWOXKaGI75LzOAtr2Zi3XsMYHT7hfQ1SHP3SxmBxQN6lCxtoQw==}
+    engines: {node: '>=16.20.0'}
+    cpu: [x64]
+    os: [netbsd]
+
+  '@typescript/typescript-openbsd-arm64@7.1.1-rc':
+    resolution: {integrity: sha512-BL5QTLuMuFbfcQAOfICnceIre/LM9w0eHzUVWifgfvAYucBoXHxD/lmHXl0Qw45JlDR6sacafiwwRTBVOGsHuw==}
+    engines: {node: '>=16.20.0'}
+    cpu: [arm64]
+    os: [openbsd]
+
+  '@typescript/typescript-openbsd-x64@7.1.1-rc':
+    resolution: {integrity: sha512-OruZLHTYZZ5hZMnVvt5YtI1CXybAMBgLjLKhBXm/xZIiF+84BvTvgg+ev5Qzb9ZDTJFqR6xx2PXeBycZixTgqg==}
+    engines: {node: '>=16.20.0'}
+    cpu: [x64]
+    os: [openbsd]
+
+  '@typescript/typescript-sunos-x64@7.1.1-rc':
+    resolution: {integrity: sha512-75crwI/S0hLmu3IXKosIm05tlWfKtkekE5O96b/fiRzATg5o7pFGJtbR2U28vAaBFcKk61M5JVs+e77iNI55ig==}
+    engines: {node: '>=16.20.0'}
+    cpu: [x64]
+    os: [sunos]
+
+  '@typescript/typescript-win32-arm64@7.1.1-rc':
+    resolution: {integrity: sha512-5eXVf7hOBk2irt5TEXkGP5FZ4utPgyNo8MVXNroByNp2DyzQbs5YvgONR6N5rvIrgovtsV8iXm6be3kKPlfdmg==}
     engines: {node: '>=16.20.0'}
     cpu: [arm64]
     os: [win32]
 
-  '@typescript/typescript-win32-x64@7.1.0-dev.20261114.1':
-    resolution: {integrity: sha512-rkun9gVxcXqPA+nbqSUulzUarH8VeKvpLUR8UZkRkB2B2RjmjKQOi8ubPgSp4BH0PnTkrKzGza1hjogLddH2DA==}
+  '@typescript/typescript-win32-x64@7.1.1-rc':
+    resolution: {integrity: sha512-iahyJSETEqURiPK5066Y3oruzTRMvnwvr0mFB/AiJoaPJ1SE2lop2dtHWxUzJ1JaAdmow0fdSV1AzDWFxfKPCw==}
     engines: {node: '>=16.20.0'}
     cpu: [x64]
     os: [win32]
@@ -11997,8 +12081,8 @@ packages:
     engines: {node: '>=14.17'}
     hasBin: true
 
-  typescript@7.1.0-dev.20261114.1:
-    resolution: {integrity: sha512-XMiO2wrYdIGBTc89tkWi2CMGU/NFiX/ADGc4m9HbYSoxkVJ86G7R5ISC1mifnKoT/FA9rJQkIx3KaTD6Nz9yQg==}
+  typescript@7.1.1-rc:
+    resolution: {integrity: sha512-8GBeyPI2xalJAR8T1dyYUyU026yDCUXBxPzApVh4lihpeeNZ2Co5IXx3Wzx8PTwzscvKs/w6akFPJHOXAqjVjA==}
     engines: {node: '>=16.20.0'}
     hasBin: true
 
@@ -12714,36 +12798,36 @@ snapshots:
 
   '@angular-eslint/bundled-angular-compiler@21.4.0': {}
 
-  '@angular-eslint/eslint-plugin-template@21.4.0(@angular-eslint/template-parser@21.4.0(typescript@7.1.0-dev.20261114.1))(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(typescript@7.1.0-dev.20261114.1)':
+  '@angular-eslint/eslint-plugin-template@21.4.0(@angular-eslint/template-parser@21.4.0(typescript@7.1.1-rc))(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(typescript@7.1.1-rc)':
     dependencies:
       '@angular-eslint/bundled-angular-compiler': 21.4.0
-      '@angular-eslint/template-parser': 21.4.0(typescript@7.1.0-dev.20261114.1)
-      '@angular-eslint/utils': 21.4.0(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(typescript@7.1.0-dev.20261114.1)
+      '@angular-eslint/template-parser': 21.4.0(typescript@7.1.1-rc)
+      '@angular-eslint/utils': 21.4.0(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(typescript@7.1.1-rc)
       '@typescript-eslint/types': 8.73.0
-      '@typescript-eslint/utils': 8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+      '@typescript-eslint/utils': 8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc)
       aria-query: 5.3.2
       axobject-query: 4.1.0
-      typescript: 7.1.0-dev.20261114.1
+      typescript: 7.1.1-rc
 
-  '@angular-eslint/eslint-plugin@21.4.0(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(typescript@7.1.0-dev.20261114.1)':
+  '@angular-eslint/eslint-plugin@21.4.0(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(typescript@7.1.1-rc)':
     dependencies:
       '@angular-eslint/bundled-angular-compiler': 21.4.0
-      '@angular-eslint/utils': 21.4.0(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(typescript@7.1.0-dev.20261114.1)
-      '@typescript-eslint/utils': 8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
-      ts-api-utils: 2.5.0(typescript@7.1.0-dev.20261114.1)
-      typescript: 7.1.0-dev.20261114.1
+      '@angular-eslint/utils': 21.4.0(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(typescript@7.1.1-rc)
+      '@typescript-eslint/utils': 8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc)
+      ts-api-utils: 2.5.0(typescript@7.1.1-rc)
+      typescript: 7.1.1-rc
 
-  '@angular-eslint/template-parser@21.4.0(typescript@7.1.0-dev.20261114.1)':
+  '@angular-eslint/template-parser@21.4.0(typescript@7.1.1-rc)':
     dependencies:
       '@angular-eslint/bundled-angular-compiler': 21.4.0
       eslint-scope: 9.1.2
-      typescript: 7.1.0-dev.20261114.1
+      typescript: 7.1.1-rc
 
-  '@angular-eslint/utils@21.4.0(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(typescript@7.1.0-dev.20261114.1)':
+  '@angular-eslint/utils@21.4.0(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(typescript@7.1.1-rc)':
     dependencies:
       '@angular-eslint/bundled-angular-compiler': 21.4.0
-      '@typescript-eslint/utils': 8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
-      typescript: 7.1.0-dev.20261114.1
+      '@typescript-eslint/utils': 8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc)
+      typescript: 7.1.1-rc
 
   '@antfu/install-pkg@2.1.0':
     dependencies:
@@ -13563,12 +13647,12 @@ snapshots:
       - '@vitest/coverage-v8'
       - vite
 
-  '@commitlint/cli@21.2.4(conventional-commits-parser@7.1.4)(typescript@7.1.0-dev.20261114.1)':
+  '@commitlint/cli@21.2.4(conventional-commits-parser@7.1.4)(typescript@7.1.1-rc)':
     dependencies:
       '@commitlint/config-conventional': 21.2.4
       '@commitlint/format': 21.2.3
       '@commitlint/lint': 21.2.4
-      '@commitlint/load': 21.2.4(typescript@7.1.0-dev.20261114.1)
+      '@commitlint/load': 21.2.4(typescript@7.1.1-rc)
       '@commitlint/read': 21.2.3(conventional-commits-parser@7.1.4)
       '@commitlint/types': 21.2.3
       tinyexec: 1.3.1
@@ -13618,13 +13702,13 @@ snapshots:
       '@commitlint/rules': 21.2.4
       '@commitlint/types': 21.2.3
 
-  '@commitlint/load@21.2.4(typescript@7.1.0-dev.20261114.1)':
+  '@commitlint/load@21.2.4(typescript@7.1.1-rc)':
     dependencies:
       '@commitlint/config-validator': 21.2.3
       '@commitlint/execute-rule': 21.0.1
       '@commitlint/resolve-extends': 21.2.3
       '@commitlint/types': 21.2.3
-      cosmiconfig: 9.0.2(typescript@7.1.0-dev.20261114.1)
+      cosmiconfig: 9.0.2(typescript@7.1.1-rc)
       es-toolkit: 1.53.2
       is-plain-obj: 4.1.0
       jiti: 2.7.0
@@ -14413,13 +14497,13 @@ snapshots:
 
   '@isaacs/nonrecursive-glob-match@1.1.0': {}
 
-  '@joshwooding/vite-plugin-react-docgen-typescript@0.7.0(typescript@7.1.0-dev.20261114.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))':
+  '@joshwooding/vite-plugin-react-docgen-typescript@0.7.0(typescript@7.1.1-rc)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))':
     dependencies:
       glob: 13.0.7
-      react-docgen-typescript: 2.4.0(typescript@7.1.0-dev.20261114.1)
+      react-docgen-typescript: 2.4.0(typescript@7.1.1-rc)
       vite: 8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1)
     optionalDependencies:
-      typescript: 7.1.0-dev.20261114.1
+      typescript: 7.1.1-rc
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
@@ -16265,12 +16349,12 @@ snapshots:
       '@types/react': 19.3.0
       '@types/react-dom': 19.3.0(@types/react@19.3.0)
 
-  '@storybook/react-vite@10.6.7(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.7(@types/react@19.3.0)(bufferutil@4.2.0)(react@19.3.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))':
+  '@storybook/react-vite@10.6.7(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.7(@types/react@19.3.0)(bufferutil@4.2.0)(react@19.3.1))(supports-color@10.2.2)(typescript@7.1.1-rc)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))':
     dependencies:
-      '@joshwooding/vite-plugin-react-docgen-typescript': 0.7.0(typescript@7.1.0-dev.20261114.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))
+      '@joshwooding/vite-plugin-react-docgen-typescript': 0.7.0(typescript@7.1.1-rc)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))
       '@rollup/pluginutils': 5.5.1
       '@storybook/builder-vite': 10.6.7(storybook@10.6.7(@types/react@19.3.0)(bufferutil@4.2.0)(react@19.3.1))(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1))
-      '@storybook/react': 10.6.7(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.7(@types/react@19.3.0)(bufferutil@4.2.0)(react@19.3.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+      '@storybook/react': 10.6.7(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.7(@types/react@19.3.0)(bufferutil@4.2.0)(react@19.3.1))(supports-color@10.2.2)(typescript@7.1.1-rc)
       empathic: 2.1.0
       magic-string: 1.4.5
       react: 19.3.1
@@ -16281,26 +16365,26 @@ snapshots:
       tsconfig-paths: 4.2.0
       vite: 8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1)
     optionalDependencies:
-      typescript: 7.1.0-dev.20261114.1
+      typescript: 7.1.1-rc
     transitivePeerDependencies:
       - '@types/react'
       - '@types/react-dom'
       - rollup
       - supports-color
 
-  '@storybook/react@10.6.7(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.7(@types/react@19.3.0)(bufferutil@4.2.0)(react@19.3.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)':
+  '@storybook/react@10.6.7(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.7(@types/react@19.3.0)(bufferutil@4.2.0)(react@19.3.1))(supports-color@10.2.2)(typescript@7.1.1-rc)':
     dependencies:
       '@storybook/global': 5.0.0
       '@storybook/react-dom-shim': 10.6.7(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.7(@types/react@19.3.0)(bufferutil@4.2.0)(react@19.3.1))
       react: 19.3.1
       react-docgen: 8.0.4(supports-color@10.2.2)
-      react-docgen-typescript: 2.4.0(typescript@7.1.0-dev.20261114.1)
+      react-docgen-typescript: 2.4.0(typescript@7.1.1-rc)
       react-dom: 19.3.1(react@19.3.1)
       storybook: 10.6.7(@types/react@19.3.0)(bufferutil@4.2.0)(react@19.3.1)
     optionalDependencies:
       '@types/react': 19.3.0
       '@types/react-dom': 19.3.0(@types/react@19.3.0)
-      typescript: 7.1.0-dev.20261114.1
+      typescript: 7.1.1-rc
     transitivePeerDependencies:
       - supports-color
 
@@ -16760,56 +16844,56 @@ snapshots:
     dependencies:
       '@types/yargs-parser': 21.0.3
 
-  '@typescript-eslint/eslint-plugin@8.73.0(@typescript-eslint/parser@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)':
+  '@typescript-eslint/eslint-plugin@8.73.0(@typescript-eslint/parser@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(supports-color@10.2.2)(typescript@7.1.1-rc)':
     dependencies:
       '@eslint-community/regexpp': 4.12.3
-      '@typescript-eslint/parser': 8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+      '@typescript-eslint/parser': 8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc)
       '@typescript-eslint/scope-manager': 8.73.0
-      '@typescript-eslint/type-utils': 8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
-      '@typescript-eslint/utils': 8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+      '@typescript-eslint/type-utils': 8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc)
+      '@typescript-eslint/utils': 8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc)
       '@typescript-eslint/visitor-keys': 8.73.0
       ignore: 7.0.16
       natural-compare: 1.4.0
-      ts-api-utils: 2.5.0(typescript@7.1.0-dev.20261114.1)
-      typescript: 7.1.0-dev.20261114.1
+      ts-api-utils: 2.5.0(typescript@7.1.1-rc)
+      typescript: 7.1.1-rc
     transitivePeerDependencies:
       - '@typescript/native'
       - supports-color
 
-  '@typescript-eslint/experimental-utils@5.62.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)':
+  '@typescript-eslint/experimental-utils@5.62.0(supports-color@10.2.2)(typescript@7.1.1-rc)':
     dependencies:
-      '@typescript-eslint/utils': 5.62.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+      '@typescript-eslint/utils': 5.62.0(supports-color@10.2.2)(typescript@7.1.1-rc)
     transitivePeerDependencies:
       - supports-color
       - typescript
 
-  '@typescript-eslint/parser@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)':
+  '@typescript-eslint/parser@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc)':
     dependencies:
       '@typescript-eslint/scope-manager': 8.73.0
       '@typescript-eslint/types': 8.73.0
-      '@typescript-eslint/typescript-estree': 8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+      '@typescript-eslint/typescript-estree': 8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc)
       '@typescript-eslint/visitor-keys': 8.73.0
       debug: 4.4.3(supports-color@10.2.2)
-      typescript: 7.1.0-dev.20261114.1
+      typescript: 7.1.1-rc
     transitivePeerDependencies:
       - '@typescript/native'
       - supports-color
 
-  '@typescript-eslint/project-service@8.56.1(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)':
+  '@typescript-eslint/project-service@8.56.1(supports-color@10.2.2)(typescript@7.1.1-rc)':
     dependencies:
-      '@typescript-eslint/tsconfig-utils': 8.56.1(typescript@7.1.0-dev.20261114.1)
+      '@typescript-eslint/tsconfig-utils': 8.56.1(typescript@7.1.1-rc)
       '@typescript-eslint/types': 8.56.1
       debug: 4.4.3(supports-color@10.2.2)
-      typescript: 7.1.0-dev.20261114.1
+      typescript: 7.1.1-rc
     transitivePeerDependencies:
       - supports-color
 
-  '@typescript-eslint/project-service@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)':
+  '@typescript-eslint/project-service@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc)':
     dependencies:
-      '@typescript-eslint/tsconfig-utils': 8.73.0(typescript@7.1.0-dev.20261114.1)
+      '@typescript-eslint/tsconfig-utils': 8.73.0(typescript@7.1.1-rc)
       '@typescript-eslint/types': 8.73.0
       debug: 4.4.3(supports-color@10.2.2)
-      typescript: 7.1.0-dev.20261114.1
+      typescript: 7.1.1-rc
     transitivePeerDependencies:
       - supports-color
 
@@ -16828,22 +16912,22 @@ snapshots:
       '@typescript-eslint/types': 8.73.0
       '@typescript-eslint/visitor-keys': 8.73.0
 
-  '@typescript-eslint/tsconfig-utils@8.56.1(typescript@7.1.0-dev.20261114.1)':
+  '@typescript-eslint/tsconfig-utils@8.56.1(typescript@7.1.1-rc)':
     dependencies:
-      typescript: 7.1.0-dev.20261114.1
+      typescript: 7.1.1-rc
 
-  '@typescript-eslint/tsconfig-utils@8.73.0(typescript@7.1.0-dev.20261114.1)':
+  '@typescript-eslint/tsconfig-utils@8.73.0(typescript@7.1.1-rc)':
     dependencies:
-      typescript: 7.1.0-dev.20261114.1
+      typescript: 7.1.1-rc
 
-  '@typescript-eslint/type-utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)':
+  '@typescript-eslint/type-utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc)':
     dependencies:
       '@typescript-eslint/types': 8.73.0
-      '@typescript-eslint/typescript-estree': 8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
-      '@typescript-eslint/utils': 8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+      '@typescript-eslint/typescript-estree': 8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc)
+      '@typescript-eslint/utils': 8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc)
       debug: 4.4.3(supports-color@10.2.2)
-      ts-api-utils: 2.5.0(typescript@7.1.0-dev.20261114.1)
-      typescript: 7.1.0-dev.20261114.1
+      ts-api-utils: 2.5.0(typescript@7.1.1-rc)
+      typescript: 7.1.1-rc
     transitivePeerDependencies:
       - '@typescript/native'
       - supports-color
@@ -16854,7 +16938,7 @@ snapshots:
 
   '@typescript-eslint/types@8.73.0': {}
 
-  '@typescript-eslint/typescript-estree@5.62.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)':
+  '@typescript-eslint/typescript-estree@5.62.0(supports-color@10.2.2)(typescript@7.1.1-rc)':
     dependencies:
       '@typescript-eslint/types': 5.62.0
       '@typescript-eslint/visitor-keys': 5.62.0
@@ -16862,73 +16946,73 @@ snapshots:
       globby: 11.1.0
       is-glob: 4.0.3
       semver: 7.8.6
-      tsutils: 3.21.0(typescript@7.1.0-dev.20261114.1)
+      tsutils: 3.21.0(typescript@7.1.1-rc)
     optionalDependencies:
-      typescript: 7.1.0-dev.20261114.1
+      typescript: 7.1.1-rc
     transitivePeerDependencies:
       - supports-color
 
-  '@typescript-eslint/typescript-estree@8.56.1(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)':
+  '@typescript-eslint/typescript-estree@8.56.1(supports-color@10.2.2)(typescript@7.1.1-rc)':
     dependencies:
-      '@typescript-eslint/project-service': 8.56.1(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
-      '@typescript-eslint/tsconfig-utils': 8.56.1(typescript@7.1.0-dev.20261114.1)
+      '@typescript-eslint/project-service': 8.56.1(supports-color@10.2.2)(typescript@7.1.1-rc)
+      '@typescript-eslint/tsconfig-utils': 8.56.1(typescript@7.1.1-rc)
       '@typescript-eslint/types': 8.56.1
       '@typescript-eslint/visitor-keys': 8.56.1
       debug: 4.4.3(supports-color@10.2.2)
       minimatch: 10.2.6
       semver: 7.8.6
       tinyglobby: 0.2.17
-      ts-api-utils: 2.5.0(typescript@7.1.0-dev.20261114.1)
-      typescript: 7.1.0-dev.20261114.1
+      ts-api-utils: 2.5.0(typescript@7.1.1-rc)
+      typescript: 7.1.1-rc
     transitivePeerDependencies:
       - supports-color
 
-  '@typescript-eslint/typescript-estree@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)':
+  '@typescript-eslint/typescript-estree@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc)':
     dependencies:
-      '@typescript-eslint/project-service': 8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
-      '@typescript-eslint/tsconfig-utils': 8.73.0(typescript@7.1.0-dev.20261114.1)
+      '@typescript-eslint/project-service': 8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc)
+      '@typescript-eslint/tsconfig-utils': 8.73.0(typescript@7.1.1-rc)
       '@typescript-eslint/types': 8.73.0
       '@typescript-eslint/visitor-keys': 8.73.0
       debug: 4.4.3(supports-color@10.2.2)
       minimatch: 11.0.9
       semver: 7.8.6
       tinyglobby: 0.2.17
-      ts-api-utils: 2.5.0(typescript@7.1.0-dev.20261114.1)
-      typescript: 7.1.0-dev.20261114.1
+      ts-api-utils: 2.5.0(typescript@7.1.1-rc)
+      typescript: 7.1.1-rc
     transitivePeerDependencies:
       - supports-color
 
-  '@typescript-eslint/utils@5.62.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)':
+  '@typescript-eslint/utils@5.62.0(supports-color@10.2.2)(typescript@7.1.1-rc)':
     dependencies:
       '@eslint-community/eslint-utils': 4.10.1
       '@types/json-schema': 7.0.15
       '@types/semver': 7.8.0
       '@typescript-eslint/scope-manager': 5.62.0
       '@typescript-eslint/types': 5.62.0
-      '@typescript-eslint/typescript-estree': 5.62.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+      '@typescript-eslint/typescript-estree': 5.62.0(supports-color@10.2.2)(typescript@7.1.1-rc)
       eslint-scope: 5.1.1
       semver: 7.8.6
     transitivePeerDependencies:
       - supports-color
       - typescript
 
-  '@typescript-eslint/utils@8.56.1(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)':
+  '@typescript-eslint/utils@8.56.1(supports-color@10.2.2)(typescript@7.1.1-rc)':
     dependencies:
       '@eslint-community/eslint-utils': 4.10.1
       '@typescript-eslint/scope-manager': 8.56.1
       '@typescript-eslint/types': 8.56.1
-      '@typescript-eslint/typescript-estree': 8.56.1(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
-      typescript: 7.1.0-dev.20261114.1
+      '@typescript-eslint/typescript-estree': 8.56.1(supports-color@10.2.2)(typescript@7.1.1-rc)
+      typescript: 7.1.1-rc
     transitivePeerDependencies:
       - supports-color
 
-  '@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)':
+  '@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc)':
     dependencies:
       '@eslint-community/eslint-utils': 4.10.1
       '@typescript-eslint/scope-manager': 8.73.0
       '@typescript-eslint/types': 8.73.0
-      '@typescript-eslint/typescript-estree': 8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
-      typescript: 7.1.0-dev.20261114.1
+      '@typescript-eslint/typescript-estree': 8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc)
+      typescript: 7.1.1-rc
     transitivePeerDependencies:
       - '@typescript/native'
       - supports-color
@@ -16948,25 +17032,67 @@ snapshots:
       '@typescript-eslint/types': 8.73.0
       eslint-visitor-keys: 5.0.1
 
-  '@typescript/typescript-darwin-arm64@7.1.0-dev.20261114.1':
+  '@typescript/typescript-aix-ppc64@7.1.1-rc':
     optional: true
 
-  '@typescript/typescript-darwin-x64@7.1.0-dev.20261114.1':
+  '@typescript/typescript-android-arm64@7.1.1-rc':
     optional: true
 
-  '@typescript/typescript-linux-arm64@7.1.0-dev.20261114.1':
+  '@typescript/typescript-darwin-arm64@7.1.1-rc':
     optional: true
 
-  '@typescript/typescript-linux-arm@7.1.0-dev.20261114.1':
+  '@typescript/typescript-darwin-x64@7.1.1-rc':
     optional: true
 
-  '@typescript/typescript-linux-x64@7.1.0-dev.20261114.1':
+  '@typescript/typescript-freebsd-arm64@7.1.1-rc':
     optional: true
 
-  '@typescript/typescript-win32-arm64@7.1.0-dev.20261114.1':
+  '@typescript/typescript-freebsd-x64@7.1.1-rc':
     optional: true
 
-  '@typescript/typescript-win32-x64@7.1.0-dev.20261114.1':
+  '@typescript/typescript-linux-arm64@7.1.1-rc':
+    optional: true
+
+  '@typescript/typescript-linux-arm@7.1.1-rc':
+    optional: true
+
+  '@typescript/typescript-linux-loong64@7.1.1-rc':
+    optional: true
+
+  '@typescript/typescript-linux-mips64el@7.1.1-rc':
+    optional: true
+
+  '@typescript/typescript-linux-ppc64@7.1.1-rc':
+    optional: true
+
+  '@typescript/typescript-linux-riscv64@7.1.1-rc':
+    optional: true
+
+  '@typescript/typescript-linux-s390x@7.1.1-rc':
+    optional: true
+
+  '@typescript/typescript-linux-x64@7.1.1-rc':
+    optional: true
+
+  '@typescript/typescript-netbsd-arm64@7.1.1-rc':
+    optional: true
+
+  '@typescript/typescript-netbsd-x64@7.1.1-rc':
+    optional: true
+
+  '@typescript/typescript-openbsd-arm64@7.1.1-rc':
+    optional: true
+
+  '@typescript/typescript-openbsd-x64@7.1.1-rc':
+    optional: true
+
+  '@typescript/typescript-sunos-x64@7.1.1-rc':
+    optional: true
+
+  '@typescript/typescript-win32-arm64@7.1.1-rc':
+    optional: true
+
+  '@typescript/typescript-win32-x64@7.1.1-rc':
     optional: true
 
   '@typescript/typescript6@6.0.2':
@@ -16980,10 +17106,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@typescript/vfs@1.6.6(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)':
+  '@typescript/vfs@1.6.6(supports-color@10.2.2)(typescript@7.1.1-rc)':
     dependencies:
       debug: 4.4.3(supports-color@10.2.2)
-      typescript: 7.1.0-dev.20261114.1
+      typescript: 7.1.1-rc
     transitivePeerDependencies:
       - supports-color
 
@@ -17841,25 +17967,25 @@ snapshots:
     dependencies:
       '@volar/source-map': 2.4.31
 
-  '@volar/language-service@2.4.31(typescript@7.1.0-dev.20261114.1)':
+  '@volar/language-service@2.4.31(typescript@7.1.1-rc)':
     dependencies:
       '@volar/language-core': 2.4.31
       vscode-languageserver-protocol: 3.18.5
       vscode-languageserver-textdocument: 1.0.16
       vscode-uri: 3.2.0
     optionalDependencies:
-      typescript: 7.1.0-dev.20261114.1
+      typescript: 7.1.1-rc
 
   '@volar/source-map@2.4.31': {}
 
-  '@volar/typescript@2.4.31(typescript@7.1.0-dev.20261114.1)':
+  '@volar/typescript@2.4.31(typescript@7.1.1-rc)':
     dependencies:
       '@volar/language-core': 2.4.31
-      '@volar/language-service': 2.4.31(typescript@7.1.0-dev.20261114.1)
+      '@volar/language-service': 2.4.31(typescript@7.1.1-rc)
       path-browserify: 1.0.1
       vscode-uri: 3.2.0
     optionalDependencies:
-      typescript: 7.1.0-dev.20261114.1
+      typescript: 7.1.1-rc
 
   '@webcontainer/env@1.1.1': {}
 
@@ -18689,14 +18815,14 @@ snapshots:
     dependencies:
       layout-base: 2.0.1
 
-  cosmiconfig@9.0.2(typescript@7.1.0-dev.20261114.1):
+  cosmiconfig@9.0.2(typescript@7.1.1-rc):
     dependencies:
       env-paths: 2.2.1
       import-fresh: 3.3.1
       js-yaml: 4.3.2
       parse-json: 5.2.0
     optionalDependencies:
-      typescript: 7.1.0-dev.20261114.1
+      typescript: 7.1.1-rc
 
   cpy-cli@7.0.0:
     dependencies:
@@ -18751,11 +18877,11 @@ snapshots:
 
   csstype@3.2.4: {}
 
-  cva@1.0.0-beta.3(typescript@7.1.0-dev.20261114.1):
+  cva@1.0.0-beta.3(typescript@7.1.1-rc):
     dependencies:
       clsx: 2.1.1
     optionalDependencies:
-      typescript: 7.1.0-dev.20261114.1
+      typescript: 7.1.1-rc
 
   cytoscape-cose-bilkent@4.1.0(cytoscape@3.35.0):
     dependencies:
@@ -19444,44 +19570,44 @@ snapshots:
     dependencies:
       semver: 7.8.6
 
-  eslint-config-neon@0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1):
+  eslint-config-neon@0.5.4(@types/estree@1.0.10)(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(bluebird@3.7.2)(supports-color@10.2.2)(typescript@7.1.1-rc):
     dependencies:
-      '@angular-eslint/eslint-plugin': 21.4.0(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(typescript@7.1.0-dev.20261114.1)
-      '@angular-eslint/eslint-plugin-template': 21.4.0(@angular-eslint/template-parser@21.4.0(typescript@7.1.0-dev.20261114.1))(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(typescript@7.1.0-dev.20261114.1)
-      '@angular-eslint/template-parser': 21.4.0(typescript@7.1.0-dev.20261114.1)
+      '@angular-eslint/eslint-plugin': 21.4.0(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(typescript@7.1.1-rc)
+      '@angular-eslint/eslint-plugin-template': 21.4.0(@angular-eslint/template-parser@21.4.0(typescript@7.1.1-rc))(@typescript-eslint/types@8.73.0)(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(typescript@7.1.1-rc)
+      '@angular-eslint/template-parser': 21.4.0(typescript@7.1.1-rc)
       '@eslint/compat': 2.1.1
       '@next/eslint-plugin-next': 16.4.6
       '@stylistic/eslint-plugin': 5.10.0
       '@types/lodash.merge': 4.6.9
-      '@typescript-eslint/eslint-plugin': 8.73.0(@typescript-eslint/parser@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
-      '@typescript-eslint/parser': 8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+      '@typescript-eslint/eslint-plugin': 8.73.0(@typescript-eslint/parser@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(supports-color@10.2.2)(typescript@7.1.1-rc)
+      '@typescript-eslint/parser': 8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc)
       astro-eslint-parser: 1.4.0(supports-color@10.2.2)
       eslint-config-prettier: 10.1.8
-      eslint-import-resolver-typescript: 4.4.5(eslint-plugin-import-x@4.18.1(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(supports-color@10.2.2))(supports-color@10.2.2)
+      eslint-import-resolver-typescript: 4.4.5(eslint-plugin-import-x@4.18.1(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(supports-color@10.2.2))(supports-color@10.2.2)
       eslint-mdx: 3.10.1(@types/estree@1.0.10)(bluebird@3.7.2)(supports-color@10.2.2)
       eslint-plugin-astro: 1.7.0(supports-color@10.2.2)
-      eslint-plugin-cypress: 6.4.4(@typescript-eslint/parser@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))
-      eslint-plugin-import-x: 4.18.1(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(supports-color@10.2.2)
+      eslint-plugin-cypress: 6.4.4(@typescript-eslint/parser@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))
+      eslint-plugin-import-x: 4.18.1(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(supports-color@10.2.2)
       eslint-plugin-jsdoc: 63.3.3(supports-color@10.2.2)
       eslint-plugin-jsx-a11y: 6.10.2
       eslint-plugin-mdx: 3.10.1(@types/estree@1.0.10)(bluebird@3.7.2)(supports-color@10.2.2)
-      eslint-plugin-n: 18.5.0(typescript@7.1.0-dev.20261114.1)
+      eslint-plugin-n: 18.5.0(typescript@7.1.1-rc)
       eslint-plugin-promise: 7.3.0
       eslint-plugin-react: 7.37.5
       eslint-plugin-react-hooks: 7.1.1(supports-color@10.2.2)
       eslint-plugin-react-refresh: 0.5.8
-      eslint-plugin-rxjs-angular-x: 1.0.1(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
-      eslint-plugin-rxjs-x: 1.0.6(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+      eslint-plugin-rxjs-angular-x: 1.0.1(supports-color@10.2.2)(typescript@7.1.1-rc)
+      eslint-plugin-rxjs-x: 1.0.6(supports-color@10.2.2)(typescript@7.1.1-rc)
       eslint-plugin-sonarjs: 4.2.2
       eslint-plugin-svelte3: 4.0.0
-      eslint-plugin-tsdoc: 0.5.4(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
-      eslint-plugin-typescript-sort-keys: 3.3.0(@typescript-eslint/parser@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+      eslint-plugin-tsdoc: 0.5.4(supports-color@10.2.2)(typescript@7.1.1-rc)
+      eslint-plugin-typescript-sort-keys: 3.3.0(@typescript-eslint/parser@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(supports-color@10.2.2)(typescript@7.1.1-rc)
       eslint-plugin-unicorn: 64.0.0
-      eslint-plugin-vue: 10.12.1(@stylistic/eslint-plugin@5.10.0)(@typescript-eslint/parser@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(vue-eslint-parser@10.4.2(supports-color@10.2.2))
+      eslint-plugin-vue: 10.12.1(@stylistic/eslint-plugin@5.10.0)(@typescript-eslint/parser@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(vue-eslint-parser@10.4.2(supports-color@10.2.2))
       globals: 17.14.0
       lodash.merge: 4.6.2
       oxlint-tsgolint: 0.23.0
-      typescript-eslint: 8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+      typescript-eslint: 8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc)
       vue-eslint-parser: 10.4.2(supports-color@10.2.2)
     transitivePeerDependencies:
       - '@types/estree'
@@ -19507,7 +19633,7 @@ snapshots:
     optionalDependencies:
       unrs-resolver: 1.13.0
 
-  eslint-import-resolver-typescript@4.4.5(eslint-plugin-import-x@4.18.1(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(supports-color@10.2.2))(supports-color@10.2.2):
+  eslint-import-resolver-typescript@4.4.5(eslint-plugin-import-x@4.18.1(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(supports-color@10.2.2))(supports-color@10.2.2):
     dependencies:
       debug: 4.4.3(supports-color@10.2.2)
       eslint-import-context: 0.1.9(unrs-resolver@1.13.0)
@@ -19517,7 +19643,7 @@ snapshots:
       tinyglobby: 0.2.17
       unrs-resolver: 1.13.0
     optionalDependencies:
-      eslint-plugin-import-x: 4.18.1(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(supports-color@10.2.2)
+      eslint-plugin-import-x: 4.18.1(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(supports-color@10.2.2)
     transitivePeerDependencies:
       - supports-color
 
@@ -19559,11 +19685,11 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint-plugin-cypress@6.4.4(@typescript-eslint/parser@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)):
+  eslint-plugin-cypress@6.4.4(@typescript-eslint/parser@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc)):
     dependencies:
       globals: 17.14.0
     optionalDependencies:
-      '@typescript-eslint/parser': 8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+      '@typescript-eslint/parser': 8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc)
 
   eslint-plugin-es-x@7.8.0:
     dependencies:
@@ -19571,7 +19697,7 @@ snapshots:
       '@eslint-community/regexpp': 4.12.3
       eslint-compat-utils: 0.5.1
 
-  eslint-plugin-import-x@4.18.1(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(supports-color@10.2.2):
+  eslint-plugin-import-x@4.18.1(@typescript-eslint/utils@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(supports-color@10.2.2):
     dependencies:
       '@typescript-eslint/types': 8.73.0
       cjs-module-lexer: 2.3.0
@@ -19585,7 +19711,7 @@ snapshots:
       stable-hash-x: 0.2.0
       unrs-resolver: 1.13.0
     optionalDependencies:
-      '@typescript-eslint/utils': 8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+      '@typescript-eslint/utils': 8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc)
     transitivePeerDependencies:
       - supports-color
 
@@ -19642,7 +19768,7 @@ snapshots:
       - bluebird
       - supports-color
 
-  eslint-plugin-n@18.5.0(typescript@7.1.0-dev.20261114.1):
+  eslint-plugin-n@18.5.0(typescript@7.1.1-rc):
     dependencies:
       '@eslint-community/eslint-utils': 4.10.1
       enhanced-resolve: 5.27.0
@@ -19654,7 +19780,7 @@ snapshots:
       js-yaml: 5.5.0
       semver: 7.8.6
     optionalDependencies:
-      typescript: 7.1.0-dev.20261114.1
+      typescript: 7.1.1-rc
 
   eslint-plugin-promise@7.3.0:
     dependencies:
@@ -19693,21 +19819,21 @@ snapshots:
       string.prototype.matchall: 4.1.0
       string.prototype.repeat: 1.0.0
 
-  eslint-plugin-rxjs-angular-x@1.0.1(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1):
+  eslint-plugin-rxjs-angular-x@1.0.1(supports-color@10.2.2)(typescript@7.1.1-rc):
     dependencies:
-      '@typescript-eslint/utils': 8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
-      ts-api-utils: 2.5.0(typescript@7.1.0-dev.20261114.1)
-      typescript: 7.1.0-dev.20261114.1
+      '@typescript-eslint/utils': 8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc)
+      ts-api-utils: 2.5.0(typescript@7.1.1-rc)
+      typescript: 7.1.1-rc
     transitivePeerDependencies:
       - '@typescript/native'
       - supports-color
 
-  eslint-plugin-rxjs-x@1.0.6(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1):
+  eslint-plugin-rxjs-x@1.0.6(supports-color@10.2.2)(typescript@7.1.1-rc):
     dependencies:
-      '@typescript-eslint/utils': 8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+      '@typescript-eslint/utils': 8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc)
       decamelize: 6.0.1
-      ts-api-utils: 2.5.0(typescript@7.1.0-dev.20261114.1)
-      typescript: 7.1.0-dev.20261114.1
+      ts-api-utils: 2.5.0(typescript@7.1.1-rc)
+      typescript: 7.1.1-rc
     transitivePeerDependencies:
       - '@typescript/native'
       - supports-color
@@ -19731,22 +19857,22 @@ snapshots:
 
   eslint-plugin-svelte3@4.0.0: {}
 
-  eslint-plugin-tsdoc@0.5.4(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1):
+  eslint-plugin-tsdoc@0.5.4(supports-color@10.2.2)(typescript@7.1.1-rc):
     dependencies:
       '@microsoft/tsdoc': 0.17.1
       '@microsoft/tsdoc-config': 0.18.3
-      '@typescript-eslint/utils': 8.56.1(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+      '@typescript-eslint/utils': 8.56.1(supports-color@10.2.2)(typescript@7.1.1-rc)
     transitivePeerDependencies:
       - supports-color
       - typescript
 
-  eslint-plugin-typescript-sort-keys@3.3.0(@typescript-eslint/parser@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1):
+  eslint-plugin-typescript-sort-keys@3.3.0(@typescript-eslint/parser@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(supports-color@10.2.2)(typescript@7.1.1-rc):
     dependencies:
-      '@typescript-eslint/experimental-utils': 5.62.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
-      '@typescript-eslint/parser': 8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+      '@typescript-eslint/experimental-utils': 5.62.0(supports-color@10.2.2)(typescript@7.1.1-rc)
+      '@typescript-eslint/parser': 8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc)
       json-schema: 0.4.0
       natural-compare-lite: 1.4.1
-      typescript: 7.1.0-dev.20261114.1
+      typescript: 7.1.1-rc
     transitivePeerDependencies:
       - supports-color
 
@@ -19769,7 +19895,7 @@ snapshots:
       semver: 7.8.6
       strip-indent: 4.1.1
 
-  eslint-plugin-vue@10.12.1(@stylistic/eslint-plugin@5.10.0)(@typescript-eslint/parser@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(vue-eslint-parser@10.4.2(supports-color@10.2.2)):
+  eslint-plugin-vue@10.12.1(@stylistic/eslint-plugin@5.10.0)(@typescript-eslint/parser@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(vue-eslint-parser@10.4.2(supports-color@10.2.2)):
     dependencies:
       '@eslint-community/eslint-utils': 4.10.1
       natural-compare: 1.4.0
@@ -19780,7 +19906,7 @@ snapshots:
       xml-name-validator: 5.0.0
     optionalDependencies:
       '@stylistic/eslint-plugin': 5.10.0
-      '@typescript-eslint/parser': 8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+      '@typescript-eslint/parser': 8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc)
 
   eslint-scope@5.1.1:
     dependencies:
@@ -22694,9 +22820,9 @@ snapshots:
       react-stately: 3.51.0(react@19.3.1)
       use-sync-external-store: 1.7.0(react@19.3.1)
 
-  react-docgen-typescript@2.4.0(typescript@7.1.0-dev.20261114.1):
+  react-docgen-typescript@2.4.0(typescript@7.1.1-rc):
     dependencies:
-      typescript: 7.1.0-dev.20261114.1
+      typescript: 7.1.1-rc
 
   react-docgen@8.0.4(supports-color@10.2.2):
     dependencies:
@@ -23736,9 +23862,9 @@ snapshots:
     dependencies:
       typescript: 6.0.3
 
-  ts-api-utils@2.5.0(typescript@7.1.0-dev.20261114.1):
+  ts-api-utils@2.5.0(typescript@7.1.1-rc):
     dependencies:
-      typescript: 7.1.0-dev.20261114.1
+      typescript: 7.1.1-rc
 
   ts-dedent@2.3.0: {}
 
@@ -23763,14 +23889,14 @@ snapshots:
 
   tslib@2.9.1: {}
 
-  tstyche@7.2.5(typescript@7.1.0-dev.20261114.1):
+  tstyche@7.2.5(typescript@7.1.1-rc):
     optionalDependencies:
-      typescript: 7.1.0-dev.20261114.1
+      typescript: 7.1.1-rc
 
-  tsutils@3.21.0(typescript@7.1.0-dev.20261114.1):
+  tsutils@3.21.0(typescript@7.1.1-rc):
     dependencies:
       tslib: 1.14.1
-      typescript: 7.1.0-dev.20261114.1
+      typescript: 7.1.1-rc
 
   tsx@4.21.0:
     dependencies:
@@ -23802,11 +23928,11 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  twoslash@0.3.9(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1):
+  twoslash@0.3.9(supports-color@10.2.2)(typescript@7.1.1-rc):
     dependencies:
-      '@typescript/vfs': 1.6.6(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
+      '@typescript/vfs': 1.6.6(supports-color@10.2.2)(typescript@7.1.1-rc)
       twoslash-protocol: 0.3.9
-      typescript: 7.1.0-dev.20261114.1
+      typescript: 7.1.1-rc
     transitivePeerDependencies:
       - supports-color
 
@@ -23854,13 +23980,13 @@ snapshots:
 
   typedarray@0.0.6: {}
 
-  typescript-eslint@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1):
+  typescript-eslint@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc):
     dependencies:
-      '@typescript-eslint/eslint-plugin': 8.73.0(@typescript-eslint/parser@8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1))(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
-      '@typescript-eslint/parser': 8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
-      '@typescript-eslint/typescript-estree': 8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
-      '@typescript-eslint/utils': 8.73.0(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)
-      typescript: 7.1.0-dev.20261114.1
+      '@typescript-eslint/eslint-plugin': 8.73.0(@typescript-eslint/parser@8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc))(supports-color@10.2.2)(typescript@7.1.1-rc)
+      '@typescript-eslint/parser': 8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc)
+      '@typescript-eslint/typescript-estree': 8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc)
+      '@typescript-eslint/utils': 8.73.0(supports-color@10.2.2)(typescript@7.1.1-rc)
+      typescript: 7.1.1-rc
     transitivePeerDependencies:
       - '@typescript/native'
       - supports-color
@@ -23869,15 +23995,29 @@ snapshots:
 
   typescript@6.0.3: {}
 
-  typescript@7.1.0-dev.20261114.1:
+  typescript@7.1.1-rc:
     optionalDependencies:
-      '@typescript/typescript-darwin-arm64': 7.1.0-dev.20261114.1
-      '@typescript/typescript-darwin-x64': 7.1.0-dev.20261114.1
-      '@typescript/typescript-linux-arm': 7.1.0-dev.20261114.1
-      '@typescript/typescript-linux-arm64': 7.1.0-dev.20261114.1
-      '@typescript/typescript-linux-x64': 7.1.0-dev.20261114.1
-      '@typescript/typescript-win32-arm64': 7.1.0-dev.20261114.1
-      '@typescript/typescript-win32-x64': 7.1.0-dev.20261114.1
+      '@typescript/typescript-aix-ppc64': 7.1.1-rc
+      '@typescript/typescript-android-arm64': 7.1.1-rc
+      '@typescript/typescript-darwin-arm64': 7.1.1-rc
+      '@typescript/typescript-darwin-x64': 7.1.1-rc
+      '@typescript/typescript-freebsd-arm64': 7.1.1-rc
+      '@typescript/typescript-freebsd-x64': 7.1.1-rc
+      '@typescript/typescript-linux-arm': 7.1.1-rc
+      '@typescript/typescript-linux-arm64': 7.1.1-rc
+      '@typescript/typescript-linux-loong64': 7.1.1-rc
+      '@typescript/typescript-linux-mips64el': 7.1.1-rc
+      '@typescript/typescript-linux-ppc64': 7.1.1-rc
+      '@typescript/typescript-linux-riscv64': 7.1.1-rc
+      '@typescript/typescript-linux-s390x': 7.1.1-rc
+      '@typescript/typescript-linux-x64': 7.1.1-rc
+      '@typescript/typescript-netbsd-arm64': 7.1.1-rc
+      '@typescript/typescript-netbsd-x64': 7.1.1-rc
+      '@typescript/typescript-openbsd-arm64': 7.1.1-rc
+      '@typescript/typescript-openbsd-x64': 7.1.1-rc
+      '@typescript/typescript-sunos-x64': 7.1.1-rc
+      '@typescript/typescript-win32-arm64': 7.1.1-rc
+      '@typescript/typescript-win32-x64': 7.1.1-rc
 
   typical@2.6.1: {}
 
@@ -24101,17 +24241,17 @@ snapshots:
 
   unpipe@1.0.0: {}
 
-  unplugin-dts@1.1.2(esbuild@0.28.2)(rolldown@1.2.19)(supports-color@10.2.2)(typescript@7.1.0-dev.20261114.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1)):
+  unplugin-dts@1.1.2(esbuild@0.28.2)(rolldown@1.2.19)(supports-color@10.2.2)(typescript@7.1.1-rc)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.21.0)(yaml@2.9.1)):
     dependencies:
       '@rollup/pluginutils': 5.5.1
-      '@volar/typescript': 2.4.31(typescript@7.1.0-dev.20261114.1)
+      '@volar/typescript': 2.4.31(typescript@7.1.1-rc)
       compare-versions: 6.1.1
       debug: 4.4.3(supports-color@10.2.2)
       glob-to-regexp: 0.4.1
       kolorist: 1.8.0
       local-pkg: 1.2.1
       magic-string: 0.30.21
-      typescript: 7.1.0-dev.20261114.1
+      typescript: 7.1.1-rc
       unplugin: 2.3.11
     optionalDependencies:
       esbuild: 0.28.2
