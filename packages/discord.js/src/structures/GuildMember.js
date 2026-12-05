@@ -63,7 +63,7 @@ export class GuildMember extends Base {
     /**
      * The server mute state of the member
      * @name GuildMember#_serverMute
-     * @type {boolean}
+     * @type {?boolean}
      * @private
      */
     Object.defineProperty(this, '_serverMute', { value: null, writable: true });
