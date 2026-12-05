@@ -7,13 +7,8 @@ export default (client, { d: data }) => {
 
   // Get the member
   let member = guild.members.cache.get(data.user_id);
-  if (member && data.member) {
-    member._patch(data.member);
-  } else if (data.member?.user && data.member.joined_at) {
-    member = guild.members._add(data.member);
-  }
-
-  // Update the state
+  
+  // Snapshot the voice state before updating the caches
   const oldState =
     guild.voiceStates.cache.get(data.user_id)?._clone() ??
     new VoiceState(guild, {
@@ -21,7 +16,15 @@ export default (client, { d: data }) => {
       mute: member?._serverMute ?? null,
       deaf: member?._serverDeaf ?? null,
     });
-
+  
+  // Update the member
+  if (member && data.member) {
+    member._patch(data.member);
+  } else if (data.member?.user && data.member.joined_at) {
+    member = guild.members._add(data.member);
+  }
+  
+  // Update the voice state
   const newState = guild.voiceStates._add(data);
 
   // Emit event
