@@ -354,6 +354,8 @@ export class Extractor {
 			succeeded = messageRouter.errorCount + messageRouter.warningCount === 0;
 		}
 
+		collector[Symbol.dispose]();
+
 		return new ExtractorResult({
 			compilerState,
 			extractorConfig,

@@ -165,6 +165,13 @@ export class Collector {
 		this.#cachedOverloadIndexesByDeclaration = new Map<AstDeclaration, number>();
 	}
 
+	public [Symbol.dispose]() {
+		const api: tsAPI.API = (this.#program.getProject() as any).api;
+		this.#program.dispose();
+		this.typeChecker.dispose();
+		api.close();
+	}
+
 	/**
 	 * Returns a list of names (e.g. "example-library") that should appear in a reference like this:
 	 *
