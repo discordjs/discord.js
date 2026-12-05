@@ -6,6 +6,7 @@ import { ThreadMemberManager } from '../managers/ThreadMemberManager.js';
 import { ChannelFlagsBitField } from '../util/ChannelFlagsBitField.js';
 import { BaseChannel } from './BaseChannel.js';
 import { TextBasedChannel } from './interfaces/TextBasedChannel.js';
+import { PermissionsBitField } from '../util/PermissionsBitField';
 
 const getThreadOnlyChannel = lazy(async () => (await import('./ThreadOnlyChannel.js')).ThreadOnlyChannel);
 
@@ -532,10 +533,7 @@ export class ThreadChannel extends BaseChannel {
    * @readonly
    */
   get editable() {
-    return (
-      (this.ownerId === this.client.user.id && (this.type !== ChannelType.PrivateThread || this.joined)) ||
-      this.manageable
-    );
+    return this.ownerId === this.client.user.id ? this.sendable : this.manageable;
   }
 
   /**
@@ -546,10 +544,9 @@ export class ThreadChannel extends BaseChannel {
    */
   get joinable() {
     return (
-      !this.archived &&
       !this.joined &&
       this.permissionsFor(this.client.user)?.has(
-        this.type === ChannelType.PrivateThread ? PermissionFlagsBits.ManageThreads : PermissionFlagsBits.ViewChannel,
+        this.type === ChannelType.PrivateThread ? PermissionFlagsBits.ViewChannel | PermissionFlagsBits.ManageThreads : PermissionFlagsBits.ViewChannel,
         false,
       )
     );
@@ -569,7 +566,7 @@ export class ThreadChannel extends BaseChannel {
 
     return (
       this.guild.members.me.communicationDisabledUntilTimestamp < Date.now() &&
-      permissions.has(PermissionFlagsBits.ManageThreads, false)
+      permissions.has(PermissionFlagsBits.ViewChannel | PermissionFlagsBits.SendMessagesInThreads | PermissionFlagsBits.ManageThreads, false)
     );
   }
 
@@ -582,6 +579,14 @@ export class ThreadChannel extends BaseChannel {
   get viewable() {
     const permissions = this.permissionsFor(this.client.user);
     if (!permissions) return false;
+    // This flag allows sending even if timed out
+    if (permissions.has(PermissionFlagsBits.Administrator, false)) return true;
+
+    if (this.type === ChannelType.PrivateThread && !this.joined) {
+      if (!permissions.has(PermissionFlagsBits.ManageThreads, false)) return false;
+      if (this.guild.members.me.communicationDisabledUntilTimestamp > Date.now()) return false;
+    }
+
     return permissions.has(PermissionFlagsBits.ViewChannel, false);
   }
 
@@ -592,15 +597,15 @@ export class ThreadChannel extends BaseChannel {
    * @readonly
    */
   get sendable() {
+    if (this.locked || this.type === ChannelType.PrivateThread && !this.joined) return this.manageable;
+
     const permissions = this.permissionsFor(this.client.user);
     if (!permissions) return false;
     // This flag allows sending even if timed out
     if (permissions.has(PermissionFlagsBits.Administrator, false)) return true;
 
     return (
-      !(this.archived && this.locked && !this.manageable) &&
-      (this.type !== ChannelType.PrivateThread || this.joined || this.manageable) &&
-      permissions.has(PermissionFlagsBits.SendMessagesInThreads, false) &&
+      permissions.has(PermissionFlagsBits.ViewChannel | PermissionFlagsBits.SendMessagesInThreads, false) &&
       this.guild.members.me.communicationDisabledUntilTimestamp < Date.now()
     );
   }
