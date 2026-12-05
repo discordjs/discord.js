@@ -1,7 +1,15 @@
+import { setTimeout as sleep } from 'node:timers/promises';
 import { Collection } from '@discordjs/collection';
 import { makeURLSearchParams } from '@discordjs/rest';
 import { DiscordSnowflake } from '@sapphire/snowflake';
-import { ChannelType, GuildPremiumTier, Routes, GuildFeature } from 'discord-api-types/v10';
+import {
+  ChannelType,
+  GatewayOpcodes,
+  GuildPremiumTier,
+  Routes,
+  GuildFeature,
+  RESTJSONErrorCodes,
+} from 'discord-api-types/v10';
 import { DiscordjsError, DiscordjsTypeError, ErrorCodes } from '../errors/index.js';
 import { AutoModerationRuleManager } from '../managers/AutoModerationRuleManager.js';
 import { GuildApplicationCommandManager } from '../managers/GuildApplicationCommandManager.js';
@@ -18,6 +26,7 @@ import { RoleManager } from '../managers/RoleManager.js';
 import { StageInstanceManager } from '../managers/StageInstanceManager.js';
 import { VoiceStateManager } from '../managers/VoiceStateManager.js';
 import { resolveImage } from '../util/DataResolver.js';
+import { Events } from '../util/Events.js';
 import { SystemChannelFlagsBitField } from '../util/SystemChannelFlagsBitField.js';
 import { _transformAPIIncidentsData } from '../util/Transformers.js';
 import { discordSort, getSortableGroupTypes, resolvePartialEmoji } from '../util/Util.js';
@@ -27,6 +36,7 @@ import { GuildOnboarding } from './GuildOnboarding.js';
 import { GuildPreview } from './GuildPreview.js';
 import { GuildTemplate } from './GuildTemplate.js';
 import { Integration } from './Integration.js';
+import { Message } from './Message.js';
 import { Webhook } from './Webhook.js';
 import { WelcomeScreen } from './WelcomeScreen.js';
 
@@ -1077,6 +1087,188 @@ export class Guild extends AnonymousGuild {
   }
 
   /**
+   * Options used to search messages in a guild.
+   *
+   * @typedef {Object} GuildSearchMessagesOptions
+   * @property {string} [content] Filter messages by given content (max 1024 characters)
+   * @property {Snowflake} [maxId] Get messages before a given message ID
+   * @property {Snowflake} [minId] Get messages after a given message ID
+   * @property {ChannelResolvable[]} [channelIds] Filter messages by given channel IDs (max 500)
+   * @property {MessageSearchAuthorType[]} [authorTypes] Filter messages by author type.
+   * @property {UserResolvable[]} [authorIds] Filter messages by given author IDs (max 100)
+   * @property {UserResolvable[]} [mentions] Filter messages that mention given user IDs (max 100)
+   * @property {RoleResolvable[]} [mentionsRoleIds] Filter messages that mention given role IDs (max 100)
+   * @property {boolean} [mentionEveryone] Filter messages by whether they mention @everyone
+   * @property {UserResolvable[]} [repliedToUserIds] Filter messages that reply to given user IDs (max 100)
+   * @property {MessageResolvable[]} [repliedToMessageIds] Filter messages that reply to given message IDs (max 100)
+   * @property {boolean} [pinned] Filter messages by whether they are pinned
+   * @property {MessageSearchHasType[]} [has] Filter messages by whether they contain specific content types.
+   * @property {MessageSearchEmbedType[]} [embedTypes] Filter messages by embed type.
+   * @property {string[]} [embedProviders] Filter messages by embed provider, case-sensitive (max 100)
+   * @property {string[]} [linkHostnames] Filter messages by link hostname (e.g. `'discord.com'`) (max 100)
+   * @property {string[]} [attachmentFilenames] Filter messages by attachment filename (max 100)
+   * @property {string[]} [attachmentExtensions] Filter messages by attachment extension (e.g. `'png'`) (max 100)
+   * @property {MessageSearchSortMode} [sortBy] The sorting algorithm to use.
+   * @property {string} [sortOrder] The direction to sort. One of `'asc'` or `'desc'` (default).
+   * <info>Sort order is not respected when sorting by relevance.</info>
+   * @property {boolean} [includeNsfw=false] Whether to include results from age-restricted channels
+   * @property {number} [limit=25] Max number of messages to return (1–25)
+   * @property {number} [offset] Number to offset the returned messages by (max 9975)
+   * @property {number} [slop=2] Max number of words to skip between matching tokens in the `content` filter (max 100)
+   * @property {boolean} [cache=true] Whether to cache the fetched messages
+   * @property {AbortSignal} [signal] An {@link AbortSignal} to cancel the request, including any automatic retries
+   * while the guild's messages are still being indexed
+   * @property {boolean} [retryIfIndexNotYetAvailable=true] Whether to automatically retry while the guild's messages are still being indexed
+   */
+
+  /**
+   * Result returned from searching guild messages.
+   *
+   * @typedef {Object} GuildSearchMessagesResult
+   * @property {number} [documentsIndexed] The number of documents that have been indexed during the current
+   * index operation, if any
+   * @property {boolean} doingDeepHistoricalIndex Whether the guild is undergoing a deep historical indexing
+   * operation
+   * @property {Collection<Snowflake, Message>} messages A collection of the matched messages
+   * @property {Collection<Snowflake, ThreadChannel>} threads A collection of the threads that contain the
+   * returned messages
+   * @property {Collection<Snowflake, Collection<Snowflake, ThreadMember>>} threadMembers A collection of thread
+   * members for any threads the matched messages belong to that the current user is a member of, keyed by
+   * thread ID, then by user ID
+   * @property {number} totalResults The total number of messages that match the query
+   */
+
+  /**
+   * Returns a collection of messages without the `reactions` property that match a search query in the guild. Requires the {@link PermissionFlagsBits.ReadMessageHistory} permission.
+   * <warn>This is restricted according to whether the {@link GatewayIntentBits.MessageContent} Privileged Intent is enabled for your application.</warn>
+   * <info>Due to speed optimizations, search may return slightly fewer results than the limit specified when messages have not been accessed for a long time.
+   * Clients should not rely on the length of the `messages` array to paginate results.
+   *
+   * Additionally, when messages are actively being created or deleted, the `totalResults` property may not be accurate.
+   *
+   * If the entity you are searching is not yet indexed, Discord will return a 202 accepted response.
+   * This method automatically waits and retries the request until the index is ready. Pass a `signal` if you would
+   * rather cancel the operation than wait for automatic retries.</info>
+   *
+   * @param {GuildSearchMessagesOptions} [options={}] Options for searching messages
+   * @returns {Promise<GuildSearchMessagesResult>}
+   * @example
+   * // Search for messages containing 'Hello'
+   * guild.searchMessages({ content: 'Hello' })
+   *   .then(result => console.log(`Found ${result.totalResults} results.`))
+   *   .catch(console.error);
+   * @example
+   * // Search for messages with images, excluding bots, sorted by oldest first
+   * guild
+   *   .searchMessages({ has: [MessageSearchHasType.Image], authorTypes: [MessageSearchAuthorType.NotBot], sortOrder: 'asc' })
+   *   .then(result => {
+   *     for (const message of result.messages) console.log(message.url);
+   *   })
+   *   .catch(console.error);
+   */
+  async searchMessages({
+    cache = true,
+    retryIfIndexNotYetAvailable = true,
+    signal,
+    content,
+    maxId,
+    minId,
+    channelIds,
+    authorTypes,
+    authorIds,
+    mentions,
+    mentionsRoleIds,
+    mentionEveryone,
+    repliedToUserIds,
+    repliedToMessageIds,
+    pinned,
+    has,
+    embedTypes,
+    embedProviders,
+    linkHostnames,
+    attachmentFilenames,
+    attachmentExtensions,
+    sortBy,
+    sortOrder,
+    includeNsfw,
+    limit,
+    offset,
+    slop,
+  } = {}) {
+    const query = makeURLSearchParams({
+      content,
+      max_id: maxId,
+      min_id: minId,
+      channel_id: channelIds?.map(channel => this.channels.resolveId(channel)),
+      author_type: authorTypes,
+      author_id: authorIds?.map(author => this.client.users.resolveId(author)),
+      mentions: mentions?.map(mention => this.client.users.resolveId(mention)),
+      mentions_role_id: mentionsRoleIds?.map(role => this.roles.resolveId(role)),
+      mention_everyone: mentionEveryone,
+      replied_to_user_id: repliedToUserIds?.map(user => this.client.users.resolveId(user)),
+      replied_to_message_id: repliedToMessageIds?.map(message => (message instanceof Message ? message.id : message)),
+      pinned,
+      has,
+      embed_type: embedTypes,
+      embed_provider: embedProviders,
+      link_hostname: linkHostnames,
+      attachment_filename: attachmentFilenames,
+      attachment_extension: attachmentExtensions,
+      sort_by: sortBy,
+      sort_order: sortOrder,
+      include_nsfw: includeNsfw,
+      limit,
+      offset,
+      slop,
+    });
+
+    let data = await this.client.rest.get(Routes.guildMessagesSearch(this.id), { query, signal });
+
+    if (data.code === RESTJSONErrorCodes.IndexNotYetAvailable) {
+      if (!retryIfIndexNotYetAvailable)
+        throw new DiscordjsError(ErrorCodes.SearchIndexNotYetAvailable, data.documents_indexed, data.retry_after);
+      do {
+        const retryAfter = data.retry_after || 1;
+
+        await sleep(retryAfter * 1_000, undefined, { signal });
+        data = await this.client.rest.get(Routes.guildMessagesSearch(this.id), { query, signal });
+      } while (data.code === RESTJSONErrorCodes.IndexNotYetAvailable);
+    }
+
+    const threads = (data.threads ?? []).reduce(
+      (collection, thread) => collection.set(thread.id, this.client.channels._add(thread, this, { cache })),
+      new Collection(),
+    );
+
+    const messages = data.messages.flat().reduce((collection, message) => {
+      const channel = threads.get(message.channel_id) ?? this.client.channels.cache.get(message.channel_id);
+      return collection.set(
+        message.id,
+        channel?.messages._add(message, cache) ?? new Message(this.client, { ...message, guild_id: this.id }),
+      );
+    }, new Collection());
+
+    const threadMembers = (data.members ?? []).reduce((collection, member) => {
+      const thread = threads.get(member.id) ?? this.client.channels.cache.get(member.id);
+      const threadMember = thread?.members._add(member, cache);
+      if (!threadMember) return collection;
+
+      const membersForThread = collection.ensure(member.id, () => new Collection());
+      membersForThread.set(member.user_id, threadMember);
+      return collection;
+    }, new Collection());
+
+    return {
+      doingDeepHistoricalIndex: data.doing_deep_historical_index,
+      ...('documents_indexed' in data && { documentsIndexed: data.documents_indexed }),
+      messages,
+      threads,
+      threadMembers,
+      totalResults: data.total_results,
+    };
+  }
+
+  /**
    * Welcome channel data
    *
    * @typedef {Object} WelcomeChannelData
@@ -1447,6 +1639,66 @@ export class Guild extends AnonymousGuild {
     const features = this.features.filter(feature => feature !== GuildFeature.InvitesDisabled);
     if (disabled) features.push(GuildFeature.InvitesDisabled);
     return this.edit({ features });
+  }
+
+  /**
+   * @typedef {Object} RequestChannelInfoOptions
+   * @property {GatewayRequestChannelInfoField[]} fields The fields to request
+   * @property {number} [time=10_000] The timeout for receipt of the channel info
+   */
+
+  /**
+   * Requests ephemeral channel data for channels in this guild via the gateway.
+   * The gateway responds with a {@link Events.ChannelInfo} event containing the requested
+   * fields for each channel that has them.
+   *
+   * @param {RequestChannelInfoOptions} options The options for requesting channel info for this guild
+   * @returns {Promise<Collection<Snowflake, VoiceChannel>>}
+   * @example
+   * // Request voice channel status and start time for all channels in a guild
+   * const channels = await guild.requestChannelInfo({
+   *   fields: [GatewayRequestChannelInfoField.Status, GatewayRequestChannelInfoField.VoiceStartTime],
+   * });
+   *
+   * for (const channel of channels.values()) {
+   *   if (channel.status && channel.voiceStartTimestamp) {
+   *     console.log(
+   *       `Voice channel ${channel.name} has status set to ${channel.status} and the voice session started at ${channel.voiceStartTimestamp}.`,
+   *     );
+   *   }
+   * }
+   */
+  requestChannelInfo({ fields, time = 10_000 }) {
+    return new Promise((resolve, reject) => {
+      const handler = (channels, guild) => {
+        if (guild.id !== this.id) return;
+
+        // eslint-disable-next-line no-use-before-define
+        clearTimeout(timeout);
+        this.client.removeListener(Events.ChannelInfo, handler);
+        this.client.decrementMaxListeners();
+
+        resolve(channels);
+      };
+
+      const timeout = setTimeout(() => {
+        this.client.removeListener(Events.ChannelInfo, handler);
+        this.client.decrementMaxListeners();
+        reject(new DiscordjsError(ErrorCodes.GuildChannelInfoTimeout));
+      }, time).unref();
+
+      this.client.incrementMaxListeners();
+      this.client.on(Events.ChannelInfo, handler);
+
+      this.client.ws.send(this.shardId, {
+        op: GatewayOpcodes.RequestChannelInfo,
+        // eslint-disable-next-line id-length
+        d: {
+          guild_id: this.id,
+          fields,
+        },
+      });
+    });
   }
 
   /**

@@ -59,6 +59,7 @@
  * @property {'GuildChannelUnowned'} GuildChannelUnowned
  * @property {'GuildMembersTimeout'} GuildMembersTimeout
  * @property {'GuildSoundboardSoundsTimeout'} GuildSoundboardSoundsTimeout
+ * @property {'GuildChannelInfoTimeout'} GuildChannelInfoTimeout
  * @property {'GuildUncachedMe'} GuildUncachedMe
  * @property {'ChannelNotCached'} ChannelNotCached
  * @property {'StageChannelResolve'} StageChannelResolve
@@ -85,6 +86,8 @@
  *
  * @property {'NotGuildSoundboardSound'} NotGuildSoundboardSound
  * @property {'NotGuildSticker'} NotGuildSticker
+ *
+ * @property {'SearchIndexNotYetAvailable'} SearchIndexNotYetAvailable
  *
  * @property {'ReactionResolveUser'} ReactionResolveUser
  *
@@ -193,6 +196,7 @@ const keys = [
   'GuildChannelUnowned',
   'GuildMembersTimeout',
   'GuildSoundboardSoundsTimeout',
+  'GuildChannelInfoTimeout',
   'GuildUncachedMe',
   'ChannelNotCached',
   'StageChannelResolve',
@@ -219,6 +223,8 @@ const keys = [
 
   'NotGuildSoundboardSound',
   'NotGuildSticker',
+
+  'SearchIndexNotYetAvailable',
 
   'ReactionResolveUser',
 
