@@ -183,6 +183,8 @@ export class GuildMember extends Base {
   _clone() {
     const clone = super._clone();
     clone._roles = this._roles.slice();
+    clone._serverMute = this._serverMute;
+    clone._serverDeaf = this._serverDeaf;
     return clone;
   }
 
