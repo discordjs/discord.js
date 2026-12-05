@@ -63,6 +63,7 @@ export { ApplicationCommandPermissionsManager } from './managers/ApplicationComm
 export { ApplicationEmojiManager } from './managers/ApplicationEmojiManager.js';
 export { AutoModerationRuleManager } from './managers/AutoModerationRuleManager.js';
 export { CachedManager } from './managers/CachedManager.js';
+export { CategoryChannelChildManager } from './managers/CategoryChannelChildManager.js';
 export { ChannelManager } from './managers/ChannelManager.js';
 export { ClientVoiceManager } from './client/voice/ClientVoiceManager.js';
 export { DataManager } from './managers/DataManager.js';
@@ -84,6 +85,7 @@ export { GuildSoundboardSoundManager } from './managers/GuildSoundboardSoundMana
 export { GuildStickerManager } from './managers/GuildStickerManager.js';
 export { GuildTextThreadManager } from './managers/GuildTextThreadManager.js';
 export { MessageManager } from './managers/MessageManager.js';
+export { PartialGroupDMMessageManager } from './managers/PartialGroupDMMessageManager.js';
 export { PermissionOverwriteManager } from './managers/PermissionOverwriteManager.js';
 export { PollAnswerVoterManager } from './managers/PollAnswerVoterManager.js';
 export { PresenceManager } from './managers/PresenceManager.js';
