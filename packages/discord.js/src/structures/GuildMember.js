@@ -71,7 +71,7 @@ export class GuildMember extends Base {
     /**
      * The server deaf state of the member
      * @name GuildMember#_serverDeaf
-     * @type {boolean}
+     * @type {?boolean}
      * @private
      */
     Object.defineProperty(this, '_serverDeaf', { value: null, writable: true });
