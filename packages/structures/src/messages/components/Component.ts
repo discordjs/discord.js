@@ -2,6 +2,7 @@ import type { APIBaseComponent, APIMessageComponent, APIModalComponent, Componen
 import { Structure } from '../../Structure.js';
 import { kData } from '../../utils/symbols.js';
 import type { Partialize } from '../../utils/types.js';
+import type { APICollapsibleComponent } from './CollapsibleComponent.js';
 
 /**
  * The data stored by a {@link Component} structure based on its {@link (Component:class)."type"} property.
@@ -10,7 +11,7 @@ export type ComponentDataType<Type extends ComponentType | 'unknown'> = Type ext
 	? Extract<APIMessageComponent | APIModalComponent, { type: Type }>
 	: APIBaseComponent<ComponentType>;
 export abstract class Component<
-	Type extends APIMessageComponent | APIModalComponent,
+	Type extends APIMessageComponent | APIModalComponent | APICollapsibleComponent,
 	Omitted extends keyof Type | '' = '',
 > extends Structure<Type, Omitted> {
 	/**
