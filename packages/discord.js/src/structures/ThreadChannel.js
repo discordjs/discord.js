@@ -533,7 +533,7 @@ export class ThreadChannel extends BaseChannel {
    * @readonly
    */
   get editable() {
-    return this.ownerId === this.client.user.id ? this.sendable : this.manageable;
+    return this.ownerId === this.client.user.id ? this.archived ? this.unarchivable : this.viewable : this.manageable;
   }
 
   /**
@@ -543,13 +543,7 @@ export class ThreadChannel extends BaseChannel {
    * @readonly
    */
   get joinable() {
-    return (
-      !this.joined &&
-      this.permissionsFor(this.client.user)?.has(
-        this.type === ChannelType.PrivateThread ? PermissionFlagsBits.ViewChannel | PermissionFlagsBits.ManageThreads : PermissionFlagsBits.ViewChannel,
-        false,
-      )
-    );
+    return !this.archived && !this.joined && this.viewable;
   }
 
   /**
@@ -566,7 +560,7 @@ export class ThreadChannel extends BaseChannel {
 
     return (
       this.guild.members.me.communicationDisabledUntilTimestamp < Date.now() &&
-      permissions.has(PermissionFlagsBits.ViewChannel | PermissionFlagsBits.SendMessagesInThreads | PermissionFlagsBits.ManageThreads, false)
+      permissions.has(PermissionFlagsBits.ViewChannel | PermissionFlagsBits.ManageThreads, false)
     );
   }
 
@@ -579,7 +573,7 @@ export class ThreadChannel extends BaseChannel {
   get viewable() {
     const permissions = this.permissionsFor(this.client.user);
     if (!permissions) return false;
-    // This flag allows sending even if timed out
+    // This flag allows viewing even if timed out
     if (permissions.has(PermissionFlagsBits.Administrator, false)) return true;
 
     if (this.type === ChannelType.PrivateThread && !this.joined) {
@@ -597,14 +591,13 @@ export class ThreadChannel extends BaseChannel {
    * @readonly
    */
   get sendable() {
-    if (this.locked || this.type === ChannelType.PrivateThread && !this.joined) return this.manageable;
-
     const permissions = this.permissionsFor(this.client.user);
     if (!permissions) return false;
     // This flag allows sending even if timed out
     if (permissions.has(PermissionFlagsBits.Administrator, false)) return true;
 
     return (
+      (!this.locked && (this.type !== ChannelType.PrivateThread || this.joined) || this.manageable) &&
       permissions.has(PermissionFlagsBits.ViewChannel | PermissionFlagsBits.SendMessagesInThreads, false) &&
       this.guild.members.me.communicationDisabledUntilTimestamp < Date.now()
     );
