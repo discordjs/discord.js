@@ -536,9 +536,11 @@ export class ThreadChannel extends BaseChannel {
     if (this.ownerId === this.client.user.id && !this.locked) {
       return this.archived ? this.unarchivable : this.viewable;
     }
-    if (this.archived && !this.unarchivable) return false;
-    // If locked, manageable is checked in unarchivable
-    return this.locked || this.manageable;
+    if (this.archived) {
+      // If locked, manageable is checked in unarchivable
+      return this.unarchivable && (this.locked || this.manageable);
+    }
+    return this.manageable;
   }
 
   /**
