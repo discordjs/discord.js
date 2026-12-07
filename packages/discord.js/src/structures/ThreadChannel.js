@@ -4,7 +4,6 @@ import { DiscordjsRangeError, ErrorCodes } from '../errors/index.js';
 import { GuildMessageManager } from '../managers/GuildMessageManager.js';
 import { ThreadMemberManager } from '../managers/ThreadMemberManager.js';
 import { ChannelFlagsBitField } from '../util/ChannelFlagsBitField.js';
-import { PermissionsBitField } from '../util/PermissionsBitField';
 import { BaseChannel } from './BaseChannel.js';
 import { TextBasedChannel } from './interfaces/TextBasedChannel.js';
 
