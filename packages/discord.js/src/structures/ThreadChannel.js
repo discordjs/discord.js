@@ -4,9 +4,9 @@ import { DiscordjsRangeError, ErrorCodes } from '../errors/index.js';
 import { GuildMessageManager } from '../managers/GuildMessageManager.js';
 import { ThreadMemberManager } from '../managers/ThreadMemberManager.js';
 import { ChannelFlagsBitField } from '../util/ChannelFlagsBitField.js';
+import { PermissionsBitField } from '../util/PermissionsBitField';
 import { BaseChannel } from './BaseChannel.js';
 import { TextBasedChannel } from './interfaces/TextBasedChannel.js';
-import { PermissionsBitField } from '../util/PermissionsBitField';
 
 const getThreadOnlyChannel = lazy(async () => (await import('./ThreadOnlyChannel.js')).ThreadOnlyChannel);
 
@@ -595,7 +595,7 @@ export class ThreadChannel extends BaseChannel {
     if (permissions.has(PermissionFlagsBits.Administrator, false)) return true;
 
     return (
-      (!this.locked && (this.type !== ChannelType.PrivateThread || this.joined) || this.manageable) &&
+      ((!this.locked && (this.type !== ChannelType.PrivateThread || this.joined)) || this.manageable) &&
       permissions.has(PermissionFlagsBits.ViewChannel | PermissionFlagsBits.SendMessagesInThreads, false) &&
       this.guild.members.me.communicationDisabledUntilTimestamp < Date.now()
     );
