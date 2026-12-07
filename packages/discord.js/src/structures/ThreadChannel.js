@@ -571,17 +571,8 @@ export class ThreadChannel extends BaseChannel {
    * @readonly
    */
   get viewable() {
-    const permissions = this.permissionsFor(this.client.user);
-    if (!permissions) return false;
-    // This flag allows viewing even if timed out
-    if (permissions.has(PermissionFlagsBits.Administrator, false)) return true;
-
-    if (this.type === ChannelType.PrivateThread && !this.joined) {
-      if (!permissions.has(PermissionFlagsBits.ManageThreads, false)) return false;
-      if (this.guild.members.me.communicationDisabledUntilTimestamp > Date.now()) return false;
-    }
-
-    return permissions.has(PermissionFlagsBits.ViewChannel, false);
+    if (this.type === ChannelType.PrivateThread && !this.joined) return this.manageable;
+    return this.permissionsFor(this.client.user)?.has(PermissionFlagsBits.ViewChannel, false) ?? false;
   }
 
   /**
