@@ -4,6 +4,9 @@ export * from './components/button/CustomIdButton.js';
 export * from './components/button/LinkButton.js';
 export * from './components/button/PremiumButton.js';
 
+export * from './components/colorPicker/ColorPicker.js';
+export * from './components/colorPicker/Assertions.js';
+
 export * from './components/fileUpload/FileUpload.js';
 export * from './components/fileUpload/Assertions.js';
 

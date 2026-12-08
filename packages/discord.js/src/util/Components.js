@@ -38,7 +38,7 @@ import { UserSelectMenuComponent } from '../structures/UserSelectMenuComponent.j
 /**
  * @typedef {StringSelectMenuComponentData|TextInputComponentData|UserSelectMenuComponentData|
  * RoleSelectMenuComponentData|MentionableSelectMenuComponentData|ChannelSelectMenuComponentData|FileUploadComponentData|
- * RadioGroupComponentData|CheckboxGroupComponentData|CheckboxComponentData} ComponentInLabelData
+ * RadioGroupComponentData|CheckboxGroupComponentData|CheckboxComponentData|ColorPickerComponentData} ComponentInLabelData
  */
 
 /**
@@ -104,6 +104,13 @@ import { UserSelectMenuComponent } from '../structures/UserSelectMenuComponent.j
  * @typedef {BaseComponentData} CheckboxComponentData
  * @property {string} customId The custom id of the checkbox
  * @property {boolean} [default] Whether this component is default selected in modals
+ */
+
+/**
+ * @typedef {BaseComponentData} ColorPickerComponentData
+ * @property {string} customId The custom id of the color picker
+ * @property {number} [default] The color selected by default, as an RGB integer
+ * @property {boolean} [required] Whether this component is required in modals
  */
 
 /**
