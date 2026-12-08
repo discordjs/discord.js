@@ -242,7 +242,6 @@ export function createComponentBuilder(
 			return new LabelBuilder(data);
 		case ComponentType.FileUpload:
 			return new FileUploadBuilder(data);
-		// oxlint-disable-next-line no-warning-comments -- will remove once dapi types gets the change
 		case 28: // TODO: ComponentType.ColorPicker
 			return new ColorPickerBuilder(data);
 		default:

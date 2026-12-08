@@ -36,7 +36,6 @@ export class ColorPickerBuilder extends ComponentBuilder<APIColorPickerComponent
 	 */
 	public constructor(data: Partial<APIColorPickerComponent> = {}) {
 		super();
-		// oxlint-disable-next-line no-warning-comments -- will remove once dapi types gets the change
 		this.data = { ...structuredClone(data), type: 28 }; // TODO: ComponentType.ColorPicker
 	}
 

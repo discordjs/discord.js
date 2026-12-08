@@ -49,7 +49,6 @@ describe('Color Picker Components', () => {
 
 	test('GIVEN valid input THEN valid JSON outputs are given', () => {
 		const colorPickerData = {
-			// oxlint-disable-next-line no-warning-comments -- will remove once dapi types gets the change
 			type: 28, // TODO: ComponentType.ColorPicker
 			custom_id: 'custom id',
 			required: false,
@@ -66,7 +65,6 @@ describe('Color Picker Components', () => {
 
 	test('GIVEN a default color THEN it can be cleared', () => {
 		expect(colorPickerComponent().setCustomId('a').setDefaultColor(0x5865f2).clearDefaultColor().toJSON()).toEqual({
-			// oxlint-disable-next-line no-warning-comments -- will remove once dapi types gets the change
 			type: 28, // TODO: ComponentType.ColorPicker
 			custom_id: 'a',
 		});
@@ -76,7 +74,6 @@ describe('Color Picker Components', () => {
 		const labelData = {
 			type: ComponentType.Label as const,
 			label: 'label',
-			// oxlint-disable-next-line no-warning-comments -- will remove once dapi types gets the change
 			component: { type: 28, custom_id: 'color', default: 0 }, // TODO: ComponentType.ColorPicker
 		};
 
