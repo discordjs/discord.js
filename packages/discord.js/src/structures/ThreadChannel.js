@@ -607,7 +607,7 @@ export class ThreadChannel extends BaseChannel {
    * @readonly
    */
   get unarchivable() {
-    return this.archived && this.sendable && (!this.locked || this.manageable);
+    return this.archived && this.sendable;
   }
 
   /**
