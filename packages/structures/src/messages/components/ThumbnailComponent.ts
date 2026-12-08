@@ -3,6 +3,20 @@ import { kData } from '../../utils/symbols.js';
 import type { Partialize } from '../../utils/types.js';
 import { Component } from './Component.js';
 
+declare module 'discord-api-types/v10' {
+	enum ThumbnailSize {
+		LargeResponsive,
+		Large,
+		MediumResponsive,
+		Medium,
+		Small,
+	}
+
+	interface APIThumbnailComponent {
+		size?: ThumbnailSize;
+	}
+}
+
 /**
  * Represents a thumbnail component on a message.
  *
@@ -37,5 +51,12 @@ export class ThumbnailComponent<Omitted extends keyof APIThumbnailComponent | ''
 	 */
 	public get spoiler() {
 		return this[kData].spoiler;
+	}
+
+	/**
+	 * The size of the thumbnail
+	 */
+	public get size() {
+		return this[kData].size;
 	}
 }

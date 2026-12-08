@@ -40,6 +40,17 @@ export class ThumbnailComponent extends Component {
   }
 
   /**
+   * The size of this thumbnail
+   *
+   * @type {ThumbnailSize}
+   * @readonly
+   */
+  get size() {
+    // oxlint-disable-next-line no-warning-comments -- will remove once dapi types gets the change
+    return this.data.size ?? 0; // TODO: ThumbnailSize.LargeResponsive from discord-api-types
+  }
+
+  /**
    * Returns the API-compatible JSON for this component
    *
    * @returns {APIThumbnailComponent}

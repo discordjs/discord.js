@@ -3718,6 +3718,8 @@ export class ThumbnailComponent extends Component<APIThumbnailComponent> {
   public readonly media: UnfurledMediaItem;
   public get description(): string | null;
   public get spoiler(): boolean;
+  // oxlint-disable-next-line no-warning-comments -- will remove once dapi types gets the change
+  public get size(): number; // TODO: ThumbnailSize from discord-api-types
 }
 
 export class Typing extends Base {

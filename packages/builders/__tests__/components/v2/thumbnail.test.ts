@@ -1,5 +1,6 @@
 import { ComponentType } from 'discord-api-types/v10';
 import { describe, expect, test } from 'vitest';
+import { ThumbnailSize } from '../../../src/components/v2/REMOVEBEFOREMERGE_ThumbnailSize.js';
 import { ThumbnailBuilder } from '../../../src/components/v2/Thumbnail.js';
 
 const dummy = {
@@ -66,6 +67,35 @@ describe('Thumbnail', () => {
 			thumbnail.setSpoiler(false);
 
 			expect(thumbnail.toJSON()).toEqual({ ...dummy, spoiler: false });
+		});
+	});
+
+	describe('Thumbnail size', () => {
+		test('GIVEN a thumbnail with a pre-defined size THEN return valid toJSON data', () => {
+			const thumbnail = new ThumbnailBuilder({ ...dummy, size: ThumbnailSize.Small });
+			expect(thumbnail.toJSON()).toEqual({ ...dummy, size: ThumbnailSize.Small });
+		});
+
+		test('GIVEN a thumbnail with a set size THEN return valid toJSON data', () => {
+			const thumbnail = new ThumbnailBuilder({ ...dummy });
+			thumbnail.setSize(ThumbnailSize.MediumResponsive);
+
+			expect(thumbnail.toJSON()).toEqual({ ...dummy, size: ThumbnailSize.MediumResponsive });
+		});
+
+		test('GIVEN a thumbnail with a pre-defined size THEN unset size THEN return valid toJSON data', () => {
+			const thumbnail = new ThumbnailBuilder({ ...dummy, size: ThumbnailSize.Large });
+			thumbnail.clearSize();
+
+			expect(thumbnail.toJSON()).toEqual({ ...dummy });
+		});
+
+		test('GIVEN a thumbnail with an invalid size THEN throws error', () => {
+			const thumbnail = new ThumbnailBuilder({ ...dummy });
+
+			// @ts-expect-error: Invalid size
+			thumbnail.setSize(5);
+			expect(() => thumbnail.toJSON()).toThrow();
 		});
 	});
 });
