@@ -167,6 +167,35 @@ test('rejectOnRateLimit rejects on an unexpected 429', async () => {
 	await expect(promise).rejects.toBeInstanceOf(RateLimitError);
 });
 
+test('maxRateLimitRetries caps the retries of a burst request', async () => {
+	mockPool
+		.intercept({
+			path: callbackPath,
+			method: 'POST',
+		})
+		.reply(() => ({
+			statusCode: 429,
+			data: '',
+			responseOptions: {
+				headers: {
+					'retry-after': '0',
+					via: '1.1 google',
+				},
+			},
+		}))
+		.times(3);
+
+	const limitedApi = new REST({ maxRateLimitRetries: 2 });
+	limitedApi.setAgent(mockAgent);
+
+	const promise = limitedApi.post('/interactions/1234567890123456789/totallyarealtoken/callback', {
+		auth: false,
+		body: { type: 4, data: { content: 'Reply' } },
+	});
+
+	await expect(promise).rejects.toBeInstanceOf(RateLimitError);
+});
+
 test('server responding too slow', async () => {
 	const api2 = new REST({ timeout: 1 }).setToken('A-Very-Really-Real-Token');
 
