@@ -532,14 +532,7 @@ export class ThreadChannel extends BaseChannel {
    * @readonly
    */
   get editable() {
-    if (this.ownerId === this.client.user.id && !this.locked) {
-      return this.archived ? this.unarchivable : this.viewable;
-    }
-    if (this.archived) {
-      // If locked, manageable is checked in unarchivable
-      return this.unarchivable && (this.locked || this.manageable);
-    }
-    return this.manageable;
+    return this.sendable && (this.ownerId === this.client.user.id || this.manageable);
   }
 
   /**
