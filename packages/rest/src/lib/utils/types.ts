@@ -87,6 +87,19 @@ export interface RESTOptions {
 	 */
 	makeRequest(url: string, init: RequestInit): Promise<ResponseLike>;
 	/**
+	 * The maximum number of times a single request is retried after a 429 before it rejects with a
+	 * {@link RateLimitError}.
+	 *
+	 * This budget is counted separately from {@link RESTOptions.retries}, which covers network and server errors. Without a
+	 * cap, a rate limit that never expires keeps the request retrying indefinitely; the reported case was a shared-scope
+	 * 429 on a message edit that was retried once per second for hours.
+	 *
+	 * `0` rejects on the first 429 and `Number.POSITIVE_INFINITY` retries until the rate limit passes.
+	 *
+	 * @defaultValue `Number.POSITIVE_INFINITY`
+	 */
+	maxRateLimitRetries: number;
+	/**
 	 * The media proxy path
 	 *
 	 * @defaultValue `'https://media.discordapp.net'`

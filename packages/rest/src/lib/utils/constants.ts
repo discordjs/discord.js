@@ -23,6 +23,7 @@ export const DefaultRestOptions = {
 	invalidRequestWarningInterval: 0,
 	globalRequestsPerSecond: 50,
 	offset: 50,
+	maxRateLimitRetries: Number.POSITIVE_INFINITY,
 	rejectOnRateLimit: false,
 	retries: 3,
 	retryBackoff: 0,
