@@ -542,7 +542,7 @@ export class ThreadChannel extends BaseChannel {
    * @readonly
    */
   get joinable() {
-    return !this.archived && !this.joined && this.viewable;
+    return !this.joined && this.viewable;
   }
 
   /**
