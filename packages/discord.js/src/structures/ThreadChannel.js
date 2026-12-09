@@ -532,10 +532,7 @@ export class ThreadChannel extends BaseChannel {
    * @readonly
    */
   get editable() {
-    return (
-      (this.ownerId === this.client.user.id && (this.type !== ChannelType.PrivateThread || this.joined)) ||
-      this.manageable
-    );
+    return this.sendable && (this.ownerId === this.client.user.id || this.manageable);
   }
 
   /**
@@ -545,14 +542,7 @@ export class ThreadChannel extends BaseChannel {
    * @readonly
    */
   get joinable() {
-    return (
-      !this.archived &&
-      !this.joined &&
-      this.permissionsFor(this.client.user)?.has(
-        this.type === ChannelType.PrivateThread ? PermissionFlagsBits.ManageThreads : PermissionFlagsBits.ViewChannel,
-        false,
-      )
-    );
+    return !this.joined && this.viewable;
   }
 
   /**
@@ -569,7 +559,7 @@ export class ThreadChannel extends BaseChannel {
 
     return (
       this.guild.members.me.communicationDisabledUntilTimestamp < Date.now() &&
-      permissions.has(PermissionFlagsBits.ManageThreads, false)
+      permissions.has(PermissionFlagsBits.ViewChannel | PermissionFlagsBits.ManageThreads, false)
     );
   }
 
@@ -580,9 +570,8 @@ export class ThreadChannel extends BaseChannel {
    * @readonly
    */
   get viewable() {
-    const permissions = this.permissionsFor(this.client.user);
-    if (!permissions) return false;
-    return permissions.has(PermissionFlagsBits.ViewChannel, false);
+    if (this.type === ChannelType.PrivateThread && !this.joined) return this.manageable;
+    return this.permissionsFor(this.client.user)?.has(PermissionFlagsBits.ViewChannel, false) ?? false;
   }
 
   /**
@@ -598,9 +587,8 @@ export class ThreadChannel extends BaseChannel {
     if (permissions.has(PermissionFlagsBits.Administrator, false)) return true;
 
     return (
-      !(this.archived && this.locked && !this.manageable) &&
-      (this.type !== ChannelType.PrivateThread || this.joined || this.manageable) &&
-      permissions.has(PermissionFlagsBits.SendMessagesInThreads, false) &&
+      ((!this.locked && (this.type !== ChannelType.PrivateThread || this.joined)) || this.manageable) &&
+      permissions.has(PermissionFlagsBits.ViewChannel | PermissionFlagsBits.SendMessagesInThreads, false) &&
       this.guild.members.me.communicationDisabledUntilTimestamp < Date.now()
     );
   }
@@ -612,7 +600,7 @@ export class ThreadChannel extends BaseChannel {
    * @readonly
    */
   get unarchivable() {
-    return this.archived && this.sendable && (!this.locked || this.manageable);
+    return this.archived && this.sendable;
   }
 
   /**
