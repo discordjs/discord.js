@@ -113,7 +113,7 @@ export class Message extends Base {
       this.author ??= null;
     }
 
-    if (data.actor) {
+    if ('actor' in data) {
       /**
        * The user who triggered this message, if not the author
        *
