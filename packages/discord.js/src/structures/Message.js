@@ -113,6 +113,17 @@ export class Message extends Base {
       this.author ??= null;
     }
 
+    if ('actor' in data) {
+      /**
+       * The user who triggered this message, if not the author
+       *
+       * @type {?User}
+       */
+      this.actor = this.client.users._add(data.actor);
+    } else {
+      this.actor ??= null;
+    }
+
     if ('pinned' in data) {
       /**
        * Whether or not this message is pinned
@@ -1195,6 +1206,7 @@ export class Message extends Base {
     return super.toJSON({
       channel: 'channelId',
       author: 'authorId',
+      actor: 'actorId',
       groupActivityApplication: 'groupActivityApplicationId',
       guild: 'guildId',
       cleanContent: true,
