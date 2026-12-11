@@ -329,8 +329,19 @@ function itemTsDoc(item: DocNode, apiItem: ApiItem) {
 					text: (node as DocEscapedText).decodedText,
 				};
 			case DocNodeKind.Section:
-			case DocNodeKind.Paragraph:
 				return (node as DocNodeContainer).nodes.map((node) => createNode(node));
+			case DocNodeKind.Paragraph: {
+				const { nodes } = node as DocNodeContainer;
+				const first = nodes.findIndex((child) => child.kind !== DocNodeKind.SoftBreak);
+				const last = nodes.findLastIndex((child) => child.kind !== DocNodeKind.SoftBreak);
+
+				// A line break inside a paragraph separates words, so keep it as a space; edge breaks are dropped so empty sections stay empty
+				return nodes.map((child, idx) =>
+					child.kind === DocNodeKind.SoftBreak && idx > first && idx < last
+						? { kind: DocNodeKind.PlainText, text: ' ' }
+						: createNode(child),
+				);
+			}
 			case DocNodeKind.SoftBreak:
 				return {
 					kind: DocNodeKind.SoftBreak,
