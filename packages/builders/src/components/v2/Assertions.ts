@@ -59,6 +59,30 @@ export const sectionPredicate = z.object({
 	accessory: z.union([buttonPredicate, thumbnailPredicate]),
 });
 
+export const collapsibleItemPredicate = z.object({
+	label: z.string().min(1).max(100),
+	description: z.string().min(1).max(100).optional(),
+	expanded: z.boolean().optional(),
+	components: z
+		.array(
+			z.union([
+				actionRowPredicate,
+				textDisplayPredicate,
+				sectionPredicate,
+				mediaGalleryPredicate,
+				separatorPredicate,
+				filePredicate,
+			]),
+		)
+		.min(1),
+});
+
+export const collapsiblePredicate = z.object({
+	type: z.literal(ComponentType.Collapsible),
+	id: idPredicate,
+	items: z.array(collapsibleItemPredicate).min(1).max(10),
+});
+
 export const containerPredicate = z.object({
 	type: z.literal(ComponentType.Container),
 	id: idPredicate,
@@ -71,6 +95,7 @@ export const containerPredicate = z.object({
 				sectionPredicate,
 				separatorPredicate,
 				textDisplayPredicate,
+				collapsiblePredicate,
 			]),
 		)
 		.min(1),

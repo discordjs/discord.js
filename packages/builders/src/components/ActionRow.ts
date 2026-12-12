@@ -97,6 +97,7 @@ export class ActionRowBuilder extends ComponentBuilder<APIActionRowComponent<API
 
 		this.data = {
 			...structuredClone(rest),
+			// @ts-expect-error remove once overflow menu gets merged
 			components: components.map((component) => createComponentBuilder(component)),
 			type: ComponentType.ActionRow,
 		};
