@@ -1,19 +1,19 @@
 import { createComponent } from '../util/Components';
 
 /**
- * Represents an item in a media gallery
+ * Represents an item in a collapsible component
  */
 export class CollapsibleItem {
   constructor({ components, ...data }) {
     /**
-     * The API data associated with this component
+     * The API data associated with this item
      *
-     * @type {APIMediaGalleryItem}
+     * @type {APICollapsibleItem}
      */
     this.data = data;
 
     /**
-     * The media associated with this media gallery item
+     * The components in this collapsible item
      *
      * @type {UnfurledMediaItem}
      * @readonly
