@@ -17,7 +17,6 @@ import {
 import { LinkButtonBuilder } from './button/LinkButton.js';
 import { PremiumButtonBuilder } from './button/PremiumButton.js';
 import { ColorPickerBuilder } from './colorPicker/ColorPicker.js';
-import type { APIColorPickerComponent } from './colorPicker/REMOVEBEFOREMERGE_ColorPicker.js';
 import { ComponentBuilder } from './Component.js';
 import { FileUploadBuilder } from './fileUpload/FileUpload.js';
 import { LabelBuilder } from './label/Label.js';
@@ -201,7 +200,7 @@ export function createComponentBuilder<ComponentBuilder extends MessageComponent
 ): ComponentBuilder;
 
 export function createComponentBuilder(
-	data: APIColorPickerComponent | APIMessageComponent | APIModalComponent | MessageComponentBuilder,
+	data: APIMessageComponent | APIModalComponent | MessageComponentBuilder,
 ): ComponentBuilder<APIBaseComponent<ComponentType>> {
 	if (data instanceof ComponentBuilder) {
 		return data;
@@ -242,7 +241,7 @@ export function createComponentBuilder(
 			return new LabelBuilder(data);
 		case ComponentType.FileUpload:
 			return new FileUploadBuilder(data);
-		case 28: // TODO: ComponentType.ColorPicker
+		case ComponentType.ColorPicker:
 			return new ColorPickerBuilder(data);
 		default:
 			// TODO: add back @ts-expect-error This case can still occur if we get a newer unsupported component type

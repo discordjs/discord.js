@@ -1,5 +1,6 @@
 import type {
 	APIChannelSelectComponent,
+	APIColorPickerComponent,
 	APIFileUploadComponent,
 	APILabelComponent,
 	APIMentionableSelectComponent,
@@ -12,7 +13,6 @@ import { ComponentType } from 'discord-api-types/v10';
 import { resolveBuilder } from '../../util/resolveBuilder.js';
 import { validate } from '../../util/validation.js';
 import { ColorPickerBuilder } from '../colorPicker/ColorPicker.js';
-import type { APIColorPickerComponent } from '../colorPicker/REMOVEBEFOREMERGE_ColorPicker.js';
 import { ComponentBuilder } from '../Component.js';
 import { createComponentBuilder } from '../Components.js';
 import { FileUploadBuilder } from '../fileUpload/FileUpload.js';

@@ -1,7 +1,8 @@
+import type { APIColorPickerComponent } from 'discord-api-types/v10';
+import { ComponentType } from 'discord-api-types/v10';
 import { validate } from '../../util/validation.js';
 import { ComponentBuilder } from '../Component.js';
 import { colorPickerPredicate } from './Assertions.js';
-import type { APIColorPickerComponent } from './REMOVEBEFOREMERGE_ColorPicker.js';
 
 /**
  * A builder that creates API-compatible JSON data for color pickers.
@@ -36,7 +37,7 @@ export class ColorPickerBuilder extends ComponentBuilder<APIColorPickerComponent
 	 */
 	public constructor(data: Partial<APIColorPickerComponent> = {}) {
 		super();
-		this.data = { ...structuredClone(data), type: 28 }; // TODO: ComponentType.ColorPicker
+		this.data = { ...structuredClone(data), type: ComponentType.ColorPicker };
 	}
 
 	/**

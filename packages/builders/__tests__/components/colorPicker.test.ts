@@ -1,6 +1,5 @@
-import { ComponentType } from 'discord-api-types/v10';
+import { ComponentType, type APIColorPickerComponent } from 'discord-api-types/v10';
 import { describe, test, expect } from 'vitest';
-import type { APIColorPickerComponent } from '../../src/components/colorPicker/REMOVEBEFOREMERGE_ColorPicker.js';
 import { ColorPickerBuilder, LabelBuilder } from '../../src/index.js';
 
 const colorPickerComponent = () => new ColorPickerBuilder();
@@ -49,7 +48,7 @@ describe('Color Picker Components', () => {
 
 	test('GIVEN valid input THEN valid JSON outputs are given', () => {
 		const colorPickerData = {
-			type: 28, // TODO: ComponentType.ColorPicker
+			type: ComponentType.ColorPicker,
 			custom_id: 'custom id',
 			required: false,
 			default: 0x5865f2,
@@ -65,7 +64,7 @@ describe('Color Picker Components', () => {
 
 	test('GIVEN a default color THEN it can be cleared', () => {
 		expect(colorPickerComponent().setCustomId('a').setDefaultColor(0x5865f2).clearDefaultColor().toJSON()).toEqual({
-			type: 28, // TODO: ComponentType.ColorPicker
+			type: ComponentType.ColorPicker,
 			custom_id: 'a',
 		});
 	});
@@ -74,7 +73,7 @@ describe('Color Picker Components', () => {
 		const labelData = {
 			type: ComponentType.Label as const,
 			label: 'label',
-			component: { type: 28, custom_id: 'color', default: 0 }, // TODO: ComponentType.ColorPicker
+			component: { type: ComponentType.ColorPicker as const, custom_id: 'color', default: 0 },
 		};
 
 		expect(new LabelBuilder(labelData).toJSON()).toEqual(labelData);

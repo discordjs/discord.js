@@ -271,6 +271,6 @@ export class ModalComponentResolver {
    * @returns {?number} The selected color as an RGB integer, or null if none was selected and not required
    */
   getColorPicker(customId, required = false) {
-    return this._getTypedComponent(customId, [28], ['value'], required).value; // TODO: ComponentType.ColorPicker
+    return this._getTypedComponent(customId, [ComponentType.ColorPicker], ['value'], required).value;
   }
 }
