@@ -2,6 +2,7 @@ import { ComponentType } from 'discord-api-types/v10';
 import { ActionRow } from '../structures/ActionRow.js';
 import { ButtonComponent } from '../structures/ButtonComponent.js';
 import { ChannelSelectMenuComponent } from '../structures/ChannelSelectMenuComponent.js';
+import { CollapsibleComponent } from '../structures/CollapsibleComponent';
 import { Component } from '../structures/Component.js';
 import { ContainerComponent } from '../structures/ContainerComponent.js';
 import { FileComponent } from '../structures/FileComponent.js';
@@ -225,24 +226,42 @@ import { UserSelectMenuComponent } from '../structures/UserSelectMenuComponent.j
 
 /**
  * @typedef {ActionRowData|FileComponentData|MediaGalleryComponentData|SectionComponentData|
- * SeparatorComponentData|TextDisplayComponentData} ComponentInContainerData
+ * SeparatorComponentData|TextDisplayComponentData} ComponentInCollapsibleData
+ */
+
+/**
+ * @typedef {Object} CollapsibleItemData
+ * @property {ComponentInCollapsibleData[]} components The components in this collapsible item
+ * @property {string} [description] The description of the collapsible item
+ * @property {string} label The label of the collapsible item
+ * @property {boolean} [expanded] Whether the collapsible item should be expanded from the start
+ */
+
+/**
+ * @typedef {BaseComponentData} CollapsibleComponentData
+ * @property {CollapsibleItemData[]} items The items in this collapsible
+ */
+
+/**
+ * @typedef {ActionRowData|CollapsibleComponentData|FileComponentData|MediaGalleryComponentData|
+ * SectionComponentData|SeparatorComponentData|TextDisplayComponentData} ComponentInContainerData
  */
 
 /**
  * @typedef {BaseComponentData} ContainerComponentData
- * @property {ComponentInContainerData} components The components in this container
+ * @property {ComponentInContainerData[]} components The components in this container
  * @property {?number} [accentColor] The accent color of this container
  * @property {boolean} [spoiler] Whether the container should be spoilered
  */
 
 /**
- * @typedef {ActionRowData|ButtonComponentData|SelectMenuComponentData|TextInputComponentData|
- * ThumbnailComponentData|FileComponentData|MediaGalleryComponentData|SeparatorComponentData|
- * SectionComponentData|TextDisplayComponentData|ContainerComponentData} ComponentData
+ * @typedef {ActionRowData|ButtonComponentData|CollapsibleComponentData|SelectMenuComponentData|
+ * TextInputComponentData|ThumbnailComponentData|FileComponentData|MediaGalleryComponentData|
+ * SeparatorComponentData|SectionComponentData|TextDisplayComponentData|ContainerComponentData} ComponentData
  */
 
 /**
- * @typedef {ActionRow|ContainerComponent|FileComponent|MediaGalleryComponent|
+ * @typedef {ActionRow|CollapsibleComponent|ContainerComponent|FileComponent|MediaGalleryComponent|
  * SectionComponent|SeparatorComponent|TextDisplayComponent} MessageTopLevelComponent
  */
 
@@ -263,6 +282,7 @@ const ComponentTypeToClass = {
   [ComponentType.Separator]: SeparatorComponent,
   [ComponentType.Thumbnail]: ThumbnailComponent,
   [ComponentType.Label]: LabelComponent,
+  [ComponentType.Collapsible]: CollapsibleComponent,
 };
 
 /**
@@ -291,6 +311,8 @@ function extractInteractiveComponents(component) {
       return [...component.components, component.accessory];
     case ComponentType.Container:
       return component.components.flatMap(extractInteractiveComponents);
+    case ComponentType.Collapsible:
+      return component.items.flatMap(item => item.components.flatMap(extractInteractiveComponents));
     default:
       return [component];
   }

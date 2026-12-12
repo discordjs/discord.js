@@ -78,7 +78,7 @@ export const collapsibleItemPredicate = z.object({
 });
 
 export const collapsiblePredicate = z.object({
-	type: z.literal(24), // TODO: ComponentType.Collapsible
+	type: z.literal(ComponentType.Collapsible),
 	id: idPredicate,
 	items: z.array(collapsibleItemPredicate).min(1).max(10),
 });

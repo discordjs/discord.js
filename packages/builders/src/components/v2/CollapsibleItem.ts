@@ -1,11 +1,11 @@
 import type { JSONEncodable } from '@discordjs/util';
+import type { APICollapsibleItem } from 'discord-api-types/v10';
 import { validate } from '../../util/validation.js';
 import type { ActionRowBuilder } from '../ActionRow.js';
 import { createComponentBuilder } from '../Components.js';
 import { collapsibleItemPredicate } from './Assertions.js';
 import type { FileBuilder } from './File.js';
 import type { MediaGalleryBuilder } from './MediaGallery.js';
-import type { APICollapsibleItem } from './REMOVEBEFOREMERGE.js';
 import type { SectionBuilder } from './Section.js';
 import type { SeparatorBuilder } from './Separator.js';
 import type { TextDisplayBuilder } from './TextDisplay.js';
@@ -18,14 +18,14 @@ export type CollapsibleItemComponentBuilders =
 	| SeparatorBuilder
 	| FileBuilder;
 
-export interface CollapsibleBuilderData extends Partial<Omit<APICollapsibleItem, 'components'>> {
+export interface CollapsibleItemBuilderData extends Partial<Omit<APICollapsibleItem, 'components'>> {
 	components: CollapsibleItemComponentBuilders[];
 }
 export class CollapsibleItemBuilder implements JSONEncodable<APICollapsibleItem> {
 	/**
 	 * @internal
 	 */
-	private readonly data: CollapsibleBuilderData;
+	private readonly data: CollapsibleItemBuilderData;
 
 	/**
 	 * The components within this section.

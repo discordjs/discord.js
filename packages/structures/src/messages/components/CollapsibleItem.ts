@@ -1,8 +1,7 @@
-// import type { APICollapsibleItem } from 'discord-api-types/v10';
+import type { APICollapsibleItem } from 'discord-api-types/v10';
 import { Structure } from '../../Structure.js';
 import { kData } from '../../utils/symbols.js';
 import type { Partialize } from '../../utils/types.js';
-import type { APICollapsibleItem } from './CollapsibleComponent.js';
 
 /**
  * Represents an item in a collapsible on a message.

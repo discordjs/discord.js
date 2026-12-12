@@ -25,6 +25,7 @@ import { RoleSelectMenuBuilder } from './selectMenu/RoleSelectMenu.js';
 import { StringSelectMenuBuilder } from './selectMenu/StringSelectMenu.js';
 import { UserSelectMenuBuilder } from './selectMenu/UserSelectMenu.js';
 import { TextInputBuilder } from './textInput/TextInput.js';
+import { CollapsibleBuilder } from './v2/Collapsible.js';
 import { ContainerBuilder } from './v2/Container.js';
 import { FileBuilder } from './v2/File.js';
 import { MediaGalleryBuilder } from './v2/MediaGallery.js';
@@ -38,6 +39,7 @@ import { ThumbnailBuilder } from './v2/Thumbnail.js';
  */
 export type MessageTopLevelComponentBuilder =
 	| ActionRowBuilder
+	| CollapsibleBuilder
 	| ContainerBuilder
 	| FileBuilder
 	| MediaGalleryBuilder
@@ -171,6 +173,10 @@ export interface MappedComponentTypes {
 	 * The file upload component type is associated with a {@link FileUploadBuilder}.
 	 */
 	[ComponentType.FileUpload]: FileUploadBuilder;
+	/**
+	 * The collapsible component type is associated with a {@link CollapsibleBuilder}.
+	 */
+	[ComponentType.Collapsible]: CollapsibleBuilder;
 }
 
 /**
@@ -235,6 +241,8 @@ export function createComponentBuilder(
 			return new LabelBuilder(data);
 		case ComponentType.FileUpload:
 			return new FileUploadBuilder(data);
+		case ComponentType.Collapsible:
+			return new CollapsibleBuilder(data);
 		default:
 			// TODO: add back @ts-expect-error This case can still occur if we get a newer unsupported component type
 			throw new Error(`Cannot properly serialize component type: ${data.type}`);
@@ -268,7 +276,7 @@ export function resolveAccessoryComponent(component: APISectionAccessoryComponen
 		case ComponentType.Thumbnail:
 			return new ThumbnailBuilder(component);
 		default:
-			// @ts-expect-error This case can still occur if we get a newer unsupported component type
+			// TODO: add back @ts-expect-error This case can still occur if we get a newer unsupported component type
 			throw new Error(`Cannot properly serialize section accessory component: ${component.type}`);
 	}
 }

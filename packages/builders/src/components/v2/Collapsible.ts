@@ -1,11 +1,10 @@
-// import { type APICollapsibleComponent, type APICollapsibleItem, ComponentType } from 'discord-api-types/v10';
+import { type APICollapsibleComponent, type APICollapsibleItem, ComponentType } from 'discord-api-types/v10';
 import { normalizeArray, type RestOrArray } from '../../util/normalizeArray.js';
 import { resolveBuilder } from '../../util/resolveBuilder.js';
 import { validate } from '../../util/validation.js';
 import { ComponentBuilder } from '../Component.js';
 import { collapsiblePredicate } from './Assertions.js';
 import { CollapsibleItemBuilder } from './CollapsibleItem.js';
-import type { APICollapsibleComponent, APICollapsibleItem } from './REMOVEBEFOREMERGE.js';
 
 export interface CollapsibleBuilderData extends Partial<Omit<APICollapsibleComponent, 'items'>> {
 	items: CollapsibleItemBuilder[];
@@ -71,7 +70,7 @@ export class CollapsibleBuilder extends ComponentBuilder<APICollapsibleComponent
 		this.data = {
 			...structuredClone(rest),
 			items: items.map((item) => new CollapsibleItemBuilder(item)),
-			type: 24, // TODO: ComponentType.Collapsible,
+			type: ComponentType.Collapsible,
 		};
 	}
 

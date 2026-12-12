@@ -1,8 +1,13 @@
-import type { APIBaseComponent, APIMessageComponent, APIModalComponent, ComponentType } from 'discord-api-types/v10';
+import type {
+	APIBaseComponent,
+	APICollapsibleComponent,
+	APIMessageComponent,
+	APIModalComponent,
+	ComponentType,
+} from 'discord-api-types/v10';
 import { Structure } from '../../Structure.js';
 import { kData } from '../../utils/symbols.js';
 import type { Partialize } from '../../utils/types.js';
-import type { APICollapsibleComponent } from './CollapsibleComponent.js';
 
 /**
  * The data stored by a {@link Component} structure based on its {@link (Component:class)."type"} property.

@@ -27,6 +27,8 @@ export * from './components/Component.js';
 export * from './components/Components.js';
 
 export * from './components/v2/Assertions.js';
+export * from './components/v2/Collapsible.js';
+export * from './components/v2/CollapsibleItem.js';
 export * from './components/v2/Container.js';
 export * from './components/v2/File.js';
 export * from './components/v2/MediaGallery.js';
