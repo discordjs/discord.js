@@ -290,9 +290,9 @@ export function createComponent(data) {
 function extractInteractiveComponents(component) {
   switch (component.type) {
     case ComponentType.ActionRow:
-      return component.components;
+      return component.components.flatMap(extractInteractiveComponents);
     case ComponentType.Section:
-      return [...component.components, component.accessory];
+      return [...component.components, component.accessory].flatMap(extractInteractiveComponents);
     case ComponentType.Container:
       return component.components.flatMap(extractInteractiveComponents);
     case ComponentType.OverflowMenu:
