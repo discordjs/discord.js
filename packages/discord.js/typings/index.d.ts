@@ -25,6 +25,7 @@ import {
   APIAuthorizingIntegrationOwnersMap,
   APIAutoModerationRule,
   APIButtonComponent,
+  APIButtonComponentWithCustomId,
   APIChannel,
   APIChannelSelectComponent,
   APIComponentInActionRow,
@@ -63,12 +64,14 @@ import {
   APIMessageComponentEmoji,
   APIMessageComponentInteraction,
   APIMessageMentionableSelectInteractionData,
+  APIMessageMenuActionItemInteractionData,
   APIMessageRoleSelectInteractionData,
   APIMessageSharedClientTheme,
   APIMessageStringSelectInteractionData,
   APIMessageTopLevelComponent,
   APIMessageUserSelectInteractionData,
   APIMenuActionItemComponent,
+  APIMenuActionItemComponentWithCustomId,
   APIModalComponent,
   APIModalInteractionResponseCallbackData,
   APIModalSubmitInteraction,
@@ -175,6 +178,7 @@ import {
   InviteType,
   Locale,
   LocalizationMap,
+  MenuActionItemStyle,
   MessageActivityType,
   MessageFlags,
   MessageReferenceType,
@@ -229,10 +233,6 @@ import {
   VoiceChannelEffectSendAnimationType,
   WebhookType,
   APIInviteRole,
-  type MenuActionItemStyle,
-  type APIMessageMenuActionItemInteractionData,
-  type APIButtonComponentWithCustomId,
-  type APIMenuActionItemComponentWithCustomId,
 } from 'discord-api-types/v10';
 
 // #region Classes
@@ -296,10 +296,10 @@ export type MessageActionRowComponentData =
   | ChannelSelectMenuComponentData
   | JSONEncodable<APIComponentInMessageActionRow>
   | MentionableSelectMenuComponentData
+  | OverflowMenuComponentData
   | RoleSelectMenuComponentData
   | StringSelectMenuComponentData
-  | UserSelectMenuComponentData
-  | OverflowMenuComponentData;
+  | UserSelectMenuComponentData;
 
 export type ActionRowComponentData = MessageActionRowComponentData;
 
@@ -3177,10 +3177,10 @@ export interface SectionComponentData extends BaseComponentData<ComponentType.Se
 }
 
 export class SectionComponent<
-  AccessoryType extends ButtonComponent | ThumbnailComponent | OverflowMenuComponent =
+  AccessoryType extends ButtonComponent | OverflowMenuComponent | ThumbnailComponent =
     | ButtonComponent
-    | ThumbnailComponent
-    | OverflowMenuComponent,
+    | OverflowMenuComponent
+    | ThumbnailComponent,
 > extends Component<APISectionComponent> {
   private constructor(data: APISectionComponent);
   public readonly accessory: AccessoryType;
