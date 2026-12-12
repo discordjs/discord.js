@@ -1,10 +1,4 @@
-import type {
-	APIBaseComponent,
-	APICollapsibleComponent,
-	APIMessageComponent,
-	APIModalComponent,
-	ComponentType,
-} from 'discord-api-types/v10';
+import type { APIBaseComponent, APIMessageComponent, APIModalComponent, ComponentType } from 'discord-api-types/v10';
 import { Structure } from '../../Structure.js';
 import { kData } from '../../utils/symbols.js';
 import type { Partialize } from '../../utils/types.js';
@@ -16,7 +10,7 @@ export type ComponentDataType<Type extends ComponentType | 'unknown'> = Type ext
 	? Extract<APIMessageComponent | APIModalComponent, { type: Type }>
 	: APIBaseComponent<ComponentType>;
 export abstract class Component<
-	Type extends APIMessageComponent | APIModalComponent | APICollapsibleComponent,
+	Type extends APIMessageComponent | APIModalComponent,
 	Omitted extends keyof Type | '' = '',
 > extends Structure<Type, Omitted> {
 	/**

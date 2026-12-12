@@ -3,6 +3,8 @@ import type {
 	APIActionRowComponent,
 	APIButtonComponent,
 	APIChannelSelectComponent,
+	APICollapsibleComponent,
+	APICollapsibleItem,
 	APIContainerComponent,
 	APIFileComponent,
 	APIMediaGalleryComponent,
@@ -28,6 +30,8 @@ import {
 } from 'discord-api-types/v10';
 import { describe, expect, test } from 'vitest';
 import { Attachment } from '../src/messages/Attachment.js';
+import { CollapsibleComponent } from '../src/messages/components/CollapsibleComponent.js';
+import { CollapsibleItem } from '../src/messages/components/CollapsibleItem.js';
 import { ContainerComponent } from '../src/messages/components/ContainerComponent.js';
 import { Embed } from '../src/messages/embeds/Embed.js';
 import { Message } from '../src/messages/Message.js';
@@ -476,6 +480,27 @@ describe('message with components', () => {
 		expect(containerInstance.type).toBe(container.type);
 		expect(containerInstance.id).toBe(container.id);
 		expect(containerInstance.spoiler).toBe(container.spoiler);
+	});
+
+	test('Collapsible sub-structures', () => {
+		const item: APICollapsibleItem = {
+			label: 'label',
+			description: 'description',
+			expanded: true,
+			components: [separator, buttonRow],
+		};
+		const collapsible: APICollapsibleComponent = { type: ComponentType.Collapsible, id: 20, items: [item] };
+
+		const collapsibleInstance = new CollapsibleComponent(collapsible);
+		expect(collapsibleInstance.toJSON()).toEqual(collapsible);
+		expect(collapsibleInstance.type).toBe(collapsible.type);
+		expect(collapsibleInstance.id).toBe(collapsible.id);
+
+		const itemInstance = new CollapsibleItem(item);
+		expect(itemInstance.toJSON()).toEqual(item);
+		expect(itemInstance.label).toBe(item.label);
+		expect(itemInstance.description).toBe(item.description);
+		expect(itemInstance.expanded).toBe(item.expanded);
 	});
 });
 

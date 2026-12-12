@@ -846,6 +846,7 @@ export interface CollapsibleItemData<
 
 export class CollapsibleItem {
   private constructor(data: APICollapsibleItem);
+  public readonly data: APICollapsibleItem;
   public readonly components: ComponentInCollapsible[];
   public get description(): string | null;
   public get label(): string;
@@ -853,6 +854,7 @@ export class CollapsibleItem {
 }
 
 export class CollapsibleComponent extends Component<APICollapsibleComponent> {
+  private constructor(data: APICollapsibleComponent);
   public readonly items: CollapsibleItem[];
 }
 
@@ -1133,6 +1135,7 @@ export class ClientVoiceManager {
 
 export type ComponentInContainer =
   | ActionRow<MessageActionRowComponent>
+  | CollapsibleComponent
   | FileComponent
   | MediaGalleryComponent
   | SectionComponent
@@ -1141,6 +1144,7 @@ export type ComponentInContainer =
 
 export type ComponentInContainerData =
   | ActionRowData<ActionRowComponentData>
+  | CollapsibleComponentData
   | FileComponentData
   | MediaGalleryComponentData
   | SectionComponentData

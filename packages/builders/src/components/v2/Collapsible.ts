@@ -36,7 +36,8 @@ export class CollapsibleBuilder extends ComponentBuilder<APICollapsibleComponent
 	 * const collapsible = new CollapsibleBuilder({
 	 * 	items: [
 	 * 		{
-	 * 			description: "Some text here",
+	 * 			label: 'Details',
+	 * 			description: 'Some text here',
 	 * 			components: [{
 	 * 				type: ComponentType.TextDisplay,
 	 * 				content: 'Some more text here',
@@ -51,7 +52,8 @@ export class CollapsibleBuilder extends ComponentBuilder<APICollapsibleComponent
 	 * const collapsible = new CollapsibleBuilder({
 	 * 	items: [
 	 * 		{
-	 * 			description: "title text",
+	 * 			label: 'Details',
+	 * 			description: 'Some text here',
 	 * 			components: [{
 	 * 				type: ComponentType.TextDisplay,
 	 * 				content: 'text inside the collapsible',
@@ -75,7 +77,7 @@ export class CollapsibleBuilder extends ComponentBuilder<APICollapsibleComponent
 	}
 
 	/**
-	 * Adds a collapsible item to this collapsible.
+	 * Adds collapsible items to this collapsible.
 	 *
 	 * @param input - The items to add
 	 */
@@ -92,7 +94,7 @@ export class CollapsibleBuilder extends ComponentBuilder<APICollapsibleComponent
 	}
 
 	/**
-	 * Removes, replaces, or inserts media collapsible items for this collapsible.
+	 * Removes, replaces, or inserts collapsible items for this collapsible.
 	 *
 	 * @param index - The index to start removing, replacing or inserting items
 	 * @param deleteCount - The amount of items to remove

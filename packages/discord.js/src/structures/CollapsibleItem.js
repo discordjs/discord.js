@@ -6,7 +6,7 @@ import { createComponent } from '../util/Components.js';
 export class CollapsibleItem {
   constructor({ components, ...data }) {
     /**
-     * The API data associated with this item
+     * The API data associated with this collapsible item
      *
      * @type {APICollapsibleItem}
      */
@@ -15,7 +15,7 @@ export class CollapsibleItem {
     /**
      * The components in this collapsible item
      *
-     * @type {UnfurledMediaItem}
+     * @type {Component[]}
      * @readonly
      */
     this.components = components.map(component => createComponent(component));
@@ -34,11 +34,11 @@ export class CollapsibleItem {
   /**
    * The label of this collapsible item
    *
-   * @type {?string}
+   * @type {string}
    * @readonly
    */
   get label() {
-    return this.data.label ?? null;
+    return this.data.label;
   }
 
   /**
@@ -52,7 +52,7 @@ export class CollapsibleItem {
   }
 
   /**
-   * Returns the API-compatible JSON for this component
+   * Returns the API-compatible JSON for this collapsible item
    *
    * @returns {APICollapsibleItem}
    */
