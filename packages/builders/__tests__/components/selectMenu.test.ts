@@ -1,10 +1,25 @@
 import { ComponentType, type APISelectMenuComponent, type APISelectMenuOption } from 'discord-api-types/v10';
 import { describe, test, expect } from 'vitest';
-import { StringSelectMenuBuilder, StringSelectMenuOptionBuilder } from '../../src/index.js';
+import {
+	ChannelSelectMenuBuilder,
+	MentionableSelectMenuBuilder,
+	RoleSelectMenuBuilder,
+	StringSelectMenuBuilder,
+	StringSelectMenuOptionBuilder,
+	UserSelectMenuBuilder,
+} from '../../src/index.js';
 
 const selectMenu = () => new StringSelectMenuBuilder();
 const selectMenuWithId = () => new StringSelectMenuBuilder({ custom_id: 'hi' });
 const selectMenuOption = () => new StringSelectMenuOptionBuilder();
+const selectMenuBuilders = [
+	() =>
+		new StringSelectMenuBuilder().addOptions({ label: 'first', value: 'first' }, { label: 'second', value: 'second' }),
+	() => new ChannelSelectMenuBuilder(),
+	() => new MentionableSelectMenuBuilder(),
+	() => new RoleSelectMenuBuilder(),
+	() => new UserSelectMenuBuilder(),
+];
 
 const longStr = 'a'.repeat(256);
 const selectMenuOptionLabelAboveLimit = 'a'.repeat(101);
@@ -143,6 +158,20 @@ describe('Select Menu Components', () => {
 					.addOptions(Array.from<APISelectMenuOption>({ length: 24 }).fill({ label: 'test', value: 'test' }))
 					.toJSON(),
 			).not.toThrow();
+		});
+
+		test('rejects select menus when min_values exceeds max_values', () => {
+			for (const createBuilder of selectMenuBuilders) {
+				expect(() => createBuilder().setCustomId('test').setMinValues(2).setMaxValues(1).toJSON()).toThrow();
+			}
+		});
+
+		test('allows equal and individually set select menu value bounds', () => {
+			for (const createBuilder of selectMenuBuilders) {
+				expect(() => createBuilder().setCustomId('test').setMinValues(2).setMaxValues(2).toJSON()).not.toThrow();
+				expect(() => createBuilder().setCustomId('test').setMinValues(2).toJSON()).not.toThrow();
+				expect(() => createBuilder().setCustomId('test').setMaxValues(2).toJSON()).not.toThrow();
+			}
 		});
 
 		test('GIVEN invalid inputs THEN Select Menu does throw', () => {
