@@ -1,4 +1,4 @@
-import type { APIThumbnailComponent } from 'discord-api-types/v10';
+import type { APIThumbnailComponent, ThumbnailSize } from 'discord-api-types/v10';
 import { ComponentType } from 'discord-api-types/v10';
 import { validate } from '../../util/validation.js';
 import { ComponentBuilder } from '../Component.js';
@@ -75,6 +75,24 @@ export class ThumbnailBuilder extends ComponentBuilder<APIThumbnailComponent> {
 	 */
 	public setSpoiler(spoiler = true) {
 		this.data.spoiler = spoiler;
+		return this;
+	}
+
+	/**
+	 * Sets the size of this thumbnail.
+	 *
+	 * @param size - The size to use
+	 */
+	public setSize(size: ThumbnailSize) {
+		this.data.size = size;
+		return this;
+	}
+
+	/**
+	 * Clears the size of this thumbnail.
+	 */
+	public clearSize() {
+		this.data.size = undefined;
 		return this;
 	}
 

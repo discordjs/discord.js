@@ -38,4 +38,11 @@ export class ThumbnailComponent<Omitted extends keyof APIThumbnailComponent | ''
 	public get spoiler() {
 		return this[kData].spoiler;
 	}
+
+	/**
+	 * The size of the thumbnail
+	 */
+	public get size() {
+		return this[kData].size;
+	}
 }

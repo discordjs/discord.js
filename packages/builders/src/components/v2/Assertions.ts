@@ -1,4 +1,4 @@
-import { ComponentType, SeparatorSpacingSize } from 'discord-api-types/v10';
+import { ComponentType, SeparatorSpacingSize, ThumbnailSize } from 'discord-api-types/v10';
 import { z } from 'zod';
 import { idPredicate } from '../../Assertions.js';
 import { actionRowPredicate, buttonPredicate } from '../Assertions.js';
@@ -13,6 +13,7 @@ export const thumbnailPredicate = z.object({
 	media: unfurledMediaItemPredicate,
 	description: z.string().min(1).max(1_024).nullish(),
 	spoiler: z.boolean().optional(),
+	size: z.enum(ThumbnailSize).optional(),
 });
 
 const unfurledMediaItemAttachmentOnlyPredicate = z.object({

@@ -186,6 +186,7 @@ import { UserSelectMenuComponent } from '../structures/UserSelectMenuComponent.j
  * @property {UnfurledMediaItemData} media The media for the thumbnail
  * @property {string} [description] The description of the thumbnail
  * @property {boolean} [spoiler] Whether the thumbnail should be spoilered
+ * @property {ThumbnailSize} [size] The size of the thumbnail
  */
 
 /**

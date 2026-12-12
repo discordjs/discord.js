@@ -222,6 +222,7 @@ import {
   ThreadAutoArchiveDuration,
   ThreadChannelType,
   ThreadMemberFlags,
+  ThumbnailSize,
   UserFlags,
   VideoQualityMode,
   VoiceChannelEffectSendAnimationType,
@@ -3710,6 +3711,7 @@ export class ThreadMemberFlagsBitField extends BitField<ThreadMemberFlagsString>
 export interface ThumbnailComponentData extends BaseComponentData<ComponentType.Thumbnail> {
   description?: string;
   media: UnfurledMediaItemData;
+  size?: ThumbnailSize;
   spoiler?: boolean;
 }
 
@@ -3718,6 +3720,7 @@ export class ThumbnailComponent extends Component<APIThumbnailComponent> {
   public readonly media: UnfurledMediaItem;
   public get description(): string | null;
   public get spoiler(): boolean;
+  public get size(): ThumbnailSize;
 }
 
 export class Typing extends Base {
