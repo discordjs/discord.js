@@ -3711,6 +3711,7 @@ export class ThreadMemberFlagsBitField extends BitField<ThreadMemberFlagsString>
 export interface ThumbnailComponentData extends BaseComponentData<ComponentType.Thumbnail> {
   description?: string;
   media: UnfurledMediaItemData;
+  size?: ThumbnailSize;
   spoiler?: boolean;
 }
 
