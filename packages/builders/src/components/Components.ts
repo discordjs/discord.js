@@ -202,9 +202,7 @@ export interface MappedComponentTypes {
  * @param data - The API data to transform to a component class
  */
 export function createComponentBuilder<ComponentType extends keyof MappedComponentTypes>(
-	data: (APIModalComponent | APIMessageComponent) & {
-		type: ComponentType;
-	},
+	data: (APIModalComponent | APIMessageComponent) & { type: ComponentType },
 ): MappedComponentTypes[ComponentType];
 
 /**

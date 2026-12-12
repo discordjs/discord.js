@@ -217,7 +217,7 @@ export class SectionBuilder extends ComponentBuilder<APISectionComponent> {
 	/**
 	 * Sets an overflow menu component to be the accessory of this section.
 	 *
-	 * @param input - The button to set as the accessory
+	 * @param input - The overflow menu to set as the accessory
 	 */
 	public setOverflowMenuAccessory(
 		input: APIOverflowMenuComponent | OverflowMenuBuilder | ((builder: OverflowMenuBuilder) => OverflowMenuBuilder),

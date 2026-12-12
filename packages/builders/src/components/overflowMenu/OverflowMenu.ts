@@ -50,7 +50,7 @@ export class OverflowMenuBuilder extends ComponentBuilder<APIOverflowMenuCompone
 	 * });
 	 * ```
 	 * @example
-	 * Creating a overflow menu using setters and API data:
+	 * Creating an overflow menu using setters and API data:
 	 * ```ts
 	 * const overflowMenu = new OverflowMenuBuilder({
 	 * 	groups: [
@@ -116,7 +116,7 @@ export class OverflowMenuBuilder extends ComponentBuilder<APIOverflowMenuCompone
 			| OverflowMenuGroupBuilder
 			| ((builder: OverflowMenuGroupBuilder) => OverflowMenuGroupBuilder)
 		>
-	) {
+	): this {
 		const normalized = normalizeArray(groups);
 		const resolved = normalized.map((group) => resolveBuilder(group, OverflowMenuGroupBuilder));
 

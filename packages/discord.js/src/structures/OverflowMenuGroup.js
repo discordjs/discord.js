@@ -6,9 +6,9 @@ import { MenuActionItemComponent } from './MenuActionItemComponent.js';
 export class OverflowMenuGroup {
   constructor({ components, ...data }) {
     /**
-     * The API data associated with this component
+     * The API data associated with this overflow menu group
      *
-     * @type {APIMessageComponent}
+     * @type {APIOverflowMenuGroup}
      */
     this.data = data;
 
@@ -32,7 +32,7 @@ export class OverflowMenuGroup {
   }
 
   /**
-   * Returns the API-compatible JSON for this component
+   * Returns the API-compatible JSON for this overflow menu group
    *
    * @returns {APIOverflowMenuGroup}
    */

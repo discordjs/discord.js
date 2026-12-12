@@ -1,8 +1,4 @@
-import type {
-	APIButtonComponentWithCustomId,
-	APIMenuActionItemComponentWithCustomId,
-	MenuActionItemStyle,
-} from 'discord-api-types/v10';
+import type { APIMenuActionItemComponentWithCustomId, MenuActionItemStyle } from 'discord-api-types/v10';
 import { kData } from '../../utils/symbols.js';
 import type { Partialize } from '../../utils/types.js';
 import { MenuActionItemComponent, type MenuActionItemDataType } from './MenuActionItemComponent.js';
@@ -19,10 +15,10 @@ export class InteractiveMenuActionItemComponent<
 	/**
 	 * The template used for removing data from the raw data stored for each InteractiveMenuActionItemComponent.
 	 */
-	public static override readonly DataTemplate: Partial<APIButtonComponentWithCustomId> = {};
+	public static override readonly DataTemplate: Partial<APIMenuActionItemComponentWithCustomId> = {};
 
 	/**
-	 * @param data - The raw data received from the API for the interactive button
+	 * @param data - The raw data received from the API for the interactive menu action item
 	 */
 	public constructor(data: Partialize<APIMenuActionItemComponentWithCustomId, Omitted>) {
 		super(data as MenuActionItemDataType<Style>);

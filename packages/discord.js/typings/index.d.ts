@@ -76,6 +76,7 @@ import {
   APIModalInteractionResponseCallbackData,
   APIModalSubmitInteraction,
   APIOverflowMenuComponent,
+  APIOverflowMenuGroup,
   APIOverwrite,
   APIPartialChannel,
   APIPartialEmoji,
@@ -792,14 +793,19 @@ export class ButtonComponent extends Component<APIButtonComponent> {
 export type ComponentEmojiResolvable = APIMessageComponentEmoji | string;
 
 export class OverflowMenuComponent extends Component<APIOverflowMenuComponent> {
+  private constructor(data: APIOverflowMenuComponent);
   public readonly groups: OverflowMenuGroup[];
 }
 
 export class OverflowMenuGroup {
+  private constructor(data: APIOverflowMenuGroup);
+  public readonly data: APIOverflowMenuGroup;
   public readonly components: MenuActionItemComponent[];
   public get label(): string | null;
 }
+
 export class MenuActionItemComponent extends Component<APIMenuActionItemComponent> {
+  private constructor(data: APIMenuActionItemComponent);
   public get style(): MenuActionItemStyle;
   public get description(): string | null;
   public get label(): string;
@@ -6902,6 +6908,7 @@ export interface OverflowMenuGroupData {
   label?: string;
   components: readonly MenuActionItemComponentData[];
 }
+
 export interface BaseMenuActionItemComponentData<
   Style extends MenuActionItemStyle,
 > extends BaseComponentData<ComponentType.MenuActionItem> {

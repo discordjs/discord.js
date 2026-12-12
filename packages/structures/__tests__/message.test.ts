@@ -7,6 +7,8 @@ import type {
 	APIFileComponent,
 	APIMediaGalleryComponent,
 	APIMentionableSelectComponent,
+	APIMenuActionItemComponentWithCustomId,
+	APIMenuActionItemComponentWithURL,
 	APIMessage,
 	APIOverflowMenuComponent,
 	APIRoleSelectComponent,
@@ -31,6 +33,10 @@ import {
 import { describe, expect, test } from 'vitest';
 import { Attachment } from '../src/messages/Attachment.js';
 import { ContainerComponent } from '../src/messages/components/ContainerComponent.js';
+import { InteractiveMenuActionItemComponent } from '../src/messages/components/InteractiveMenuActionItemComponent.js';
+import { LinkMenuActionItemComponent } from '../src/messages/components/LinkMenuActionItemComponent.js';
+import { OverflowMenuComponent } from '../src/messages/components/OverflowMenuComponent.js';
+import { OverflowMenuGroup } from '../src/messages/components/OverflowMenuGroup.js';
 import { Embed } from '../src/messages/embeds/Embed.js';
 import { Message } from '../src/messages/Message.js';
 import { SharedClientTheme } from '../src/messages/SharedClientTheme.js';
@@ -509,6 +515,40 @@ describe('message with components', () => {
 		expect(containerInstance.type).toBe(container.type);
 		expect(containerInstance.id).toBe(container.id);
 		expect(containerInstance.spoiler).toBe(container.spoiler);
+	});
+
+	test('Overflow menu sub-structures', () => {
+		const overflowMenu = buttonRow.components.find(
+			(component): component is APIOverflowMenuComponent => component.type === ComponentType.OverflowMenu,
+		)!;
+		const overflowMenuInstance = new OverflowMenuComponent(overflowMenu);
+		expect(overflowMenuInstance.toJSON()).toEqual(overflowMenu);
+		expect(overflowMenuInstance.type).toBe(ComponentType.OverflowMenu);
+
+		const group = overflowMenu.groups[0]!;
+		const groupInstance = new OverflowMenuGroup(group);
+		expect(groupInstance.toJSON()).toEqual(group);
+		expect(groupInstance.label).toBe(group.label);
+
+		const [interactiveItem, linkItem] = group.components as [
+			APIMenuActionItemComponentWithCustomId,
+			APIMenuActionItemComponentWithURL,
+		];
+		const interactiveInstance = new InteractiveMenuActionItemComponent(interactiveItem);
+		expect(interactiveInstance.toJSON()).toEqual(interactiveItem);
+		expect(interactiveInstance.type).toBe(ComponentType.MenuActionItem);
+		expect(interactiveInstance.id).toBe(interactiveItem.id);
+		expect(interactiveInstance.style).toBe(MenuActionItemStyle.Default);
+		expect(interactiveInstance.label).toBe(interactiveItem.label);
+		expect(interactiveInstance.description).toBe(interactiveItem.description);
+		expect(interactiveInstance.disabled).toBe(interactiveItem.disabled);
+		expect(interactiveInstance.customId).toBe(interactiveItem.custom_id);
+
+		const linkInstance = new LinkMenuActionItemComponent(linkItem);
+		expect(linkInstance.toJSON()).toEqual(linkItem);
+		expect(linkInstance.style).toBe(MenuActionItemStyle.Link);
+		expect(linkInstance.label).toBe(linkItem.label);
+		expect(linkInstance.url).toBe(linkItem.url);
 	});
 });
 

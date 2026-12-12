@@ -33,16 +33,6 @@ export class OverflowMenuGroupBuilder implements JSONEncodable<APIOverflowMenuGr
 	}
 
 	/**
-	 * Sets the label for this group.
-	 *
-	 * @param label - The label to use
-	 */
-	public setLabel(label: string) {
-		this.data.label = label;
-		return this;
-	}
-
-	/**
 	 * Creates a new overflow menu group.
 	 *
 	 * @param data - The API data to create this overflow menu group with
@@ -88,6 +78,24 @@ export class OverflowMenuGroupBuilder implements JSONEncodable<APIOverflowMenuGr
 	}
 
 	/**
+	 * Sets the label for this group.
+	 *
+	 * @param label - The label to use
+	 */
+	public setLabel(label: string) {
+		this.data.label = label;
+		return this;
+	}
+
+	/**
+	 * Clears the label for this group.
+	 */
+	public clearLabel() {
+		this.data.label = undefined;
+		return this;
+	}
+
+	/**
 	 * Adds arbitrary menu action item builders to this overflow menu group.
 	 *
 	 * @param input - The items to add
@@ -119,7 +127,7 @@ export class OverflowMenuGroupBuilder implements JSONEncodable<APIOverflowMenuGr
 	}
 
 	/**
-	 * Adds default menu action items to this overflow menu group.
+	 * Adds danger menu action items to this overflow menu group.
 	 *
 	 * @param input - The items to add
 	 */
@@ -138,7 +146,7 @@ export class OverflowMenuGroupBuilder implements JSONEncodable<APIOverflowMenuGr
 	}
 
 	/**
-	 * Adds default menu action items to this overflow menu group.
+	 * Adds link menu action items to this overflow menu group.
 	 *
 	 * @param input - The items to add
 	 */
@@ -163,7 +171,7 @@ export class OverflowMenuGroupBuilder implements JSONEncodable<APIOverflowMenuGr
 	 * @param deleteCount - The amount of items to remove
 	 * @param components - The items to insert
 	 */
-	public spliceComponents(index: number, deleteCount: number, ...components: RestOrArray<MenuActionItemBuilder>) {
+	public spliceComponents(index: number, deleteCount: number, ...components: RestOrArray<MenuActionItemBuilder>): this {
 		const normalized = normalizeArray(components);
 
 		this.data.components.splice(index, deleteCount, ...normalized);

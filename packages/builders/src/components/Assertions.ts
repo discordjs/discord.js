@@ -189,7 +189,7 @@ const menuActionItemLinkPredicate = menuActionItemPredicateBase.extend({
 	style: z.literal(MenuActionItemStyle.Link),
 });
 
-export const menuActionItemPredicate = z.union([
+export const menuActionItemPredicate = z.discriminatedUnion('style', [
 	menuActionItemDefaultPredicate,
 	menuActionItemDangerPredicate,
 	menuActionItemLinkPredicate,

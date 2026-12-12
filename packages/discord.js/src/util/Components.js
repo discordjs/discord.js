@@ -61,6 +61,28 @@ import { UserSelectMenuComponent } from '../structures/UserSelectMenuComponent.j
  */
 
 /**
+ * @typedef {BaseComponentData} MenuActionItemComponentData
+ * @property {MenuActionItemStyle} style The style of the menu action item
+ * @property {string} label The label of this menu action item
+ * @property {string} [description] The description of this menu action item
+ * @property {APIMessageComponentEmoji} [emoji] The emoji on this menu action item
+ * @property {boolean} [disabled] Whether this menu action item is disabled
+ * @property {string} [customId] The custom id of the menu action item
+ * @property {string} [url] The URL of the menu action item
+ */
+
+/**
+ * @typedef {Object} OverflowMenuGroupData
+ * @property {string} [label] The label of the group
+ * @property {MenuActionItemComponentData[]} components The menu action items in this group
+ */
+
+/**
+ * @typedef {BaseComponentData} OverflowMenuComponentData
+ * @property {OverflowMenuGroupData[]} groups The groups in this overflow menu
+ */
+
+/**
  * @typedef {BaseComponentData} FileUploadComponentData
  * @property {string} customId The custom id of the file upload
  * @property {number} [minValues] The minimum number of files that must be uploaded (0-10)
@@ -217,7 +239,8 @@ import { UserSelectMenuComponent } from '../structures/UserSelectMenuComponent.j
 /**
  * @typedef {BaseComponentData} SectionComponentData
  * @property {Components[]} components The components in this section
- * @property {ButtonComponentData|ThumbnailComponentData} accessory The accessory shown next to this section
+ * @property {ButtonComponentData|OverflowMenuComponentData|ThumbnailComponentData} accessory
+ * The accessory shown next to this section
  */
 
 /**
@@ -240,7 +263,7 @@ import { UserSelectMenuComponent } from '../structures/UserSelectMenuComponent.j
 /**
  * @typedef {ActionRowData|ButtonComponentData|SelectMenuComponentData|TextInputComponentData|
  * ThumbnailComponentData|FileComponentData|MediaGalleryComponentData|SeparatorComponentData|
- * SectionComponentData|TextDisplayComponentData|ContainerComponentData} ComponentData
+ * SectionComponentData|TextDisplayComponentData|ContainerComponentData|OverflowMenuComponentData} ComponentData
  */
 
 /**

@@ -63,7 +63,7 @@ export class DefaultMenuActionItemBuilder extends CustomIdMenuActionItemBuilder 
  */
 export class DangerMenuActionItemBuilder extends CustomIdMenuActionItemBuilder {
 	/**
-	 * Creates a new default menu action item with custom ID.
+	 * Creates a new danger menu action item with custom ID.
 	 *
 	 * @param data - The API data to create this menu action item with
 	 * @example

@@ -171,7 +171,7 @@ describe('Section', () => {
 			});
 		});
 
-		test('GIVEN section with seconday button accessory THEN returns valid toJSON data', () => {
+		test('GIVEN section with secondary button accessory THEN returns valid toJSON data', () => {
 			const section = new SectionBuilder()
 				.addTextDisplayComponents(new TextDisplayBuilder().setContent('Hello world'))
 				.setSecondaryButtonAccessory(new SecondaryButtonBuilder().setCustomId('click_me').setLabel('Click me'));
@@ -222,7 +222,7 @@ describe('Section', () => {
 			});
 		});
 
-		test('GIVEN section with primary button accessory THEN returns valid toJSON data', () => {
+		test('GIVEN section with link button accessory THEN returns valid toJSON data', () => {
 			const section = new SectionBuilder()
 				.addTextDisplayComponents(new TextDisplayBuilder().setContent('Hello world'))
 				.setLinkButtonAccessory(new LinkButtonBuilder().setURL('https://discord.js.org').setLabel('Click me'));

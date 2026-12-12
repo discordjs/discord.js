@@ -116,7 +116,7 @@ describe('Menu Action Components', () => {
 			).toThrow();
 		});
 
-		test('GiVEN valid input THEN valid JSON outputs are given', () => {
+		test('GIVEN valid input THEN valid JSON outputs are given', () => {
 			expect(
 				new DefaultMenuActionItemBuilder(interactionData).clearDescription().setDescription('description').toJSON(),
 			).toEqual(interactionData);
@@ -124,7 +124,7 @@ describe('Menu Action Components', () => {
 			expect(
 				new DefaultMenuActionItemBuilder()
 					.setCustomId(interactionData.custom_id)
-					.setLabel(interactionData.label!)
+					.setLabel(interactionData.label)
 					.setDisabled(interactionData.disabled)
 					.setDescription('description')
 					.toJSON(),
@@ -157,7 +157,7 @@ describe('Overflow Menu Components', () => {
 						.addLinkMenuActionItemComponents((link) => link.setURL('https://discord.js.org/').setLabel('more')),
 				)
 				.toJSON(),
-		).to.not.throw();
+		).not.toThrow();
 
 		expect(() =>
 			new OverflowMenuBuilder()
@@ -169,7 +169,14 @@ describe('Overflow Menu Components', () => {
 				)
 				.spliceGroups(0, 1)
 				.toJSON(),
-		).to.not.throw();
+		).not.toThrow();
+	});
+
+	test('GIVEN a group with a cleared label THEN the label is omitted', () => {
+		const group = new OverflowMenuGroupBuilder({ label: 'label', components: [interactionData] });
+
+		expect(group.toJSON().label).toBe('label');
+		expect(group.clearLabel().toJSON().label).toBeUndefined();
 	});
 
 	test('GIVEN valid sub builders THEN properties contain those builders', () => {
