@@ -49,6 +49,12 @@ import { ModalComponentResolver } from './ModalComponentResolver.js';
  */
 
 /**
+ * @typedef {BaseModalData} ColorPickerModalData
+ * @property {string} customId The custom id of the color picker
+ * @property {?number} value The color selected for the color picker, as an RGB integer
+ */
+
+/**
  * @typedef {BaseModalData} TextInputModalData
  * @property {string} customId The custom id of the component
  * @property {string} value The value of the component
@@ -59,7 +65,8 @@ import { ModalComponentResolver } from './ModalComponentResolver.js';
  */
 
 /**
- * @typedef {SelectMenuModalData|TextInputModalData|FileUploadModalData|RadioGroupModalData|CheckboxGroupModalData|CheckboxModalData} ModalData
+ * @typedef {SelectMenuModalData|TextInputModalData|FileUploadModalData|RadioGroupModalData|CheckboxGroupModalData|CheckboxModalData|
+ * ColorPickerModalData} ModalData
  */
 
 /**

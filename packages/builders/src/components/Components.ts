@@ -16,6 +16,7 @@ import {
 } from './button/CustomIdButton.js';
 import { LinkButtonBuilder } from './button/LinkButton.js';
 import { PremiumButtonBuilder } from './button/PremiumButton.js';
+import { ColorPickerBuilder } from './colorPicker/ColorPicker.js';
 import { ComponentBuilder } from './Component.js';
 import { FileUploadBuilder } from './fileUpload/FileUpload.js';
 import { LabelBuilder } from './label/Label.js';
@@ -58,6 +59,7 @@ export type MessageComponentBuilder =
  */
 export type ModalComponentBuilder =
 	| ActionRowBuilder
+	| ColorPickerBuilder
 	| FileUploadBuilder
 	| LabelBuilder
 	| ModalActionRowComponentBuilder;
@@ -171,6 +173,10 @@ export interface MappedComponentTypes {
 	 * The file upload component type is associated with a {@link FileUploadBuilder}.
 	 */
 	[ComponentType.FileUpload]: FileUploadBuilder;
+	/**
+	 * The color picker component type is associated with a {@link ColorPickerBuilder}.
+	 */
+	[ComponentType.ColorPicker]: ColorPickerBuilder;
 }
 
 /**
@@ -235,6 +241,8 @@ export function createComponentBuilder(
 			return new LabelBuilder(data);
 		case ComponentType.FileUpload:
 			return new FileUploadBuilder(data);
+		case ComponentType.ColorPicker:
+			return new ColorPickerBuilder(data);
 		default:
 			// TODO: add back @ts-expect-error This case can still occur if we get a newer unsupported component type
 			throw new Error(`Cannot properly serialize component type: ${data.type}`);
