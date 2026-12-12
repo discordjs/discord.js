@@ -222,6 +222,7 @@ import {
   ThreadAutoArchiveDuration,
   ThreadChannelType,
   ThreadMemberFlags,
+  ThumbnailSize,
   UserFlags,
   VideoQualityMode,
   VoiceChannelEffectSendAnimationType,
@@ -3718,7 +3719,7 @@ export class ThumbnailComponent extends Component<APIThumbnailComponent> {
   public readonly media: UnfurledMediaItem;
   public get description(): string | null;
   public get spoiler(): boolean;
-  public get size(): number; // TODO: ThumbnailSize from discord-api-types
+  public get size(): ThumbnailSize;
 }
 
 export class Typing extends Base {

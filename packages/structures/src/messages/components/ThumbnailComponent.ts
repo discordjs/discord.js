@@ -3,21 +3,6 @@ import { kData } from '../../utils/symbols.js';
 import type { Partialize } from '../../utils/types.js';
 import { Component } from './Component.js';
 
-// TODO: remove once discord-api-types pr merges
-declare module 'discord-api-types/v10' {
-	enum ThumbnailSize {
-		LargeResponsive,
-		Large,
-		MediumResponsive,
-		Medium,
-		Small,
-	}
-
-	interface APIThumbnailComponent {
-		size?: ThumbnailSize;
-	}
-}
-
 /**
  * Represents a thumbnail component on a message.
  *

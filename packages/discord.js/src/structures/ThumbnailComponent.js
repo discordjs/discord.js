@@ -1,3 +1,4 @@
+import { ThumbnailSize } from 'discord-api-types/v10';
 import { Component } from './Component.js';
 import { UnfurledMediaItem } from './UnfurledMediaItem.js';
 
@@ -46,7 +47,7 @@ export class ThumbnailComponent extends Component {
    * @readonly
    */
   get size() {
-    return this.data.size ?? 0; // TODO: ThumbnailSize.LargeResponsive from discord-api-types
+    return this.data.size ?? ThumbnailSize.LargeResponsive;
   }
 
   /**

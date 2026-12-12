@@ -1,8 +1,7 @@
-import { ComponentType, SeparatorSpacingSize } from 'discord-api-types/v10';
+import { ComponentType, SeparatorSpacingSize, ThumbnailSize } from 'discord-api-types/v10';
 import { z } from 'zod';
 import { idPredicate } from '../../Assertions.js';
 import { actionRowPredicate, buttonPredicate } from '../Assertions.js';
-import { ThumbnailSize } from './REMOVEBEFOREMERGE_ThumbnailSize.js';
 
 const unfurledMediaItemPredicate = z.object({
 	url: z.url({ protocol: /^(?:https?|attachment)$/ }),

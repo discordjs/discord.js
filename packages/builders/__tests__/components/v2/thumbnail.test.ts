@@ -1,6 +1,5 @@
-import { ComponentType } from 'discord-api-types/v10';
+import { ComponentType, ThumbnailSize } from 'discord-api-types/v10';
 import { describe, expect, test } from 'vitest';
-import { ThumbnailSize } from '../../../src/components/v2/REMOVEBEFOREMERGE_ThumbnailSize.js';
 import { ThumbnailBuilder } from '../../../src/components/v2/Thumbnail.js';
 
 const dummy = {

@@ -1,9 +1,8 @@
-import type { APIThumbnailComponent } from 'discord-api-types/v10';
+import type { APIThumbnailComponent, ThumbnailSize } from 'discord-api-types/v10';
 import { ComponentType } from 'discord-api-types/v10';
 import { validate } from '../../util/validation.js';
 import { ComponentBuilder } from '../Component.js';
 import { thumbnailPredicate } from './Assertions.js';
-import type { ThumbnailSize } from './REMOVEBEFOREMERGE_ThumbnailSize.js';
 
 /**
  * A builder that creates API-compatible JSON data for thumbnails.
