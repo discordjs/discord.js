@@ -7,5 +7,5 @@ export const colorPickerPredicate = z.object({
 	id: idPredicate,
 	custom_id: customIdPredicate,
 	required: z.boolean().optional(),
-	default: z.int().min(0).max(0xffffff).optional(),
+	default: z.int().min(0).max(0xffffff).nullish(),
 });

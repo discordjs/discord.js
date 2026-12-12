@@ -7104,7 +7104,7 @@ export interface CheckboxComponentData extends BaseComponentData<ComponentType.C
 
 export interface ColorPickerComponentData extends BaseComponentData<ComponentType.ColorPicker> {
   customId: string;
-  default?: number;
+  default?: number | null;
   required?: boolean;
   type: ComponentType.ColorPicker;
 }

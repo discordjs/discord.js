@@ -109,7 +109,7 @@ import { UserSelectMenuComponent } from '../structures/UserSelectMenuComponent.j
 /**
  * @typedef {BaseComponentData} ColorPickerComponentData
  * @property {string} customId The custom id of the color picker
- * @property {number} [default] The color selected by default, as an RGB integer
+ * @property {?number} [default] The color selected by default, as an RGB integer
  * @property {boolean} [required] Whether this component is required in modals
  */
 
