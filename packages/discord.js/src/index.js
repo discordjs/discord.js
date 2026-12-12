@@ -132,6 +132,8 @@ export { ChatInputCommandInteraction } from './structures/ChatInputCommandIntera
 export { ClientApplication } from './structures/ClientApplication.js';
 export { ClientPresence } from './structures/ClientPresence.js';
 export { ClientUser } from './structures/ClientUser.js';
+export { CollapsibleComponent } from './structures/CollapsibleComponent.js';
+export { CollapsibleItem } from './structures/CollapsibleItem.js';
 export { Collector } from './structures/interfaces/Collector.js';
 export { CommandInteraction } from './structures/CommandInteraction.js';
 export { CommandInteractionOptionResolver } from './structures/CommandInteractionOptionResolver.js';

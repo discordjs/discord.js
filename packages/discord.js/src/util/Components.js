@@ -2,7 +2,7 @@ import { ComponentType } from 'discord-api-types/v10';
 import { ActionRow } from '../structures/ActionRow.js';
 import { ButtonComponent } from '../structures/ButtonComponent.js';
 import { ChannelSelectMenuComponent } from '../structures/ChannelSelectMenuComponent.js';
-import { CollapsibleComponent } from '../structures/CollapsibleComponent';
+import { CollapsibleComponent } from '../structures/CollapsibleComponent.js';
 import { Component } from '../structures/Component.js';
 import { ContainerComponent } from '../structures/ContainerComponent.js';
 import { FileComponent } from '../structures/FileComponent.js';

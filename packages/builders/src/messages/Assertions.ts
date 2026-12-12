@@ -130,6 +130,7 @@ const allTopLevelComponentsPredicate = z
 		z.object({
 			type: z.literal([
 				// Components v2
+				ComponentType.Collapsible,
 				ComponentType.Container,
 				ComponentType.File,
 				ComponentType.MediaGallery,

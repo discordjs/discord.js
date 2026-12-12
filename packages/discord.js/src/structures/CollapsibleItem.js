@@ -1,4 +1,4 @@
-import { createComponent } from '../util/Components';
+import { createComponent } from '../util/Components.js';
 
 /**
  * Represents an item in a collapsible component
