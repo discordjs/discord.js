@@ -1,7 +1,12 @@
-import type { APIThumbnailComponent } from 'discord-api-types/v10';
+import type { APIThumbnailComponent, ThumbnailSize } from 'discord-api-types/v10';
 import { ComponentType } from 'discord-api-types/v10';
 import { ComponentBuilder } from '../Component';
-import { descriptionPredicate, spoilerPredicate, unfurledMediaItemPredicate } from './Assertions';
+import {
+	descriptionPredicate,
+	spoilerPredicate,
+	thumbnailSizePredicate,
+	unfurledMediaItemPredicate,
+} from './Assertions';
 
 export class ThumbnailBuilder extends ComponentBuilder<APIThumbnailComponent> {
 	/**
@@ -62,6 +67,24 @@ export class ThumbnailBuilder extends ComponentBuilder<APIThumbnailComponent> {
 	 */
 	public setSpoiler(spoiler = true) {
 		this.data.spoiler = spoilerPredicate.parse(spoiler);
+		return this;
+	}
+
+	/**
+	 * Sets the size of this thumbnail.
+	 *
+	 * @param size - The size to use
+	 */
+	public setSize(size: ThumbnailSize) {
+		this.data.size = thumbnailSizePredicate.parse(size);
+		return this;
+	}
+
+	/**
+	 * Clears the size of this thumbnail.
+	 */
+	public clearSize() {
+		this.data.size = undefined;
 		return this;
 	}
 

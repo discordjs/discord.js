@@ -233,6 +233,7 @@ import {
   APIMediaGalleryComponent,
   APISeparatorComponent,
   SeparatorSpacingSize,
+  ThumbnailSize,
   APIFileComponent,
   APIMessageTopLevelComponent,
   EntryPointCommandHandlerType,
@@ -4052,6 +4053,7 @@ export interface ThumbnailComponentData extends BaseComponentData {
   media: UnfurledMediaItemData;
   description?: string;
   spoiler?: boolean;
+  size?: ThumbnailSize;
 }
 
 export class ThumbnailComponent extends Component<APIThumbnailComponent> {
@@ -4059,6 +4061,7 @@ export class ThumbnailComponent extends Component<APIThumbnailComponent> {
   public readonly media: UnfurledMediaItem;
   public get description(): string | null;
   public get spoiler(): boolean;
+  public get size(): ThumbnailSize;
 }
 
 export class Typing extends Base {

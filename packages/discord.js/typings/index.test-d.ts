@@ -39,6 +39,7 @@ import {
   GuildScheduledEventRecurrenceRuleMonth,
   GuildScheduledEventRecurrenceRuleWeekday,
   MessageFlags,
+  ThumbnailSize,
 } from 'discord-api-types/v10';
 import {
   ApplicationCommand,
@@ -681,6 +682,7 @@ client.on('messageCreate', async message => {
     media: rawMedia,
     spoiler: true,
     description: 'test',
+    size: ThumbnailSize.Small,
   };
 
   const rawSection: SectionComponentData = {

@@ -1,5 +1,6 @@
 'use strict';
 
+const { ThumbnailSize } = require('discord-api-types/v10');
 const Component = require('./Component');
 const UnfurledMediaItem = require('./UnfurledMediaItem');
 
@@ -35,6 +36,15 @@ class ThumbnailComponent extends Component {
    */
   get spoiler() {
     return this.data.spoiler ?? false;
+  }
+
+  /**
+   * The size of this thumbnail
+   * @type {ThumbnailSize}
+   * @readonly
+   */
+  get size() {
+    return this.data.size ?? ThumbnailSize.LargeResponsive;
   }
 
   /**

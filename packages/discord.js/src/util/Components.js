@@ -174,6 +174,7 @@ const { ComponentType } = require('discord-api-types/v10');
  * @property {UnfurledMediaItemData} media The media for the thumbnail
  * @property {string} [description] The description of the thumbnail
  * @property {boolean} [spoiler] Whether the thumbnail should be spoilered
+ * @property {ThumbnailSize} [size] The size of the thumbnail
  */
 
 /**

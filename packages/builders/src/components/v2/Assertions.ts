@@ -1,5 +1,5 @@
 import { s } from '@sapphire/shapeshift';
-import { SeparatorSpacingSize } from 'discord-api-types/v10';
+import { SeparatorSpacingSize, ThumbnailSize } from 'discord-api-types/v10';
 import { colorPredicate } from '../../messages/embed/Assertions';
 import { isValidationEnabled } from '../../util/validation';
 import { ComponentBuilder } from '../Component';
@@ -39,6 +39,8 @@ export const spoilerPredicate = s.boolean();
 export const dividerPredicate = s.boolean();
 
 export const spacingPredicate = s.nativeEnum(SeparatorSpacingSize);
+
+export const thumbnailSizePredicate = s.nativeEnum(ThumbnailSize);
 
 export const textDisplayContentPredicate = s
 	.string()
