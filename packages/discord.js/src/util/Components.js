@@ -40,7 +40,7 @@ import { UserSelectMenuComponent } from '../structures/UserSelectMenuComponent.j
 /**
  * @typedef {StringSelectMenuComponentData|TextInputComponentData|UserSelectMenuComponentData|
  * RoleSelectMenuComponentData|MentionableSelectMenuComponentData|ChannelSelectMenuComponentData|FileUploadComponentData|
- * RadioGroupComponentData|CheckboxGroupComponentData|CheckboxComponentData} ComponentInLabelData
+ * RadioGroupComponentData|CheckboxGroupComponentData|CheckboxComponentData|ColorPickerComponentData} ComponentInLabelData
  */
 
 /**
@@ -131,6 +131,13 @@ import { UserSelectMenuComponent } from '../structures/UserSelectMenuComponent.j
  */
 
 /**
+ * @typedef {BaseComponentData} ColorPickerComponentData
+ * @property {string} customId The custom id of the color picker
+ * @property {?number} [default] The color selected by default, as an RGB integer
+ * @property {boolean} [required] Whether this component is required in modals
+ */
+
+/**
  * @typedef {BaseComponentData} BaseSelectMenuComponentData
  * @property {string} customId The custom id of the select menu
  * @property {boolean} [disabled] Whether the select menu is disabled or not
@@ -210,6 +217,7 @@ import { UserSelectMenuComponent } from '../structures/UserSelectMenuComponent.j
  * @property {UnfurledMediaItemData} media The media for the thumbnail
  * @property {string} [description] The description of the thumbnail
  * @property {boolean} [spoiler] Whether the thumbnail should be spoilered
+ * @property {ThumbnailSize} [size] The size of the thumbnail
  */
 
 /**
