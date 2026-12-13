@@ -2754,8 +2754,8 @@ export class ModalComponentResolver<Cached extends CacheType = CacheType> {
   public getRadioGroup(customId: string, required?: boolean): string | null;
   public getCheckboxGroup(customId: string): readonly string[];
   public getCheckbox(customId: string): boolean;
-  public getColorPicker(customId: string, required: true): number;
-  public getColorPicker(customId: string, required?: boolean): number | null;
+  public getPickedColor(customId: string, required: true): number;
+  public getPickedColor(customId: string, required?: boolean): number | null;
 }
 
 export interface ModalMessageModalSubmitInteraction<
