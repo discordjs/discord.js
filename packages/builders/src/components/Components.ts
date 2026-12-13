@@ -296,7 +296,6 @@ function createMenuActionItemBuilder(data: APIMenuActionItemComponent): MenuActi
 		case MenuActionItemStyle.Link:
 			return new LinkMenuActionItemBuilder(data);
 		default:
-			// @ts-expect-error This case can still occur if we get a newer unsupported menu action item style
 			throw new Error(`Cannot properly serialize menu action item with style ${data.style}`);
 	}
 }
