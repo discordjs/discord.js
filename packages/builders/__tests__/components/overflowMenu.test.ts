@@ -179,6 +179,14 @@ describe('Overflow Menu Components', () => {
 		expect(group.clearLabel().toJSON().label).toBeUndefined();
 	});
 
+	test('GIVEN API data without a style THEN the item uses the default style', () => {
+		const { style, ...withoutStyle } = interactionData;
+		const group = new OverflowMenuGroupBuilder({ components: [withoutStyle] });
+
+		expect(group.components[0]).toBeInstanceOf(DefaultMenuActionItemBuilder);
+		expect(group.toJSON().components[0]!.style).toBe(MenuActionItemStyle.Default);
+	});
+
 	test('GIVEN valid sub builders THEN properties contain those builders', () => {
 		const item = new DefaultMenuActionItemBuilder(interactionData);
 

@@ -289,6 +289,8 @@ function createButtonBuilder(data: APIButtonComponent): ButtonBuilder {
 
 function createMenuActionItemBuilder(data: APIMenuActionItemComponent): MenuActionItemBuilder {
 	switch (data.style) {
+		// The API omits `style` on custom id items that use the default style
+		case undefined:
 		case MenuActionItemStyle.Default:
 			return new DefaultMenuActionItemBuilder(data);
 		case MenuActionItemStyle.Danger:
@@ -296,6 +298,7 @@ function createMenuActionItemBuilder(data: APIMenuActionItemComponent): MenuActi
 		case MenuActionItemStyle.Link:
 			return new LinkMenuActionItemBuilder(data);
 		default:
+			// @ts-expect-error This case can still occur if we get a newer unsupported menu action item style
 			throw new Error(`Cannot properly serialize menu action item with style ${data.style}`);
 	}
 }
