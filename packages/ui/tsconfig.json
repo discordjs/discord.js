@@ -4,7 +4,10 @@
 	"compilerOptions": {
 		"jsx": "preserve",
 		"outDir": "dist",
-		"noEmit": true,
+		"declaration": true,
+		"emitDeclarationOnly": true,
+		"declarationMap": false,
+		"rootDir": "./src/lib",
 		"skipLibCheck": true,
 		"paths": {
 			"~/*": ["./src/*"]

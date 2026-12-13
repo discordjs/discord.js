@@ -60,7 +60,6 @@
 		"@discordjs/scripts": "workspace:^",
 		"@favware/cliff-jumper": "^6.1.0",
 		"@types/node": "^24.13.3",
-		"@typescript/typescript6": "^6.0.2",
 		"@vitest/coverage-v8": "^5.1.1",
 		"eslint-config-neon": "^0.5.4",
 		"oxfmt": "^0.78.0",

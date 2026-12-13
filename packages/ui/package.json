@@ -45,7 +45,7 @@
 		"provenance": true
 	},
 	"scripts": {
-		"build": "tsc && vite build",
+		"build": "vite build && tsc",
 		"lint": "oxfmt --check && oxlint --tsconfig=tsconfig.eslint.json src",
 		"format": "oxfmt && oxlint --tsconfig=tsconfig.eslint.json src --fix --fix-suggestions",
 		"prepack": "pnpm run build && pnpm run lint",
@@ -84,7 +84,6 @@
 		"turbo": "^2.11.11",
 		"typescript": "~7.1.1-rc",
 		"unocss": "^66.13.0",
-		"unplugin-dts": "^1.0.3",
 		"vite": "^8.3.8"
 	},
 	"engines": {

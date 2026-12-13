@@ -5,7 +5,7 @@ import { ReleaseTag } from '@discordjs/api-extractor-model';
 import * as tsdoc from '@microsoft/tsdoc';
 import { PackageJsonLookup, Sort, InternalError } from '@rushstack/node-core-library';
 import * as ts from 'typescript/ast';
-import type * as tsAPI from 'typescript/sync';
+import type * as tsapi from 'typescript/sync';
 import { PackageDocComment } from '../aedoc/PackageDocComment.js';
 import type { AstDeclaration } from '../analyzer/AstDeclaration.js';
 import type { AstEntity } from '../analyzer/AstEntity.js';
@@ -21,6 +21,7 @@ import { TypeScriptInternals } from '../analyzer/TypeScriptInternals.js';
 import { ExtractorConfig } from '../api/ExtractorConfig.js';
 import { ExtractorMessageId } from '../api/ExtractorMessageId.js';
 import type { IConfigEntryPoint } from '../api/IConfigFile.js';
+import { tsAPI } from '../api/TypescriptAPI.js';
 import { ApiItemMetadata, type IApiItemMetadataOptions } from './ApiItemMetadata.js';
 import { CollectorEntity } from './CollectorEntity.js';
 import { type DeclarationMetadata, InternalDeclarationMetadata } from './DeclarationMetadata.js';
@@ -46,7 +47,7 @@ export interface ICollectorOptions {
 	 * - moduleResolution: ts.ModuleResolutionKind.NodeJs
 	 * - rootDir: inputFolder
 	 */
-	program: tsAPI.Program;
+	program: tsapi.Program;
 
 	sourceMapper: SourceMapper;
 }
@@ -58,9 +59,9 @@ export interface ICollectorOptions {
  * assigns unique names, and sorts everything into a normalized alphabetical ordering.
  */
 export class Collector {
-	public readonly program: tsAPI.Program;
+	public readonly program: tsapi.Program;
 
-	public readonly typeChecker: tsAPI.Checker;
+	public readonly typeChecker: tsapi.Checker;
 
 	// public readonly globalVariableAnalyzer: IGlobalVariableAnalyzer | undefined;
 
@@ -83,7 +84,7 @@ export class Collector {
 	 */
 	public readonly bundledPackageNames: ReadonlySet<string>;
 
-	readonly #program: tsAPI.Program;
+	readonly #program: tsapi.Program;
 
 	private readonly _tsdocParser: tsdoc.TSDocParser;
 
@@ -96,7 +97,7 @@ export class Collector {
 		CollectorEntity[]
 	>();
 
-	readonly #entitiesBySymbol: Map<tsAPI.Symbol, CollectorEntity> = new Map<tsAPI.Symbol, CollectorEntity>();
+	readonly #entitiesBySymbol: Map<tsapi.Symbol, CollectorEntity> = new Map<tsapi.Symbol, CollectorEntity>();
 
 	readonly #starExportedExternalModulePaths: string[] = [];
 
@@ -166,10 +167,9 @@ export class Collector {
 	}
 
 	public [Symbol.dispose]() {
-		const api: tsAPI.API = (this.#program.getProject() as any).api;
 		this.#program.dispose();
 		this.typeChecker.dispose();
-		api.close();
+		tsAPI.close();
 	}
 
 	/**
@@ -375,7 +375,7 @@ export class Collector {
 	 * For a given analyzed ts.Symbol, return the CollectorEntity that it refers to. Returns undefined if it
 	 * doesn't refer to anything interesting.
 	 */
-	public tryGetEntityForSymbol(symbol: tsAPI.Symbol): CollectorEntity | undefined {
+	public tryGetEntityForSymbol(symbol: tsapi.Symbol): CollectorEntity | undefined {
 		return this.#entitiesBySymbol.get(symbol);
 	}
 

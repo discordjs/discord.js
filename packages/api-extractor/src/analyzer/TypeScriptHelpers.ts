@@ -3,7 +3,8 @@
 
 import { InternalError } from '@rushstack/node-core-library';
 import * as ts from 'typescript/ast';
-import * as tsAPI from 'typescript/sync';
+import * as tsapi from 'typescript/sync';
+import { tsAPI } from '../api/TypescriptAPI.js';
 import { SourceFileLocationFormatter } from './SourceFileLocationFormatter.js';
 import { TypeScriptInternals } from './TypeScriptInternals.js';
 
@@ -26,14 +27,14 @@ export class TypeScriptHelpers {
 	 * original definition of MyClass, traversing any intermediary places where the
 	 * symbol was imported and re-exported.
 	 */
-	public static followAliases(symbol: tsAPI.Symbol, typeChecker: tsAPI.Checker): tsAPI.Symbol {
-		let current: tsAPI.Symbol = symbol;
+	public static followAliases(symbol: tsapi.Symbol, typeChecker: tsapi.Checker): tsapi.Symbol {
+		let current: tsapi.Symbol = symbol;
 		for (;;) {
-			if (!(current.flags & tsAPI.SymbolFlags.Alias)) {
+			if (!(current.flags & tsapi.SymbolFlags.Alias)) {
 				break;
 			}
 
-			const currentAlias: tsAPI.Symbol = typeChecker.getAliasedSymbol(current);
+			const currentAlias: tsapi.Symbol = typeChecker.getAliasedSymbol(current);
 			if (!currentAlias || currentAlias === current) {
 				break;
 			}
@@ -48,12 +49,12 @@ export class TypeScriptHelpers {
 	 * Returns true if TypeScriptHelpers.followAliases() would return something different
 	 * from the input `symbol`.
 	 */
-	public static isFollowableAlias(symbol: tsAPI.Symbol, typeChecker: tsAPI.Checker): boolean {
-		if (!(symbol.flags & tsAPI.SymbolFlags.Alias)) {
+	public static isFollowableAlias(symbol: tsapi.Symbol, typeChecker: tsapi.Checker): boolean {
+		if (!(symbol.flags & tsapi.SymbolFlags.Alias)) {
 			return false;
 		}
 
-		const alias: tsAPI.Symbol = typeChecker.getAliasedSymbol(symbol);
+		const alias: tsapi.Symbol = typeChecker.getAliasedSymbol(symbol);
 
 		return alias && alias !== symbol;
 	}
@@ -63,7 +64,7 @@ export class TypeScriptHelpers {
 	 * sometimes return a "prototype" symbol for an object, even though there is no corresponding declaration in the
 	 * source code.  API Extractor generally ignores such symbols.
 	 */
-	public static tryGetADeclaration(symbol: tsAPI.Symbol): ts.Declaration | undefined {
+	public static tryGetADeclaration(symbol: tsapi.Symbol): ts.Declaration | undefined {
 		if (symbol.declarations && symbol.declarations.length > 0) {
 			return symbol.declarations[0]?.resolve();
 		}
@@ -74,8 +75,8 @@ export class TypeScriptHelpers {
 	/**
 	 * Returns true if the specified symbol is an ambient declaration.
 	 */
-	public static isAmbient(symbol: tsAPI.Symbol, typeChecker: tsAPI.Checker): boolean {
-		const followedSymbol: tsAPI.Symbol = TypeScriptHelpers.followAliases(symbol, typeChecker);
+	public static isAmbient(symbol: tsapi.Symbol, typeChecker: tsapi.Checker): boolean {
+		const followedSymbol: tsapi.Symbol = TypeScriptHelpers.followAliases(symbol, typeChecker);
 
 		if (followedSymbol.declarations && followedSymbol.declarations.length > 0) {
 			const firstDeclaration: ts.Declaration = followedSymbol.declarations[0]!.resolve()!;
@@ -106,8 +107,8 @@ export class TypeScriptHelpers {
 	 * Same semantics as tryGetSymbolForDeclaration(), but throws an exception if the symbol
 	 * cannot be found.
 	 */
-	public static getSymbolForDeclaration(declaration: ts.Declaration, checker: tsAPI.Checker): tsAPI.Symbol {
-		const symbol: tsAPI.Symbol | undefined = TypeScriptInternals.tryGetSymbolForDeclaration(declaration, checker);
+	public static getSymbolForDeclaration(declaration: ts.Declaration, checker: tsapi.Checker): tsapi.Symbol {
+		const symbol: tsapi.Symbol | undefined = TypeScriptInternals.tryGetSymbolForDeclaration(declaration, checker);
 		if (!symbol) {
 			throw new InternalError(
 				`Unable to determine semantic information for declaration:\n` +
@@ -277,8 +278,7 @@ export class TypeScriptHelpers {
 	public static tryGetLateBoundName(declarationName: ts.ComputedPropertyName): string | undefined {
 		// Create a node printer that ignores comments and indentation that we can use to convert
 		// declarationName to a string.
-		const api = new tsAPI.API();
-		const printer: tsAPI.Printer = api.printer; // (
+		const printer: tsapi.Printer = tsAPI.printer; // (
 		// 	{ removeComments: true },
 		// 	{
 		// 		onEmitNode(hint: ts.EmitHint, node: ts.Node, emitCallback: (hint: ts.EmitHint, node: ts.Node) => void): void {
@@ -295,7 +295,6 @@ export class TypeScriptHelpers {
 		}); //ts.EmitHint.Unspecified, sourceFile);
 		// clean up any emit flags we've set on any nodes in the tree.
 		// ts.disposeEmitNodes(sourceFile);
-		api.close();
 		return text;
 
 		// return declarationName.getText();
