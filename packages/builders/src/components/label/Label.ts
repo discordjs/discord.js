@@ -2,6 +2,7 @@ import type {
 	APIChannelSelectComponent,
 	APICheckboxComponent,
 	APICheckboxGroupComponent,
+	APIColorPickerComponent,
 	APIFileUploadComponent,
 	APILabelComponent,
 	APIMentionableSelectComponent,
@@ -17,6 +18,7 @@ import { createComponentBuilder, resolveBuilder } from '../Components.js';
 import { CheckboxBuilder } from '../checkbox/Checkbox.js';
 import { CheckboxGroupBuilder } from '../checkbox/CheckboxGroup.js';
 import { RadioGroupBuilder } from '../checkbox/RadioGroup.js';
+import { ColorPickerBuilder } from '../colorPicker/ColorPicker.js';
 import { FileUploadBuilder } from '../fileUpload/FileUpload.js';
 import { ChannelSelectMenuBuilder } from '../selectMenu/ChannelSelectMenu.js';
 import { MentionableSelectMenuBuilder } from '../selectMenu/MentionableSelectMenu.js';
@@ -31,6 +33,7 @@ export interface LabelBuilderData extends Partial<Omit<APILabelComponent, 'compo
 		| ChannelSelectMenuBuilder
 		| CheckboxBuilder
 		| CheckboxGroupBuilder
+		| ColorPickerBuilder
 		| FileUploadBuilder
 		| MentionableSelectMenuBuilder
 		| RadioGroupBuilder
@@ -77,7 +80,6 @@ export class LabelBuilder extends ComponentBuilder<LabelBuilderData> {
 
 		this.data = {
 			...rest,
-			// @ts-expect-error Upcoming components update
 			component: component ? createComponentBuilder(component) : undefined,
 			type: ComponentType.Label,
 		};
@@ -237,6 +239,18 @@ export class LabelBuilder extends ComponentBuilder<LabelBuilderData> {
 		input: APIRadioGroupComponent | RadioGroupBuilder | ((builder: RadioGroupBuilder) => RadioGroupBuilder),
 	): this {
 		this.data.component = resolveBuilder(input, RadioGroupBuilder);
+		return this;
+	}
+
+	/**
+	 * Sets a color picker component to this label.
+	 *
+	 * @param input - A function that returns a component builder or an already built builder
+	 */
+	public setColorPickerComponent(
+		input: APIColorPickerComponent | ColorPickerBuilder | ((builder: ColorPickerBuilder) => ColorPickerBuilder),
+	): this {
+		this.data.component = resolveBuilder(input, ColorPickerBuilder);
 		return this;
 	}
 

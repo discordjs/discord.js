@@ -11,6 +11,7 @@ import { ButtonBuilder } from './button/Button.js';
 import { CheckboxBuilder } from './checkbox/Checkbox.js';
 import { CheckboxGroupBuilder } from './checkbox/CheckboxGroup.js';
 import { RadioGroupBuilder } from './checkbox/RadioGroup.js';
+import { ColorPickerBuilder } from './colorPicker/ColorPicker.js';
 import { FileUploadBuilder } from './fileUpload/FileUpload.js';
 import { LabelBuilder } from './label/Label.js';
 import { ChannelSelectMenuBuilder } from './selectMenu/ChannelSelectMenu.js';
@@ -125,6 +126,10 @@ export interface MappedComponentTypes {
 	 * The radio group component type is associated with a {@link RadioGroupBuilder}.
 	 */
 	[ComponentType.RadioGroup]: RadioGroupBuilder;
+	/**
+	 * The color picker component type is associated with a {@link ColorPickerBuilder}.
+	 */
+	[ComponentType.ColorPicker]: ColorPickerBuilder;
 }
 
 /**
@@ -196,6 +201,8 @@ export function createComponentBuilder(
 			return new CheckboxGroupBuilder(data);
 		case ComponentType.RadioGroup:
 			return new RadioGroupBuilder(data);
+		case ComponentType.ColorPicker:
+			return new ColorPickerBuilder(data);
 		default:
 			// TODO: add back @ts-expect-error This case can still occur if we get a newer unsupported component type
 			throw new Error(`Cannot properly serialize component type: ${data.type}`);

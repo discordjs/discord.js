@@ -2686,6 +2686,15 @@ chatInputInteraction.showModal({
       },
       label: 'upload',
     },
+    {
+      type: ComponentType.Label,
+      component: {
+        type: ComponentType.ColorPicker,
+        customId: 'color',
+        default: null,
+      },
+      label: 'color',
+    },
   ],
 });
 

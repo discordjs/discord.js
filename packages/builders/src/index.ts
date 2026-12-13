@@ -58,6 +58,9 @@ export * from './components/checkbox/RadioGroup.js';
 export * from './components/checkbox/RadioGroupOption.js';
 export * as CheckboxAssertions from './components/checkbox/Assertions.js';
 
+export * from './components/colorPicker/ColorPicker.js';
+export * as ColorPickerAssertions from './components/colorPicker/Assertions.js';
+
 export * as SlashCommandAssertions from './interactions/slashCommands/Assertions.js';
 export * from './interactions/slashCommands/SlashCommandBuilder.js';
 export * from './interactions/slashCommands/SlashCommandSubcommands.js';
