@@ -74,8 +74,7 @@ export const collapsibleItemPredicate = z.object({
 				filePredicate,
 			]),
 		)
-		.min(1)
-		.max(40),
+		.min(1),
 });
 
 export const collapsiblePredicate = z.object({
