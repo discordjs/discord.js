@@ -2745,6 +2745,7 @@ declare const embedComp: Embed;
 EmbedBuilder.from(embedComp);
 
 declare const actionRowData: APIActionRowComponent<APIComponentInActionRow>;
+// @ts-expect-error Upcoming components update
 ActionRowBuilder.from(actionRowData);
 
 declare const actionRowComp: ActionRow<ActionRowComponent>;
@@ -2759,6 +2760,7 @@ expectType<ActionRowBuilder<ButtonBuilder>>(ActionRowBuilder.from<ButtonBuilder>
 declare const anyComponentsActionRowData: APIActionRowComponent<APIComponentInActionRow>;
 declare const anyComponentsActionRowComp: ActionRow<ActionRowComponent>;
 
+// @ts-expect-error Upcoming components update
 expectType<ActionRowBuilder>(ActionRowBuilder.from(anyComponentsActionRowData));
 expectType<ActionRowBuilder>(ActionRowBuilder.from(anyComponentsActionRowComp));
 

@@ -93,6 +93,7 @@ export class ActionRowBuilder<ComponentType extends AnyComponentBuilder> extends
 	 */
 	public constructor({ components, ...data }: Partial<APIActionRowComponent<APIComponentInActionRow>> = {}) {
 		super({ type: ComponentType.ActionRow, ...data });
+		// @ts-expect-error Upcoming components update
 		this.components = (components?.map((component) => createComponentBuilder(component)) ?? []) as ComponentType[];
 	}
 

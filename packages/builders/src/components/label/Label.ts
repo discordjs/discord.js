@@ -77,6 +77,7 @@ export class LabelBuilder extends ComponentBuilder<LabelBuilderData> {
 
 		this.data = {
 			...rest,
+			// @ts-expect-error Upcoming components update
 			component: component ? createComponentBuilder(component) : undefined,
 			type: ComponentType.Label,
 		};

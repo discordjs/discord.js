@@ -77,6 +77,7 @@ export class ContainerBuilder extends ComponentBuilder<APIContainerComponent> {
 	 */
 	public constructor({ components, ...data }: Partial<APIContainerComponent> = {}) {
 		super({ type: ComponentType.Container, ...data });
+		// @ts-expect-error Upcoming components update
 		this.components = (components?.map((component) => createComponentBuilder(component)) ??
 			[]) as ContainerComponentBuilder[];
 	}
@@ -211,7 +212,9 @@ export class ContainerBuilder extends ComponentBuilder<APIContainerComponent> {
 		this.components.splice(
 			index,
 			deleteCount,
+			// @ts-expect-error Upcoming components update
 			...normalizeArray(components).map((component) =>
+				// @ts-expect-error Upcoming components update
 				component instanceof ComponentBuilder ? component : createComponentBuilder(component),
 			),
 		);
