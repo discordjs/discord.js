@@ -309,6 +309,7 @@ export type ComponentInLabelData =
   | ChannelSelectMenuComponentData
   | CheckboxComponentData
   | CheckboxGroupComponentData
+  | ColorPickerComponentData
   | FileUploadComponentData
   | MentionableSelectMenuComponentData
   | RadioGroupComponentData
@@ -2663,9 +2664,15 @@ export interface CheckboxModalData extends BaseModalData<ComponentType.Checkbox>
   value: boolean;
 }
 
+export interface ColorPickerModalData extends BaseModalData<ComponentType.ColorPicker> {
+  customId: string;
+  value: number | null;
+}
+
 export type ModalData =
   | CheckboxGroupModalData
   | CheckboxModalData
+  | ColorPickerModalData
   | FileUploadModalData
   | RadioGroupModalData
   | SelectMenuModalData
@@ -2748,6 +2755,8 @@ export class ModalComponentResolver<Cached extends CacheType = CacheType> {
   public getRadioGroup(customId: string, required?: boolean): string | null;
   public getCheckboxGroup(customId: string): readonly string[];
   public getCheckbox(customId: string): boolean;
+  public getPickedColor(customId: string, required: true): number;
+  public getPickedColor(customId: string, required?: boolean): number | null;
 }
 
 export interface ModalMessageModalSubmitInteraction<
@@ -7094,6 +7103,13 @@ export interface CheckboxComponentData extends BaseComponentData<ComponentType.C
   customId: string;
   default?: boolean;
   type: ComponentType.Checkbox;
+}
+
+export interface ColorPickerComponentData extends BaseComponentData<ComponentType.ColorPicker> {
+  customId: string;
+  default?: number | null;
+  required?: boolean;
+  type: ComponentType.ColorPicker;
 }
 
 export type MessageTarget =
