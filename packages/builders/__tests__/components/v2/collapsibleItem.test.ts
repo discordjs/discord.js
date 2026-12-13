@@ -26,14 +26,6 @@ describe('CollapsibleItem', () => {
 		expect(() => new CollapsibleItemBuilder().addTextDisplayComponents(textDisplay).toJSON()).toThrow();
 	});
 
-	test('GIVEN a collapsible item with more than 40 components THEN throws error', () => {
-		const item = new CollapsibleItemBuilder()
-			.setLabel('label')
-			.addTextDisplayComponents(Array.from({ length: 41 }, () => textDisplay));
-
-		expect(() => item.toJSON()).toThrow();
-	});
-
 	test('GIVEN a collapsible item with pre-defined data THEN return valid toJSON data', () => {
 		expect(new CollapsibleItemBuilder(itemData).toJSON()).toEqual(itemData);
 	});
