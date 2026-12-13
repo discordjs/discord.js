@@ -77,6 +77,7 @@ const basicActionRowPredicate = z.object({
 				ComponentType.Button,
 				ComponentType.ChannelSelect,
 				ComponentType.MentionableSelect,
+				ComponentType.OverflowMenu,
 				ComponentType.RoleSelect,
 				ComponentType.StringSelect,
 				ComponentType.UserSelect,
