@@ -268,7 +268,7 @@ export function resolveAccessoryComponent(component: APISectionAccessoryComponen
 		case ComponentType.Thumbnail:
 			return new ThumbnailBuilder(component);
 		default:
-			// @ts-expect-error This case can still occur if we get a newer unsupported component type
+			// TODO: add back @ts-expect-error This case can still occur if we get a newer unsupported component type
 			throw new Error(`Cannot properly serialize section accessory component: ${component.type}`);
 	}
 }

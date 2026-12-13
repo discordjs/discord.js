@@ -63,6 +63,7 @@ export class ContainerBuilder extends ComponentBuilder<APIContainerComponent> {
 
 		this.data = {
 			...structuredClone(rest),
+			// @ts-expect-error Upcoming components update
 			components: components.map((component) => createComponentBuilder(component)),
 			type: ComponentType.Container,
 		};
@@ -229,9 +230,11 @@ export class ContainerBuilder extends ComponentBuilder<APIContainerComponent> {
 	): this {
 		const normalized = normalizeArray(components);
 		const resolved = normalized.map((component) =>
+			// @ts-expect-error Upcoming components update
 			component instanceof ComponentBuilder ? component : createComponentBuilder(component),
 		);
 
+		// @ts-expect-error Upcoming components update
 		this.data.components.splice(index, deleteCount, ...resolved);
 		return this;
 	}
