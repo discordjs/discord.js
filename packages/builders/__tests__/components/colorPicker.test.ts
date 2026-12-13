@@ -87,6 +87,7 @@ describe('Color Picker Components', () => {
 		};
 
 		expect(new LabelBuilder(labelData).toJSON()).toEqual(labelData);
+		expect(new LabelBuilder(labelData).data.component).toBeInstanceOf(ColorPickerBuilder);
 
 		expect(
 			new LabelBuilder()
