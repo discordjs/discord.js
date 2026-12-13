@@ -264,7 +264,7 @@ export class ModalComponentResolver {
   }
 
   /**
-   * Get color picker component
+   * Gets the color picked in a color picker component
    *
    * @param {string} customId The custom id of the component
    * @param {boolean} [required=false] Whether to throw an error if the component value is not found or empty
