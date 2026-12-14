@@ -9,6 +9,6 @@ export const colorPickerPredicate = s
 		custom_id: customIdValidator,
 		id: idValidator.optional(),
 		required: s.boolean().optional(),
-		default: s.number().int().greaterThanOrEqual(0).lessThanOrEqual(0xffffff).nullish(),
+		default: s.number().int().greaterThanOrEqual(0).lessThanOrEqual(0xffffff).optional(),
 	})
 	.setValidationEnabled(isValidationEnabled);

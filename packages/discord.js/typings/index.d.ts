@@ -7713,7 +7713,7 @@ export interface CheckboxComponentData extends BaseComponentData {
 
 export interface ColorPickerComponentData extends BaseComponentData {
   customId: string;
-  default?: number | null;
+  default?: number;
   required?: boolean;
   type: ComponentType.ColorPicker;
 }

@@ -62,14 +62,7 @@ describe('Color Picker Components', () => {
 			colorPickerComponent().setCustomId('custom id').setRequired(false).setDefaultColor(0x5865f2).setId(5).toJSON(),
 		).toEqual(colorPickerData);
 
-		const noDefaultData = {
-			type: ComponentType.ColorPicker,
-			custom_id: 'custom id',
-			default: null,
-		} satisfies APIColorPickerComponent;
-
-		expect(new ColorPickerBuilder(noDefaultData).toJSON()).toEqual(noDefaultData);
-		expect(createComponentBuilder(noDefaultData)).toBeInstanceOf(ColorPickerBuilder);
+		expect(createComponentBuilder(colorPickerData)).toBeInstanceOf(ColorPickerBuilder);
 	});
 
 	test('GIVEN a default color THEN it can be cleared', () => {

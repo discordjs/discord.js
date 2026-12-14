@@ -2691,7 +2691,7 @@ chatInputInteraction.showModal({
       component: {
         type: ComponentType.ColorPicker,
         customId: 'color',
-        default: null,
+        default: 0x5865f2,
       },
       label: 'color',
     },
