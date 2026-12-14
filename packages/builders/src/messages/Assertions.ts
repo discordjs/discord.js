@@ -142,6 +142,30 @@ const messageNoComponentsV2Predicate = baseMessagePredicate
 		},
 	);
 
+interface CountableComponent {
+	accessory?: CountableComponent;
+	components?: CountableComponent[];
+	type: ComponentType;
+}
+
+function countComponents(components: readonly CountableComponent[]): number {
+	let count = 0;
+
+	for (const component of components) {
+		count += 1;
+
+		if (component.components) {
+			count += countComponents(component.components);
+		}
+
+		if (component.accessory) {
+			count += 1;
+		}
+	}
+
+	return count;
+}
+
 const allTopLevelComponentsPredicate = z
 	.union([
 		messageActionRowPredicate,
@@ -154,7 +178,9 @@ const allTopLevelComponentsPredicate = z
 	])
 	.array()
 	.min(1)
-	.max(10);
+	.refine((components) => countComponents(components) <= 40, {
+		error: 'Messages cannot have more than 40 components in total',
+	});
 
 const messageComponentsV2Predicate = baseMessagePredicate.extend({
 	components: allTopLevelComponentsPredicate,
