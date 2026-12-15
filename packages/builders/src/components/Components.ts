@@ -297,7 +297,6 @@ function createButtonBuilder(data: APIButtonComponent): ButtonBuilder {
 
 function createMenuActionItemBuilder(data: APIMenuActionItemComponent): MenuActionItemBuilder {
 	switch (data.style) {
-		// The API omits `style` on custom id items that use the default style
 		case undefined:
 		case MenuActionItemStyle.Default:
 			return new DefaultMenuActionItemBuilder(data);
