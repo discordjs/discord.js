@@ -53,6 +53,7 @@ import {
   MessageFlags,
   PermissionFlagsBits,
   TextInputStyle,
+  ThumbnailSize,
 } from 'discord-api-types/v10';
 import { expect } from 'tstyche';
 import type {
@@ -734,6 +735,7 @@ client.on('messageCreate', async message => {
     media: rawMedia,
     spoiler: true,
     description: 'test',
+    size: ThumbnailSize.Small,
   };
 
   const rawSection: SectionComponentData = {
@@ -3188,6 +3190,15 @@ await chatInputInteraction.showModal({
         fileTypes: ['video', '.mp4', '.mov'],
       },
       label: 'upload',
+    },
+    {
+      type: ComponentType.Label,
+      component: {
+        type: ComponentType.ColorPicker,
+        customId: 'color',
+        default: null,
+      },
+      label: 'color',
     },
   ],
 });
