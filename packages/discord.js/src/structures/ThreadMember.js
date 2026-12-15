@@ -107,11 +107,10 @@ export class ThreadMember extends Base {
    */
   get manageable() {
     return (
-      !this.thread.archived &&
-      ((this.thread.ownerId === this.client.user.id &&
+      (this.thread.ownerId === this.client.user.id &&
         this.thread.type === ChannelType.PrivateThread &&
         this.thread.sendable) ||
-        this.thread.manageable)
+      this.thread.manageable
     );
   }
 
