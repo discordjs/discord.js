@@ -124,9 +124,25 @@ const messageNoComponentsV2Predicate = baseMessagePredicate
 		},
 	);
 
+const actionRowPredicateV2 = basicActionRowPredicate.extend({
+	components: z
+		.object({
+			type: z.literal([
+				ComponentType.Button,
+				ComponentType.ChannelSelect,
+				ComponentType.MentionableSelect,
+				ComponentType.OverflowMenu,
+				ComponentType.RoleSelect,
+				ComponentType.StringSelect,
+				ComponentType.UserSelect,
+			]),
+		})
+		.array(),
+});
+
 const allTopLevelComponentsPredicate = z
 	.union([
-		basicActionRowPredicate,
+		actionRowPredicateV2,
 		z.object({
 			type: z.literal([
 				// Components v2
