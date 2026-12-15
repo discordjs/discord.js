@@ -205,6 +205,7 @@ export interface MappedComponentTypes {
 	 * The checkbox component type is associated with a {@link CheckboxBuilder}.
 	 */
 	[ComponentType.Checkbox]: CheckboxBuilder;
+	/**
 	 * The color picker component type is associated with a {@link ColorPickerBuilder}.
 	 */
 	[ComponentType.ColorPicker]: ColorPickerBuilder;
@@ -293,7 +294,7 @@ export function createComponentBuilder(
 		case ComponentType.MenuActionItem:
 			return createMenuActionItemBuilder(data);
 		default:
-			// @ts-expect-error This case can still occur if we get a newer unsupported component type
+			// TODO: add back @ts-expect-error This case can still occur if we get a newer unsupported component type
 			throw new Error(`Cannot properly serialize component type: ${data.type}`);
 	}
 }

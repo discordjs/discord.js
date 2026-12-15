@@ -241,10 +241,10 @@ export class LabelBuilder extends ComponentBuilder<APILabelComponent> {
 		input: APIRadioGroupComponent | RadioGroupBuilder | ((builder: RadioGroupBuilder) => RadioGroupBuilder),
 	): this {
 		this.data.component = resolveBuilder(input, RadioGroupBuilder);
-    return this;
-  }
+		return this;
+	}
 
-  /**
+	/**
 	 * Sets a color picker component to this label.
 	 *
 	 * @param input - A function that returns a component builder or an already built builder
