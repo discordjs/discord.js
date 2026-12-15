@@ -132,6 +132,8 @@ export class WebSocketShard extends AsyncEventEmitter<WebSocketShardEventsMap> {
 
 	#status: WebSocketShardStatus = WebSocketShardStatus.Idle;
 
+	private reconnectAttempts = 0;
+
 	private identifyCompressionEnabled = false;
 
 	/**
@@ -405,8 +407,11 @@ export class WebSocketShard extends AsyncEventEmitter<WebSocketShardEventsMap> {
 
 		if (options.recover !== undefined) {
 			// There's cases (like no internet connection) where we immediately fail to connect,
-			// causing a very fast and draining reconnection loop.
-			await sleep(500);
+			// causing a very fast and draining reconnection loop. Back off exponentially
+			// (capped, with jitter) instead of retrying at a flat interval forever.
+			const backoff = Math.min(500 * 2 ** this.reconnectAttempts, 30_000);
+			this.reconnectAttempts++;
+			await sleep(backoff + Math.random() * 250);
 			return this.internalConnect();
 		}
 	}
@@ -749,6 +754,7 @@ export class WebSocketShard extends AsyncEventEmitter<WebSocketShardEventsMap> {
 				switch (payload.t) {
 					case GatewayDispatchEvents.Ready: {
 						this.#status = WebSocketShardStatus.Ready;
+						this.reconnectAttempts = 0;
 
 						const session = {
 							sequence: payload.s,
@@ -766,6 +772,7 @@ export class WebSocketShard extends AsyncEventEmitter<WebSocketShardEventsMap> {
 
 					case GatewayDispatchEvents.Resumed: {
 						this.#status = WebSocketShardStatus.Ready;
+						this.reconnectAttempts = 0;
 						this.debug([`Resumed and replayed ${this.replayedEvents} events`]);
 						this.emit(WebSocketShardEvents.Resumed);
 						break;
