@@ -1,3 +1,4 @@
+import { MenuActionItemStyle } from 'discord-api-types/v10';
 import { Component } from './Component.js';
 
 /**
@@ -13,7 +14,7 @@ export class MenuActionItemComponent extends Component {
    * @readonly
    */
   get style() {
-    return this.data.style;
+    return this.data.style ?? MenuActionItemStyle.Default;
   }
 
   /**
