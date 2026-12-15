@@ -129,6 +129,17 @@ export class Client extends AsyncEventEmitter {
     this.status = Status.Idle;
 
     /**
+     * The ids of the shards that are currently ready or resumed.
+     * Tracked from shard events so {@link Client#isReady} can go false again
+     * when every shard disconnects, instead of latching true after first ready.
+     *
+     * @name Client#readyShards
+     * @type {Set<number>}
+     * @private
+     */
+    Object.defineProperty(this, 'readyShards', { value: new Set() });
+
+    /**
      * A set of guild ids, sorted into collections by shardId, that this Client expects to receive
      *
      * @name Client#expectedGuilds
@@ -387,6 +398,10 @@ export class Client extends AsyncEventEmitter {
     );
     this.ws.on(WebSocketShardEvents.Dispatch, this._handlePacket.bind(this));
 
+    this.ws.on(WebSocketShardEvents.Ready, (_data, shardId) => this.readyShards.add(shardId));
+    this.ws.on(WebSocketShardEvents.Resumed, shardId => this.readyShards.add(shardId));
+    this.ws.on(WebSocketShardEvents.Closed, (_code, shardId) => this.readyShards.delete(shardId));
+
     this.ws.on(WebSocketShardEvents.HeartbeatComplete, ({ heartbeatAt, latency }, shardId) => {
       this.emit(Events.Debug, `[WS => Shard ${shardId}] Heartbeat acknowledged, latency of ${latency}ms.`);
       this.lastPingTimestamps.set(shardId, heartbeatAt);
@@ -469,7 +484,7 @@ export class Client extends AsyncEventEmitter {
    * @returns {boolean}
    */
   isReady() {
-    return this.status === Status.Ready;
+    return this.status === Status.Ready && this.readyShards.size > 0;
   }
 
   /**
@@ -536,6 +551,8 @@ export class Client extends AsyncEventEmitter {
 
     this.sweepers.destroy();
     await this.ws.destroy();
+    this.readyShards.clear();
+    this.status = Status.Idle;
     this.token = null;
     this.rest.setToken(null);
   }
