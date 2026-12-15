@@ -297,7 +297,7 @@ export class SequentialHandler implements IHandler {
 		}
 
 		// As the request goes out, update the global usage information
-		if (!this.manager.globalReset || this.manager.globalReset < Date.now()) {
+		if (!this.manager.globalReset || this.manager.globalReset <= Date.now()) {
 			this.manager.globalReset = Date.now() + 1_000;
 			this.manager.globalRemaining = this.manager.options.globalRequestsPerSecond;
 		}

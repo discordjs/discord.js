@@ -11,11 +11,20 @@ export * from './components/checkbox/RadioGroup.js';
 export * from './components/checkbox/RadioGroupOption.js';
 export * from './components/checkbox/Assertions.js';
 
+export * from './components/colorPicker/ColorPicker.js';
+export * from './components/colorPicker/Assertions.js';
+
 export * from './components/fileUpload/FileUpload.js';
 export * from './components/fileUpload/Assertions.js';
 
 export * from './components/label/Label.js';
 export * from './components/label/Assertions.js';
+
+export * from './components/overflowMenu/CustomIdMenuActionItem.js';
+export * from './components/overflowMenu/LinkMenuActionItem.js';
+export * from './components/overflowMenu/MenuActionItem.js';
+export * from './components/overflowMenu/OverflowMenu.js';
+export * from './components/overflowMenu/OverflowMenuGroup.js';
 
 export * from './components/selectMenu/BaseSelectMenu.js';
 export * from './components/selectMenu/ChannelSelectMenu.js';

@@ -1129,7 +1129,7 @@ export class Message extends Base {
    * Resolves a component by a custom id.
    *
    * @param {string} customId The custom id to resolve against
-   * @returns {?MessageActionRowComponent}
+   * @returns {?(MessageActionRowComponent|MenuActionItemComponent)}
    */
   resolveComponent(customId) {
     return findComponentByCustomId(this.components, customId);
