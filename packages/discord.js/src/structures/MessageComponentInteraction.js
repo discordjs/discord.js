@@ -79,15 +79,17 @@ export class MessageComponentInteraction extends BaseInteraction {
    * - RoleSelectMenuComponent
    * - MentionableSelectMenuComponent
    * - ChannelSelectMenuComponent
+   * - OverflowMenuComponent
    *
-   * @typedef {ButtonComponent|StringSelectMenuComponent|UserSelectMenuComponent|
-   * RoleSelectMenuComponent|MentionableSelectMenuComponent|ChannelSelectMenuComponent} MessageActionRowComponent
+   * @typedef {ButtonComponent|StringSelectMenuComponent|UserSelectMenuComponent|RoleSelectMenuComponent|
+   * MentionableSelectMenuComponent|ChannelSelectMenuComponent|OverflowMenuComponent} MessageActionRowComponent
    */
 
   /**
    * The component which was interacted with
    *
-   * @type {MessageActionRowComponent|APIComponentInMessageActionRow}
+   * @type {MessageActionRowComponent|MenuActionItemComponent|APIComponentInMessageActionRow|
+   * APIMenuActionItemComponent}
    * @readonly
    */
   get component() {

@@ -8,6 +8,8 @@ import { FileComponent } from '../structures/FileComponent.js';
 import { LabelComponent } from '../structures/LabelComponent.js';
 import { MediaGalleryComponent } from '../structures/MediaGalleryComponent.js';
 import { MentionableSelectMenuComponent } from '../structures/MentionableSelectMenuComponent.js';
+import { MenuActionItemComponent } from '../structures/MenuActionItemComponent.js';
+import { OverflowMenuComponent } from '../structures/OverflowMenuComponent.js';
 import { RoleSelectMenuComponent } from '../structures/RoleSelectMenuComponent.js';
 import { SectionComponent } from '../structures/SectionComponent.js';
 import { SeparatorComponent } from '../structures/SeparatorComponent.js';
@@ -56,6 +58,28 @@ import { UserSelectMenuComponent } from '../structures/UserSelectMenuComponent.j
  * @property {APIMessageComponentEmoji} [emoji] The emoji on this button
  * @property {string} [customId] The custom id of the button
  * @property {string} [url] The URL of the button
+ */
+
+/**
+ * @typedef {BaseComponentData} MenuActionItemComponentData
+ * @property {MenuActionItemStyle} style The style of the menu action item
+ * @property {string} label The label of this menu action item
+ * @property {string} [description] The description of this menu action item
+ * @property {APIMessageComponentEmoji} [emoji] The emoji on this menu action item
+ * @property {boolean} [disabled] Whether this menu action item is disabled
+ * @property {string} [customId] The custom id of the menu action item
+ * @property {string} [url] The URL of the menu action item
+ */
+
+/**
+ * @typedef {Object} OverflowMenuGroupData
+ * @property {string} [label] The label of the group
+ * @property {MenuActionItemComponentData[]} components The menu action items in this group
+ */
+
+/**
+ * @typedef {BaseComponentData} OverflowMenuComponentData
+ * @property {OverflowMenuGroupData[]} groups The groups in this overflow menu
  */
 
 /**
@@ -223,7 +247,8 @@ import { UserSelectMenuComponent } from '../structures/UserSelectMenuComponent.j
 /**
  * @typedef {BaseComponentData} SectionComponentData
  * @property {Components[]} components The components in this section
- * @property {ButtonComponentData|ThumbnailComponentData} accessory The accessory shown next to this section
+ * @property {ButtonComponentData|OverflowMenuComponentData|ThumbnailComponentData} accessory
+ * The accessory shown next to this section
  */
 
 /**
@@ -246,7 +271,7 @@ import { UserSelectMenuComponent } from '../structures/UserSelectMenuComponent.j
 /**
  * @typedef {ActionRowData|ButtonComponentData|SelectMenuComponentData|TextInputComponentData|
  * ThumbnailComponentData|FileComponentData|MediaGalleryComponentData|SeparatorComponentData|
- * SectionComponentData|TextDisplayComponentData|ContainerComponentData} ComponentData
+ * SectionComponentData|TextDisplayComponentData|ContainerComponentData|OverflowMenuComponentData} ComponentData
  */
 
 /**
@@ -271,6 +296,8 @@ const ComponentTypeToClass = {
   [ComponentType.Separator]: SeparatorComponent,
   [ComponentType.Thumbnail]: ThumbnailComponent,
   [ComponentType.Label]: LabelComponent,
+  [ComponentType.OverflowMenu]: OverflowMenuComponent,
+  [ComponentType.MenuActionItem]: MenuActionItemComponent,
 };
 
 /**
@@ -294,11 +321,13 @@ export function createComponent(data) {
 function extractInteractiveComponents(component) {
   switch (component.type) {
     case ComponentType.ActionRow:
-      return component.components;
+      return component.components.flatMap(extractInteractiveComponents);
     case ComponentType.Section:
-      return [...component.components, component.accessory];
+      return [...component.components, component.accessory].flatMap(extractInteractiveComponents);
     case ComponentType.Container:
       return component.components.flatMap(extractInteractiveComponents);
+    case ComponentType.OverflowMenu:
+      return component.groups.flatMap(group => group.components);
     default:
       return [component];
   }
