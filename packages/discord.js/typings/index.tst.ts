@@ -102,6 +102,9 @@ import type {
   ChatInputCommandInteraction,
   ClientApplication,
   ClientUser,
+  CollapsibleComponent,
+  CollapsibleComponentData,
+  CollapsibleItemData,
   CollectedMessageInteraction,
   Collector,
   CommandInteraction,
@@ -774,17 +777,45 @@ client.on('messageCreate', async message => {
     file: rawMedia,
   };
 
+  const rawCollapsibleItem: CollapsibleItemData = {
+    label: 'test',
+    description: 'test',
+    expanded: true,
+    components: [rawSection, rawSeparator, rawMediaGallery, rawFile, rawTextDisplay],
+  };
+
+  const rawCollapsible: CollapsibleComponentData = {
+    type: ComponentType.Collapsible,
+    items: [rawCollapsibleItem],
+  };
+
   const rawContainer: ContainerComponentData = {
     type: ComponentType.Container,
-    components: [rawSection, rawSeparator, rawMediaGallery, rawFile],
+    components: [rawSection, rawSeparator, rawMediaGallery, rawFile, rawCollapsible],
     accentColor: 0xff00ff,
     spoiler: true,
   };
 
   await channel.send({
     flags: MessageFlags.IsComponentsV2,
-    components: [rawContainer],
+    components: [rawContainer, rawCollapsible],
   });
+
+  for (const component of message.components) {
+    if (component.type === ComponentType.Collapsible) {
+      expect(component).type.toBe<CollapsibleComponent>();
+      expect(component.items[0]!.label).type.toBe<string>();
+      expect(component.items[0]!.description).type.toBe<string | null>();
+    }
+
+    if (component.type === ComponentType.Container) {
+      for (const child of component.components) {
+        if (child.type === ComponentType.Collapsible) {
+          expect(child).type.toBe<CollapsibleComponent>();
+        }
+      }
+    }
+  }
 });
 
 client.on('messageDelete', ({ client }) => expect(client).type.toBe<Client<true>>());

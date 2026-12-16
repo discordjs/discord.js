@@ -33,6 +33,7 @@ import { RoleSelectMenuBuilder } from './selectMenu/RoleSelectMenu.js';
 import { StringSelectMenuBuilder } from './selectMenu/StringSelectMenu.js';
 import { UserSelectMenuBuilder } from './selectMenu/UserSelectMenu.js';
 import { TextInputBuilder } from './textInput/TextInput.js';
+import { CollapsibleBuilder } from './v2/Collapsible.js';
 import { ContainerBuilder } from './v2/Container.js';
 import { FileBuilder } from './v2/File.js';
 import { MediaGalleryBuilder } from './v2/MediaGallery.js';
@@ -46,6 +47,7 @@ import { ThumbnailBuilder } from './v2/Thumbnail.js';
  */
 export type MessageTopLevelComponentBuilder =
 	| ActionRowBuilder
+	| CollapsibleBuilder
 	| ContainerBuilder
 	| FileBuilder
 	| MediaGalleryBuilder
@@ -217,6 +219,10 @@ export interface MappedComponentTypes {
 	 * The menu action item component type is associated with a {@link BaseMenuActionItemBuilder}.
 	 */
 	[ComponentType.MenuActionItem]: MenuActionItemBuilder;
+	/**
+	 * The collapsible component type is associated with a {@link CollapsibleBuilder}.
+	 */
+	[ComponentType.Collapsible]: CollapsibleBuilder;
 }
 
 /**
@@ -293,8 +299,10 @@ export function createComponentBuilder(
 			return new OverflowMenuBuilder(data);
 		case ComponentType.MenuActionItem:
 			return createMenuActionItemBuilder(data);
+		case ComponentType.Collapsible:
+			return new CollapsibleBuilder(data);
 		default:
-			// TODO: add back @ts-expect-error This case can still occur if we get a newer unsupported component type
+			// @ts-expect-error This case can still occur if we get a newer unsupported component type
 			throw new Error(`Cannot properly serialize component type: ${data.type}`);
 	}
 }

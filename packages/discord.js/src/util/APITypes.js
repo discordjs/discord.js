@@ -61,6 +61,16 @@
  */
 
 /**
+ * @external APICollapsibleComponent
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APICollapsibleComponent}
+ */
+
+/**
+ * @external APICollapsibleItem
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APICollapsibleItem}
+ */
+
+/**
  * @external APIContainerComponent
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIContainerComponent}
  */
