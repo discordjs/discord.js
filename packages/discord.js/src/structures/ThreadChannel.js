@@ -585,12 +585,15 @@ export class ThreadChannel extends BaseChannel {
     if (!permissions) return false;
     // This flag allows sending even if timed out
     if (permissions.has(PermissionFlagsBits.Administrator, false)) return true;
+    if (this.guild.members.me.communicationDisabledUntilTimestamp > Date.now()) return false;
 
-    return (
-      ((!this.locked && (this.type !== ChannelType.PrivateThread || this.joined)) || this.manageable) &&
-      permissions.has(PermissionFlagsBits.ViewChannel | PermissionFlagsBits.SendMessagesInThreads, false) &&
-      this.guild.members.me.communicationDisabledUntilTimestamp < Date.now()
-    );
+    const baseBitfield = PermissionFlagsBits.ViewChannel | PermissionFlagsBits.SendMessagesInThreads;
+    const bitfield =
+      this.locked || (this.type === ChannelType.PrivateThread && !this.joined)
+        ? baseBitfield | PermissionFlagsBits.ManageThreads
+        : baseBitfield;
+
+    return permissions.has(bitfield, false);
   }
 
   /**
