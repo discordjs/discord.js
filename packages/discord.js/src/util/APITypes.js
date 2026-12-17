@@ -161,6 +161,11 @@
  */
 
 /**
+ * @external APIMenuActionItemComponent
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10#APIMenuActionItemComponent}
+ */
+
+/**
  * @external APIMessage
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIMessage}
  */
@@ -211,6 +216,16 @@
  */
 
 /**
+ * @external APIOverflowMenuComponent
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIOverflowMenuComponent}
+ */
+
+/**
+ * @external APIOverflowMenuGroup
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIOverflowMenuGroup}
+ */
+
+/**
  * @external APIOverwrite
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIOverwrite}
  */
@@ -238,6 +253,11 @@
 /**
  * @external APISeparatorComponent
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APISeparatorComponent}
+ */
+
+/**
+ * @external APISelectMenuComponent
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10#APISelectMenuComponent}
  */
 
 /**
@@ -563,6 +583,11 @@
 /**
  * @external LocalizationMap
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10#LocalizationMap}
+ */
+
+/**
+ * @external MenuActionItemStyle
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/MenuActionItemStyle}
  */
 
 /**

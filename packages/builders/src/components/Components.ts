@@ -1,4 +1,3 @@
-import type { JSONEncodable } from '@discordjs/util';
 import { ComponentType, type APIMessageComponent, type APIModalComponent } from 'discord-api-types/v10';
 import {
 	ActionRowBuilder,
@@ -14,6 +13,8 @@ import { RadioGroupBuilder } from './checkbox/RadioGroup.js';
 import { ColorPickerBuilder } from './colorPicker/ColorPicker.js';
 import { FileUploadBuilder } from './fileUpload/FileUpload.js';
 import { LabelBuilder } from './label/Label.js';
+import { MenuActionItemBuilder } from './overflowMenu/MenuActionItem.js';
+import { OverflowMenuBuilder } from './overflowMenu/OverflowMenu.js';
 import { ChannelSelectMenuBuilder } from './selectMenu/ChannelSelectMenu.js';
 import { MentionableSelectMenuBuilder } from './selectMenu/MentionableSelectMenu.js';
 import { RoleSelectMenuBuilder } from './selectMenu/RoleSelectMenu.js';
@@ -28,6 +29,8 @@ import { SeparatorBuilder } from './v2/Separator.js';
 import { TextDisplayBuilder } from './v2/TextDisplay.js';
 import { ThumbnailBuilder } from './v2/Thumbnail.js';
 
+export { resolveBuilder } from '../util/resolveBuilder.js';
+
 /**
  * The builders that may be used for messages.
  */
@@ -36,6 +39,7 @@ export type MessageComponentBuilder =
 	| ContainerBuilder
 	| FileBuilder
 	| MediaGalleryBuilder
+	| MenuActionItemBuilder
 	| MessageActionRowComponentBuilder
 	| SectionBuilder
 	| SeparatorBuilder
@@ -130,6 +134,14 @@ export interface MappedComponentTypes {
 	 * The color picker component type is associated with a {@link ColorPickerBuilder}.
 	 */
 	[ComponentType.ColorPicker]: ColorPickerBuilder;
+	/**
+	 * The overflow menu component type is associated with an {@link OverflowMenuBuilder}.
+	 */
+	[ComponentType.OverflowMenu]: OverflowMenuBuilder;
+	/**
+	 * The menu action item component type is associated with a {@link MenuActionItemBuilder}.
+	 */
+	[ComponentType.MenuActionItem]: MenuActionItemBuilder;
 }
 
 /**
@@ -203,30 +215,12 @@ export function createComponentBuilder(
 			return new RadioGroupBuilder(data);
 		case ComponentType.ColorPicker:
 			return new ColorPickerBuilder(data);
+		case ComponentType.OverflowMenu:
+			return new OverflowMenuBuilder(data);
+		case ComponentType.MenuActionItem:
+			return new MenuActionItemBuilder(data);
 		default:
 			// TODO: add back @ts-expect-error This case can still occur if we get a newer unsupported component type
 			throw new Error(`Cannot properly serialize component type: ${data.type}`);
 	}
-}
-
-function isBuilder<Builder extends JSONEncodable<any>>(
-	builder: unknown,
-	Constructor: new () => Builder,
-): builder is Builder {
-	return builder instanceof Constructor;
-}
-
-export function resolveBuilder<ComponentType extends Record<PropertyKey, any>, Builder extends JSONEncodable<any>>(
-	builder: Builder | ComponentType | ((builder: Builder) => Builder),
-	Constructor: new (data?: ComponentType) => Builder,
-) {
-	if (isBuilder(builder, Constructor)) {
-		return builder;
-	}
-
-	if (typeof builder === 'function') {
-		return builder(new Constructor());
-	}
-
-	return new Constructor(builder);
 }

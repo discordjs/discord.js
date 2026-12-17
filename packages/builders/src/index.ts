@@ -61,6 +61,11 @@ export * as CheckboxAssertions from './components/checkbox/Assertions.js';
 export * from './components/colorPicker/ColorPicker.js';
 export * as ColorPickerAssertions from './components/colorPicker/Assertions.js';
 
+export * from './components/overflowMenu/MenuActionItem.js';
+export * from './components/overflowMenu/OverflowMenu.js';
+export * from './components/overflowMenu/OverflowMenuGroup.js';
+export * as OverflowMenuAssertions from './components/overflowMenu/Assertions.js';
+
 export * as SlashCommandAssertions from './interactions/slashCommands/Assertions.js';
 export * from './interactions/slashCommands/SlashCommandBuilder.js';
 export * from './interactions/slashCommands/SlashCommandSubcommands.js';

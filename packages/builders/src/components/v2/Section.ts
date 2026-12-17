@@ -2,12 +2,13 @@
 
 import type {
 	APIButtonComponent,
+	APIOverflowMenuComponent,
 	APISectionComponent,
 	APITextDisplayComponent,
 	APIThumbnailComponent,
 } from 'discord-api-types/v10';
 import { ComponentType } from 'discord-api-types/v10';
-import { ButtonBuilder, ThumbnailBuilder } from '../../index.js';
+import { ButtonBuilder, OverflowMenuBuilder, ThumbnailBuilder } from '../../index.js';
 import { normalizeArray, type RestOrArray } from '../../util/normalizeArray.js';
 import { ComponentBuilder } from '../Component.js';
 import { createComponentBuilder, resolveBuilder } from '../Components.js';
@@ -26,7 +27,7 @@ export class SectionBuilder extends ComponentBuilder<APISectionComponent> {
 	/**
 	 * The accessory of this section.
 	 */
-	public readonly accessory?: ButtonBuilder | ThumbnailBuilder;
+	public readonly accessory?: ButtonBuilder | OverflowMenuBuilder | ThumbnailBuilder;
 
 	/**
 	 * Creates a new section from API data.
@@ -66,7 +67,6 @@ export class SectionBuilder extends ComponentBuilder<APISectionComponent> {
 	public constructor({ components, accessory, ...data }: Partial<APISectionComponent> = {}) {
 		super({ type: ComponentType.Section, ...data });
 		this.components = (components?.map((component) => createComponentBuilder(component)) ?? []) as ComponentBuilder[];
-		// @ts-expect-error Upcoming components update
 		this.accessory = accessory ? createComponentBuilder(accessory) : undefined;
 	}
 
@@ -79,6 +79,18 @@ export class SectionBuilder extends ComponentBuilder<APISectionComponent> {
 		accessory: APIButtonComponent | ButtonBuilder | ((builder: ButtonBuilder) => ButtonBuilder),
 	): this {
 		Reflect.set(this, 'accessory', accessoryPredicate.parse(resolveBuilder(accessory, ButtonBuilder)));
+		return this;
+	}
+
+	/**
+	 * Sets the accessory of this section to an overflow menu.
+	 *
+	 * @param accessory - The accessory to use
+	 */
+	public setOverflowMenuAccessory(
+		accessory: APIOverflowMenuComponent | OverflowMenuBuilder | ((builder: OverflowMenuBuilder) => OverflowMenuBuilder),
+	): this {
+		Reflect.set(this, 'accessory', accessoryPredicate.parse(resolveBuilder(accessory, OverflowMenuBuilder)));
 		return this;
 	}
 

@@ -46,6 +46,28 @@ const { ComponentType } = require('discord-api-types/v10');
  */
 
 /**
+ * @typedef {BaseComponentData} MenuActionItemComponentData
+ * @property {MenuActionItemStyle} [style] The style of the menu action item (defaults to `Default`)
+ * @property {string} label The label of this menu action item
+ * @property {string} [description] The description of this menu action item
+ * @property {APIMessageComponentEmoji} [emoji] The emoji on this menu action item
+ * @property {boolean} [disabled] Whether this menu action item is disabled
+ * @property {string} [customId] The custom id of the menu action item
+ * @property {string} [url] The URL of the menu action item
+ */
+
+/**
+ * @typedef {Object} OverflowMenuGroupData
+ * @property {string} [label] The label of the group
+ * @property {MenuActionItemComponentData[]} components The menu action items in this group
+ */
+
+/**
+ * @typedef {BaseComponentData} OverflowMenuComponentData
+ * @property {OverflowMenuGroupData[]} groups The groups in this overflow menu
+ */
+
+/**
  * @typedef {BaseComponentData} FileUploadComponentData
  * @property {string} customId The custom id of the file upload
  * @property {number} [minValues] The minimum number of files that must be uploaded (0-10)
@@ -211,7 +233,8 @@ const { ComponentType } = require('discord-api-types/v10');
 /**
  * @typedef {BaseComponentData} SectionComponentData
  * @property {Components[]} components The components in this section
- * @property {ButtonComponentData|ThumbnailComponentData} accessory The accessory shown next to this section
+ * @property {ButtonComponentData|OverflowMenuComponentData|ThumbnailComponentData} accessory
+ * The accessory shown next to this section
  */
 
 /**
@@ -234,7 +257,7 @@ const { ComponentType } = require('discord-api-types/v10');
 /**
  * @typedef {ActionRowData|ButtonComponentData|SelectMenuComponentData|TextInputComponentData|
  * ThumbnailComponentData|FileComponentData|MediaGalleryComponentData|SeparatorComponentData|
- * SectionComponentData|TextDisplayComponentData|ContainerComponentData} ComponentData
+ * SectionComponentData|TextDisplayComponentData|ContainerComponentData|OverflowMenuComponentData} ComponentData
  */
 
 /**
@@ -276,11 +299,13 @@ function createComponentBuilder(data) {
 function extractInteractiveComponents(component) {
   switch (component.type) {
     case ComponentType.ActionRow:
-      return component.components;
+      return component.components.flatMap(extractInteractiveComponents);
     case ComponentType.Section:
-      return [...component.components, component.accessory];
+      return [...component.components, component.accessory].flatMap(extractInteractiveComponents);
     case ComponentType.Container:
       return component.components.flatMap(extractInteractiveComponents);
+    case ComponentType.OverflowMenu:
+      return component.groups.flatMap(group => group.components);
     default:
       return [component];
   }
@@ -316,6 +341,9 @@ const LabelComponent = require('../structures/LabelComponent');
 const MediaGalleryComponent = require('../structures/MediaGalleryComponent');
 const MentionableSelectMenuBuilder = require('../structures/MentionableSelectMenuBuilder');
 const MentionableSelectMenuComponent = require('../structures/MentionableSelectMenuComponent');
+const MenuActionItemComponent = require('../structures/MenuActionItemComponent');
+const OverflowMenuBuilder = require('../structures/OverflowMenuBuilder');
+const OverflowMenuComponent = require('../structures/OverflowMenuComponent');
 const RoleSelectMenuBuilder = require('../structures/RoleSelectMenuBuilder');
 const RoleSelectMenuComponent = require('../structures/RoleSelectMenuComponent');
 const SectionComponent = require('../structures/SectionComponent');
@@ -346,6 +374,8 @@ const ComponentTypeToComponent = {
   [ComponentType.Separator]: SeparatorComponent,
   [ComponentType.Thumbnail]: ThumbnailComponent,
   [ComponentType.Label]: LabelComponent,
+  [ComponentType.OverflowMenu]: OverflowMenuComponent,
+  [ComponentType.MenuActionItem]: MenuActionItemComponent,
 };
 
 const ComponentTypeToBuilder = {
@@ -357,4 +387,5 @@ const ComponentTypeToBuilder = {
   [ComponentType.RoleSelect]: RoleSelectMenuBuilder,
   [ComponentType.MentionableSelect]: MentionableSelectMenuBuilder,
   [ComponentType.ChannelSelect]: ChannelSelectMenuBuilder,
+  [ComponentType.OverflowMenu]: OverflowMenuBuilder,
 };

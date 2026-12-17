@@ -4,6 +4,7 @@ import { colorPredicate } from '../../messages/embed/Assertions';
 import { isValidationEnabled } from '../../util/validation';
 import { ComponentBuilder } from '../Component';
 import { ButtonBuilder } from '../button/Button';
+import { OverflowMenuBuilder } from '../overflowMenu/OverflowMenu';
 import type { ContainerComponentBuilder } from './Container';
 import type { MediaGalleryItemBuilder } from './MediaGalleryItem';
 import type { TextDisplayBuilder } from './TextDisplay';
@@ -50,6 +51,7 @@ export const textDisplayContentPredicate = s
 
 export const accessoryPredicate = s
 	.instance(ButtonBuilder)
+	.or(s.instance(OverflowMenuBuilder))
 	.or(s.instance(ThumbnailBuilder))
 	.setValidationEnabled(isValidationEnabled);
 

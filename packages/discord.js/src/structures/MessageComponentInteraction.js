@@ -74,13 +74,22 @@ class MessageComponentInteraction extends BaseInteraction {
    * * RoleSelectMenuComponent
    * * MentionableSelectMenuComponent
    * * ChannelSelectMenuComponent
-   * @typedef {ButtonComponent|StringSelectMenuComponent|UserSelectMenuComponent|
-   * RoleSelectMenuComponent|MentionableSelectMenuComponent|ChannelSelectMenuComponent} MessageActionRowComponent
+   * * OverflowMenuComponent
+   * @typedef {ButtonComponent|StringSelectMenuComponent|UserSelectMenuComponent|RoleSelectMenuComponent|
+   * MentionableSelectMenuComponent|ChannelSelectMenuComponent|OverflowMenuComponent} MessageActionRowComponent
+   */
+
+  /**
+   * Components that a message component interaction can come from.
+   * @typedef {ButtonComponent|StringSelectMenuComponent|UserSelectMenuComponent|RoleSelectMenuComponent|
+   * MentionableSelectMenuComponent|ChannelSelectMenuComponent|MenuActionItemComponent}
+   * MessageComponentInteractionComponent
    */
 
   /**
    * The component which was interacted with
-   * @type {MessageActionRowComponent|APIComponentInMessageActionRow}
+   * @type {MessageComponentInteractionComponent|APIButtonComponent|APISelectMenuComponent|
+   * APIMenuActionItemComponent}
    * @readonly
    */
   get component() {

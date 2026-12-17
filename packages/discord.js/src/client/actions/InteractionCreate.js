@@ -7,6 +7,7 @@ const ButtonInteraction = require('../../structures/ButtonInteraction');
 const ChannelSelectMenuInteraction = require('../../structures/ChannelSelectMenuInteraction');
 const ChatInputCommandInteraction = require('../../structures/ChatInputCommandInteraction');
 const MentionableSelectMenuInteraction = require('../../structures/MentionableSelectMenuInteraction');
+const MenuActionItemInteraction = require('../../structures/MenuActionItemInteraction');
 const MessageContextMenuCommandInteraction = require('../../structures/MessageContextMenuCommandInteraction');
 const ModalSubmitInteraction = require('../../structures/ModalSubmitInteraction');
 const PrimaryEntryPointCommandInteraction = require('../../structures/PrimaryEntryPointCommandInteraction');
@@ -73,6 +74,9 @@ class InteractionCreateAction extends Action {
             break;
           case ComponentType.ChannelSelect:
             InteractionClass = ChannelSelectMenuInteraction;
+            break;
+          case ComponentType.MenuActionItem:
+            InteractionClass = MenuActionItemInteraction;
             break;
           default:
             client.emit(
