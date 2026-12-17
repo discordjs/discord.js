@@ -10,6 +10,7 @@ import type {
 	RESTPostAPIChannelMessageJSONBody,
 	Snowflake,
 	MessageFlags,
+	APICollapsibleComponent,
 	APIContainerComponent,
 	APIFileComponent,
 	APIMediaGalleryComponent,
@@ -23,6 +24,7 @@ import { ActionRowBuilder } from '../components/ActionRow.js';
 import { ComponentBuilder } from '../components/Component.js';
 import type { MessageTopLevelComponentBuilder } from '../components/Components.js';
 import { createComponentBuilder } from '../components/Components.js';
+import { CollapsibleBuilder } from '../components/v2/Collapsible.js';
 import { ContainerBuilder } from '../components/v2/Container.js';
 import { FileBuilder } from '../components/v2/File.js';
 import { MediaGalleryBuilder } from '../components/v2/MediaGallery.js';
@@ -110,7 +112,6 @@ export class MessageBuilder
 			attachments: attachments.map((attachment) => new AttachmentBuilder(attachment)),
 			embeds: embeds.map((embed) => new EmbedBuilder(embed)),
 			poll: poll && new PollBuilder(poll),
-			// @ts-expect-error Upcoming components update
 			components: components.map((component) => createComponentBuilder(component)),
 			message_reference: message_reference && new MessageReferenceBuilder(message_reference),
 			shared_client_theme: shared_client_theme && new SharedClientThemeBuilder(shared_client_theme),
@@ -331,6 +332,24 @@ export class MessageBuilder
 	}
 
 	/**
+	 * Adds collapsible components to this message.
+	 *
+	 * @param components - The collapsible components to add
+	 */
+	public addCollapsibleComponents(
+		...components: RestOrArray<
+			APICollapsibleComponent | CollapsibleBuilder | ((builder: CollapsibleBuilder) => CollapsibleBuilder)
+		>
+	): this {
+		this.data.components ??= [];
+
+		const resolved = normalizeArray(components).map((component) => resolveBuilder(component, CollapsibleBuilder));
+		this.data.components.push(...resolved);
+
+		return this;
+	}
+
+	/**
 	 * Adds container components to this message.
 	 *
 	 * @param components - The container components to add
@@ -469,11 +488,9 @@ export class MessageBuilder
 	): this {
 		this.data.components ??= [];
 		const resolved = normalizeArray(components).map((component) =>
-			// @ts-expect-error Upcoming components update
 			component instanceof ComponentBuilder ? component : createComponentBuilder(component),
 		);
 
-		// @ts-expect-error Upcoming components update
 		this.data.components.splice(start, deleteCount, ...resolved);
 		return this;
 	}

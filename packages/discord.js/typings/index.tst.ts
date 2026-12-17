@@ -20,18 +20,19 @@ import {
 } from '@discordjs/builders';
 import type { ReadonlyCollection } from '@discordjs/collection';
 import type {
-  APIButtonComponent,
   APIButtonComponentWithCustomId,
   APIEmbed,
   APIInteractionDataResolvedChannel,
   APIInteractionDataResolvedGuildMember,
   APIInteractionGuildMember,
+  APIMenuActionItemComponentWithCustomId,
   APIPartialChannel,
   APIPartialGuild,
   APIRole,
   APISelectMenuComponent,
   APIStringSelectComponent,
   APITextInputComponent,
+  FileUploadType,
   Locale,
   ThreadChannelType,
   WebhookType,
@@ -101,6 +102,9 @@ import type {
   ChatInputCommandInteraction,
   ClientApplication,
   ClientUser,
+  CollapsibleComponent,
+  CollapsibleComponentData,
+  CollapsibleItemData,
   CollectedMessageInteraction,
   Collector,
   CommandInteraction,
@@ -155,7 +159,6 @@ import type {
   MentionableSelectMenuComponent,
   MentionableSelectMenuInteraction,
   Message,
-  MessageActionRowComponent,
   MessageActionRowComponentData,
   MessageCollector,
   MessageComponentInteraction,
@@ -231,6 +234,8 @@ import type {
   UserSelectMenuInteraction,
   Webhook,
   GuildScheduledEvent,
+  MenuActionItemInteraction,
+  MessageComponentInteractionComponent,
 } from './index.js';
 import {
   Client,
@@ -568,10 +573,16 @@ client.on('messageCreate', async message => {
   expect(channel.awaitMessageComponent()).type.toBeAssignableTo<Promise<MessageComponentInteraction>>();
   expect(defaultCollector).type.toBeAssignableTo<InteractionCollector<CollectedMessageInteraction>>();
 
-  defaultCollector.on('collect', (...args) => expect(args).type.toBe<[ButtonInteraction | SelectMenuInteraction]>());
-  defaultCollector.on('dispose', (...args) => expect(args).type.toBe<[ButtonInteraction | SelectMenuInteraction]>());
+  defaultCollector.on('collect', (...args) =>
+    expect(args).type.toBe<[ButtonInteraction | SelectMenuInteraction | MenuActionItemInteraction]>(),
+  );
+  defaultCollector.on('dispose', (...args) =>
+    expect(args).type.toBe<[ButtonInteraction | SelectMenuInteraction | MenuActionItemInteraction]>(),
+  );
   defaultCollector.on('end', (...args) =>
-    expect(args).type.toBe<[ReadonlyCollection<Snowflake, ButtonInteraction | SelectMenuInteraction>, string]>(),
+    expect(args).type.toBe<
+      [ReadonlyCollection<Snowflake, ButtonInteraction | SelectMenuInteraction | MenuActionItemInteraction>, string]
+    >(),
   );
 
   // Verify that additional options don't affect default collector types.
@@ -766,17 +777,45 @@ client.on('messageCreate', async message => {
     file: rawMedia,
   };
 
+  const rawCollapsibleItem: CollapsibleItemData = {
+    label: 'test',
+    description: 'test',
+    expanded: true,
+    components: [rawSection, rawSeparator, rawMediaGallery, rawFile, rawTextDisplay],
+  };
+
+  const rawCollapsible: CollapsibleComponentData = {
+    type: ComponentType.Collapsible,
+    items: [rawCollapsibleItem],
+  };
+
   const rawContainer: ContainerComponentData = {
     type: ComponentType.Container,
-    components: [rawSection, rawSeparator, rawMediaGallery, rawFile],
+    components: [rawSection, rawSeparator, rawMediaGallery, rawFile, rawCollapsible],
     accentColor: 0xff00ff,
     spoiler: true,
   };
 
   await channel.send({
     flags: MessageFlags.IsComponentsV2,
-    components: [rawContainer],
+    components: [rawContainer, rawCollapsible],
   });
+
+  for (const component of message.components) {
+    if (component.type === ComponentType.Collapsible) {
+      expect(component).type.toBe<CollapsibleComponent>();
+      expect(component.items[0]!.label).type.toBe<string>();
+      expect(component.items[0]!.description).type.toBe<string | null>();
+    }
+
+    if (component.type === ComponentType.Container) {
+      for (const child of component.components) {
+        if (child.type === ComponentType.Collapsible) {
+          expect(child).type.toBe<CollapsibleComponent>();
+        }
+      }
+    }
+  }
 });
 
 client.on('messageDelete', ({ client }) => expect(client).type.toBe<Client<true>>());
@@ -1960,18 +1999,18 @@ declare const applicationCommandManager: ApplicationCommandManager;
   // Test inference of choice values.
   if ('choices' in applicationCommandOptionData) {
     if (applicationCommandOptionData.type === ApplicationCommandOptionType.String) {
-      expect(applicationCommandOptionData.choices[0]!.value).type.toBe<string>();
-      expect(applicationCommandOptionData.choices[0]!.value).type.not.toBe<number>();
+      expect(applicationCommandOptionData.choices![0]!.value).type.toBe<string>();
+      expect(applicationCommandOptionData.choices![0]!.value).type.not.toBe<number>();
     }
 
     if (applicationCommandOptionData.type === ApplicationCommandOptionType.Integer) {
-      expect(applicationCommandOptionData.choices[0]!.value).type.toBe<number>();
-      expect(applicationCommandOptionData.choices[0]!.value).type.not.toBe<string>();
+      expect(applicationCommandOptionData.choices![0]!.value).type.toBe<number>();
+      expect(applicationCommandOptionData.choices![0]!.value).type.not.toBe<string>();
     }
 
     if (applicationCommandOptionData.type === ApplicationCommandOptionType.Number) {
-      expect(applicationCommandOptionData.choices[0]!.value).type.toBe<number>();
-      expect(applicationCommandOptionData.choices[0]!.value).type.not.toBe<string>();
+      expect(applicationCommandOptionData.choices![0]!.value).type.toBe<number>();
+      expect(applicationCommandOptionData.choices![0]!.value).type.not.toBe<string>();
     }
   }
 }
@@ -2429,12 +2468,17 @@ if (interaction.inGuild()) {
 
 client.on('interactionCreate', async interaction => {
   if (interaction.type === InteractionType.MessageComponent) {
-    expect(interaction).type.toBe<ButtonInteraction | SelectMenuInteraction>();
-    expect(interaction.component).type.toBe<APIButtonComponent | APISelectMenuComponent | MessageActionRowComponent>();
+    expect(interaction).type.toBe<ButtonInteraction | SelectMenuInteraction | MenuActionItemInteraction>();
+    expect(interaction.component).type.toBe<
+      | APIButtonComponentWithCustomId
+      | APISelectMenuComponent
+      | APIMenuActionItemComponentWithCustomId
+      | MessageComponentInteractionComponent
+    >();
     expect(interaction.message).type.toBe<Message>();
     if (interaction.inCachedGuild()) {
       expect(interaction).type.toBeAssignableTo<MessageComponentInteraction>();
-      expect(interaction.component).type.toBe<MessageActionRowComponent>();
+      expect(interaction.component).type.toBe<MessageComponentInteractionComponent>();
       expect(interaction.message).type.toBe<Message<true>>();
       expect(interaction.guild).type.toBe<Guild>();
       expect(interaction.reply({ content: 'a', withResponse: true })).type.toBe<
@@ -2468,7 +2512,9 @@ client.on('interactionCreate', async interaction => {
       >();
     } else if (interaction.inRawGuild()) {
       expect(interaction).type.toBeAssignableTo<MessageComponentInteraction>();
-      expect(interaction.component).type.toBe<APIButtonComponent | APISelectMenuComponent>();
+      expect(interaction.component).type.toBe<
+        APIButtonComponentWithCustomId | APISelectMenuComponent | APIMenuActionItemComponentWithCustomId
+      >();
       expect(interaction.message).type.toBe<Message<false>>();
       expect(interaction.guild).type.toBe<null>();
       expect(interaction.reply({ content: 'a', withResponse: true })).type.toBe<
@@ -2507,7 +2553,10 @@ client.on('interactionCreate', async interaction => {
     } else if (interaction.inGuild()) {
       expect(interaction).type.toBeAssignableTo<MessageComponentInteraction>();
       expect(interaction.component).type.toBe<
-        APIButtonComponent | APISelectMenuComponent | MessageActionRowComponent
+        | APIButtonComponentWithCustomId
+        | APISelectMenuComponent
+        | APIMenuActionItemComponentWithCustomId
+        | MessageComponentInteractionComponent
       >();
       expect(interaction.message).type.toBe<Message>();
       expect(interaction.guild).type.toBe<Guild | null>();
@@ -2689,7 +2738,7 @@ client.on('interactionCreate', async interaction => {
 
   if (interaction.type === InteractionType.MessageComponent && interaction.componentType === ComponentType.Button) {
     expect(interaction).type.toBe<ButtonInteraction>();
-    expect(interaction.component).type.toBe<APIButtonComponent | ButtonComponent>();
+    expect(interaction.component).type.toBe<APIButtonComponentWithCustomId | ButtonComponent>();
     expect(interaction.message).type.toBe<Message>();
     if (interaction.inCachedGuild()) {
       expect(interaction).type.toBeAssignableTo<ButtonInteraction>();
@@ -2699,13 +2748,13 @@ client.on('interactionCreate', async interaction => {
       expect(interaction.reply({ withResponse: true })).type.toBe<Promise<InteractionCallbackResponse<true>>>();
     } else if (interaction.inRawGuild()) {
       expect(interaction).type.toBeAssignableTo<ButtonInteraction>();
-      expect(interaction.component).type.toBe<APIButtonComponent>();
+      expect(interaction.component).type.toBe<APIButtonComponentWithCustomId>();
       expect(interaction.message).type.toBe<Message<false>>();
       expect(interaction.guild).type.toBe<null>();
       expect(interaction.reply({ withResponse: true })).type.toBe<Promise<InteractionCallbackResponse<false>>>();
     } else if (interaction.inGuild()) {
       expect(interaction).type.toBeAssignableTo<ButtonInteraction>();
-      expect(interaction.component).type.toBe<APIButtonComponent | ButtonComponent>();
+      expect(interaction.component).type.toBe<APIButtonComponentWithCustomId | ButtonComponent>();
       expect(interaction.message).type.toBe<Message>();
       expect(interaction.guild).type.toBeAssignableTo<Guild | null>();
       expect(interaction.reply({ withResponse: true })).type.toBe<Promise<InteractionCallbackResponse>>();
@@ -3136,7 +3185,7 @@ await chatInputInteraction.showModal({
       component: {
         type: ComponentType.FileUpload,
         custom_id: 'upload',
-        file_types: ['image', '.pdf'],
+        file_types: ['image', '.pdf'] satisfies FileUploadType[],
       },
       type: ComponentType.Label,
       label: 'upload',
