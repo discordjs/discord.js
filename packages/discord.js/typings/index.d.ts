@@ -234,6 +234,7 @@ import {
   ThreadChannelType,
   ThreadMemberFlags,
   ThumbnailSize,
+  UnfurledMediaItemContentScanMetadataFlags,
   UnfurledMediaItemFlags,
   UserFlags,
   VideoQualityMode,
@@ -3976,15 +3977,25 @@ export interface UnfurledMediaItemData {
   url: string;
 }
 
+export class UnfurledMediaItemContentScanMetadataFlagsBitField extends BitField<UnfurledMediaItemContentScanMetadataFlagsString> {
+  public static Flags: typeof UnfurledMediaItemContentScanMetadataFlags;
+  public static resolve(bit?: BitFieldResolvable<UnfurledMediaItemContentScanMetadataFlagsString, number>): number;
+}
+
 export class UnfurledMediaItemFlagsBitField extends BitField<UnfurledMediaItemFlagsString> {
   public static Flags: typeof UnfurledMediaItemFlags;
   public static resolve(bit?: BitFieldResolvable<UnfurledMediaItemFlagsString, number>): number;
+}
+
+export interface ContentScanMetadata {
+  flags: Readonly<UnfurledMediaItemContentScanMetadataFlagsBitField>;
 }
 
 export class UnfurledMediaItem {
   private constructor(data: APIUnfurledMediaItem);
   public readonly data: APIUnfurledMediaItem;
   public get attachmentId(): Snowflake | null;
+  public get contentScanMetadata(): ContentScanMetadata | null;
   public get contentType(): string | null;
   public get height(): number | null;
   public get flags(): Readonly<UnfurledMediaItemFlagsBitField>;
@@ -7608,6 +7619,8 @@ export interface StartThreadOptions {
   rateLimitPerUser?: number;
   reason?: string;
 }
+
+export type UnfurledMediaItemContentScanMetadataFlagsString = keyof typeof UnfurledMediaItemContentScanMetadataFlags;
 
 export type UnfurledMediaItemFlagsString = keyof typeof UnfurledMediaItemFlags;
 
