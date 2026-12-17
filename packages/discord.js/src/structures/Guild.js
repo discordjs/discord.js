@@ -16,6 +16,7 @@ import { GuildApplicationCommandManager } from '../managers/GuildApplicationComm
 import { GuildBanManager } from '../managers/GuildBanManager.js';
 import { GuildChannelManager } from '../managers/GuildChannelManager.js';
 import { GuildEmojiManager } from '../managers/GuildEmojiManager.js';
+import { GuildIntegrationManager } from '../managers/GuildIntegrationManager.js';
 import { GuildInviteManager } from '../managers/GuildInviteManager.js';
 import { GuildMemberManager } from '../managers/GuildMemberManager.js';
 import { GuildScheduledEventManager } from '../managers/GuildScheduledEventManager.js';
@@ -35,7 +36,6 @@ import { GuildAuditLogs } from './GuildAuditLogs.js';
 import { GuildOnboarding } from './GuildOnboarding.js';
 import { GuildPreview } from './GuildPreview.js';
 import { GuildTemplate } from './GuildTemplate.js';
-import { Integration } from './Integration.js';
 import { Message } from './Message.js';
 import { Webhook } from './Webhook.js';
 import { WelcomeScreen } from './WelcomeScreen.js';
@@ -134,6 +134,13 @@ export class Guild extends AnonymousGuild {
      * @type {GuildSoundboardSoundManager}
      */
     this.soundboardSounds = new GuildSoundboardSoundManager(this);
+
+    /**
+     * A manager of the integrations of this guild
+     *
+     * @type {GuildIntegrationManager}
+     */
+    this.integrations = new GuildIntegrationManager(this);
 
     if (!data) return;
     if (data.unavailable) {
@@ -679,25 +686,6 @@ export class Guild extends AnonymousGuild {
    */
   get maximumStageBitrate() {
     return 64_000;
-  }
-
-  /**
-   * Fetches a collection of integrations to this guild.
-   * Resolves with a collection mapping integrations by their ids.
-   *
-   * @returns {Promise<Collection<Snowflake|string, Integration>>}
-   * @example
-   * // Fetch integrations
-   * guild.fetchIntegrations()
-   *   .then(integrations => console.log(`Fetched ${integrations.size} integrations`))
-   *   .catch(console.error);
-   */
-  async fetchIntegrations() {
-    const data = await this.client.rest.get(Routes.guildIntegrations(this.id));
-    return data.reduce(
-      (collection, integration) => collection.set(integration.id, new Integration(this.client, integration, this)),
-      new Collection(),
-    );
   }
 
   /**

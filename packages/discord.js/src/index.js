@@ -73,6 +73,7 @@ export { GuildChannelManager } from './managers/GuildChannelManager.js';
 export { GuildEmojiManager } from './managers/GuildEmojiManager.js';
 export { GuildEmojiRoleManager } from './managers/GuildEmojiRoleManager.js';
 export { GuildForumThreadManager } from './managers/GuildForumThreadManager.js';
+export { GuildIntegrationManager } from './managers/GuildIntegrationManager.js';
 export { GuildInviteManager } from './managers/GuildInviteManager.js';
 export { GuildManager } from './managers/GuildManager.js';
 export { GuildMemberManager } from './managers/GuildMemberManager.js';

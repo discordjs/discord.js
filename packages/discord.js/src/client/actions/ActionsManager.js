@@ -21,6 +21,7 @@ import { GuildStickerDeleteAction } from './GuildStickerDelete.js';
 import { GuildStickersUpdateAction } from './GuildStickersUpdate.js';
 import { GuildStickerUpdateAction } from './GuildStickerUpdate.js';
 import { GuildUpdateAction } from './GuildUpdate.js';
+import { IntegrationDeleteAction } from './IntegrationDelete.js';
 import { InteractionCreateAction } from './InteractionCreate.js';
 import { MessageCreateAction } from './MessageCreate.js';
 import { MessageDeleteAction } from './MessageDelete.js';
@@ -76,6 +77,7 @@ export class ActionsManager {
     this.GuildStickerUpdate = this.load(GuildStickerUpdateAction);
     this.GuildStickersUpdate = this.load(GuildStickersUpdateAction);
     this.GuildUpdate = this.load(GuildUpdateAction);
+    this.IntegrationDelete = this.load(IntegrationDeleteAction);
     this.InteractionCreate = this.load(InteractionCreateAction);
     this.MessageCreate = this.load(MessageCreateAction);
     this.MessageDelete = this.load(MessageDeleteAction);

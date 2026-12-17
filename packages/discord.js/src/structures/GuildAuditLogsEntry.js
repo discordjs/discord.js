@@ -345,6 +345,7 @@ export class GuildAuditLogsEntry {
     } else if (targetType === Targets.Integration) {
       this.target =
         logs?.integrations.get(data.target_id) ??
+        guild.integrations.cache.get(data.target_id) ??
         new Integration(guild.client, changesReduce(this.changes, { id: data.target_id }), guild);
     } else if (targetType === Targets.Channel || targetType === Targets.Thread) {
       this.target = guild.channels.cache.get(data.target_id) ?? changesReduce(this.changes, { id: data.target_id });
