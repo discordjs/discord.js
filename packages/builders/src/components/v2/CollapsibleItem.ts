@@ -17,7 +17,12 @@ import { isValidationEnabled } from '../../util/validation.js';
 import { ActionRowBuilder, type AnyComponentBuilder, type MessageActionRowComponentBuilder } from '../ActionRow.js';
 import { ComponentBuilder } from '../Component.js';
 import { createComponentBuilder } from '../Components.js';
-import { collapsibleItemDescriptionPredicate, collapsibleItemLabelPredicate, expandedPredicate } from './Assertions.js';
+import {
+	collapsibleItemDescriptionPredicate,
+	collapsibleItemLabelPredicate,
+	expandedPredicate,
+	validateComponentArray,
+} from './Assertions.js';
 import { CollapsibleBuilder } from './Collapsible.js';
 import { FileBuilder } from './File.js';
 import { SeparatorBuilder } from './Separator.js';
@@ -242,6 +247,12 @@ export class CollapsibleItemBuilder implements JSONEncodable<APICollapsibleItem>
 	 * {@inheritDoc ComponentBuilder.toJSON}
 	 */
 	public toJSON(): APICollapsibleItem {
+		collapsibleItemLabelPredicate.parse(this.data.label);
+		if (this.data.description !== undefined) collapsibleItemDescriptionPredicate.parse(this.data.description);
+		if (this.data.expanded !== undefined) expandedPredicate.parse(this.data.expanded);
+		// a collapsible needs at least one component and is inside a collapsible itself, so only 39 additional components remain
+		validateComponentArray(this.components, 1, 39);
+
 		if (isValidationEnabled() && this.components.some((component) => component instanceof CollapsibleBuilder)) {
 			throw new RangeError('A collapsible item cannot contain a collapsible.');
 		}
