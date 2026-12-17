@@ -351,13 +351,14 @@ export class RoleManager extends CachedManager {
    * Batch-updates the guild's role positions
    *
    * @param {GuildRolePosition[]} rolePositions Role positions to update
+   * @param {string} [reason] The reason for changing the positions
    * @returns {Promise<Guild>}
    * @example
-   * guild.roles.setPositions([{ role: roleId, position: updatedRoleIndex }])
+   * guild.roles.setPositions([{ role: roleId, position: updatedRoleIndex }], 'I want to')
    *  .then(guild => console.log(`Role positions updated for ${guild}`))
    *  .catch(console.error);
    */
-  async setPositions(rolePositions) {
+  async setPositions(rolePositions, reason) {
     // Make sure rolePositions are prepared for API
     const resolvedRolePositions = rolePositions.map(rolePosition => ({
       id: this.resolveId(rolePosition.role),
@@ -365,7 +366,7 @@ export class RoleManager extends CachedManager {
     }));
 
     // Call the API to update role positions
-    await this.client.rest.patch(Routes.guildRoles(this.guild.id), { body: resolvedRolePositions });
+    await this.client.rest.patch(Routes.guildRoles(this.guild.id), { body: resolvedRolePositions, reason });
     return this.client.actions.GuildRolesPositionUpdate.handle({
       guild_id: this.guild.id,
       roles: resolvedRolePositions,

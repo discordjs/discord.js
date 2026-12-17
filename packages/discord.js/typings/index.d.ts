@@ -3596,8 +3596,8 @@ export class StageInstance extends Base {
   public get guild(): Guild | null;
   public get guildScheduledEvent(): GuildScheduledEvent | null;
   public edit(options: StageInstanceEditOptions): Promise<StageInstance>;
-  public delete(): Promise<StageInstance>;
-  public setTopic(topic: string): Promise<StageInstance>;
+  public delete(reason?: string): Promise<StageInstance>;
+  public setTopic(topic: string, reason?: string): Promise<StageInstance>;
   public get createdTimestamp(): number;
   public get createdAt(): Date;
 }
@@ -5014,7 +5014,7 @@ export class RoleManager extends CachedManager<Snowflake, Role, RoleResolvable> 
   public edit(role: RoleResolvable, options: RoleEditOptions): Promise<Role>;
   public delete(role: RoleResolvable, reason?: string): Promise<void>;
   public setPosition(role: RoleResolvable, position: number, options?: SetRolePositionOptions): Promise<Role>;
-  public setPositions(rolePositions: readonly RolePosition[]): Promise<Guild>;
+  public setPositions(rolePositions: readonly RolePosition[], reason?: string): Promise<Guild>;
   public comparePositions(role1: RoleResolvable, role2: RoleResolvable): number;
 }
 
@@ -5024,7 +5024,7 @@ export class StageInstanceManager extends CachedManager<Snowflake, StageInstance
   public create(channel: StageChannelResolvable, options: StageInstanceCreateOptions): Promise<StageInstance>;
   public fetch(channel: StageChannelResolvable, options?: BaseFetchOptions): Promise<StageInstance>;
   public edit(channel: StageChannelResolvable, options: StageInstanceEditOptions): Promise<StageInstance>;
-  public delete(channel: StageChannelResolvable): Promise<void>;
+  public delete(channel: StageChannelResolvable, reason?: string): Promise<void>;
 }
 
 export class ThreadManager<ThreadOnly extends boolean = boolean> extends CachedManager<
@@ -5125,8 +5125,13 @@ export interface PinnableChannelFields {
 export interface BulkDeleteMethod {
   bulkDelete(
     messages: Collection<Snowflake, Message> | number | readonly MessageResolvable[],
-    filterOld?: boolean,
+    options?: BulkDeleteOptions,
   ): Promise<Snowflake[]>;
+}
+
+export interface BulkDeleteOptions {
+  filterOld?: boolean;
+  reason?: string;
 }
 
 export interface SetRateLimitPerUserMethod {
@@ -6142,6 +6147,7 @@ export interface RoleEditOptions extends RoleData {
 export interface StageInstanceCreateOptions {
   guildScheduledEvent?: GuildScheduledEventResolvable;
   privacyLevel?: StageInstancePrivacyLevel;
+  reason?: string;
   sendStartNotification?: boolean;
   topic: string;
 }
@@ -7547,6 +7553,7 @@ export type StageChannelResolvable = Snowflake | StageChannel;
 
 export interface StageInstanceEditOptions {
   privacyLevel?: StageInstancePrivacyLevel;
+  reason?: string;
   topic?: string;
 }
 
@@ -7739,6 +7746,7 @@ export interface WelcomeChannelData {
 export interface WelcomeScreenEditOptions {
   description?: string;
   enabled?: boolean;
+  reason?: string;
   welcomeChannels?: readonly WelcomeChannelData[];
 }
 
