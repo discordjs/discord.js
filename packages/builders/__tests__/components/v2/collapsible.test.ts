@@ -18,14 +18,14 @@ const collapsibleData: APICollapsibleComponent = {
 
 describe('Collapsible', () => {
 	test('GIVEN an empty collapsible THEN throws error', () => {
-		expect(() => new CollapsibleBuilder().toJSON()).toThrowError();
+		expect(() => new CollapsibleBuilder().toJSON()).toThrow();
 	});
 
 	test('GIVEN a collapsible with more than 10 items THEN throws error', () => {
 		const collapsible = new CollapsibleBuilder().addItems(Array.from({ length: 11 }, () => item1));
 
-		expect(() => collapsible.toJSON()).toThrowError();
-		expect(() => collapsible.spliceItems(0, 1).toJSON()).not.toThrowError();
+		expect(() => collapsible.toJSON()).toThrow();
+		expect(() => collapsible.spliceItems(0, 1).toJSON()).not.toThrow();
 	});
 
 	test('GIVEN a collapsible with pre-defined items THEN return valid toJSON data', () => {
@@ -66,7 +66,7 @@ describe('Collapsible', () => {
 	test('GIVEN a collapsible with an invalid item THEN throws error', () => {
 		const collapsible = new CollapsibleBuilder().addItems((builder) => builder.setLabel('label'));
 
-		expect(() => collapsible.toJSON()).toThrowError();
+		expect(() => collapsible.toJSON()).toThrow();
 	});
 
 	test('GIVEN a container with a collapsible THEN return valid toJSON data', () => {

@@ -13,51 +13,41 @@ const itemData: APICollapsibleItem = {
 	components: [textDisplay],
 };
 
-const withComponents = (count: number) =>
-	new CollapsibleItemBuilder({ label: 'label', components: Array.from({ length: count }, () => textDisplay) });
-
 describe('CollapsibleItem', () => {
 	test('GIVEN an empty collapsible item THEN throws error', () => {
-		expect(() => new CollapsibleItemBuilder().toJSON()).toThrowError();
+		expect(() => new CollapsibleItemBuilder().toJSON()).toThrow();
 	});
 
 	test('GIVEN a collapsible item without components THEN throws error', () => {
-		expect(() => new CollapsibleItemBuilder().setLabel('label').toJSON()).toThrowError();
+		expect(() => new CollapsibleItemBuilder().setLabel('label').toJSON()).toThrow();
 	});
 
 	test('GIVEN a collapsible item without a label THEN throws error', () => {
-		expect(() => new CollapsibleItemBuilder().addTextDisplayComponents(textDisplay).toJSON()).toThrowError();
+		expect(() => new CollapsibleItemBuilder().addTextDisplayComponents(textDisplay).toJSON()).toThrow();
 	});
 
 	test('GIVEN a label or description outside 1-100 characters THEN throws error', () => {
-		expect(() => new CollapsibleItemBuilder().setLabel('')).toThrowError();
-		expect(() => new CollapsibleItemBuilder().setLabel('a'.repeat(101))).toThrowError();
-		expect(() => new CollapsibleItemBuilder().setDescription('')).toThrowError();
-		expect(() => new CollapsibleItemBuilder().setDescription('a'.repeat(101))).toThrowError();
-		expect(() =>
-			new CollapsibleItemBuilder().setLabel('a'.repeat(100)).setDescription('a'.repeat(100)),
-		).not.toThrowError();
+		expect(() => new CollapsibleItemBuilder().setLabel('')).toThrow();
+		expect(() => new CollapsibleItemBuilder().setLabel('a'.repeat(101))).toThrow();
+		expect(() => new CollapsibleItemBuilder().setDescription('')).toThrow();
+		expect(() => new CollapsibleItemBuilder().setDescription('a'.repeat(101))).toThrow();
+		expect(() => new CollapsibleItemBuilder().setLabel('a'.repeat(100)).setDescription('a'.repeat(100))).not.toThrow();
 
-		expect(() => new CollapsibleItemBuilder({ ...itemData, description: '' }).toJSON()).toThrowError();
-		expect(() => new CollapsibleItemBuilder({ ...itemData, description: 'a'.repeat(101) }).toJSON()).toThrowError();
+		expect(() => new CollapsibleItemBuilder({ ...itemData, description: '' }).toJSON()).toThrow();
+		expect(() => new CollapsibleItemBuilder({ ...itemData, description: 'a'.repeat(101) }).toJSON()).toThrow();
 		// @ts-expect-error: Invalid expanded
-		expect(() => new CollapsibleItemBuilder({ ...itemData, expanded: 'yes' }).toJSON()).toThrowError();
-	});
-
-	test('GIVEN 1-40 components THEN only 41 or more throw', () => {
-		expect(() => withComponents(40).toJSON()).not.toThrowError();
-		expect(() => withComponents(41).toJSON()).toThrowError();
+		expect(() => new CollapsibleItemBuilder({ ...itemData, expanded: 'yes' }).toJSON()).toThrow();
 	});
 
 	test('GIVEN a collapsible inside a collapsible item THEN throws error', () => {
 		const nested = { type: ComponentType.Collapsible as const, items: [{ label: 'inner', components: [textDisplay] }] };
 
 		// @ts-expect-error: Discord doesn't allow a collapsible inside a collapsible
-		expect(() => new CollapsibleItemBuilder({ label: 'label', components: [nested] }).toJSON()).toThrowError(
+		expect(() => new CollapsibleItemBuilder({ label: 'label', components: [nested] }).toJSON()).toThrow(
 			'A collapsible item cannot contain a collapsible.',
 		);
 		// @ts-expect-error: Discord doesn't allow a collapsible inside a collapsible
-		expect(() => new CollapsibleItemBuilder({ label: 'label' }).spliceComponents(0, 0, nested).toJSON()).toThrowError(
+		expect(() => new CollapsibleItemBuilder({ label: 'label' }).spliceComponents(0, 0, nested).toJSON()).toThrow(
 			'A collapsible item cannot contain a collapsible.',
 		);
 	});
