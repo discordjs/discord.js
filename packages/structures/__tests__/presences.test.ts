@@ -102,6 +102,7 @@ const gatewayPresenceUpdateData: GatewayGuildMembersChunkPresence = {
 const gatewayPresenceClientStatusData: GatewayPresenceClientStatusTypedef = {
 	desktop: PresenceUpdateStatus.DoNotDisturb,
 	mobile: PresenceUpdateStatus.Online,
+	vr: PresenceUpdateStatus.Idle,
 };
 
 describe('Presences structures', () => {
@@ -116,6 +117,7 @@ describe('Presences structures', () => {
 		test('correct value for all getters', () => {
 			expect(instance.desktop).toBe(data.desktop);
 			expect(instance.mobile).toBe(data.mobile);
+			expect(instance.vr).toBe(data.vr);
 
 			expect(instance.web).toBeUndefined();
 		});
