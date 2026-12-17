@@ -399,8 +399,8 @@ importers:
         specifier: ^4.0.0
         version: 4.0.0
       discord-api-types:
-        specifier: ^0.38.63
-        version: 0.38.63
+        specifier: ^0.38.64
+        version: 0.38.64
       fast-deep-equal:
         specifier: ^3.1.3
         version: 3.1.3
@@ -523,8 +523,8 @@ importers:
         specifier: ^2.4.6
         version: 2.4.7
       discord-api-types:
-        specifier: ^0.38.63
-        version: 0.38.63
+        specifier: ^0.38.64
+        version: 0.38.64
     devDependencies:
       '@discordjs/api-extractor':
         specifier: workspace:^
@@ -660,8 +660,8 @@ importers:
         specifier: 3.5.5
         version: 3.5.5
       discord-api-types:
-        specifier: ^0.38.63
-        version: 0.38.63
+        specifier: ^0.38.64
+        version: 0.38.64
       fast-deep-equal:
         specifier: 3.1.3
         version: 3.1.3
@@ -782,8 +782,8 @@ importers:
   packages/formatters:
     dependencies:
       discord-api-types:
-        specifier: ^0.38.63
-        version: 0.38.63
+        specifier: ^0.38.64
+        version: 0.38.64
     devDependencies:
       '@discordjs/api-extractor':
         specifier: workspace:^
@@ -855,8 +855,8 @@ importers:
         specifier: workspace:^
         version: link:../ws
       discord-api-types:
-        specifier: ^0.38.63
-        version: 0.38.63
+        specifier: ^0.38.64
+        version: 0.38.64
     devDependencies:
       '@discordjs/api-extractor':
         specifier: workspace:^
@@ -1029,8 +1029,8 @@ importers:
         specifier: ^2.4.6
         version: 2.4.7
       discord-api-types:
-        specifier: ^0.38.63
-        version: 0.38.63
+        specifier: ^0.38.64
+        version: 0.38.64
       magic-bytes.js:
         specifier: ^1.13.0
         version: 1.13.0
@@ -1272,8 +1272,8 @@ importers:
   packages/util:
     dependencies:
       discord-api-types:
-        specifier: ^0.38.63
-        version: 0.38.63
+        specifier: ^0.38.64
+        version: 0.38.64
     devDependencies:
       '@discordjs/api-extractor':
         specifier: workspace:^
@@ -1330,8 +1330,8 @@ importers:
         specifier: ^8.5.12
         version: 8.18.1
       discord-api-types:
-        specifier: ^0.38.63
-        version: 0.38.63
+        specifier: ^0.38.64
+        version: 0.38.64
       prism-media:
         specifier: ^1.3.5
         version: 1.3.5
@@ -1427,8 +1427,8 @@ importers:
         specifier: ^2.4.6
         version: 2.4.7
       discord-api-types:
-        specifier: ^0.38.63
-        version: 0.38.63
+        specifier: ^0.38.64
+        version: 0.38.64
       tslib:
         specifier: ^2.6.3
         version: 2.8.1
@@ -6764,8 +6764,8 @@ packages:
     resolution: {integrity: sha512-WkrWp9GR4KXfKGYzOLmTuGVi1UWFfws377n9cc55/tb6DuqyF6pcQ5AbiHEshaDpY9v6oaSr2XCDidGmMwdzIA==}
     engines: {node: '>=8'}
 
-  discord-api-types@0.38.63:
-    resolution: {integrity: sha512-pF6Qq+htBYCFqIxUWdekF1at2kVVGJ5d1d6n3QkIdLyElofFUOsAsgmfdgs+W7qT5MqnQyLzJRgptJ5i3jDwHg==}
+  discord-api-types@0.38.64:
+    resolution: {integrity: sha512-86cY141WU4rnn8sa0wBrfth/p3k5fIxUSu4qAMD1R0gzDWlBfDGEhxT/mk7x4HXQ0SLSp8qpuYebbP6rUgydGg==}
 
   dmd@6.2.3:
     resolution: {integrity: sha512-SIEkjrG7cZ9GWZQYk/mH+mWtcRPly/3ibVuXO/tP/MFoWz6KiRK77tSMq6YQBPl7RljPtXPQ/JhxbNuCdi1bNw==}
@@ -12805,14 +12805,14 @@ snapshots:
       '@sapphire/async-queue': 1.5.5
       '@sapphire/snowflake': 3.5.5
       '@vladfrangu/async_event_emitter': 2.4.7
-      discord-api-types: 0.38.63
+      discord-api-types: 0.38.64
       magic-bytes.js: 1.13.0
       tslib: 2.8.1
       undici: 6.24.1
 
   '@discordjs/util@1.2.0':
     dependencies:
-      discord-api-types: 0.38.63
+      discord-api-types: 0.38.64
 
   '@discordjs/ws@1.2.3(bufferutil@4.1.0)(utf-8-validate@6.0.6)':
     dependencies:
@@ -12822,7 +12822,7 @@ snapshots:
       '@sapphire/async-queue': 1.5.5
       '@types/ws': 8.18.1
       '@vladfrangu/async_event_emitter': 2.4.7
-      discord-api-types: 0.38.63
+      discord-api-types: 0.38.64
       tslib: 2.8.1
       ws: 8.21.1(bufferutil@4.1.0)(utf-8-validate@6.0.6)
     transitivePeerDependencies:
@@ -18099,7 +18099,7 @@ snapshots:
     dependencies:
       path-type: 4.0.0
 
-  discord-api-types@0.38.63: {}
+  discord-api-types@0.38.64: {}
 
   dmd@6.2.3:
     dependencies:
