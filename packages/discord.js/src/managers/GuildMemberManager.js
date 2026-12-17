@@ -13,6 +13,7 @@ import { resolveImage } from '../util/DataResolver.js';
 import { Events } from '../util/Events.js';
 import { GuildMemberFlagsBitField } from '../util/GuildMemberFlagsBitField.js';
 import { Partials } from '../util/Partials.js';
+import { PermissionsBitField } from '../util/PermissionsBitField.js';
 import { CachedManager } from './CachedManager.js';
 
 /**
@@ -316,6 +317,19 @@ export class GuildMemberManager extends CachedManager {
    */
   async fetchMe(options) {
     return this.fetch({ ...options, user: this.client.user.id });
+  }
+
+  /**
+   * Fetches the computed guild permissions of a member, combining their roles with `@everyone`.
+   *
+   * @param {UserResolvable} user The user to fetch the permissions of
+   * @returns {Promise<Readonly<PermissionsBitField>>}
+   */
+  async fetchPermissions(user) {
+    const id = this.client.users.resolveId(user);
+    if (!id) throw new DiscordjsTypeError(ErrorCodes.InvalidType, 'user', 'UserResolvable');
+    const data = await this.client.rest.get(Routes.guildPermissionsMember(this.guild.id, id));
+    return new PermissionsBitField(BigInt(data.permissions)).freeze();
   }
 
   /**
