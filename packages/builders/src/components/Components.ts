@@ -30,8 +30,6 @@ import { SeparatorBuilder } from './v2/Separator.js';
 import { TextDisplayBuilder } from './v2/TextDisplay.js';
 import { ThumbnailBuilder } from './v2/Thumbnail.js';
 
-export { resolveBuilder } from '../util/resolveBuilder.js';
-
 /**
  * The builders that may be used for messages.
  */

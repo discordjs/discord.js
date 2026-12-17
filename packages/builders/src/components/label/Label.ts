@@ -13,8 +13,9 @@ import type {
 	APIUserSelectComponent,
 } from 'discord-api-types/v10';
 import { ComponentType } from 'discord-api-types/v10';
+import { resolveBuilder } from '../../util/resolveBuilder.js';
 import { ComponentBuilder } from '../Component.js';
-import { createComponentBuilder, resolveBuilder } from '../Components.js';
+import { createComponentBuilder } from '../Components.js';
 import { CheckboxBuilder } from '../checkbox/Checkbox.js';
 import { CheckboxGroupBuilder } from '../checkbox/CheckboxGroup.js';
 import { RadioGroupBuilder } from '../checkbox/RadioGroup.js';

@@ -3,8 +3,8 @@
 import type { APIMediaGalleryComponent, APIMediaGalleryItem } from 'discord-api-types/v10';
 import { ComponentType } from 'discord-api-types/v10';
 import { normalizeArray, type RestOrArray } from '../../util/normalizeArray.js';
+import { resolveBuilder } from '../../util/resolveBuilder.js';
 import { ComponentBuilder } from '../Component.js';
-import { resolveBuilder } from '../Components.js';
 import { assertReturnOfBuilder, validateComponentArray } from './Assertions.js';
 import { MediaGalleryItemBuilder } from './MediaGalleryItem.js';
 

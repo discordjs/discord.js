@@ -171,8 +171,8 @@
  */
 
 /**
- * @external APIMenuActionItemComponent
- * @see {@link https://discord-api-types.dev/api/discord-api-types-v10#APIMenuActionItemComponent}
+ * @external APIMenuActionItemComponentWithCustomId
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIMenuActionItemComponentWithCustomId}
  */
 
 /**

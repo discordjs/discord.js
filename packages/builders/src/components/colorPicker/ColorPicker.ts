@@ -1,7 +1,7 @@
 import type { APIColorPickerComponent } from 'discord-api-types/v10';
 import { ComponentType } from 'discord-api-types/v10';
-import { ComponentBuilder } from '../Component';
-import { colorPickerPredicate } from './Assertions';
+import { ComponentBuilder } from '../Component.js';
+import { colorPickerPredicate } from './Assertions.js';
 
 /**
  * A builder that creates API-compatible JSON data for color pickers.

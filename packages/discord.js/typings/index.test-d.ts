@@ -244,7 +244,9 @@ import {
   ThreadOnlyChannel,
   SectionComponentData,
   TextDisplayComponentData,
+  ThumbnailComponent,
   ThumbnailComponentData,
+  MenuActionItemComponentData,
   UnfurledMediaItemData,
   MediaGalleryComponentData,
   MediaGalleryItemData,
@@ -2514,8 +2516,23 @@ client.on('interactionCreate', async interaction => {
 
   if (interaction.isModalSubmit()) {
     expectDeprecated(interaction.sendPremiumRequired());
+    expectType<number>(interaction.fields.getPickedColor('color', true));
+    expectType<number | null>(interaction.fields.getPickedColor('color'));
+    expectType<number | null>(interaction.fields.getPickedColor('color', false));
   }
 });
+
+declare const thumbnailComponent: ThumbnailComponent;
+expectType<ThumbnailSize>(thumbnailComponent.size);
+
+export const linkItemWithCustomId: MenuActionItemComponentData = {
+  type: ComponentType.MenuActionItem,
+  style: MenuActionItemStyle.Link,
+  url: 'https://discord.js.org',
+  label: 'test',
+  // @ts-expect-error A link menu action item can't have a custom id
+  customId: 'test',
+};
 
 declare const shard: Shard;
 

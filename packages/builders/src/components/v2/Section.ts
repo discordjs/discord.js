@@ -10,8 +10,9 @@ import type {
 import { ComponentType } from 'discord-api-types/v10';
 import { ButtonBuilder, OverflowMenuBuilder, ThumbnailBuilder } from '../../index.js';
 import { normalizeArray, type RestOrArray } from '../../util/normalizeArray.js';
+import { resolveBuilder } from '../../util/resolveBuilder.js';
 import { ComponentBuilder } from '../Component.js';
-import { createComponentBuilder, resolveBuilder } from '../Components.js';
+import { createComponentBuilder } from '../Components.js';
 import { accessoryPredicate, assertReturnOfBuilder, validateComponentArray } from './Assertions.js';
 import { TextDisplayBuilder } from './TextDisplay.js';
 

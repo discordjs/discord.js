@@ -89,7 +89,7 @@ class MessageComponentInteraction extends BaseInteraction {
   /**
    * The component which was interacted with
    * @type {MessageComponentInteractionComponent|APIButtonComponent|APISelectMenuComponent|
-   * APIMenuActionItemComponent}
+   * APIMenuActionItemComponentWithCustomId}
    * @readonly
    */
   get component() {

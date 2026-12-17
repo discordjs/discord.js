@@ -1,7 +1,7 @@
 import { Result, s } from '@sapphire/shapeshift';
 import { ComponentType, MenuActionItemStyle } from 'discord-api-types/v10';
-import { isValidationEnabled } from '../../util/validation';
-import { customIdValidator, disabledValidator, emojiValidator, idValidator, urlValidator } from '../Assertions';
+import { isValidationEnabled } from '../../util/validation.js';
+import { customIdValidator, disabledValidator, emojiValidator, idValidator, urlValidator } from '../Assertions.js';
 
 export const menuActionItemStyleValidator = s.nativeEnum(MenuActionItemStyle).setValidationEnabled(isValidationEnabled);
 
