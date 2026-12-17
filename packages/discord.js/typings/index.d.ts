@@ -230,6 +230,9 @@ import {
   APIContextMenuInteractionData,
   APISoundboardSound,
   APIComponentInContainer,
+  APICollapsibleComponent,
+  APICollapsibleItem,
+  APIComponentInCollapsibleItem,
   APIContainerComponent,
   APIThumbnailComponent,
   APISectionComponent,
@@ -888,6 +891,7 @@ export type AnyComponentV2 = APIComponentInContainer | APIContainerComponent | A
 
 export type TopLevelComponent =
   | ActionRow<MessageActionRowComponent>
+  | CollapsibleComponent
   | ContainerComponent
   | FileComponent
   | MediaGalleryComponent
@@ -897,6 +901,7 @@ export type TopLevelComponent =
 
 export type TopLevelComponentData =
   | ActionRowData<MessageActionRowComponentData>
+  | CollapsibleComponentData
   | ContainerComponentData
   | FileComponentData
   | MediaGalleryComponentData
@@ -1345,8 +1350,55 @@ export class ClientVoiceManager {
   public adapters: Map<Snowflake, InternalDiscordGatewayAdapterLibraryMethods>;
 }
 
+export type ComponentInCollapsible =
+  | ActionRow<MessageActionRowComponent>
+  | FileComponent
+  | MediaGalleryComponent
+  | SectionComponent
+  | SeparatorComponent
+  | TextDisplayComponent;
+
+export type ComponentInCollapsibleData =
+  | ActionRowData<ActionRowComponentData>
+  | FileComponentData
+  | MediaGalleryComponentData
+  | SectionComponentData
+  | SeparatorComponentData
+  | TextDisplayComponentData;
+
+export interface CollapsibleItemData<
+  ComponentType extends JSONEncodable<APIComponentInCollapsibleItem> | ComponentInCollapsibleData =
+    JSONEncodable<APIComponentInCollapsibleItem> | ComponentInCollapsibleData,
+> {
+  label: string;
+  description?: string;
+  expanded?: boolean;
+  components: readonly ComponentType[];
+}
+
+export interface CollapsibleComponentData extends BaseComponentData {
+  type: ComponentType.Collapsible;
+  items: readonly CollapsibleItemData[];
+}
+
+export class CollapsibleItem {
+  private constructor(data: APICollapsibleItem);
+  public readonly data: Omit<APICollapsibleItem, 'components'>;
+  public readonly components: ComponentInCollapsible[];
+  public get label(): string;
+  public get description(): string | null;
+  public get expanded(): boolean;
+  public toJSON(): APICollapsibleItem;
+}
+
+export class CollapsibleComponent extends Component<APICollapsibleComponent> {
+  private constructor(data: APICollapsibleComponent);
+  public readonly items: CollapsibleItem[];
+}
+
 export type ComponentInContainer =
   | ActionRow<MessageActionRowComponent>
+  | CollapsibleComponent
   | FileComponent
   | MediaGalleryComponent
   | SectionComponent
@@ -1355,6 +1407,7 @@ export type ComponentInContainer =
 
 export type ComponentInContainerData =
   | ActionRowData<ActionRowComponentData>
+  | CollapsibleComponentData
   | FileComponentData
   | MediaGalleryComponentData
   | SectionComponentData

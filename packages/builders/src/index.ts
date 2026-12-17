@@ -42,6 +42,8 @@ export * from './components/label/Label.js';
 export * as LabelAssertions from './components/label/Assertions.js';
 
 export * as ComponentsV2Assertions from './components/v2/Assertions.js';
+export * from './components/v2/Collapsible.js';
+export * from './components/v2/CollapsibleItem.js';
 export * from './components/v2/Container.js';
 export * from './components/v2/File.js';
 export * from './components/v2/MediaGallery.js';

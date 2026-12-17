@@ -244,19 +244,37 @@ const { ComponentType } = require('discord-api-types/v10');
 
 /**
  * @typedef {ActionRowData|FileComponentData|MediaGalleryComponentData|SectionComponentData|
- * SeparatorComponentData|TextDisplayComponentData} ComponentInContainerData
+ * SeparatorComponentData|TextDisplayComponentData} ComponentInCollapsibleData
+ */
+
+/**
+ * @typedef {Object} CollapsibleItemData
+ * @property {string} label The label of the collapsible item
+ * @property {string} [description] The description of the collapsible item
+ * @property {boolean} [expanded] Whether the collapsible item is expanded when the message is first displayed
+ * @property {ComponentInCollapsibleData[]} components The components in this collapsible item
+ */
+
+/**
+ * @typedef {BaseComponentData} CollapsibleComponentData
+ * @property {CollapsibleItemData[]} items The items in this collapsible
+ */
+
+/**
+ * @typedef {ActionRowData|CollapsibleComponentData|FileComponentData|MediaGalleryComponentData|
+ * SectionComponentData|SeparatorComponentData|TextDisplayComponentData} ComponentInContainerData
  */
 
 /**
  * @typedef {BaseComponentData} ContainerComponentData
- * @property {ComponentInContainerData} components The components in this container
+ * @property {ComponentInContainerData[]} components The components in this container
  * @property {?number} [accentColor] The accent color of this container
  * @property {boolean} [spoiler] Whether the container should be spoilered
  */
 
 /**
- * @typedef {ActionRowData|ButtonComponentData|SelectMenuComponentData|TextInputComponentData|
- * ThumbnailComponentData|FileComponentData|MediaGalleryComponentData|SeparatorComponentData|
+ * @typedef {ActionRowData|ButtonComponentData|CollapsibleComponentData|SelectMenuComponentData|
+ * TextInputComponentData|ThumbnailComponentData|FileComponentData|MediaGalleryComponentData|SeparatorComponentData|
  * SectionComponentData|TextDisplayComponentData|ContainerComponentData|OverflowMenuComponentData} ComponentData
  */
 
@@ -266,7 +284,7 @@ const { ComponentType } = require('discord-api-types/v10');
  */
 
 /**
- * @typedef {ActionRow|ContainerComponent|FileComponent|MediaGalleryComponent|
+ * @typedef {ActionRow|CollapsibleComponent|ContainerComponent|FileComponent|MediaGalleryComponent|
  * SectionComponent|SeparatorComponent|TextDisplayComponent} MessageTopLevelComponent
  */
 
@@ -306,6 +324,8 @@ function extractInteractiveComponents(component) {
       return component.components.flatMap(extractInteractiveComponents);
     case ComponentType.OverflowMenu:
       return component.groups.flatMap(group => group.components);
+    case ComponentType.Collapsible:
+      return component.items.flatMap(item => item.components.flatMap(extractInteractiveComponents));
     default:
       return [component];
   }
@@ -334,6 +354,7 @@ const ButtonBuilder = require('../structures/ButtonBuilder');
 const ButtonComponent = require('../structures/ButtonComponent');
 const ChannelSelectMenuBuilder = require('../structures/ChannelSelectMenuBuilder');
 const ChannelSelectMenuComponent = require('../structures/ChannelSelectMenuComponent');
+const CollapsibleComponent = require('../structures/CollapsibleComponent');
 const Component = require('../structures/Component');
 const ContainerComponent = require('../structures/ContainerComponent');
 const FileComponent = require('../structures/FileComponent');
@@ -376,6 +397,7 @@ const ComponentTypeToComponent = {
   [ComponentType.Label]: LabelComponent,
   [ComponentType.OverflowMenu]: OverflowMenuComponent,
   [ComponentType.MenuActionItem]: MenuActionItemComponent,
+  [ComponentType.Collapsible]: CollapsibleComponent,
 };
 
 const ComponentTypeToBuilder = {

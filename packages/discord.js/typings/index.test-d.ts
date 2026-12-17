@@ -159,6 +159,9 @@ import {
   OverflowMenuBuilder,
   OverflowMenuComponent,
   OverflowMenuComponentData,
+  CollapsibleComponent,
+  CollapsibleComponentData,
+  CollapsibleItemData,
   ShardEvents,
   Webhook,
   WebhookClient,
@@ -756,14 +759,43 @@ client.on('messageCreate', async message => {
     file: rawMedia,
   };
 
+  const rawCollapsibleItem: CollapsibleItemData = {
+    label: 'test',
+    description: 'test',
+    expanded: true,
+    components: [rawSection, rawSeparator, rawMediaGallery, rawFile, rawTextDisplay],
+  };
+
+  const rawCollapsible: CollapsibleComponentData = {
+    type: ComponentType.Collapsible,
+    items: [rawCollapsibleItem],
+  };
+
   const rawContainer: ContainerComponentData = {
     type: ComponentType.Container,
-    components: [rawSection, rawSeparator, rawMediaGallery, rawFile],
+    components: [rawSection, rawSeparator, rawMediaGallery, rawFile, rawCollapsible],
     accentColor: 0xff00ff,
     spoiler: true,
   };
 
-  channel.send({ flags: MessageFlags.IsComponentsV2, components: [rawContainer] });
+  channel.send({ flags: MessageFlags.IsComponentsV2, components: [rawContainer, rawCollapsible] });
+
+  for (const component of message.components) {
+    if (component.type === ComponentType.Collapsible) {
+      expectType<CollapsibleComponent>(component);
+      expectType<string>(component.items[0]!.label);
+      expectType<string | null>(component.items[0]!.description);
+      expectType<boolean>(component.items[0]!.expanded);
+    }
+
+    if (component.type === ComponentType.Container) {
+      for (const child of component.components) {
+        if (child.type === ComponentType.Collapsible) {
+          expectType<CollapsibleComponent>(child);
+        }
+      }
+    }
+  }
 });
 
 client.on('messageDelete', ({ client }) => expectType<Client<true>>(client));

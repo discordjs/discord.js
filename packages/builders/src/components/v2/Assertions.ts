@@ -5,6 +5,7 @@ import { isValidationEnabled } from '../../util/validation';
 import { ComponentBuilder } from '../Component';
 import { ButtonBuilder } from '../button/Button';
 import { OverflowMenuBuilder } from '../overflowMenu/OverflowMenu';
+import type { CollapsibleItemBuilder } from './CollapsibleItem';
 import type { ContainerComponentBuilder } from './Container';
 import type { MediaGalleryItemBuilder } from './MediaGalleryItem';
 import type { TextDisplayBuilder } from './TextDisplay';
@@ -57,15 +58,29 @@ export const accessoryPredicate = s
 
 export const containerColorPredicate = colorPredicate.nullish();
 
-export function assertReturnOfBuilder<ReturnType extends MediaGalleryItemBuilder | TextDisplayBuilder>(
-	input: unknown,
-	ExpectedInstanceOf: new () => ReturnType,
-): asserts input is ReturnType {
+export const collapsibleItemLabelPredicate = s
+	.string()
+	.lengthGreaterThanOrEqual(1)
+	.lengthLessThanOrEqual(100)
+	.setValidationEnabled(isValidationEnabled);
+
+export const collapsibleItemDescriptionPredicate = s
+	.string()
+	.lengthGreaterThanOrEqual(1)
+	.lengthLessThanOrEqual(100)
+	.setValidationEnabled(isValidationEnabled);
+
+export const expandedPredicate = s.boolean();
+
+export function assertReturnOfBuilder<
+	ReturnType extends CollapsibleItemBuilder | MediaGalleryItemBuilder | TextDisplayBuilder,
+>(input: unknown, ExpectedInstanceOf: new () => ReturnType): asserts input is ReturnType {
 	s.instance(ExpectedInstanceOf).setValidationEnabled(isValidationEnabled).parse(input);
 }
 
 export function validateComponentArray<
-	ReturnType extends ContainerComponentBuilder | MediaGalleryItemBuilder = ContainerComponentBuilder,
+	ReturnType extends CollapsibleItemBuilder | ContainerComponentBuilder | MediaGalleryItemBuilder =
+		ContainerComponentBuilder,
 >(input: unknown, min: number, max: number, ExpectedInstanceOf?: new () => ReturnType): asserts input is ReturnType[] {
 	(ExpectedInstanceOf ? s.instance(ExpectedInstanceOf) : s.instance(ComponentBuilder))
 		.array()
