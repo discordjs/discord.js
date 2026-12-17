@@ -59,7 +59,7 @@ export class OverflowMenuBuilder extends ComponentBuilder<APIOverflowMenuCompone
 	 */
 	public constructor(data?: Partial<APIOverflowMenuComponent>) {
 		const { groups, ...initData } = data ?? {};
-		super({ ...initData, type: ComponentType.OverflowMenu });
+		super({ type: ComponentType.OverflowMenu, ...initData });
 		this.groups = groups?.map((group) => new OverflowMenuGroupBuilder(group)) ?? [];
 	}
 

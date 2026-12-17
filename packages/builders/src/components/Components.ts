@@ -41,6 +41,7 @@ export type MessageComponentBuilder =
 	| MediaGalleryBuilder
 	| MenuActionItemBuilder
 	| MessageActionRowComponentBuilder
+	| OverflowMenuBuilder
 	| SectionBuilder
 	| SeparatorBuilder
 	| TextDisplayBuilder

@@ -58,7 +58,7 @@ export class CollapsibleBuilder extends ComponentBuilder<APICollapsibleComponent
 	 */
 	public constructor(data?: Partial<APICollapsibleComponent>) {
 		const { items, ...initData } = data ?? {};
-		super({ ...initData, type: ComponentType.Collapsible });
+		super({ type: ComponentType.Collapsible, ...initData });
 		this.items = items?.map((item) => new CollapsibleItemBuilder(item)) ?? [];
 	}
 

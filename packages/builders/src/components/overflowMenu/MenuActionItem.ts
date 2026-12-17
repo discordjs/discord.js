@@ -43,7 +43,7 @@ export class MenuActionItemBuilder extends ComponentBuilder<APIMenuActionItemCom
 	 * ```
 	 */
 	public constructor(data?: Partial<APIMenuActionItemComponent>) {
-		super({ ...data, type: ComponentType.MenuActionItem });
+		super({ type: ComponentType.MenuActionItem, ...data });
 	}
 
 	/**

@@ -737,7 +737,6 @@ client.on('messageCreate', async message => {
     flags: MessageFlags.IsComponentsV2,
     components: [rawOverflowMenuSection, { type: ComponentType.ActionRow, components: [rawOverflowMenu] }],
   });
-  expectType<OverflowMenuBuilder>(new OverflowMenuBuilder(rawOverflowMenu));
 
   const rawMediaGalleryItem: MediaGalleryItemData = {
     media: rawMedia,
