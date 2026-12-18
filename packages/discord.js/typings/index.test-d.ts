@@ -903,6 +903,7 @@ expectType<string | null>(richPresenceAssets.smallURL);
 expectType<string | null>(richPresenceAssets.inviteCoverImage);
 expectType<string | null>(richPresenceAssets.inviteCoverImageURL());
 expectType<string | null>(richPresenceAssets.inviteCoverImageURL({ size: 512 }));
+expectType<boolean>(richPresenceAssets.equals(richPresenceAssets));
 
 declare const slashCommandBuilder: SlashCommandBuilder;
 declare const contextMenuCommandBuilder: ContextMenuCommandBuilder;
