@@ -920,30 +920,14 @@ export class EmbedMediaFlagsBitField extends BitField<EmbedMediaFlagsString> {
   public static resolve(bit?: BitFieldResolvable<EmbedMediaFlagsString, number>): number;
 }
 
-export interface EmbedData {
-  author?: EmbedAuthorData;
-  color?: number;
-  description?: string;
-  fields?: readonly APIEmbedField[];
-  footer?: EmbedFooterData;
-  image?: EmbedAssetData;
-  provider?: APIEmbedProvider;
-  thumbnail?: EmbedAssetData;
-  timestamp?: Date | number | string;
-  title?: string;
-  type?: EmbedType;
-  url?: string;
-  video?: EmbedAssetData;
-}
-
 export interface IconData {
-  iconURL?: string;
-  proxyIconURL?: string;
+  iconURL: string | null;
+  proxyIconURL: string | null;
 }
 
 export interface EmbedAuthorData extends IconData {
   name: string;
-  url?: string;
+  url: string | null;
 }
 
 export interface EmbedFooterData extends IconData {
@@ -951,15 +935,19 @@ export interface EmbedFooterData extends IconData {
 }
 
 export interface EmbedAssetData {
-  contentType?: string;
-  description?: string;
+  contentType: string | null;
+  description: string | null;
   flags: Readonly<EmbedMediaFlagsBitField>;
-  height?: number;
-  placeholder?: string;
-  placeholderVersion?: number;
-  proxyURL?: string;
+  height: number | null;
+  placeholder: string | null;
+  placeholderVersion: number | null;
+  proxyURL: string | null;
   url: string;
-  width?: number;
+  width: number | null;
+}
+
+export interface EmbedVideoData extends Omit<EmbedAssetData, 'url'> {
+  url: string | null;
 }
 
 export interface EmbedAudioData {
@@ -984,7 +972,7 @@ export class Embed {
   public get image(): EmbedAssetData | null;
   public get author(): EmbedAuthorData | null;
   public get provider(): APIEmbedProvider | null;
-  public get video(): EmbedAssetData | null;
+  public get video(): EmbedVideoData | null;
   public get audio(): EmbedAudioData | null;
   public get components(): ContainerComponent[];
   public get length(): number;
