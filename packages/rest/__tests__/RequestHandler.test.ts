@@ -550,6 +550,96 @@ test('Per-call rejectOnRateLimit takes precedence over the instance-wide one', a
 	expect(performance.now()).toBeGreaterThanOrEqual(previous + 1_000);
 });
 
+test('maxRateLimitRetries rejects after the configured number of 429 retries', async () => {
+	const makeRequest = vitest.fn(
+		async () =>
+			new Response(null, {
+				status: 429,
+				headers: { 'retry-after': '0', 'x-ratelimit-scope': 'shared' },
+			}),
+	);
+	const limitedApi = new REST({
+		hashSweepInterval: 0,
+		handlerSweepInterval: 0,
+		makeRequest,
+		maxRateLimitRetries: 2,
+		offset: 0,
+	}).setToken('A-Very-Fake-Token');
+
+	await expect(limitedApi.get('/limit-429')).rejects.toBeInstanceOf(RateLimitError);
+
+	// The first attempt plus the two retried attempts
+	expect(makeRequest).toHaveBeenCalledTimes(3);
+});
+
+test('maxRateLimitRetries does not consume the network and server error retries', async () => {
+	let attempts = 0;
+	const makeRequest = vitest.fn(async () => {
+		attempts++;
+		// Hit a 429 twice, then let the request through
+		return attempts <= 2
+			? new Response(null, { status: 429, headers: { 'retry-after': '0' } })
+			: new Response(JSON.stringify({ test: true }), {
+					status: 200,
+					headers: { 'content-type': 'application/json' },
+				});
+	});
+	const retryApi = new REST({
+		hashSweepInterval: 0,
+		handlerSweepInterval: 0,
+		makeRequest,
+		maxRateLimitRetries: 2,
+		offset: 0,
+		retries: 0,
+	}).setToken('A-Very-Fake-Token');
+
+	// `retries: 0` disables server error retries, so this only succeeds if 429 retries are counted separately
+	expect(await retryApi.get('/mixed-429')).toStrictEqual({ test: true });
+	expect(makeRequest).toHaveBeenCalledTimes(3);
+});
+
+test('maxRateLimitRetries of zero rejects on the first 429', async () => {
+	const makeRequest = vitest.fn(async () => new Response(null, { status: 429, headers: { 'retry-after': '1' } }));
+	const limitedApi = new REST({
+		hashSweepInterval: 0,
+		handlerSweepInterval: 0,
+		makeRequest,
+		maxRateLimitRetries: 0,
+		offset: 0,
+	}).setToken('A-Very-Fake-Token');
+
+	await expect(limitedApi.get('/no-429-retries')).rejects.toMatchObject({
+		retryAfter: 1_000,
+		scope: 'user',
+	});
+	expect(makeRequest).toHaveBeenCalledTimes(1);
+});
+
+test('server error retries do not reset the 429 retry budget', async () => {
+	// Alternate a 429 and a 500 so both retry counters advance, which would loop forever if one reset the other
+	let attempts = 0;
+	const makeRequest = vitest.fn(async () => {
+		attempts++;
+		return attempts % 2 === 1
+			? new Response(null, { status: 429, headers: { 'retry-after': '0' } })
+			: new Response(null, { status: 500 });
+	});
+	const alternatingApi = new REST({
+		hashSweepInterval: 0,
+		handlerSweepInterval: 0,
+		// Leave enough server error retries for the 429 budget to be the counter that stops the loop
+		retries: 10,
+		makeRequest,
+		maxRateLimitRetries: 2,
+		offset: 0,
+	}).setToken('A-Very-Fake-Token');
+
+	await expect(alternatingApi.get('/alternating-errors')).rejects.toBeInstanceOf(RateLimitError);
+
+	// Two retries after a 429, so the third 429 rejects: 429, 500, 429, 500, 429
+	expect(makeRequest).toHaveBeenCalledTimes(5);
+});
+
 test('Handle global rate limits', async () => {
 	mockPool
 		.intercept({
