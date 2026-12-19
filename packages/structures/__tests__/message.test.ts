@@ -3,11 +3,16 @@ import type {
 	APIActionRowComponent,
 	APIButtonComponent,
 	APIChannelSelectComponent,
+	APICollapsibleComponent,
+	APICollapsibleItem,
 	APIContainerComponent,
 	APIFileComponent,
 	APIMediaGalleryComponent,
 	APIMentionableSelectComponent,
+	APIMenuActionItemComponentWithCustomId,
+	APIMenuActionItemComponentWithURL,
 	APIMessage,
+	APIOverflowMenuComponent,
 	APIRoleSelectComponent,
 	APISectionComponent,
 	APISeparatorComponent,
@@ -25,10 +30,17 @@ import {
 	SeparatorSpacingSize,
 	ChannelType,
 	SelectMenuDefaultValueType,
+	MenuActionItemStyle,
 } from 'discord-api-types/v10';
 import { describe, expect, test } from 'vitest';
 import { Attachment } from '../src/messages/Attachment.js';
+import { CollapsibleComponent } from '../src/messages/components/CollapsibleComponent.js';
+import { CollapsibleItem } from '../src/messages/components/CollapsibleItem.js';
 import { ContainerComponent } from '../src/messages/components/ContainerComponent.js';
+import { InteractiveMenuActionItemComponent } from '../src/messages/components/InteractiveMenuActionItemComponent.js';
+import { LinkMenuActionItemComponent } from '../src/messages/components/LinkMenuActionItemComponent.js';
+import { OverflowMenuComponent } from '../src/messages/components/OverflowMenuComponent.js';
+import { OverflowMenuGroup } from '../src/messages/components/OverflowMenuGroup.js';
 import { Embed } from '../src/messages/embeds/Embed.js';
 import { Message } from '../src/messages/Message.js';
 import { SharedClientTheme } from '../src/messages/SharedClientTheme.js';
@@ -157,7 +169,7 @@ describe('message with embeds and attachments', () => {
 
 describe('message with components', () => {
 	const timestamp = '2025-10-10T15:48:20.192000+00:00';
-	const buttonRow: APIActionRowComponent<APIButtonComponent> = {
+	const buttonRow: APIActionRowComponent<APIButtonComponent | APIOverflowMenuComponent> = {
 		type: ComponentType.ActionRow,
 		id: 5,
 		components: [
@@ -189,6 +201,37 @@ describe('message with components', () => {
 				disabled: false,
 				id: 8,
 			},
+			{
+				type: ComponentType.OverflowMenu,
+				groups: [
+					{
+						label: 'menu',
+						components: [
+							{
+								type: ComponentType.MenuActionItem,
+								style: MenuActionItemStyle.Default,
+								custom_id: 'default',
+								disabled: false,
+								emoji: {
+									animated: true,
+									id: '54321',
+									name: 'emoji2',
+								},
+								id: 9,
+								label: 'Default action',
+							},
+							{
+								type: ComponentType.MenuActionItem,
+								style: MenuActionItemStyle.Link,
+								url: 'https://discord.js.org/',
+								disabled: false,
+								id: 10,
+								label: 'Link action',
+							},
+						],
+					},
+				],
+			},
 		],
 	};
 	const file: APIFileComponent = {
@@ -197,8 +240,6 @@ describe('message with components', () => {
 			url: 'attachment://file.txt',
 			attachment_id: '0',
 			content_type: 'text/plain',
-			// TODO: Eventually, this should allow `0`.
-			// @ts-expect-error: Eventually, this should allow `0`.
 			flags: 0,
 		},
 		id: 9,
@@ -478,6 +519,61 @@ describe('message with components', () => {
 		expect(containerInstance.type).toBe(container.type);
 		expect(containerInstance.id).toBe(container.id);
 		expect(containerInstance.spoiler).toBe(container.spoiler);
+	});
+
+	test('Overflow menu sub-structures', () => {
+		const overflowMenu = buttonRow.components.find(
+			(component): component is APIOverflowMenuComponent => component.type === ComponentType.OverflowMenu,
+		)!;
+		const overflowMenuInstance = new OverflowMenuComponent(overflowMenu);
+		expect(overflowMenuInstance.toJSON()).toEqual(overflowMenu);
+		expect(overflowMenuInstance.type).toBe(ComponentType.OverflowMenu);
+
+		const group = overflowMenu.groups[0]!;
+		const groupInstance = new OverflowMenuGroup(group);
+		expect(groupInstance.toJSON()).toEqual(group);
+		expect(groupInstance.label).toBe(group.label);
+
+		const [interactiveItem, linkItem] = group.components as [
+			APIMenuActionItemComponentWithCustomId,
+			APIMenuActionItemComponentWithURL,
+		];
+		const interactiveInstance = new InteractiveMenuActionItemComponent(interactiveItem);
+		expect(interactiveInstance.toJSON()).toEqual(interactiveItem);
+		expect(interactiveInstance.type).toBe(ComponentType.MenuActionItem);
+		expect(interactiveInstance.id).toBe(interactiveItem.id);
+		expect(interactiveInstance.style).toBe(MenuActionItemStyle.Default);
+		expect(interactiveInstance.label).toBe(interactiveItem.label);
+		expect(interactiveInstance.description).toBe(interactiveItem.description);
+		expect(interactiveInstance.disabled).toBe(interactiveItem.disabled);
+		expect(interactiveInstance.customId).toBe(interactiveItem.custom_id);
+
+		const linkInstance = new LinkMenuActionItemComponent(linkItem);
+		expect(linkInstance.toJSON()).toEqual(linkItem);
+		expect(linkInstance.style).toBe(MenuActionItemStyle.Link);
+		expect(linkInstance.label).toBe(linkItem.label);
+		expect(linkInstance.url).toBe(linkItem.url);
+	});
+
+	test('Collapsible sub-structures', () => {
+		const item: APICollapsibleItem = {
+			label: 'label',
+			description: 'description',
+			expanded: true,
+			components: [separator, buttonRow],
+		};
+		const collapsible: APICollapsibleComponent = { type: ComponentType.Collapsible, id: 20, items: [item] };
+
+		const collapsibleInstance = new CollapsibleComponent(collapsible);
+		expect(collapsibleInstance.toJSON()).toEqual(collapsible);
+		expect(collapsibleInstance.type).toBe(collapsible.type);
+		expect(collapsibleInstance.id).toBe(collapsible.id);
+
+		const itemInstance = new CollapsibleItem(item);
+		expect(itemInstance.toJSON()).toEqual(item);
+		expect(itemInstance.label).toBe(item.label);
+		expect(itemInstance.description).toBe(item.description);
+		expect(itemInstance.expanded).toBe(item.expanded);
 	});
 });
 

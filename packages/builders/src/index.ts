@@ -4,11 +4,20 @@ export * from './components/button/CustomIdButton.js';
 export * from './components/button/LinkButton.js';
 export * from './components/button/PremiumButton.js';
 
+export * from './components/colorPicker/ColorPicker.js';
+export * from './components/colorPicker/Assertions.js';
+
 export * from './components/fileUpload/FileUpload.js';
 export * from './components/fileUpload/Assertions.js';
 
 export * from './components/label/Label.js';
 export * from './components/label/Assertions.js';
+
+export * from './components/overflowMenu/CustomIdMenuActionItem.js';
+export * from './components/overflowMenu/LinkMenuActionItem.js';
+export * from './components/overflowMenu/MenuActionItem.js';
+export * from './components/overflowMenu/OverflowMenu.js';
+export * from './components/overflowMenu/OverflowMenuGroup.js';
 
 export * from './components/selectMenu/BaseSelectMenu.js';
 export * from './components/selectMenu/ChannelSelectMenu.js';
@@ -27,6 +36,8 @@ export * from './components/Component.js';
 export * from './components/Components.js';
 
 export * from './components/v2/Assertions.js';
+export * from './components/v2/Collapsible.js';
+export * from './components/v2/CollapsibleItem.js';
 export * from './components/v2/Container.js';
 export * from './components/v2/File.js';
 export * from './components/v2/MediaGallery.js';
