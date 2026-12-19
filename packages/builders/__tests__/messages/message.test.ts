@@ -1,4 +1,4 @@
-import { AllowedMentionsTypes, BaseThemeType, MessageFlags } from 'discord-api-types/v10';
+import { AllowedMentionsTypes, BaseThemeType, MessageFlags, MessageReferenceType } from 'discord-api-types/v10';
 import { describe, test, expect } from 'vitest';
 import { AllowedMentionsBuilder, EmbedBuilder, MessageBuilder, SharedClientThemeBuilder } from '../../src/index.js';
 
@@ -106,6 +106,28 @@ describe('Message', () => {
 			},
 			shared_client_theme: undefined,
 		});
+	});
+
+	test('GIVEN only a forward message reference THEN return valid toJSON data', () => {
+		const message = new MessageBuilder().setMessageReference({
+			type: MessageReferenceType.Forward,
+			channel_id: '123',
+			message_id: '456',
+		});
+
+		expect(message.toJSON()).toStrictEqual({
+			...base,
+			message_reference: { type: MessageReferenceType.Forward, channel_id: '123', message_id: '456' },
+		});
+	});
+
+	test('GIVEN only a default message reference THEN it throws', () => {
+		expect(() => new MessageBuilder().setMessageReference({ channel_id: '123', message_id: '456' }).toJSON()).toThrow();
+		expect(() =>
+			new MessageBuilder()
+				.setMessageReference({ type: MessageReferenceType.Default, channel_id: '123', message_id: '456' })
+				.toJSON(),
+		).toThrow();
 	});
 
 	describe('SharedClientTheme', () => {

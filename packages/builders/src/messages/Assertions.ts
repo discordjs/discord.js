@@ -118,9 +118,11 @@ const messageNoComponentsV2Predicate = baseMessagePredicate
 			(data.attachments !== undefined && data.attachments.length > 0) ||
 			(data.components !== undefined && data.components.length > 0) ||
 			(data.sticker_ids !== undefined && data.sticker_ids.length > 0) ||
-			data.shared_client_theme !== undefined,
+			data.shared_client_theme !== undefined ||
+			data.message_reference?.type === MessageReferenceType.Forward,
 		{
-			error: 'Messages must have content, embeds, a poll, attachments, components, stickers, or a shared client theme',
+			error:
+				'Messages must have content, embeds, a poll, attachments, components, stickers, a shared client theme, or a forward message reference',
 		},
 	);
 
