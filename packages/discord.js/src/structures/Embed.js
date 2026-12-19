@@ -132,6 +132,30 @@ export class Embed {
   }
 
   /**
+   * @typedef {Object} EmbedAudioData
+   * @property {?string} url The URL of the audio
+   * @property {?string} proxyURL The proxy URL of the audio
+   * @property {?string} contentType The media type of the audio
+   * @property {?string} description The description of the audio
+   */
+
+  /**
+   * The audio of this embed.
+   *
+   * @type {?EmbedAudioData}
+   * @readonly
+   */
+  get audio() {
+    if (!this.data.audio) return null;
+    return {
+      url: this.data.audio.url ?? null,
+      proxyURL: this.data.audio.proxy_url ?? null,
+      contentType: this.data.audio.content_type ?? null,
+      description: this.data.audio.description ?? null,
+    };
+  }
+
+  /**
    * @typedef {Object} EmbedAuthorData
    * @property {string} name The name of the author
    * @property {?string} url The URL of the author
@@ -243,6 +267,7 @@ export class Embed {
       this.title === (other.title ?? null) &&
       this.url === (other.url ?? null) &&
       this.video?.url === other.video?.url &&
+      this.data.audio?.url === other.audio?.url &&
       isEqual(this.fields, other.fields?.map(field => ({ ...field, inline: field.inline ?? false })) ?? []) &&
       isEqual(this.provider, other.provider ?? null)
     );

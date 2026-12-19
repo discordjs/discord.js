@@ -219,6 +219,7 @@ import {
   Snowflake,
   SortOrderType,
   StageInstancePrivacyLevel,
+  StatusDisplayType,
   StickerFormatType,
   StickerType,
   SubscriptionStatus,
@@ -251,6 +252,7 @@ export class Activity {
   public get createdAt(): Date;
   public createdTimestamp: number;
   public details: string | null;
+  public detailsURL: string | null;
   public emoji: Emoji | null;
   public flags: Readonly<ActivityFlagsBitField>;
   public name: string;
@@ -259,6 +261,8 @@ export class Activity {
     size: [number, number];
   } | null;
   public state: string | null;
+  public stateURL: string | null;
+  public statusDisplayType: StatusDisplayType | null;
   public syncId: string | null;
   public timestamps: {
     end: Date | null;
@@ -795,6 +799,7 @@ export class ButtonComponent extends Component<APIButtonComponent> {
   public get disabled(): boolean;
   public get customId(): string | null;
   public get url(): string | null;
+  public get skuId(): Snowflake | null;
 }
 
 export type ComponentEmojiResolvable = APIMessageComponentEmoji | string;
@@ -938,6 +943,13 @@ export interface EmbedAssetData {
   width?: number;
 }
 
+export interface EmbedAudioData {
+  contentType: string | null;
+  description: string | null;
+  proxyURL: string | null;
+  url: string | null;
+}
+
 export class Embed {
   private constructor(data: APIEmbed);
   public readonly data: Readonly<APIEmbed>;
@@ -954,6 +966,7 @@ export class Embed {
   public get author(): EmbedAuthorData | null;
   public get provider(): APIEmbedProvider | null;
   public get video(): EmbedAssetData | null;
+  public get audio(): EmbedAudioData | null;
   public get length(): number;
   public equals(other: APIEmbed | Embed): boolean;
   public toJSON(): APIEmbed;
@@ -1519,6 +1532,8 @@ export class FileComponent extends Component<APIFileComponent> {
   private constructor(data: APIFileComponent);
   public readonly file: UnfurledMediaItem;
   public get spoiler(): boolean;
+  public get name(): string | null;
+  public get size(): number | null;
 }
 
 export interface RequestChannelInfoOptions {
@@ -2359,6 +2374,7 @@ export class Message<InGuild extends boolean = boolean> extends Base {
   private _patch(data: APIMessage | GatewayMessageUpdateDispatchData): void;
 
   public activity: MessageActivity | null;
+  public actor: User | null;
   public applicationId: Snowflake | null;
   public attachments: Collection<Snowflake, Attachment>;
   public author: User;
@@ -2727,6 +2743,10 @@ export class MessageReaction {
 export interface MessageReactionEventDetails {
   burst: boolean;
   type: ReactionType;
+}
+
+export interface MessageReactionAddEventDetails extends MessageReactionEventDetails {
+  messageAuthorId: Snowflake | null;
 }
 
 export interface ModalComponentData {
@@ -3156,10 +3176,15 @@ export class ReactionEmoji extends Emoji {
 export class RichPresenceAssets {
   private constructor(activity: Activity, assets: GatewayActivityAssets);
   public readonly activity: Activity;
+  public inviteCoverImage: string | null;
   public largeImage: Snowflake | null;
   public largeText: string | null;
+  public largeURL: string | null;
   public smallImage: Snowflake | null;
   public smallText: string | null;
+  public smallURL: string | null;
+  public equals(assets: RichPresenceAssets): boolean;
+  public inviteCoverImageURL(options?: ImageURLOptions): string | null;
   public largeImageURL(options?: ImageURLOptions): string | null;
   public smallImageURL(options?: ImageURLOptions): string | null;
 }
@@ -5809,7 +5834,7 @@ export interface ClientEventTypes {
   messageReactionAdd: [
     reaction: MessageReaction | PartialMessageReaction,
     user: PartialUser | User,
-    details: MessageReactionEventDetails,
+    details: MessageReactionAddEventDetails,
   ];
   messageReactionRemove: [
     reaction: MessageReaction | PartialMessageReaction,
@@ -5886,6 +5911,7 @@ export type ClientPresenceStatus = 'dnd' | 'idle' | 'online';
 export interface ClientPresenceStatusData {
   desktop?: ClientPresenceStatus;
   mobile?: ClientPresenceStatus;
+  vr?: ClientPresenceStatus;
   web?: ClientPresenceStatus;
 }
 
@@ -7262,7 +7288,7 @@ export interface CheckboxComponentData extends BaseComponentData<ComponentType.C
 
 export interface ColorPickerComponentData extends BaseComponentData<ComponentType.ColorPicker> {
   customId: string;
-  default?: number | null;
+  default?: number;
   required?: boolean;
   type: ComponentType.ColorPicker;
 }
