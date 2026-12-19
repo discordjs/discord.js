@@ -314,20 +314,26 @@ export class Activity {
    * @returns {boolean}
    */
   equals(activity) {
-    return (
-      this === activity ||
-      (activity &&
-        this.name === activity.name &&
-        this.type === activity.type &&
-        this.url === activity.url &&
-        this.state === activity.state &&
-        this.details === activity.details &&
-        this.statusDisplayType === activity.statusDisplayType &&
-        this.detailsURL === activity.detailsURL &&
-        this.stateURL === activity.stateURL &&
-        this.emoji?.id === activity.emoji?.id &&
-        this.emoji?.name === activity.emoji?.name)
-    );
+    if (this === activity) return true;
+
+    if (
+      !activity ||
+      this.name !== activity.name ||
+      this.type !== activity.type ||
+      this.url !== activity.url ||
+      this.state !== activity.state ||
+      this.details !== activity.details ||
+      this.statusDisplayType !== activity.statusDisplayType ||
+      this.detailsURL !== activity.detailsURL ||
+      this.stateURL !== activity.stateURL ||
+      this.emoji?.id !== activity.emoji?.id ||
+      this.emoji?.name !== activity.emoji?.name
+    ) {
+      return false;
+    }
+
+    if (!this.assets || !activity.assets) return this.assets === activity.assets;
+    return this.assets.equals(activity.assets);
   }
 
   /**
@@ -416,6 +422,26 @@ export class RichPresenceAssets {
      * @type {?string}
      */
     this.inviteCoverImage = assets.invite_cover_image ?? null;
+  }
+
+  /**
+   * Whether these assets are equal to other assets.
+   *
+   * @param {RichPresenceAssets} assets The assets to compare with
+   * @returns {boolean}
+   */
+  equals(assets) {
+    return (
+      this === assets ||
+      (assets &&
+        this.largeText === assets.largeText &&
+        this.smallText === assets.smallText &&
+        this.largeImage === assets.largeImage &&
+        this.smallImage === assets.smallImage &&
+        this.largeURL === assets.largeURL &&
+        this.smallURL === assets.smallURL &&
+        this.inviteCoverImage === assets.inviteCoverImage)
+    );
   }
 
   /**
