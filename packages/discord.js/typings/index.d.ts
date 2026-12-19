@@ -2998,6 +2998,10 @@ export interface MessageReactionEventDetails {
   burst: boolean;
 }
 
+export interface MessageReactionAddEventDetails extends MessageReactionEventDetails {
+  messageAuthorId: Snowflake | null;
+}
+
 export interface ModalComponentData {
   customId: string;
   title: string;
@@ -6366,7 +6370,7 @@ export interface ClientEvents {
   messageReactionAdd: [
     reaction: MessageReaction | PartialMessageReaction,
     user: User | PartialUser,
-    details: MessageReactionEventDetails,
+    details: MessageReactionAddEventDetails,
   ];
   messageReactionRemove: [
     reaction: MessageReaction | PartialMessageReaction,

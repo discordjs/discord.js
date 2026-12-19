@@ -55,13 +55,22 @@ class MessageReactionAdd extends Action {
      * @property {boolean} burst Determines whether a super reaction was used
      */
     /**
+     * Provides additional information about an added reaction
+     * @typedef {MessageReactionEventDetails} MessageReactionAddEventDetails
+     * @property {?Snowflake} messageAuthorId The id of the user who authored the message which was reacted to
+     */
+    /**
      * Emitted whenever a reaction is added to a cached message.
      * @event Client#messageReactionAdd
      * @param {MessageReaction} messageReaction The reaction object
      * @param {User} user The user that applied the guild or reaction emoji
-     * @param {MessageReactionEventDetails} details Details of adding the reaction
+     * @param {MessageReactionAddEventDetails} details Details of adding the reaction
      */
-    this.client.emit(Events.MessageReactionAdd, reaction, user, { type: data.type, burst: data.burst });
+    this.client.emit(Events.MessageReactionAdd, reaction, user, {
+      type: data.type,
+      burst: data.burst,
+      messageAuthorId: data.message_author_id ?? null,
+    });
 
     return { message, reaction, user };
   }

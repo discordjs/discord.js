@@ -849,9 +849,10 @@ client.on('messagePollVoteRemove', async (answer, userId) => {
   expectType<number>(answer.voteCount!);
 });
 
-client.on('messageReactionAdd', async (reaction, { client }) => {
+client.on('messageReactionAdd', async (reaction, { client }, details) => {
   expectType<Client<true>>(reaction.client);
   expectType<Client<true>>(client);
+  expectType<Snowflake | null>(details.messageAuthorId);
 
   if (reaction.partial) {
     expectType<null>(reaction.count);
