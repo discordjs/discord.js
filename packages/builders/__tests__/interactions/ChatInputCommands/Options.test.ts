@@ -213,6 +213,36 @@ describe('Application Command toJSON() results', () => {
 		});
 	});
 
+	test('rejects string option bounds when min_length exceeds max_length', () => {
+		expect(() => getStringOption().setMinLength(2).setMaxLength(1).toJSON()).toThrow();
+	});
+
+	test('allows equal and individually set string option length bounds', () => {
+		expect(() => getStringOption().setMinLength(2).setMaxLength(2).toJSON()).not.toThrow();
+		expect(() => getStringOption().setMinLength(2).toJSON()).not.toThrow();
+		expect(() => getStringOption().setMaxLength(2).toJSON()).not.toThrow();
+	});
+
+	test('rejects integer option bounds when min_value exceeds max_value', () => {
+		expect(() => getIntegerOption().setMinValue(-1).setMaxValue(-5).toJSON()).toThrow();
+	});
+
+	test('allows equal and individually set integer option bounds', () => {
+		expect(() => getIntegerOption().setMinValue(-5).setMaxValue(-5).toJSON()).not.toThrow();
+		expect(() => getIntegerOption().clearMaxValue().setMinValue(-5).toJSON()).not.toThrow();
+		expect(() => getIntegerOption().clearMinValue().setMaxValue(-5).toJSON()).not.toThrow();
+	});
+
+	test('rejects number option bounds when min_value exceeds max_value', () => {
+		expect(() => getNumberOption().setMinValue(-1).setMaxValue(-5).toJSON()).toThrow();
+	});
+
+	test('allows equal and individually set number option bounds', () => {
+		expect(() => getNumberOption().setMinValue(-5).setMaxValue(-5).toJSON()).not.toThrow();
+		expect(() => getNumberOption().clearMaxValue().setMinValue(-5).toJSON()).not.toThrow();
+		expect(() => getNumberOption().clearMinValue().setMaxValue(-5).toJSON()).not.toThrow();
+	});
+
 	test('GIVEN a user option THEN calling toJSON should return a valid JSON', () => {
 		expect(getUserOption().toJSON()).toEqual<APIApplicationCommandUserOption>({
 			name: 'owo',

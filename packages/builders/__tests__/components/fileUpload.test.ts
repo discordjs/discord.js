@@ -21,6 +21,16 @@ describe('File Upload Components', () => {
 			}).not.toThrow();
 		});
 
+		test('rejects file upload bounds when min_values exceeds max_values', () => {
+			expect(() => fileUploadComponent().setCustomId('test').setMinValues(2).setMaxValues(1).toJSON()).toThrow();
+		});
+
+		test('allows equal and individually set file upload value bounds', () => {
+			expect(() => fileUploadComponent().setCustomId('test').setMinValues(2).setMaxValues(2).toJSON()).not.toThrow();
+			expect(() => fileUploadComponent().setCustomId('test').setMinValues(2).toJSON()).not.toThrow();
+			expect(() => fileUploadComponent().setCustomId('test').setMaxValues(2).toJSON()).not.toThrow();
+		});
+
 		test('GIVEN file types THEN they can be added', () => {
 			expect(
 				fileUploadComponent().setCustomId('foobar').addFileTypes('image').addFileTypes(['.pdf']).toJSON().file_types,

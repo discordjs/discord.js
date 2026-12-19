@@ -28,6 +28,28 @@ export function isValidationEnabled() {
 	return validationEnabled;
 }
 
+export function createMinMaxIssue(
+	minimum: number | undefined,
+	maximum: number | undefined,
+	path: string,
+	message: string,
+) {
+	if (minimum === undefined || maximum === undefined || minimum <= maximum) {
+		return undefined;
+	}
+
+	return {
+		code: 'too_big' as const,
+		message,
+		inclusive: true,
+		maximum,
+		type: 'number' as const,
+		path: [path],
+		origin: 'number' as const,
+		input: minimum,
+	};
+}
+
 /**
  * Parses a value with a given validator, accounting for whether validation is enabled.
  *
