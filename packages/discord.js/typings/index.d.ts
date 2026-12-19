@@ -795,6 +795,7 @@ export class ButtonComponent extends Component<APIButtonComponent> {
   public get disabled(): boolean;
   public get customId(): string | null;
   public get url(): string | null;
+  public get skuId(): Snowflake | null;
 }
 
 export type ComponentEmojiResolvable = APIMessageComponentEmoji | string;
