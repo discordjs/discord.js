@@ -6984,10 +6984,12 @@ export interface BaseMenuActionItemComponentData<
   disabled?: boolean;
 }
 
-export interface MenuActionItemComponentWithCustomIdData extends BaseMenuActionItemComponentData<
-  MenuActionItemStyle.Danger | MenuActionItemStyle.Default
+export interface MenuActionItemComponentWithCustomIdData extends Omit<
+  BaseMenuActionItemComponentData<MenuActionItemStyle.Danger | MenuActionItemStyle.Default>,
+  'style'
 > {
   customId: string;
+  style?: MenuActionItemStyle.Danger | MenuActionItemStyle.Default;
 }
 
 export interface MenuActionItemComponentWithURLData extends BaseMenuActionItemComponentData<MenuActionItemStyle.Link> {

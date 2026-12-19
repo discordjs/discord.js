@@ -63,7 +63,7 @@ import { UserSelectMenuComponent } from '../structures/UserSelectMenuComponent.j
 
 /**
  * @typedef {BaseComponentData} MenuActionItemComponentData
- * @property {MenuActionItemStyle} style The style of the menu action item
+ * @property {MenuActionItemStyle} [style] The style of the menu action item (defaults to `MenuActionItemStyle.Default`)
  * @property {string} label The label of this menu action item
  * @property {string} [description] The description of this menu action item
  * @property {APIMessageComponentEmoji} [emoji] The emoji on this menu action item
