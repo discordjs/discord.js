@@ -98,6 +98,7 @@ class Presence extends Base {
        * @property {?ClientPresenceStatus} web The current presence in the web application
        * @property {?ClientPresenceStatus} mobile The current presence in the mobile application
        * @property {?ClientPresenceStatus} desktop The current presence in the desktop application
+       * @property {?ClientPresenceStatus} vr The current presence in the virtual reality application
        */
       this.clientStatus = data.client_status;
     } else {
@@ -126,6 +127,7 @@ class Presence extends Base {
         this.clientStatus?.web === presence.clientStatus?.web &&
         this.clientStatus?.mobile === presence.clientStatus?.mobile &&
         this.clientStatus?.desktop === presence.clientStatus?.desktop &&
+        this.clientStatus?.vr === presence.clientStatus?.vr &&
         this.activities.length === presence.activities.length &&
         this.activities.every((activity, index) => activity.equals(presence.activities[index])))
     );
