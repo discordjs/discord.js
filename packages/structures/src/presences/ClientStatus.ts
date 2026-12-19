@@ -44,4 +44,11 @@ export class ClientStatus<Omitted extends keyof GatewayPresenceClientStatus | ''
 	public get web() {
 		return this[kData].web;
 	}
+
+	/**
+	 * The user's status set for an active virtual reality application session
+	 */
+	public get vr() {
+		return this[kData].vr;
+	}
 }
