@@ -61,6 +61,16 @@
  */
 
 /**
+ * @external APICollapsibleComponent
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APICollapsibleComponent}
+ */
+
+/**
+ * @external APICollapsibleItem
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APICollapsibleItem}
+ */
+
+/**
  * @external APIContainerComponent
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIContainerComponent}
  */
@@ -161,6 +171,11 @@
  */
 
 /**
+ * @external APIMenuActionItemComponent
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10#APIMenuActionItemComponent}
+ */
+
+/**
  * @external APIMessage
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIMessage}
  */
@@ -208,6 +223,16 @@
 /**
  * @external APIModalSubmission
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIModalSubmission}
+ */
+
+/**
+ * @external APIOverflowMenuComponent
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIOverflowMenuComponent}
+ */
+
+/**
+ * @external APIOverflowMenuGroup
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIOverflowMenuGroup}
  */
 
 /**
@@ -557,6 +582,11 @@
 /**
  * @external LocalizationMap
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10#LocalizationMap}
+ */
+
+/**
+ * @external MenuActionItemStyle
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/MenuActionItemStyle}
  */
 
 /**
