@@ -52,10 +52,9 @@ export class Emoji extends Base {
   imageURL(options = {}) {
     if (!this.id) return null;
 
-    // Return a dynamic extension depending on whether the emoji is animated.
     const resolvedOptions = { extension: options.extension, size: options.size };
 
-    if (!options.extension || options.extension === 'webp') {
+    if (!options.extension || options.extension === 'webp' || options.extension === 'avif') {
       resolvedOptions.animated = options.animated ?? (this.animated || undefined);
     }
 
