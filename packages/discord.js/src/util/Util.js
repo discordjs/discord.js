@@ -7,6 +7,7 @@ import { Attachment } from '../structures/Attachment.js';
 import { GuildChannel } from '../structures/GuildChannel.js';
 import { SKU } from '../structures/SKU.js';
 import { Colors } from './Colors.js';
+import { PermissionsBitField } from './PermissionsBitField.js';
 
 /**
  * @typedef {Object} FetchRecommendedShardCountOptions
@@ -395,8 +396,7 @@ export function cleanContent(str, channel) {
         }
 
         case '@&': {
-          if (channel.type === ChannelType.DM) return match;
-          const role = channel.guild.roles.cache.get(id);
+          const role = channel.guild?.roles.cache.get(id);
           return role ? `@${role.name}` : match;
         }
 
@@ -457,6 +457,28 @@ export function parseWebhookURL(url) {
  */
 
 /**
+ * Resolves a channel from an interaction's resolved data.
+ * The cached channel is patched without the permissions of the user who invoked the interaction, as those are specific
+ * to the interaction. They are set on a clone of the channel owned by the interaction instead.
+ *
+ * @param {Client} client The client
+ * @param {?Guild} guild The guild the interaction was received in
+ * @param {APIInteractionDataResolvedChannel} apiChannel The received channel
+ * @returns {BaseChannel|APIInteractionDataResolvedChannel}
+ * @private
+ */
+export function resolveInteractionChannel(client, guild, apiChannel) {
+  const { permissions, app_permissions, ...data } = apiChannel;
+  const cachedChannel = client.channels._add(data, guild);
+  if (!cachedChannel) return apiChannel;
+
+  const channel = cachedChannel._clone();
+  channel.permissions = permissions === undefined ? null : new PermissionsBitField(permissions).freeze();
+  channel.appPermissions = app_permissions === undefined ? null : new PermissionsBitField(app_permissions).freeze();
+  return channel;
+}
+
+/**
  * Transforms the resolved data received from the API.
  *
  * @param {SupportingInteractionResolvedData} supportingData Data to support the transformation
@@ -495,7 +517,7 @@ export function transformResolved(
   if (channels) {
     result.channels = new Collection();
     for (const apiChannel of Object.values(channels)) {
-      result.channels.set(apiChannel.id, client.channels._add(apiChannel, guild) ?? apiChannel);
+      result.channels.set(apiChannel.id, resolveInteractionChannel(client, guild, apiChannel));
     }
   }
 
