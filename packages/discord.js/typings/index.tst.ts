@@ -369,6 +369,15 @@ client.on('guildUpdate', ({ client: oldClient }, { client: newClient }) => {
   expect(newClient).type.toBe<Client<true>>();
 });
 
+client.on('integrationCreate', ({ client }) => expect(client).type.toBe<Client<true>>());
+
+client.on('integrationDelete', ({ guild, applicationId }) => {
+  expect(guild.client).type.toBe<Client<true>>();
+  expect(applicationId).type.toBe<Snowflake | null>();
+});
+
+client.on('integrationUpdate', ({ client }) => expect(client).type.toBe<Client<true>>());
+
 client.on('interactionCreate', async interaction => {
   expect(interaction.client).type.toBe<Client<true>>();
   expect(interaction.guildId).type.toBe<Snowflake | null>();

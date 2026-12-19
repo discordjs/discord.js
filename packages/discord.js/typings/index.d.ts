@@ -5795,6 +5795,9 @@ export interface ClientEventTypes {
   guildSoundboardSoundsUpdate: [soundboardSounds: ReadonlyCollection<Snowflake, GuildSoundboardSound>, guild: Guild];
   guildUnavailable: [guild: Guild];
   guildUpdate: [oldGuild: Guild, newGuild: Guild];
+  integrationCreate: [integration: Integration];
+  integrationDelete: [data: IntegrationDeleteData];
+  integrationUpdate: [integration: Integration];
   interactionCreate: [interaction: Interaction];
   invalidated: [];
   inviteCreate: [invite: GuildInvite];
@@ -6039,6 +6042,9 @@ export enum Events {
   GuildStickerUpdate = 'stickerUpdate',
   GuildUnavailable = 'guildUnavailable',
   GuildUpdate = 'guildUpdate',
+  IntegrationCreate = 'integrationCreate',
+  IntegrationDelete = 'integrationDelete',
+  IntegrationUpdate = 'integrationUpdate',
   InteractionCreate = 'interactionCreate',
   Invalidated = 'invalidated',
   InviteCreate = 'inviteCreate',
@@ -6828,6 +6834,12 @@ export interface IncidentActionsEditOptions {
 export interface IntegrationAccount {
   id: Snowflake | string;
   name: string;
+}
+
+export interface IntegrationDeleteData {
+  applicationId: Snowflake | null;
+  guild: Guild;
+  id: Snowflake;
 }
 
 export type IntegrationType = 'discord' | 'guild_subscription' | 'twitch' | 'youtube';
