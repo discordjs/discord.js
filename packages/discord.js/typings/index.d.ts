@@ -5902,6 +5902,7 @@ export type ClientPresenceStatus = 'dnd' | 'idle' | 'online';
 export interface ClientPresenceStatusData {
   desktop?: ClientPresenceStatus;
   mobile?: ClientPresenceStatus;
+  vr?: ClientPresenceStatus;
   web?: ClientPresenceStatus;
 }
 
