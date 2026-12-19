@@ -25,7 +25,7 @@ const { ComponentType } = require('discord-api-types/v10');
  * @typedef {StringSelectMenuComponentData|TextInputComponentData|UserSelectMenuComponentData|
  * RoleSelectMenuComponentData|MentionableSelectMenuComponentData|ChannelSelectMenuComponentData|
  * FileUploadComponentData|RadioGroupComponentData|CheckboxGroupComponentData|
- * CheckboxComponentData} ComponentInLabelData
+ * CheckboxComponentData|ColorPickerComponentData} ComponentInLabelData
  */
 
 /**
@@ -43,6 +43,28 @@ const { ComponentType } = require('discord-api-types/v10');
  * @property {APIMessageComponentEmoji} [emoji] The emoji on this button
  * @property {string} [customId] The custom id of the button
  * @property {string} [url] The URL of the button
+ */
+
+/**
+ * @typedef {BaseComponentData} MenuActionItemComponentData
+ * @property {MenuActionItemStyle} [style] The style of the menu action item (defaults to `Default`)
+ * @property {string} label The label of this menu action item
+ * @property {string} [description] The description of this menu action item
+ * @property {APIMessageComponentEmoji} [emoji] The emoji on this menu action item
+ * @property {boolean} [disabled] Whether this menu action item is disabled
+ * @property {string} [customId] The custom id of the menu action item
+ * @property {string} [url] The URL of the menu action item
+ */
+
+/**
+ * @typedef {Object} OverflowMenuGroupData
+ * @property {string} [label] The label of the group
+ * @property {MenuActionItemComponentData[]} components The menu action items in this group
+ */
+
+/**
+ * @typedef {BaseComponentData} OverflowMenuComponentData
+ * @property {OverflowMenuGroupData[]} groups The groups in this overflow menu
  */
 
 /**
@@ -91,6 +113,13 @@ const { ComponentType } = require('discord-api-types/v10');
  * @typedef {BaseComponentData} CheckboxComponentData
  * @property {string} customId The custom id of the checkbox
  * @property {boolean} [default] Whether this component is default selected in modals
+ */
+
+/**
+ * @typedef {BaseComponentData} ColorPickerComponentData
+ * @property {string} customId The custom id of the color picker
+ * @property {number} [default] The color selected by default, as an RGB integer
+ * @property {boolean} [required] Whether this component is required in modals
  */
 
 /**
@@ -174,6 +203,7 @@ const { ComponentType } = require('discord-api-types/v10');
  * @property {UnfurledMediaItemData} media The media for the thumbnail
  * @property {string} [description] The description of the thumbnail
  * @property {boolean} [spoiler] Whether the thumbnail should be spoilered
+ * @property {ThumbnailSize} [size] The size of the thumbnail
  */
 
 /**
@@ -203,7 +233,8 @@ const { ComponentType } = require('discord-api-types/v10');
 /**
  * @typedef {BaseComponentData} SectionComponentData
  * @property {Components[]} components The components in this section
- * @property {ButtonComponentData|ThumbnailComponentData} accessory The accessory shown next to this section
+ * @property {ButtonComponentData|OverflowMenuComponentData|ThumbnailComponentData} accessory
+ * The accessory shown next to this section
  */
 
 /**
@@ -213,20 +244,38 @@ const { ComponentType } = require('discord-api-types/v10');
 
 /**
  * @typedef {ActionRowData|FileComponentData|MediaGalleryComponentData|SectionComponentData|
- * SeparatorComponentData|TextDisplayComponentData} ComponentInContainerData
+ * SeparatorComponentData|TextDisplayComponentData} ComponentInCollapsibleData
+ */
+
+/**
+ * @typedef {Object} CollapsibleItemData
+ * @property {string} label The label of the collapsible item
+ * @property {string} [description] The description of the collapsible item
+ * @property {boolean} [expanded] Whether the collapsible item is expanded when the message is first displayed
+ * @property {ComponentInCollapsibleData[]} components The components in this collapsible item
+ */
+
+/**
+ * @typedef {BaseComponentData} CollapsibleComponentData
+ * @property {CollapsibleItemData[]} items The items in this collapsible
+ */
+
+/**
+ * @typedef {ActionRowData|CollapsibleComponentData|FileComponentData|MediaGalleryComponentData|
+ * SectionComponentData|SeparatorComponentData|TextDisplayComponentData} ComponentInContainerData
  */
 
 /**
  * @typedef {BaseComponentData} ContainerComponentData
- * @property {ComponentInContainerData} components The components in this container
+ * @property {ComponentInContainerData[]} components The components in this container
  * @property {?number} [accentColor] The accent color of this container
  * @property {boolean} [spoiler] Whether the container should be spoilered
  */
 
 /**
- * @typedef {ActionRowData|ButtonComponentData|SelectMenuComponentData|TextInputComponentData|
- * ThumbnailComponentData|FileComponentData|MediaGalleryComponentData|SeparatorComponentData|
- * SectionComponentData|TextDisplayComponentData|ContainerComponentData} ComponentData
+ * @typedef {ActionRowData|ButtonComponentData|CollapsibleComponentData|SelectMenuComponentData|
+ * TextInputComponentData|ThumbnailComponentData|FileComponentData|MediaGalleryComponentData|SeparatorComponentData|
+ * SectionComponentData|TextDisplayComponentData|ContainerComponentData|OverflowMenuComponentData} ComponentData
  */
 
 /**
@@ -235,7 +284,7 @@ const { ComponentType } = require('discord-api-types/v10');
  */
 
 /**
- * @typedef {ActionRow|ContainerComponent|FileComponent|MediaGalleryComponent|
+ * @typedef {ActionRow|CollapsibleComponent|ContainerComponent|FileComponent|MediaGalleryComponent|
  * SectionComponent|SeparatorComponent|TextDisplayComponent} MessageTopLevelComponent
  */
 
@@ -268,11 +317,15 @@ function createComponentBuilder(data) {
 function extractInteractiveComponents(component) {
   switch (component.type) {
     case ComponentType.ActionRow:
-      return component.components;
+      return component.components.flatMap(extractInteractiveComponents);
     case ComponentType.Section:
-      return [...component.components, component.accessory];
+      return [...component.components, component.accessory].flatMap(extractInteractiveComponents);
     case ComponentType.Container:
       return component.components.flatMap(extractInteractiveComponents);
+    case ComponentType.OverflowMenu:
+      return component.groups.flatMap(group => group.components);
+    case ComponentType.Collapsible:
+      return component.items.flatMap(item => item.components.flatMap(extractInteractiveComponents));
     default:
       return [component];
   }
@@ -301,6 +354,7 @@ const ButtonBuilder = require('../structures/ButtonBuilder');
 const ButtonComponent = require('../structures/ButtonComponent');
 const ChannelSelectMenuBuilder = require('../structures/ChannelSelectMenuBuilder');
 const ChannelSelectMenuComponent = require('../structures/ChannelSelectMenuComponent');
+const CollapsibleComponent = require('../structures/CollapsibleComponent');
 const Component = require('../structures/Component');
 const ContainerComponent = require('../structures/ContainerComponent');
 const FileComponent = require('../structures/FileComponent');
@@ -308,6 +362,9 @@ const LabelComponent = require('../structures/LabelComponent');
 const MediaGalleryComponent = require('../structures/MediaGalleryComponent');
 const MentionableSelectMenuBuilder = require('../structures/MentionableSelectMenuBuilder');
 const MentionableSelectMenuComponent = require('../structures/MentionableSelectMenuComponent');
+const MenuActionItemComponent = require('../structures/MenuActionItemComponent');
+const OverflowMenuBuilder = require('../structures/OverflowMenuBuilder');
+const OverflowMenuComponent = require('../structures/OverflowMenuComponent');
 const RoleSelectMenuBuilder = require('../structures/RoleSelectMenuBuilder');
 const RoleSelectMenuComponent = require('../structures/RoleSelectMenuComponent');
 const SectionComponent = require('../structures/SectionComponent');
@@ -338,6 +395,9 @@ const ComponentTypeToComponent = {
   [ComponentType.Separator]: SeparatorComponent,
   [ComponentType.Thumbnail]: ThumbnailComponent,
   [ComponentType.Label]: LabelComponent,
+  [ComponentType.OverflowMenu]: OverflowMenuComponent,
+  [ComponentType.MenuActionItem]: MenuActionItemComponent,
+  [ComponentType.Collapsible]: CollapsibleComponent,
 };
 
 const ComponentTypeToBuilder = {
@@ -349,4 +409,5 @@ const ComponentTypeToBuilder = {
   [ComponentType.RoleSelect]: RoleSelectMenuBuilder,
   [ComponentType.MentionableSelect]: MentionableSelectMenuBuilder,
   [ComponentType.ChannelSelect]: ChannelSelectMenuBuilder,
+  [ComponentType.OverflowMenu]: OverflowMenuBuilder,
 };

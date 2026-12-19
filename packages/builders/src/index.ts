@@ -42,6 +42,8 @@ export * from './components/label/Label.js';
 export * as LabelAssertions from './components/label/Assertions.js';
 
 export * as ComponentsV2Assertions from './components/v2/Assertions.js';
+export * from './components/v2/Collapsible.js';
+export * from './components/v2/CollapsibleItem.js';
 export * from './components/v2/Container.js';
 export * from './components/v2/File.js';
 export * from './components/v2/MediaGallery.js';
@@ -57,6 +59,14 @@ export * from './components/checkbox/CheckboxGroupOption.js';
 export * from './components/checkbox/RadioGroup.js';
 export * from './components/checkbox/RadioGroupOption.js';
 export * as CheckboxAssertions from './components/checkbox/Assertions.js';
+
+export * from './components/colorPicker/ColorPicker.js';
+export * as ColorPickerAssertions from './components/colorPicker/Assertions.js';
+
+export * from './components/overflowMenu/MenuActionItem.js';
+export * from './components/overflowMenu/OverflowMenu.js';
+export * from './components/overflowMenu/OverflowMenuGroup.js';
+export * as OverflowMenuAssertions from './components/overflowMenu/Assertions.js';
 
 export * as SlashCommandAssertions from './interactions/slashCommands/Assertions.js';
 export * from './interactions/slashCommands/SlashCommandBuilder.js';
@@ -85,6 +95,7 @@ export * from './interactions/contextMenuCommands/ContextMenuCommandBuilder.js';
 
 export * from './util/componentUtil.js';
 export * from './util/normalizeArray.js';
+export * from './util/resolveBuilder.js';
 export * from './util/validation.js';
 
 /**

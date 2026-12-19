@@ -29,6 +29,7 @@ import {
   APIMessage,
   APIMessageButtonInteractionData,
   APIMessageComponentInteraction,
+  APIMessageMenuActionItemInteractionData,
   APIMessageSelectMenuInteractionData,
   APIOverwrite,
   APIPartialChannel,
@@ -134,6 +135,7 @@ export type RawInteractionData = GatewayInteractionCreateDispatchData;
 export type RawCommandInteractionData = APIApplicationCommandInteraction;
 export type RawMessageComponentInteractionData = APIMessageComponentInteraction;
 export type RawMessageButtonInteractionData = APIMessageButtonInteractionData;
+export type RawMessageMenuActionItemInteractionData = APIMessageMenuActionItemInteractionData;
 export type RawMessageSelectMenuInteractionData = APIMessageSelectMenuInteractionData;
 
 export type RawInviteData =

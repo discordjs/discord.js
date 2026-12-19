@@ -2,6 +2,7 @@ import { type APISectionComponent, ButtonStyle, ComponentType } from 'discord-ap
 import { describe, test, expect } from 'vitest';
 import { createComponentBuilder } from '../../../src/components/Components.js';
 import { ButtonBuilder } from '../../../src/components/button/Button.js';
+import { OverflowMenuBuilder } from '../../../src/components/overflowMenu/OverflowMenu.js';
 import { SectionBuilder } from '../../../src/components/v2/Section.js';
 import { TextDisplayBuilder } from '../../../src/components/v2/TextDisplay.js';
 import { ThumbnailBuilder } from '../../../src/components/v2/Thumbnail.js';
@@ -35,6 +36,20 @@ const sectionWithThumbnailData: APISectionComponent = {
 		media: { url: 'attachment://file.png' },
 		spoiler: true,
 		description: 'test',
+	},
+};
+
+const sectionWithOverflowMenuData: APISectionComponent = {
+	type: ComponentType.Section,
+	components: [
+		{
+			type: ComponentType.TextDisplay,
+			content: 'test',
+		},
+	],
+	accessory: {
+		type: ComponentType.OverflowMenu,
+		groups: [{ components: [{ type: ComponentType.MenuActionItem, custom_id: '123', label: 'test' }] }],
 	},
 };
 
@@ -118,6 +133,8 @@ describe('Section Components', () => {
 
 			expect(new SectionBuilder(sectionWithButtonData).toJSON()).toEqual(sectionWithButtonData);
 			expect(new SectionBuilder(sectionWithThumbnailData).toJSON()).toEqual(sectionWithThumbnailData);
+			expect(new SectionBuilder(sectionWithOverflowMenuData).accessory).toBeInstanceOf(OverflowMenuBuilder);
+			expect(new SectionBuilder(sectionWithOverflowMenuData).toJSON()).toEqual(sectionWithOverflowMenuData);
 			expect(() =>
 				createComponentBuilder({
 					type: ComponentType.Section,
@@ -157,6 +174,34 @@ describe('Section Components', () => {
 					)
 					.toJSON(),
 			).toEqual(sectionWithThumbnailData);
+			expect(
+				new SectionBuilder()
+					.addTextDisplayComponents(textDisplay)
+					.setOverflowMenuAccessory(
+						new OverflowMenuBuilder().addGroups((group) =>
+							group.addComponents((item) => item.setCustomId('123').setLabel('test')),
+						),
+					)
+					.toJSON(),
+			).toEqual(sectionWithOverflowMenuData);
+			expect(
+				new SectionBuilder()
+					.addTextDisplayComponents(textDisplay)
+					.setOverflowMenuAccessory((overflowMenu) =>
+						overflowMenu.addGroups((group) => group.addComponents((item) => item.setCustomId('123').setLabel('test'))),
+					)
+					.toJSON(),
+			).toEqual(sectionWithOverflowMenuData);
+		});
+
+		test('GIVEN an overflow menu accessory without a label on its item THEN toJSON throws', () => {
+			const section = new SectionBuilder()
+				.addTextDisplayComponents((textDisplay) => textDisplay.setContent('test'))
+				.setOverflowMenuAccessory((overflowMenu) =>
+					overflowMenu.addGroups((group) => group.addComponents((item) => item.setCustomId('123'))),
+				);
+
+			expect(() => section.toJSON()).toThrowError();
 		});
 
 		test('GIVEN valid builder callback THEN valid JSON output is given', () => {

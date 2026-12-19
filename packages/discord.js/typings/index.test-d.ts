@@ -9,8 +9,11 @@ import {
   APIInteractionDataResolvedChannel,
   APIRole,
   APIButtonComponent,
+  APIMenuActionItemComponentWithCustomId,
+  APIOverflowMenuComponent,
   APISelectMenuComponent,
   ApplicationCommandOptionType,
+  MenuActionItemStyle,
   ComponentType,
   ApplicationCommandPermissionType,
   ApplicationIntegrationType,
@@ -39,6 +42,7 @@ import {
   GuildScheduledEventRecurrenceRuleMonth,
   GuildScheduledEventRecurrenceRuleWeekday,
   MessageFlags,
+  ThumbnailSize,
 } from 'discord-api-types/v10';
 import {
   ApplicationCommand,
@@ -132,7 +136,6 @@ import {
   ThreadMemberFlagsBitField,
   ButtonBuilder,
   EmbedBuilder,
-  MessageActionRowComponent,
   StringSelectMenuBuilder,
   TextInputBuilder,
   TextInputComponent,
@@ -150,6 +153,15 @@ import {
   AnyThreadChannel,
   ThreadMemberManager,
   CollectedMessageInteraction,
+  MenuActionItemComponent,
+  MenuActionItemInteraction,
+  MessageComponentInteractionComponent,
+  OverflowMenuBuilder,
+  OverflowMenuComponent,
+  OverflowMenuComponentData,
+  CollapsibleComponent,
+  CollapsibleComponentData,
+  CollapsibleItemData,
   ShardEvents,
   Webhook,
   WebhookClient,
@@ -232,7 +244,9 @@ import {
   ThreadOnlyChannel,
   SectionComponentData,
   TextDisplayComponentData,
+  ThumbnailComponent,
   ThumbnailComponentData,
+  MenuActionItemComponentData,
   UnfurledMediaItemData,
   MediaGalleryComponentData,
   MediaGalleryItemData,
@@ -488,6 +502,11 @@ client.on('messageCreate', async message => {
         items: Collection<Snowflake, ButtonInteraction<'cached'>>,
       ) => Awaitable<boolean>
     >(buttonCollector.filter);
+
+    expectType<MenuActionItemInteraction<'cached'>>(
+      await message.awaitMessageComponent({ componentType: ComponentType.MenuActionItem }),
+    );
+    expectType<MessageComponentInteractionComponent | null>(message.resolveComponent('test'));
     expectType<GuildTextBasedChannel>(message.channel);
     expectType<Guild>(message.guild);
     expectType<GuildMember | null>(message.member);
@@ -682,6 +701,7 @@ client.on('messageCreate', async message => {
     media: rawMedia,
     spoiler: true,
     description: 'test',
+    size: ThumbnailSize.Small,
   };
 
   const rawSection: SectionComponentData = {
@@ -689,6 +709,35 @@ client.on('messageCreate', async message => {
     components: [rawTextDisplay],
     accessory: rawThumbnail,
   };
+
+  const rawOverflowMenu: OverflowMenuComponentData = {
+    type: ComponentType.OverflowMenu,
+    groups: [
+      {
+        label: 'test',
+        components: [
+          { type: ComponentType.MenuActionItem, customId: 'test', label: 'test', emoji: '👍' },
+          {
+            type: ComponentType.MenuActionItem,
+            style: MenuActionItemStyle.Link,
+            url: 'https://discord.js.org',
+            label: 'test',
+          },
+        ],
+      },
+    ],
+  };
+
+  const rawOverflowMenuSection: SectionComponentData = {
+    type: ComponentType.Section,
+    components: [rawTextDisplay],
+    accessory: rawOverflowMenu,
+  };
+
+  channel.send({
+    flags: MessageFlags.IsComponentsV2,
+    components: [rawOverflowMenuSection, { type: ComponentType.ActionRow, components: [rawOverflowMenu] }],
+  });
 
   const rawMediaGalleryItem: MediaGalleryItemData = {
     media: rawMedia,
@@ -712,14 +761,43 @@ client.on('messageCreate', async message => {
     file: rawMedia,
   };
 
+  const rawCollapsibleItem: CollapsibleItemData = {
+    label: 'test',
+    description: 'test',
+    expanded: true,
+    components: [rawSection, rawSeparator, rawMediaGallery, rawFile, rawTextDisplay],
+  };
+
+  const rawCollapsible: CollapsibleComponentData = {
+    type: ComponentType.Collapsible,
+    items: [rawCollapsibleItem],
+  };
+
   const rawContainer: ContainerComponentData = {
     type: ComponentType.Container,
-    components: [rawSection, rawSeparator, rawMediaGallery, rawFile],
+    components: [rawSection, rawSeparator, rawMediaGallery, rawFile, rawCollapsible],
     accentColor: 0xff00ff,
     spoiler: true,
   };
 
-  channel.send({ flags: MessageFlags.IsComponentsV2, components: [rawContainer] });
+  channel.send({ flags: MessageFlags.IsComponentsV2, components: [rawContainer, rawCollapsible] });
+
+  for (const component of message.components) {
+    if (component.type === ComponentType.Collapsible) {
+      expectType<CollapsibleComponent>(component);
+      expectType<string>(component.items[0]!.label);
+      expectType<string | null>(component.items[0]!.description);
+      expectType<boolean>(component.items[0]!.expanded);
+    }
+
+    if (component.type === ComponentType.Container) {
+      for (const child of component.components) {
+        if (child.type === ComponentType.Collapsible) {
+          expectType<CollapsibleComponent>(child);
+        }
+      }
+    }
+  }
 });
 
 client.on('messageDelete', ({ client }) => expectType<Client<true>>(client));
@@ -1970,13 +2048,18 @@ if (interaction.inGuild()) {
 
 client.on('interactionCreate', async interaction => {
   if (interaction.type === InteractionType.MessageComponent) {
-    expectType<AnySelectMenuInteraction | ButtonInteraction>(interaction);
-    expectType<MessageActionRowComponent | APIButtonComponent | APISelectMenuComponent>(interaction.component);
+    expectType<AnySelectMenuInteraction | ButtonInteraction | MenuActionItemInteraction>(interaction);
+    expectType<
+      | MessageComponentInteractionComponent
+      | APIButtonComponent
+      | APISelectMenuComponent
+      | APIMenuActionItemComponentWithCustomId
+    >(interaction.component);
     expectType<Message>(interaction.message);
     expectDeprecated(interaction.sendPremiumRequired());
     if (interaction.inCachedGuild()) {
       expectAssignable<MessageComponentInteraction>(interaction);
-      expectType<MessageActionRowComponent>(interaction.component);
+      expectType<MessageComponentInteractionComponent>(interaction.component);
       expectType<Message<true>>(interaction.message);
       expectType<Guild>(interaction.guild);
       expectType<Promise<Message<true>>>(interaction.reply({ content: 'a', fetchReply: true }));
@@ -1998,7 +2081,9 @@ client.on('interactionCreate', async interaction => {
       );
     } else if (interaction.inRawGuild()) {
       expectAssignable<MessageComponentInteraction>(interaction);
-      expectType<APIButtonComponent | APISelectMenuComponent>(interaction.component);
+      expectType<APIButtonComponent | APISelectMenuComponent | APIMenuActionItemComponentWithCustomId>(
+        interaction.component,
+      );
       expectType<Message<false>>(interaction.message);
       expectType<null>(interaction.guild);
       expectType<Promise<Message<false>>>(interaction.reply({ content: 'a', fetchReply: true }));
@@ -2020,7 +2105,12 @@ client.on('interactionCreate', async interaction => {
       );
     } else if (interaction.inGuild()) {
       expectAssignable<MessageComponentInteraction>(interaction);
-      expectType<MessageActionRowComponent | APIButtonComponent | APISelectMenuComponent>(interaction.component);
+      expectType<
+        | MessageComponentInteractionComponent
+        | APIButtonComponent
+        | APISelectMenuComponent
+        | APIMenuActionItemComponentWithCustomId
+      >(interaction.component);
       expectType<Message>(interaction.message);
       expectType<Guild | null>(interaction.guild);
       expectType<Promise<Message>>(interaction.reply({ content: 'a', fetchReply: true }));
@@ -2180,6 +2270,19 @@ client.on('interactionCreate', async interaction => {
       expectAssignable<Guild | null>(interaction.guild);
       expectType<Promise<Message>>(interaction.reply({ fetchReply: true }));
       expectType<Promise<InteractionCallbackResponse>>(interaction.reply({ withResponse: true }));
+    }
+  }
+
+  if (interaction.isMenuActionItem()) {
+    expectType<MenuActionItemInteraction>(interaction);
+    expectType<ComponentType.MenuActionItem>(interaction.componentType);
+    expectType<MenuActionItemComponent | APIMenuActionItemComponentWithCustomId>(interaction.component);
+    if (interaction.inCachedGuild()) {
+      expectType<MenuActionItemComponent>(interaction.component);
+      expectType<Message<true>>(interaction.message);
+    } else if (interaction.inRawGuild()) {
+      expectType<APIMenuActionItemComponentWithCustomId>(interaction.component);
+      expectType<Message<false>>(interaction.message);
     }
   }
 
@@ -2413,8 +2516,23 @@ client.on('interactionCreate', async interaction => {
 
   if (interaction.isModalSubmit()) {
     expectDeprecated(interaction.sendPremiumRequired());
+    expectType<number>(interaction.fields.getPickedColor('color', true));
+    expectType<number | null>(interaction.fields.getPickedColor('color'));
+    expectType<number | null>(interaction.fields.getPickedColor('color', false));
   }
 });
+
+declare const thumbnailComponent: ThumbnailComponent;
+expectType<ThumbnailSize>(thumbnailComponent.size);
+
+export const linkItemWithCustomId: MenuActionItemComponentData = {
+  type: ComponentType.MenuActionItem,
+  style: MenuActionItemStyle.Link,
+  url: 'https://discord.js.org',
+  label: 'test',
+  // @ts-expect-error A link menu action item can't have a custom id
+  customId: 'test',
+};
 
 declare const shard: Shard;
 
@@ -2685,6 +2803,15 @@ chatInputInteraction.showModal({
       },
       label: 'upload',
     },
+    {
+      type: ComponentType.Label,
+      component: {
+        type: ComponentType.ColorPicker,
+        customId: 'color',
+        default: 0x5865f2,
+      },
+      label: 'color',
+    },
   ],
 });
 
@@ -2745,8 +2872,13 @@ EmbedBuilder.from(embedData);
 declare const embedComp: Embed;
 EmbedBuilder.from(embedComp);
 
+declare const overflowMenuData: APIOverflowMenuComponent;
+OverflowMenuBuilder.from(overflowMenuData);
+
+declare const overflowMenuComp: OverflowMenuComponent;
+OverflowMenuBuilder.from(overflowMenuComp);
+
 declare const actionRowData: APIActionRowComponent<APIComponentInActionRow>;
-// @ts-expect-error Upcoming components update
 ActionRowBuilder.from(actionRowData);
 
 declare const actionRowComp: ActionRow<ActionRowComponent>;
@@ -2761,7 +2893,6 @@ expectType<ActionRowBuilder<ButtonBuilder>>(ActionRowBuilder.from<ButtonBuilder>
 declare const anyComponentsActionRowData: APIActionRowComponent<APIComponentInActionRow>;
 declare const anyComponentsActionRowComp: ActionRow<ActionRowComponent>;
 
-// @ts-expect-error Upcoming components update
 expectType<ActionRowBuilder>(ActionRowBuilder.from(anyComponentsActionRowData));
 expectType<ActionRowBuilder>(ActionRowBuilder.from(anyComponentsActionRowComp));
 

@@ -1,4 +1,3 @@
-import type { JSONEncodable } from '@discordjs/util';
 import { ComponentType, type APIMessageComponent, type APIModalComponent } from 'discord-api-types/v10';
 import {
 	ActionRowBuilder,
@@ -11,14 +10,18 @@ import { ButtonBuilder } from './button/Button.js';
 import { CheckboxBuilder } from './checkbox/Checkbox.js';
 import { CheckboxGroupBuilder } from './checkbox/CheckboxGroup.js';
 import { RadioGroupBuilder } from './checkbox/RadioGroup.js';
+import { ColorPickerBuilder } from './colorPicker/ColorPicker.js';
 import { FileUploadBuilder } from './fileUpload/FileUpload.js';
 import { LabelBuilder } from './label/Label.js';
+import { MenuActionItemBuilder } from './overflowMenu/MenuActionItem.js';
+import { OverflowMenuBuilder } from './overflowMenu/OverflowMenu.js';
 import { ChannelSelectMenuBuilder } from './selectMenu/ChannelSelectMenu.js';
 import { MentionableSelectMenuBuilder } from './selectMenu/MentionableSelectMenu.js';
 import { RoleSelectMenuBuilder } from './selectMenu/RoleSelectMenu.js';
 import { StringSelectMenuBuilder } from './selectMenu/StringSelectMenu.js';
 import { UserSelectMenuBuilder } from './selectMenu/UserSelectMenu.js';
 import { TextInputBuilder } from './textInput/TextInput.js';
+import { CollapsibleBuilder } from './v2/Collapsible.js';
 import { ContainerBuilder } from './v2/Container.js';
 import { FileBuilder } from './v2/File.js';
 import { MediaGalleryBuilder } from './v2/MediaGallery.js';
@@ -32,10 +35,13 @@ import { ThumbnailBuilder } from './v2/Thumbnail.js';
  */
 export type MessageComponentBuilder =
 	| ActionRowBuilder<MessageActionRowComponentBuilder>
+	| CollapsibleBuilder
 	| ContainerBuilder
 	| FileBuilder
 	| MediaGalleryBuilder
+	| MenuActionItemBuilder
 	| MessageActionRowComponentBuilder
+	| OverflowMenuBuilder
 	| SectionBuilder
 	| SeparatorBuilder
 	| TextDisplayBuilder
@@ -125,6 +131,22 @@ export interface MappedComponentTypes {
 	 * The radio group component type is associated with a {@link RadioGroupBuilder}.
 	 */
 	[ComponentType.RadioGroup]: RadioGroupBuilder;
+	/**
+	 * The color picker component type is associated with a {@link ColorPickerBuilder}.
+	 */
+	[ComponentType.ColorPicker]: ColorPickerBuilder;
+	/**
+	 * The overflow menu component type is associated with an {@link OverflowMenuBuilder}.
+	 */
+	[ComponentType.OverflowMenu]: OverflowMenuBuilder;
+	/**
+	 * The menu action item component type is associated with a {@link MenuActionItemBuilder}.
+	 */
+	[ComponentType.MenuActionItem]: MenuActionItemBuilder;
+	/**
+	 * The collapsible component type is associated with a {@link CollapsibleBuilder}.
+	 */
+	[ComponentType.Collapsible]: CollapsibleBuilder;
 }
 
 /**
@@ -196,30 +218,16 @@ export function createComponentBuilder(
 			return new CheckboxGroupBuilder(data);
 		case ComponentType.RadioGroup:
 			return new RadioGroupBuilder(data);
+		case ComponentType.ColorPicker:
+			return new ColorPickerBuilder(data);
+		case ComponentType.OverflowMenu:
+			return new OverflowMenuBuilder(data);
+		case ComponentType.MenuActionItem:
+			return new MenuActionItemBuilder(data);
+		case ComponentType.Collapsible:
+			return new CollapsibleBuilder(data);
 		default:
-			// TODO: add back @ts-expect-error This case can still occur if we get a newer unsupported component type
+			// @ts-expect-error This case can still occur if we get a newer unsupported component type
 			throw new Error(`Cannot properly serialize component type: ${data.type}`);
 	}
-}
-
-function isBuilder<Builder extends JSONEncodable<any>>(
-	builder: unknown,
-	Constructor: new () => Builder,
-): builder is Builder {
-	return builder instanceof Constructor;
-}
-
-export function resolveBuilder<ComponentType extends Record<PropertyKey, any>, Builder extends JSONEncodable<any>>(
-	builder: Builder | ComponentType | ((builder: Builder) => Builder),
-	Constructor: new (data?: ComponentType) => Builder,
-) {
-	if (isBuilder(builder, Constructor)) {
-		return builder;
-	}
-
-	if (typeof builder === 'function') {
-		return builder(new Constructor());
-	}
-
-	return new Constructor(builder);
 }

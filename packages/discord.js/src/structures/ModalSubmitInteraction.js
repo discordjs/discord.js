@@ -43,6 +43,12 @@ const getAttachment = lazy(() => require('./Attachment'));
  */
 
 /**
+ * @typedef {BaseModalData} ColorPickerModalData
+ * @property {string} customId The custom id of the color picker
+ * @property {?number} value The color selected for the color picker, as an RGB integer
+ */
+
+/**
  * @typedef {BaseModalData} TextInputModalData
  * @property {string} customId The custom id of the field
  * @property {string} value The value of the field
@@ -64,7 +70,7 @@ const getAttachment = lazy(() => require('./Attachment'));
 
 /**
  * @typedef {SelectMenuModalData|TextInputModalData|FileUploadModalData|RadioGroupModalData|
- * CheckboxGroupModalData|CheckboxModalData} ModalData
+ * CheckboxGroupModalData|CheckboxModalData|ColorPickerModalData} ModalData
  */
 
 /**

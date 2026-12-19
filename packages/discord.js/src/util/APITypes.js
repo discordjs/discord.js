@@ -61,6 +61,16 @@
  */
 
 /**
+ * @external APICollapsibleComponent
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APICollapsibleComponent}
+ */
+
+/**
+ * @external APICollapsibleItem
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APICollapsibleItem}
+ */
+
+/**
  * @external APIContainerComponent
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIContainerComponent}
  */
@@ -161,6 +171,11 @@
  */
 
 /**
+ * @external APIMenuActionItemComponentWithCustomId
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIMenuActionItemComponentWithCustomId}
+ */
+
+/**
  * @external APIMessage
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIMessage}
  */
@@ -211,6 +226,16 @@
  */
 
 /**
+ * @external APIOverflowMenuComponent
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIOverflowMenuComponent}
+ */
+
+/**
+ * @external APIOverflowMenuGroup
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIOverflowMenuGroup}
+ */
+
+/**
  * @external APIOverwrite
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIOverwrite}
  */
@@ -238,6 +263,11 @@
 /**
  * @external APISeparatorComponent
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APISeparatorComponent}
+ */
+
+/**
+ * @external APISelectMenuComponent
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10#APISelectMenuComponent}
  */
 
 /**
@@ -566,6 +596,11 @@
  */
 
 /**
+ * @external MenuActionItemStyle
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/MenuActionItemStyle}
+ */
+
+/**
  * @external MessageActivityType
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/MessageActivityType}
  */
@@ -703,6 +738,11 @@
 /**
  * @external ThreadMemberFlags
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/ThreadMemberFlags}
+ */
+
+/**
+ * @external ThumbnailSize
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/ThumbnailSize}
  */
 
 /**

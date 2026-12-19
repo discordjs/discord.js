@@ -11,6 +11,7 @@ import { normalizeArray, type RestOrArray } from '../util/normalizeArray.js';
 import { ComponentBuilder } from './Component.js';
 import { createComponentBuilder } from './Components.js';
 import type { ButtonBuilder } from './button/Button.js';
+import type { OverflowMenuBuilder } from './overflowMenu/OverflowMenu.js';
 import type { ChannelSelectMenuBuilder } from './selectMenu/ChannelSelectMenu.js';
 import type { MentionableSelectMenuBuilder } from './selectMenu/MentionableSelectMenu.js';
 import type { RoleSelectMenuBuilder } from './selectMenu/RoleSelectMenu.js';
@@ -30,6 +31,7 @@ export type MessageActionRowComponentBuilder =
 	| ButtonBuilder
 	| ChannelSelectMenuBuilder
 	| MentionableSelectMenuBuilder
+	| OverflowMenuBuilder
 	| RoleSelectMenuBuilder
 	| StringSelectMenuBuilder
 	| UserSelectMenuBuilder;
@@ -93,7 +95,6 @@ export class ActionRowBuilder<ComponentType extends AnyComponentBuilder> extends
 	 */
 	public constructor({ components, ...data }: Partial<APIActionRowComponent<APIComponentInActionRow>> = {}) {
 		super({ type: ComponentType.ActionRow, ...data });
-		// @ts-expect-error Upcoming components update
 		this.components = (components?.map((component) => createComponentBuilder(component)) ?? []) as ComponentType[];
 	}
 

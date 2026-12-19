@@ -2,6 +2,7 @@
 
 import type {
 	APIActionRowComponent,
+	APICollapsibleComponent,
 	APIComponentInContainer,
 	APIComponentInMessageActionRow,
 	APIContainerComponent,
@@ -15,11 +16,13 @@ import { ComponentType } from 'discord-api-types/v10';
 import type { RGBTuple } from '../../index.js';
 import { MediaGalleryBuilder, SectionBuilder } from '../../index.js';
 import { normalizeArray, type RestOrArray } from '../../util/normalizeArray.js';
+import { resolveBuilder } from '../../util/resolveBuilder.js';
 import type { AnyComponentBuilder, MessageActionRowComponentBuilder } from '../ActionRow.js';
 import { ActionRowBuilder } from '../ActionRow.js';
 import { ComponentBuilder } from '../Component.js';
-import { createComponentBuilder, resolveBuilder } from '../Components.js';
+import { createComponentBuilder } from '../Components.js';
 import { containerColorPredicate, spoilerPredicate } from './Assertions.js';
+import { CollapsibleBuilder } from './Collapsible.js';
 import { FileBuilder } from './File.js';
 import { SeparatorBuilder } from './Separator.js';
 import { TextDisplayBuilder } from './TextDisplay.js';
@@ -29,6 +32,7 @@ import { TextDisplayBuilder } from './TextDisplay.js';
  */
 export type ContainerComponentBuilder =
 	| ActionRowBuilder<AnyComponentBuilder>
+	| CollapsibleBuilder
 	| FileBuilder
 	| MediaGalleryBuilder
 	| SectionBuilder
@@ -77,7 +81,6 @@ export class ContainerBuilder extends ComponentBuilder<APIContainerComponent> {
 	 */
 	public constructor({ components, ...data }: Partial<APIContainerComponent> = {}) {
 		super({ type: ComponentType.Container, ...data });
-		// @ts-expect-error Upcoming components update
 		this.components = (components?.map((component) => createComponentBuilder(component)) ??
 			[]) as ContainerComponentBuilder[];
 	}
@@ -123,6 +126,22 @@ export class ContainerBuilder extends ComponentBuilder<APIContainerComponent> {
 	) {
 		this.components.push(
 			...normalizeArray(components).map((component) => resolveBuilder(component, ActionRowBuilder<ComponentType>)),
+		);
+		return this;
+	}
+
+	/**
+	 * Adds collapsible components to this container.
+	 *
+	 * @param components - The collapsible components to add
+	 */
+	public addCollapsibleComponents(
+		...components: RestOrArray<
+			APICollapsibleComponent | CollapsibleBuilder | ((builder: CollapsibleBuilder) => CollapsibleBuilder)
+		>
+	) {
+		this.components.push(
+			...normalizeArray(components).map((component) => resolveBuilder(component, CollapsibleBuilder)),
 		);
 		return this;
 	}
@@ -212,9 +231,7 @@ export class ContainerBuilder extends ComponentBuilder<APIContainerComponent> {
 		this.components.splice(
 			index,
 			deleteCount,
-			// @ts-expect-error Upcoming components update
 			...normalizeArray(components).map((component) =>
-				// @ts-expect-error Upcoming components update
 				component instanceof ComponentBuilder ? component : createComponentBuilder(component),
 			),
 		);
