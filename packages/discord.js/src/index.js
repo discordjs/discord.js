@@ -53,8 +53,6 @@ export {
   verifyString,
 } from './util/Util.js';
 
-export * from './util/DataResolver.js';
-
 export const version = packageJson.version;
 
 // Managers
