@@ -2361,6 +2361,7 @@ export class Message<InGuild extends boolean = boolean> extends Base {
   private _patch(data: APIMessage | GatewayMessageUpdateDispatchData): void;
 
   public activity: MessageActivity | null;
+  public actor: User | null;
   public applicationId: Snowflake | null;
   public attachments: Collection<Snowflake, Attachment>;
   public author: User;
@@ -7264,7 +7265,7 @@ export interface CheckboxComponentData extends BaseComponentData<ComponentType.C
 
 export interface ColorPickerComponentData extends BaseComponentData<ComponentType.ColorPicker> {
   customId: string;
-  default?: number | null;
+  default?: number;
   required?: boolean;
   type: ComponentType.ColorPicker;
 }
