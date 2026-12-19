@@ -385,8 +385,7 @@ function cleanContent(str, channel) {
           return user ? `@${user.displayName}` : match;
         }
         case '@&': {
-          if (channel.type === ChannelType.DM) return match;
-          const role = channel.guild.roles.cache.get(id);
+          const role = channel.guild?.roles.cache.get(id);
           return role ? `@${role.name}` : match;
         }
         case '#': {
