@@ -1,11 +1,9 @@
 import react from '@vitejs/plugin-react';
 import Unocss from 'unocss/vite';
-import dts from 'unplugin-dts/vite';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
 	plugins: [
-		dts({ entryRoot: './src/lib' }),
 		react(),
 		Unocss({
 			content: { pipeline: { include: ['.storybook/preview.ts'] } },

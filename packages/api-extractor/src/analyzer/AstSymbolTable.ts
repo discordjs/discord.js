@@ -4,7 +4,8 @@
 // for ts.SymbolFlags
 
 import { type PackageJsonLookup, InternalError } from '@rushstack/node-core-library';
-import * as ts from 'typescript';
+import * as ts from 'typescript/ast';
+import * as tsAPI from 'typescript/sync';
 import type { MessageRouter } from '../collector/MessageRouter.js';
 import { AstDeclaration } from './AstDeclaration.js';
 import type { AstEntity } from './AstEntity.js';
@@ -14,12 +15,11 @@ import { AstSymbol } from './AstSymbol.js';
 import { ExportAnalyzer } from './ExportAnalyzer.js';
 import { PackageMetadataManager } from './PackageMetadataManager.js';
 import { SourceFileLocationFormatter } from './SourceFileLocationFormatter.js';
-import { SyntaxHelpers } from './SyntaxHelpers.js';
 import { TypeScriptHelpers } from './TypeScriptHelpers.js';
-import { TypeScriptInternals, type IGlobalVariableAnalyzer } from './TypeScriptInternals.js';
+import { TypeScriptInternals } from './TypeScriptInternals.js';
 
 /**
- * Options for `AstSymbolTable._fetchAstSymbol()`
+ * Options for `AstSymbolTable.#fetchAstSymbol()`
  */
 export interface IFetchAstSymbolOptions {
 	/**
@@ -30,7 +30,7 @@ export interface IFetchAstSymbolOptions {
 	/**
 	 * The symbol after any symbol aliases have been followed using TypeScriptHelpers.followAliases()
 	 */
-	followedSymbol: ts.Symbol;
+	followedSymbol: tsAPI.Symbol;
 
 	/**
 	 * If true, symbols with AstSymbol.nominalAnalysis=true will be returned.
@@ -44,7 +44,7 @@ export interface IFetchAstSymbolOptions {
 	isExternal: boolean;
 
 	/**
-	 * A hint to help `_fetchAstSymbol()` determine the `AstSymbol.localName`.
+	 * A hint to help `#fetchAstSymbol()` determine the `AstSymbol.localName`.
 	 */
 	localName?: string;
 }
@@ -60,19 +60,19 @@ export interface IFetchAstSymbolOptions {
  * are declared (i.e. the AstImport information needed to import them).
  */
 export class AstSymbolTable {
-	private readonly _program: ts.Program;
+	readonly #program: tsAPI.Program;
 
-	private readonly _typeChecker: ts.TypeChecker;
+	readonly #typeChecker: tsAPI.Checker;
 
-	private readonly _messageRouter: MessageRouter;
+	readonly #messageRouter: MessageRouter;
 
-	private readonly _globalVariableAnalyzer: IGlobalVariableAnalyzer;
+	// readonly #globalVariableAnalyzer: IGlobalVariableAnalyzer;
 
-	private readonly _packageMetadataManager: PackageMetadataManager;
+	readonly #packageMetadataManager: PackageMetadataManager;
 
-	private readonly _exportAnalyzer: ExportAnalyzer;
+	readonly #exportAnalyzer: ExportAnalyzer;
 
-	private readonly _alreadyWarnedGlobalNames: Set<string>;
+	readonly #alreadyWarnedGlobalNames: Set<string>;
 
 	/**
 	 * A mapping from ts.Symbol --\> AstSymbol
@@ -81,53 +81,53 @@ export class AstSymbolTable {
 	 *
 	 * After following type aliases, we use this map to look up the corresponding AstSymbol.
 	 */
-	private readonly _astSymbolsBySymbol: Map<ts.Symbol, AstSymbol> = new Map<ts.Symbol, AstSymbol>();
+	readonly #astSymbolsBySymbol: Map<tsAPI.Symbol, AstSymbol> = new Map<tsAPI.Symbol, AstSymbol>();
 
 	/**
 	 * A mapping from ts.Declaration --\> AstDeclaration
 	 */
-	private readonly _astDeclarationsByDeclaration: Map<ts.Node, AstDeclaration> = new Map<ts.Node, AstDeclaration>();
+	readonly #astDeclarationsByDeclaration: Map<ts.Node, AstDeclaration> = new Map<ts.Node, AstDeclaration>();
 
 	// Note that this is a mapping from specific AST nodes that we analyzed, based on the underlying symbol
 	// for that node.
-	private readonly _entitiesByNode: Map<ts.Identifier | ts.ImportTypeNode, AstEntity | undefined> = new Map<
+	readonly #entitiesByNode: Map<ts.Identifier | ts.ImportTypeNode, AstEntity | undefined> = new Map<
 		ts.Identifier,
 		AstEntity | undefined
 	>();
 
 	public constructor(
-		program: ts.Program,
-		typeChecker: ts.TypeChecker,
+		program: tsAPI.Program,
+		typeChecker: tsAPI.Checker,
 		packageJsonLookup: PackageJsonLookup,
 		bundledPackageNames: ReadonlySet<string>,
 		messageRouter: MessageRouter,
 	) {
-		this._program = program;
-		this._typeChecker = typeChecker;
-		this._messageRouter = messageRouter;
-		this._globalVariableAnalyzer = TypeScriptInternals.getGlobalVariableAnalyzer(program);
-		this._packageMetadataManager = new PackageMetadataManager(packageJsonLookup, messageRouter);
+		this.#program = program;
+		this.#typeChecker = typeChecker;
+		this.#messageRouter = messageRouter;
+		// this.#globalVariableAnalyzer = TypeScriptInternals.getGlobalVariableAnalyzer(program);
+		this.#packageMetadataManager = new PackageMetadataManager(packageJsonLookup, messageRouter);
 
-		this._exportAnalyzer = new ExportAnalyzer(this._program, this._typeChecker, bundledPackageNames, {
+		this.#exportAnalyzer = new ExportAnalyzer(this.#program, this.#typeChecker, bundledPackageNames, {
 			analyze: this.analyze.bind(this),
-			fetchAstSymbol: this._fetchAstSymbol.bind(this),
+			fetchAstSymbol: this.#fetchAstSymbol.bind(this),
 		});
 
-		this._alreadyWarnedGlobalNames = new Set<string>();
+		this.#alreadyWarnedGlobalNames = new Set<string>();
 	}
 
 	/**
 	 * Used to analyze an entry point that belongs to the working package.
 	 */
 	public fetchAstModuleFromWorkingPackage(sourceFile: ts.SourceFile): AstModule {
-		return this._exportAnalyzer.fetchAstModuleFromSourceFile(sourceFile, undefined, false);
+		return this.#exportAnalyzer.fetchAstModuleFromSourceFile(sourceFile, undefined, false);
 	}
 
 	/**
 	 * This crawls the specified entry point and collects the full set of exported AstSymbols.
 	 */
 	public fetchAstModuleExportInfo(astModule: AstModule): IAstModuleExportInfo {
-		return this._exportAnalyzer.fetchAstModuleExportInfo(astModule);
+		return this.#exportAnalyzer.fetchAstModuleExportInfo(astModule);
 	}
 
 	/**
@@ -135,7 +135,7 @@ export class AstSymbolTable {
 	 * Returns undefined if no match was found.
 	 */
 	public tryGetExportOfAstModule(exportName: string, astModule: AstModule): AstEntity | undefined {
-		return this._exportAnalyzer.tryGetExportOfAstModule(exportName, astModule);
+		return this.#exportAnalyzer.tryGetExportOfAstModule(exportName, astModule);
 	}
 
 	/**
@@ -153,12 +153,12 @@ export class AstSymbolTable {
 	 */
 	public analyze(astEntity: AstEntity): void {
 		if (astEntity instanceof AstSymbol) {
-			this._analyzeAstSymbol(astEntity);
+			this.#analyzeAstSymbol(astEntity);
 			return;
 		}
 
 		if (astEntity instanceof AstNamespaceImport) {
-			this._analyzeAstNamespaceImport(astEntity);
+			this.#analyzeAstNamespaceImport(astEntity);
 		}
 	}
 
@@ -173,7 +173,7 @@ export class AstSymbolTable {
 			throw new Error('getChildDeclarationByNode() cannot be used for an AstSymbol that was not analyzed');
 		}
 
-		const childAstDeclaration: AstDeclaration | undefined = this._astDeclarationsByDeclaration.get(node);
+		const childAstDeclaration: AstDeclaration | undefined = this.#astDeclarationsByDeclaration.get(node);
 		if (!childAstDeclaration) {
 			throw new Error('Child declaration not found for the specified node');
 		}
@@ -193,94 +193,14 @@ export class AstSymbolTable {
 	 * Throws an Error if the ts.Identifier is not part of node tree that was analyzed.
 	 */
 	public tryGetEntityForNode(identifier: ts.Identifier | ts.ImportTypeNode): AstEntity | undefined {
-		if (!this._entitiesByNode.has(identifier)) {
+		if (!this.#entitiesByNode.has(identifier)) {
 			throw new InternalError('tryGetEntityForIdentifier() called for an identifier that was not analyzed');
 		}
 
-		return this._entitiesByNode.get(identifier);
+		return this.#entitiesByNode.get(identifier);
 	}
 
-	/**
-	 * Builds an AstSymbol.localName for a given ts.Symbol.  In the current implementation, the localName is
-	 * a TypeScript-like expression that may be a string literal or ECMAScript symbol expression.
-	 *
-	 * ```ts
-	 * class X {
-	 *   // localName="identifier"
-	 *   public identifier: number = 1;
-	 *   // localName="\"identifier\""
-	 *   public "quoted string!": number = 2;
-	 *   // localName="[MyNamespace.MySymbol]"
-	 *   public [MyNamespace.MySymbol]: number = 3;
-	 * }
-	 * ```
-	 */
-	public static getLocalNameForSymbol(symbol: ts.Symbol): string {
-		// TypeScript binds well-known ECMAScript symbols like "[Symbol.iterator]" as "__@iterator".
-		// Decode it back into "[Symbol.iterator]".
-		const wellKnownSymbolName: string | undefined = TypeScriptHelpers.tryDecodeWellKnownSymbolName(symbol.escapedName);
-		if (wellKnownSymbolName) {
-			return wellKnownSymbolName;
-		}
-
-		const isUniqueSymbol: boolean = TypeScriptHelpers.isUniqueSymbolName(symbol.escapedName);
-
-		// We will try to obtain the name from a declaration; otherwise we'll fall back to the symbol name.
-		let unquotedName: string = symbol.name;
-
-		for (const declaration of symbol.declarations ?? []) {
-			// Handle cases such as "export default class X { }" where the symbol name is "default"
-			// but the local name is "X".
-			const localSymbol: ts.Symbol | undefined = TypeScriptInternals.tryGetLocalSymbol(declaration);
-			if (localSymbol) {
-				unquotedName = localSymbol.name;
-			}
-
-			// If it is a non-well-known symbol, then return the late-bound name.  For example, "X.Y.z" in this example:
-			//
-			//   namespace X {
-			//     export namespace Y {
-			//       export const z: unique symbol = Symbol("z");
-			//     }
-			//  }
-			//
-			//  class C {
-			//    public [X.Y.z](): void { }
-			//  }
-			//
-			if (isUniqueSymbol) {
-				const declarationName: ts.DeclarationName | undefined = ts.getNameOfDeclaration(declaration);
-				if (declarationName && ts.isComputedPropertyName(declarationName)) {
-					const lateBoundName: string | undefined = TypeScriptHelpers.tryGetLateBoundName(declarationName);
-					if (lateBoundName) {
-						// Here the string may contain an expression such as "[X.Y.z]".  Names starting with "[" are always
-						// expressions.  If a string literal contains those characters, the code below will JSON.stringify() it
-						// to avoid a collision.
-						return lateBoundName;
-					}
-				}
-			}
-		}
-
-		// Otherwise that name may come from a quoted string or pseudonym like `__constructor`.
-		// If the string is not a safe identifier, then we must add quotes.
-		// Note that if it was quoted but did not need to be quoted, here we will remove the quotes.
-		if (!SyntaxHelpers.isSafeUnquotedMemberIdentifier(unquotedName)) {
-			// For API Extractor's purposes, a canonical form is more appropriate than trying to reflect whatever
-			// appeared in the source code.  The code is not even guaranteed to be consistent, for example:
-			//
-			//   class X {
-			//     public "f1"(x: string): void;
-			//     public f1(x: boolean): void;
-			//     public 'f1'(x: string | boolean): void { }
-			//   }
-			return JSON.stringify(unquotedName);
-		}
-
-		return unquotedName;
-	}
-
-	private _analyzeAstNamespaceImport(astNamespaceImport: AstNamespaceImport): void {
+	#analyzeAstNamespaceImport(astNamespaceImport: AstNamespaceImport): void {
 		if (astNamespaceImport.analyzed) {
 			return;
 		}
@@ -297,7 +217,7 @@ export class AstSymbolTable {
 		}
 	}
 
-	private _analyzeAstSymbol(astSymbol: AstSymbol): void {
+	#analyzeAstSymbol(astSymbol: AstSymbol): void {
 		if (astSymbol.analyzed) {
 			return;
 		}
@@ -313,7 +233,7 @@ export class AstSymbolTable {
 
 		// Calculate the full child tree for each definition
 		for (const astDeclaration of rootAstSymbol.astDeclarations) {
-			this._analyzeChildTree(astDeclaration.declaration, astDeclaration);
+			this.#analyzeChildTree(astDeclaration.declaration, astDeclaration);
 		}
 
 		rootAstSymbol._notifyAnalyzed();
@@ -326,11 +246,11 @@ export class AstSymbolTable {
 				for (const referencedAstEntity of astDeclaration.referencedAstEntities) {
 					// Walk up to the root of the tree, looking for any imports along the way
 					if (referencedAstEntity instanceof AstSymbol && !referencedAstEntity.isExternal) {
-						this._analyzeAstSymbol(referencedAstEntity);
+						this.#analyzeAstSymbol(referencedAstEntity);
 					}
 
 					if (referencedAstEntity instanceof AstNamespaceImport && !referencedAstEntity.astModule.isExternal) {
-						this._analyzeAstNamespaceImport(referencedAstEntity);
+						this.#analyzeAstNamespaceImport(referencedAstEntity);
 					}
 				}
 			});
@@ -340,9 +260,9 @@ export class AstSymbolTable {
 	/**
 	 * Used by analyze to recursively analyze the entire child tree.
 	 */
-	private _analyzeChildTree(node: ts.Node, governingAstDeclaration: AstDeclaration): void {
+	#analyzeChildTree(node: ts.Node, governingAstDeclaration: AstDeclaration): void {
 		switch (node.kind) {
-			case ts.SyntaxKind.JSDocComment: // Skip JSDoc comments - TS considers @param tags TypeReference nodes
+			case ts.SyntaxKind.JSDoc: // Skip JSDoc comments - TS considers @param tags TypeReference nodes
 				return;
 
 			// Is this a reference to another AstSymbol?
@@ -360,9 +280,9 @@ export class AstSymbolTable {
 					);
 
 					if (identifierNode) {
-						let referencedAstEntity: AstEntity | undefined = this._entitiesByNode.get(identifierNode);
+						let referencedAstEntity: AstEntity | undefined = this.#entitiesByNode.get(identifierNode);
 						if (!referencedAstEntity) {
-							const symbol: ts.Symbol | undefined = this._typeChecker.getSymbolAtLocation(identifierNode);
+							const symbol: tsAPI.Symbol | undefined = this.#typeChecker.getSymbolAtLocation(identifierNode);
 							if (!symbol) {
 								throw new Error('Symbol not found for identifier: ' + identifierNode.getText());
 							}
@@ -376,40 +296,40 @@ export class AstSymbolTable {
 							// https://github.com/microsoft/rushstack/issues/1765#issuecomment-595559849
 							let displacedSymbol = true;
 							for (const declaration of symbol.declarations ?? []) {
-								if (declaration.getSourceFile() === identifierNode.getSourceFile()) {
+								if (declaration.resolve()?.getSourceFile() === identifierNode.getSourceFile()) {
 									displacedSymbol = false;
 									break;
 								}
 							}
 
 							if (displacedSymbol) {
-								if (this._globalVariableAnalyzer.hasGlobalName(identifierNode.text)) {
-									// If the displaced symbol is a global variable, then API Extractor simply ignores it.
-									// Ambient declarations typically describe the runtime environment (provided by an API consumer),
-									// so we don't bother analyzing them as an API contract.  (There are probably some packages
-									// that include interesting global variables in their API, but API Extractor doesn't support
-									// that yet; it would be a feature request.)
+								// if (this.#globalVariableAnalyzer?.hasGlobalName(identifierNode.text)) {
+								// If the displaced symbol is a global variable, then API Extractor simply ignores it.
+								// Ambient declarations typically describe the runtime environment (provided by an API consumer),
+								// so we don't bother analyzing them as an API contract.  (There are probably some packages
+								// that include interesting global variables in their API, but API Extractor doesn't support
+								// that yet; it would be a feature request.)
 
-									if (this._messageRouter.showDiagnostics && !this._alreadyWarnedGlobalNames.has(identifierNode.text)) {
-										this._alreadyWarnedGlobalNames.add(identifierNode.text);
-										this._messageRouter.logDiagnostic(
-											`Ignoring reference to global variable "${identifierNode.text}"` +
-												` in ` +
-												SourceFileLocationFormatter.formatDeclaration(identifierNode),
-										);
-									}
-								} else {
-									// If you encounter this, please report a bug with a repro.  We're interested to know
-									// how it can occur.
-									throw new InternalError(`Unable to follow symbol for "${identifierNode.text}"`);
+								if (this.#messageRouter.showDiagnostics && !this.#alreadyWarnedGlobalNames.has(identifierNode.text)) {
+									this.#alreadyWarnedGlobalNames.add(identifierNode.text);
+									this.#messageRouter.logDiagnostic(
+										`Ignoring reference to global variable "${identifierNode.text}"` +
+											` in ` +
+											SourceFileLocationFormatter.formatDeclaration(identifierNode),
+									);
 								}
+								// } else {
+								// If you encounter this, please report a bug with a repro.  We're interested to know
+								// how it can occur.
+								// throw new InternalError(`Unable to follow symbol for "${identifierNode.text}"`);
+								// }
 							} else {
-								referencedAstEntity = this._exportAnalyzer.fetchReferencedAstEntity(
+								referencedAstEntity = this.#exportAnalyzer.fetchReferencedAstEntity(
 									symbol,
 									governingAstDeclaration.astSymbol.isExternal,
 								);
 
-								this._entitiesByNode.set(identifierNode, referencedAstEntity);
+								this.#entitiesByNode.set(identifierNode, referencedAstEntity);
 							}
 						}
 
@@ -425,16 +345,16 @@ export class AstSymbolTable {
 			case ts.SyntaxKind.Identifier:
 				{
 					const identifierNode: ts.Identifier = node as ts.Identifier;
-					if (!this._entitiesByNode.has(identifierNode)) {
-						const symbol: ts.Symbol | undefined = this._typeChecker.getSymbolAtLocation(identifierNode);
+					if (!this.#entitiesByNode.has(identifierNode)) {
+						const symbol: tsAPI.Symbol | undefined = this.#typeChecker.getSymbolAtLocation(identifierNode);
 
 						let referencedAstEntity: AstEntity | undefined;
 
 						if (symbol === governingAstDeclaration.astSymbol.followedSymbol) {
-							referencedAstEntity = this._fetchEntityForNode(identifierNode, governingAstDeclaration);
+							referencedAstEntity = this.#fetchEntityForNode(identifierNode, governingAstDeclaration);
 						}
 
-						this._entitiesByNode.set(identifierNode, referencedAstEntity);
+						this.#entitiesByNode.set(identifierNode, referencedAstEntity);
 					}
 				}
 
@@ -443,17 +363,17 @@ export class AstSymbolTable {
 			case ts.SyntaxKind.ImportType:
 				{
 					const importTypeNode: ts.ImportTypeNode = node as ts.ImportTypeNode;
-					let referencedAstEntity: AstEntity | undefined = this._entitiesByNode.get(importTypeNode);
+					let referencedAstEntity: AstEntity | undefined = this.#entitiesByNode.get(importTypeNode);
 
-					if (!this._entitiesByNode.has(importTypeNode)) {
-						referencedAstEntity = this._fetchEntityForNode(importTypeNode, governingAstDeclaration);
+					if (!this.#entitiesByNode.has(importTypeNode)) {
+						referencedAstEntity = this.#fetchEntityForNode(importTypeNode, governingAstDeclaration);
 
 						if (!referencedAstEntity) {
 							// This should never happen
 							throw new Error('Failed to fetch entity for import() type node: ' + importTypeNode.getText());
 						}
 
-						this._entitiesByNode.set(importTypeNode, referencedAstEntity);
+						this.#entitiesByNode.set(importTypeNode, referencedAstEntity);
 					}
 
 					if (referencedAstEntity) {
@@ -468,59 +388,59 @@ export class AstSymbolTable {
 		}
 
 		// Is this node declaring a new AstSymbol?
-		const newGoverningAstDeclaration: AstDeclaration | undefined = this._fetchAstDeclaration(
+		const newGoverningAstDeclaration: AstDeclaration | undefined = this.#fetchAstDeclaration(
 			node,
 			governingAstDeclaration.astSymbol.isExternal,
 		);
 
-		for (const childNode of node.getChildren()) {
-			this._analyzeChildTree(childNode, newGoverningAstDeclaration ?? governingAstDeclaration);
-		}
+		node.forEachChild((childNode) =>
+			this.#analyzeChildTree(childNode, newGoverningAstDeclaration ?? governingAstDeclaration),
+		);
 	}
 
-	private _fetchEntityForNode(
+	#fetchEntityForNode(
 		node: ts.Identifier | ts.ImportTypeNode,
 		governingAstDeclaration: AstDeclaration,
 	): AstEntity | undefined {
-		let referencedAstEntity: AstEntity | undefined = this._entitiesByNode.get(node);
+		let referencedAstEntity: AstEntity | undefined = this.#entitiesByNode.get(node);
 		if (!referencedAstEntity) {
 			if (node.kind === ts.SyntaxKind.ImportType) {
-				referencedAstEntity = this._exportAnalyzer.fetchReferencedAstEntityFromImportTypeNode(
+				referencedAstEntity = this.#exportAnalyzer.fetchReferencedAstEntityFromImportTypeNode(
 					node,
 					governingAstDeclaration.astSymbol.isExternal,
 				);
 			} else {
-				const symbol: ts.Symbol | undefined = this._typeChecker.getSymbolAtLocation(node);
+				const symbol: tsAPI.Symbol | undefined = this.#typeChecker.getSymbolAtLocation(node);
 				if (!symbol) {
 					throw new Error('Symbol not found for identifier: ' + node.getText());
 				}
 
-				referencedAstEntity = this._exportAnalyzer.fetchReferencedAstEntity(
+				referencedAstEntity = this.#exportAnalyzer.fetchReferencedAstEntity(
 					symbol,
 					governingAstDeclaration.astSymbol.isExternal,
 				);
 			}
 
-			this._entitiesByNode.set(node, referencedAstEntity);
+			this.#entitiesByNode.set(node, referencedAstEntity);
 		}
 
 		return referencedAstEntity;
 	}
 
-	private _fetchAstDeclaration(node: ts.Node, isExternal: boolean): AstDeclaration | undefined {
+	#fetchAstDeclaration(node: ts.Node, isExternal: boolean): AstDeclaration | undefined {
 		if (!AstDeclaration.isSupportedSyntaxKind(node.kind)) {
 			return undefined;
 		}
 
-		const symbol: ts.Symbol | undefined = TypeScriptHelpers.getSymbolForDeclaration(
+		const symbol: tsAPI.Symbol | undefined = TypeScriptHelpers.getSymbolForDeclaration(
 			node as ts.Declaration,
-			this._typeChecker,
+			this.#typeChecker,
 		);
 		if (!symbol) {
 			throw new InternalError('Unable to find symbol for node');
 		}
 
-		const astSymbol: AstSymbol | undefined = this._fetchAstSymbol({
+		const astSymbol: AstSymbol | undefined = this.#fetchAstSymbol({
 			followedSymbol: symbol,
 			isExternal,
 			includeNominalAnalysis: true,
@@ -531,7 +451,7 @@ export class AstSymbolTable {
 			return undefined;
 		}
 
-		const astDeclaration: AstDeclaration | undefined = this._astDeclarationsByDeclaration.get(node);
+		const astDeclaration: AstDeclaration | undefined = this.#astDeclarationsByDeclaration.get(node);
 
 		if (!astDeclaration) {
 			throw new InternalError('Unable to find constructed AstDeclaration');
@@ -540,8 +460,8 @@ export class AstSymbolTable {
 		return astDeclaration;
 	}
 
-	private _fetchAstSymbol(options: IFetchAstSymbolOptions): AstSymbol | undefined {
-		const followedSymbol: ts.Symbol = options.followedSymbol;
+	#fetchAstSymbol(options: IFetchAstSymbolOptions): AstSymbol | undefined {
+		const followedSymbol: tsAPI.Symbol = options.followedSymbol;
 
 		// Filter out symbols representing constructs that we don't care about
 		const arbitraryDeclaration: ts.Declaration | undefined = TypeScriptHelpers.tryGetADeclaration(followedSymbol);
@@ -550,7 +470,8 @@ export class AstSymbolTable {
 		}
 
 		if (
-			followedSymbol.flags & (ts.SymbolFlags.TypeParameter | ts.SymbolFlags.TypeLiteral | ts.SymbolFlags.Transient) &&
+			followedSymbol.flags &
+				(tsAPI.SymbolFlags.TypeParameter | tsAPI.SymbolFlags.TypeLiteral | tsAPI.SymbolFlags.Transient) &&
 			!TypeScriptInternals.isLateBoundSymbol(followedSymbol)
 		) {
 			return undefined;
@@ -558,20 +479,20 @@ export class AstSymbolTable {
 
 		// API Extractor doesn't analyze ambient declarations at all
 		if (
-			TypeScriptHelpers.isAmbient(followedSymbol, this._typeChecker) && // We make a special exemption for ambient declarations that appear in a source file containing
+			TypeScriptHelpers.isAmbient(followedSymbol, this.#typeChecker) && // We make a special exemption for ambient declarations that appear in a source file containing
 			// an "export=" declaration that allows them to be imported as non-ambient.
-			!this._exportAnalyzer.isImportableAmbientSourceFile(arbitraryDeclaration.getSourceFile())
+			!this.#exportAnalyzer.isImportableAmbientSourceFile(arbitraryDeclaration.getSourceFile())
 		) {
 			return undefined;
 		}
 
 		// Make sure followedSymbol isn't an alias for something else
-		if (TypeScriptHelpers.isFollowableAlias(followedSymbol, this._typeChecker)) {
+		if (TypeScriptHelpers.isFollowableAlias(followedSymbol, this.#typeChecker)) {
 			// We expect the caller to have already followed any aliases
-			throw new InternalError('AstSymbolTable._fetchAstSymbol() cannot be called with a symbol alias');
+			throw new InternalError('AstSymbolTable.#fetchAstSymbol() cannot be called with a symbol alias');
 		}
 
-		let astSymbol: AstSymbol | undefined = this._astSymbolsBySymbol.get(followedSymbol);
+		let astSymbol: AstSymbol | undefined = this.#astSymbolsBySymbol.get(followedSymbol);
 
 		if (!astSymbol) {
 			// None of the above lookups worked, so create a new entry...
@@ -583,7 +504,7 @@ export class AstSymbolTable {
 				// represent it, but we don't need to analyze its sibling/children.
 				const followedSymbolSourceFileName: string = arbitraryDeclaration.getSourceFile().fileName;
 
-				if (!this._packageMetadataManager.isAedocSupportedFor(followedSymbolSourceFileName)) {
+				if (!this.#packageMetadataManager.isAedocSupportedFor(followedSymbolSourceFileName)) {
 					nominalAnalysis = true;
 
 					if (!options.includeNominalAnalysis) {
@@ -619,15 +540,15 @@ export class AstSymbolTable {
 				// Is there a parent AstSymbol?  First we check to see if there is a parent declaration:
 				if (arbitraryDeclaration) {
 					const arbitraryParentDeclaration: ts.Node | undefined =
-						this._tryFindFirstAstDeclarationParent(arbitraryDeclaration);
+						this.#tryFindFirstAstDeclarationParent(arbitraryDeclaration);
 
 					if (arbitraryParentDeclaration) {
-						const parentSymbol: ts.Symbol = TypeScriptHelpers.getSymbolForDeclaration(
+						const parentSymbol: tsAPI.Symbol = TypeScriptHelpers.getSymbolForDeclaration(
 							arbitraryParentDeclaration as ts.Declaration,
-							this._typeChecker,
+							this.#typeChecker,
 						);
 
-						parentAstSymbol = this._fetchAstSymbol({
+						parentAstSymbol = this.#fetchAstSymbol({
 							followedSymbol: parentSymbol,
 							isExternal: options.isExternal,
 							includeNominalAnalysis: false,
@@ -640,7 +561,7 @@ export class AstSymbolTable {
 				}
 			}
 
-			const localName: string | undefined = options.localName ?? AstSymbolTable.getLocalNameForSymbol(followedSymbol);
+			const localName: string | undefined = options.localName ?? this.#typeChecker.symbolToString(followedSymbol);
 
 			astSymbol = new AstSymbol({
 				followedSymbol,
@@ -651,32 +572,34 @@ export class AstSymbolTable {
 				rootAstSymbol: parentAstSymbol ? parentAstSymbol.rootAstSymbol : undefined,
 			});
 
-			this._astSymbolsBySymbol.set(followedSymbol, astSymbol);
+			this.#astSymbolsBySymbol.set(followedSymbol, astSymbol);
 
 			// Okay, now while creating the declarations we will wire them up to the
 			// their corresponding parent declarations
 			for (const declaration of followedSymbol.declarations ?? []) {
 				let parentAstDeclaration: AstDeclaration | undefined;
+				const declarationResolved = declaration.resolve();
+				if (!declarationResolved) continue;
 				if (parentAstSymbol) {
-					const parentDeclaration: ts.Node | undefined = this._tryFindFirstAstDeclarationParent(declaration);
+					const parentDeclaration: ts.Node | undefined = this.#tryFindFirstAstDeclarationParent(declarationResolved);
 
 					if (!parentDeclaration) {
 						throw new InternalError('Missing parent declaration');
 					}
 
-					parentAstDeclaration = this._astDeclarationsByDeclaration.get(parentDeclaration);
+					parentAstDeclaration = this.#astDeclarationsByDeclaration.get(parentDeclaration);
 					if (!parentAstDeclaration) {
 						throw new InternalError('Missing parent AstDeclaration');
 					}
 				}
 
 				const astDeclaration: AstDeclaration = new AstDeclaration({
-					declaration,
+					declaration: declarationResolved,
 					astSymbol,
 					parent: parentAstDeclaration,
 				});
 
-				this._astDeclarationsByDeclaration.set(declaration, astDeclaration);
+				this.#astDeclarationsByDeclaration.set(declarationResolved, astDeclaration);
 			}
 		}
 
@@ -694,7 +617,7 @@ export class AstSymbolTable {
 	/**
 	 * Returns the first parent satisfying isAstDeclaration(), or undefined if none is found.
 	 */
-	private _tryFindFirstAstDeclarationParent(node: ts.Node): ts.Node | undefined {
+	#tryFindFirstAstDeclarationParent(node: ts.Node): ts.Node | undefined {
 		let currentNode: ts.Node | undefined = node.parent;
 		while (currentNode) {
 			if (AstDeclaration.isSupportedSyntaxKind(currentNode.kind)) {
