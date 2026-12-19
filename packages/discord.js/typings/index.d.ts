@@ -1089,6 +1089,13 @@ export interface EmbedAssetData extends Omit<APIEmbedImage, 'proxy_url'> {
   proxyURL?: string;
 }
 
+export interface EmbedAudioData {
+  contentType: string | null;
+  description: string | null;
+  proxyURL: string | null;
+  url: string | null;
+}
+
 export class EmbedBuilder extends BuildersEmbed {
   public constructor(data?: EmbedData | APIEmbed);
   public override setColor(color: ColorResolvable | null): this;
@@ -1112,6 +1119,7 @@ export class Embed {
   public get author(): EmbedAuthorData | null;
   public get provider(): APIEmbedProvider | null;
   public get video(): EmbedAssetData | null;
+  public get audio(): EmbedAudioData | null;
   public get length(): number;
   public equals(other: Embed | APIEmbed): boolean;
   public toJSON(): APIEmbed;
