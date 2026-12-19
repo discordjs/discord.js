@@ -196,11 +196,32 @@ export class Activity {
     this.details = data.details ?? null;
 
     /**
+     * The URL that is linked when clicking on the details text
+     *
+     * @type {?string}
+     */
+    this.detailsURL = data.details_url ?? null;
+
+    /**
      * State of the activity
      *
      * @type {?string}
      */
     this.state = data.state ?? null;
+
+    /**
+     * The URL that is linked when clicking on the state text
+     *
+     * @type {?string}
+     */
+    this.stateURL = data.state_url ?? null;
+
+    /**
+     * Which field is displayed in the user's status text in the member list
+     *
+     * @type {?StatusDisplayType}
+     */
+    this.statusDisplayType = data.status_display_type ?? null;
 
     /**
      * The id of the application associated with this activity
@@ -303,6 +324,9 @@ export class Activity {
         this.url === activity.url &&
         this.state === activity.state &&
         this.details === activity.details &&
+        this.statusDisplayType === activity.statusDisplayType &&
+        this.detailsURL === activity.detailsURL &&
+        this.stateURL === activity.stateURL &&
         this.emoji?.id === activity.emoji?.id &&
         this.emoji?.name === activity.emoji?.name)
     );
@@ -373,6 +397,48 @@ export class RichPresenceAssets {
      * @type {?Snowflake}
      */
     this.smallImage = assets.small_image ?? null;
+
+    /**
+     * The URL that is opened when clicking on the large image
+     *
+     * @type {?string}
+     */
+    this.largeURL = assets.large_url ?? null;
+
+    /**
+     * The URL that is opened when clicking on the small image
+     *
+     * @type {?string}
+     */
+    this.smallURL = assets.small_url ?? null;
+
+    /**
+     * The invite cover image asset's id, displayed as a banner on a game invite
+     *
+     * @type {?string}
+     */
+    this.inviteCoverImage = assets.invite_cover_image ?? null;
+  }
+
+  /**
+   * Gets the URL of the invite cover image asset
+   *
+   * @param {ImageURLOptions} [options={}] Options for the image URL
+   * @returns {?string}
+   */
+  inviteCoverImageURL(options = {}) {
+    if (!this.inviteCoverImage) return null;
+    if (this.inviteCoverImage.includes(':')) {
+      const [platform, id] = this.inviteCoverImage.split(':');
+      switch (platform) {
+        case 'mp':
+          return `https://media.discordapp.net/${id}`;
+        default:
+          return null;
+      }
+    }
+
+    return this.activity.presence.client.rest.cdn.appAsset(this.activity.applicationId, this.inviteCoverImage, options);
   }
 
   /**
