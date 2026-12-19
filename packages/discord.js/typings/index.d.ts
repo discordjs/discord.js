@@ -2359,6 +2359,7 @@ export class Message<InGuild extends boolean = boolean> extends Base {
   private _patch(data: APIMessage | GatewayMessageUpdateDispatchData): void;
 
   public activity: MessageActivity | null;
+  public actor: User | null;
   public applicationId: Snowflake | null;
   public attachments: Collection<Snowflake, Attachment>;
   public author: User;
@@ -2727,6 +2728,10 @@ export class MessageReaction {
 export interface MessageReactionEventDetails {
   burst: boolean;
   type: ReactionType;
+}
+
+export interface MessageReactionAddEventDetails extends MessageReactionEventDetails {
+  messageAuthorId: Snowflake | null;
 }
 
 export interface ModalComponentData {
@@ -5809,7 +5814,7 @@ export interface ClientEventTypes {
   messageReactionAdd: [
     reaction: MessageReaction | PartialMessageReaction,
     user: PartialUser | User,
-    details: MessageReactionEventDetails,
+    details: MessageReactionAddEventDetails,
   ];
   messageReactionRemove: [
     reaction: MessageReaction | PartialMessageReaction,
@@ -7263,7 +7268,7 @@ export interface CheckboxComponentData extends BaseComponentData<ComponentType.C
 
 export interface ColorPickerComponentData extends BaseComponentData<ComponentType.ColorPicker> {
   customId: string;
-  default?: number | null;
+  default?: number;
   required?: boolean;
   type: ComponentType.ColorPicker;
 }
