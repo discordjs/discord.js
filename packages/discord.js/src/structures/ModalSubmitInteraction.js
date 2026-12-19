@@ -1,5 +1,5 @@
 import { Collection } from '@discordjs/collection';
-import { transformResolved } from '../util/Util.js';
+import { resolveInteractionChannel, transformResolved } from '../util/Util.js';
 import { Attachment } from './Attachment.js';
 import { BaseInteraction } from './BaseInteraction.js';
 import { InteractionWebhook } from './InteractionWebhook.js';
@@ -49,6 +49,12 @@ import { ModalComponentResolver } from './ModalComponentResolver.js';
  */
 
 /**
+ * @typedef {BaseModalData} ColorPickerModalData
+ * @property {string} customId The custom id of the color picker
+ * @property {?number} value The color selected for the color picker, as an RGB integer
+ */
+
+/**
  * @typedef {BaseModalData} TextInputModalData
  * @property {string} customId The custom id of the component
  * @property {string} value The value of the component
@@ -59,7 +65,8 @@ import { ModalComponentResolver } from './ModalComponentResolver.js';
  */
 
 /**
- * @typedef {SelectMenuModalData|TextInputModalData|FileUploadModalData|RadioGroupModalData|CheckboxGroupModalData|CheckboxModalData} ModalData
+ * @typedef {SelectMenuModalData|TextInputModalData|FileUploadModalData|RadioGroupModalData|CheckboxGroupModalData|CheckboxModalData|
+ * ColorPickerModalData} ModalData
  */
 
 /**
@@ -195,7 +202,7 @@ export class ModalSubmitInteraction extends BaseInteraction {
 
           for (const [id, apiChannel] of Object.entries(channels)) {
             if (valueSet.has(id)) {
-              data.channels.set(id, this.client.channels._add(apiChannel, this.guild) ?? apiChannel);
+              data.channels.set(id, resolveInteractionChannel(this.client, this.guild, apiChannel));
             }
           }
         }

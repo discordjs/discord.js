@@ -25,7 +25,7 @@ let invalidCountResetTime: number | null = null;
  * @internal
  */
 export function incrementInvalidCount(manager: REST) {
-	if (!invalidCountResetTime || invalidCountResetTime < Date.now()) {
+	if (!invalidCountResetTime || invalidCountResetTime <= Date.now()) {
 		invalidCountResetTime = Date.now() + 1_000 * 60 * 10;
 		invalidCount = 0;
 	}

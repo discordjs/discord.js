@@ -37,6 +37,21 @@ async function wait() {
 	});
 }
 
+describe('VoiceUDPSocket#destroy', () => {
+	test('Does not send a keep alive after being destroyed', async () => {
+		const fake = new FakeSocket();
+		const fakeSend = vitest.fn();
+		fake.send = fakeSend;
+		createSocket.mockImplementation(() => fake as any);
+		const socket = new VoiceUDPSocket({ ip: '1.2.3.4', port: 25_565 });
+
+		socket.destroy();
+		await wait();
+
+		expect(fakeSend).not.toHaveBeenCalled();
+	});
+});
+
 describe('VoiceUDPSocket#performIPDiscovery', () => {
 	let socket: VoiceUDPSocket;
 
