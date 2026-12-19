@@ -39,9 +39,9 @@ class Component {
    */
   equals(other) {
     if (other instanceof Component) {
-      return isEqual(other.data, this.data);
+      return isEqual(other.toJSON(), this.toJSON());
     }
-    return isEqual(other, this.data);
+    return isEqual(other, this.toJSON());
   }
 
   /**
