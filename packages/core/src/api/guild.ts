@@ -14,6 +14,7 @@ import {
 	type RESTGetAPIGuildEmojisResult,
 	type RESTGetAPIGuildIntegrationsResult,
 	type RESTGetAPIGuildInvitesResult,
+	type RESTGetAPIGuildMemberPermissionsResult,
 	type RESTGetAPIGuildMemberResult,
 	type RESTGetAPIGuildMembersQuery,
 	type RESTGetAPIGuildMembersResult,
@@ -28,6 +29,7 @@ import {
 	type RESTGetAPIGuildQuery,
 	type RESTGetAPIGuildResult,
 	type RESTGetAPIGuildRoleMemberCountsResult,
+	type RESTGetAPIGuildRolePermissionsResult,
 	type RESTGetAPIGuildRoleResult,
 	type RESTGetAPIGuildRolesResult,
 	type RESTGetAPIGuildScheduledEventQuery,
@@ -354,6 +356,21 @@ export class GuildsAPI {
 	 */
 	public async getRole(guildId: Snowflake, roleId: Snowflake, options: RequestOptions = {}) {
 		return this.rest.get(Routes.guildRole(guildId, roleId), options) as Promise<RESTGetAPIGuildRoleResult>;
+	}
+
+	/**
+	 * Fetches the computed guild permissions of a role
+	 *
+	 * @see {@link https://discord.com/developers/docs/resources/guild#get-guild-role-permissions}
+	 * @param guildId - The id of the guild
+	 * @param roleId - The id of the role to fetch the permissions of
+	 * @param options - The options for fetching the role permissions
+	 */
+	public async getRolePermissions(guildId: Snowflake, roleId: Snowflake, options: RequestOptions = {}) {
+		return this.rest.get(
+			Routes.guildPermissionsRole(guildId, roleId),
+			options,
+		) as Promise<RESTGetAPIGuildRolePermissionsResult>;
 	}
 
 	/**
@@ -1039,6 +1056,21 @@ export class GuildsAPI {
 	 */
 	public async getMember(guildId: Snowflake, userId: Snowflake, options: RequestOptions = {}) {
 		return this.rest.get(Routes.guildMember(guildId, userId), options) as Promise<RESTGetAPIGuildMemberResult>;
+	}
+
+	/**
+	 * Fetches the computed guild permissions of a guild member
+	 *
+	 * @see {@link https://discord.com/developers/docs/resources/guild#get-guild-member-permissions}
+	 * @param guildId - The id of the guild
+	 * @param userId - The id of the user to fetch the permissions of
+	 * @param options - The options for fetching the member permissions
+	 */
+	public async getMemberPermissions(guildId: Snowflake, userId: Snowflake, options: RequestOptions = {}) {
+		return this.rest.get(
+			Routes.guildPermissionsMember(guildId, userId),
+			options,
+		) as Promise<RESTGetAPIGuildMemberPermissionsResult>;
 	}
 
 	/**

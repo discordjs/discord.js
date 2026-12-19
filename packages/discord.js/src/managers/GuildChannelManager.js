@@ -1,5 +1,6 @@
 import process from 'node:process';
 import { Collection } from '@discordjs/collection';
+import { makeURLSearchParams } from '@discordjs/rest';
 import { ChannelType, Routes } from 'discord-api-types/v10';
 import { DiscordjsError, DiscordjsTypeError, ErrorCodes } from '../errors/index.js';
 import { GuildChannel } from '../structures/GuildChannel.js';
@@ -10,6 +11,7 @@ import { ChannelFlagsBitField } from '../util/ChannelFlagsBitField.js';
 import { transformGuildForumTag, transformGuildDefaultReaction } from '../util/Channels.js';
 import { ThreadChannelTypes } from '../util/Constants.js';
 import { resolveImage } from '../util/DataResolver.js';
+import { PermissionsBitField } from '../util/PermissionsBitField.js';
 import { setPosition } from '../util/Util.js';
 import { CachedManager } from './CachedManager.js';
 import { GuildTextThreadManager } from './GuildTextThreadManager.js';
@@ -450,6 +452,55 @@ export class GuildChannelManager extends CachedManager {
     if (!id) throw new DiscordjsTypeError(ErrorCodes.InvalidType, 'channel', 'GuildChannelResolvable');
     const data = await this.client.rest.get(Routes.channelWebhooks(id));
     return data.reduce((hooks, hook) => hooks.set(hook.id, new Webhook(this.client, hook)), new Collection());
+  }
+
+  /**
+   * Options used to fetch the computed permissions of a member or role in a channel.
+   *
+   * @typedef {Object} FetchChannelPermissionsOptions
+   * @property {boolean} [implicit] Whether to apply implicit permission masking for missing
+   * {@link PermissionFlagsBits.ViewChannel} or voice/stage {@link PermissionFlagsBits.Connect}. Applied by default.
+   */
+
+  /**
+   * Fetches the computed permissions of a member in a channel, including their roles and member-specific overwrites.
+   * <info>Threads use the overwrites of their parent channel.</info>
+   *
+   * @param {GuildChannelResolvable} channel The channel to fetch the permissions in
+   * @param {UserResolvable} user The user to fetch the permissions of
+   * @param {FetchChannelPermissionsOptions} [options] Options for fetching the permissions
+   * @returns {Promise<Readonly<PermissionsBitField>>}
+   */
+  async fetchMemberPermissions(channel, user, { implicit } = {}) {
+    const channelId = this.resolveId(channel);
+    if (!channelId) throw new DiscordjsTypeError(ErrorCodes.InvalidType, 'channel', 'GuildChannelResolvable');
+    const userId = this.client.users.resolveId(user);
+    if (!userId) throw new DiscordjsTypeError(ErrorCodes.InvalidType, 'user', 'UserResolvable');
+    const data = await this.client.rest.get(Routes.channelPermissionsMember(channelId, userId), {
+      query: makeURLSearchParams({ implicit }),
+    });
+    return new PermissionsBitField(BigInt(data.permissions)).freeze();
+  }
+
+  /**
+   * Fetches the computed permissions of a role in a channel, combined with those of `@everyone`.
+   * <info>This does not include other roles or member-specific overwrites.
+   * Threads use the overwrites of their parent channel.</info>
+   *
+   * @param {GuildChannelResolvable} channel The channel to fetch the permissions in
+   * @param {RoleResolvable} role The role to fetch the permissions of
+   * @param {FetchChannelPermissionsOptions} [options] Options for fetching the permissions
+   * @returns {Promise<Readonly<PermissionsBitField>>}
+   */
+  async fetchRolePermissions(channel, role, { implicit } = {}) {
+    const channelId = this.resolveId(channel);
+    if (!channelId) throw new DiscordjsTypeError(ErrorCodes.InvalidType, 'channel', 'GuildChannelResolvable');
+    const roleId = this.guild.roles.resolveId(role);
+    if (!roleId) throw new DiscordjsTypeError(ErrorCodes.InvalidType, 'role', 'RoleResolvable');
+    const data = await this.client.rest.get(Routes.channelPermissionsRole(channelId, roleId), {
+      query: makeURLSearchParams({ implicit }),
+    });
+    return new PermissionsBitField(BigInt(data.permissions)).freeze();
   }
 
   /**
