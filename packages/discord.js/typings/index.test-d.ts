@@ -245,6 +245,7 @@ import {
   PartialPollAnswer,
   PollAnswer,
   PollAnswerVoterManager,
+  DefaultSoundboardSound,
 } from './index.js';
 import {
   expectAssignable,
@@ -3037,6 +3038,7 @@ declare const pollData: PollData;
 expectType<Collection<Snowflake, StickerPack>>(await client.fetchStickerPacks());
 expectType<Collection<Snowflake, StickerPack>>(await client.fetchStickerPacks({}));
 expectType<StickerPack>(await client.fetchStickerPacks({ packId: snowflake }));
+expectType<Collection<string, DefaultSoundboardSound>>(await client.fetchDefaultSoundboardSounds());
 
 client.on('interactionCreate', interaction => {
   if (!interaction.channel) {
