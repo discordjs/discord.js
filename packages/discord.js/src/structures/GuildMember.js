@@ -128,18 +128,20 @@ class GuildMember extends Base {
       this.flags ??= new GuildMemberFlagsBitField().freeze();
     }
 
-    if (data.avatar_decoration_data) {
+    if ('avatar_decoration_data' in data) {
       /**
        * The member avatar decoration's data
        *
        * @type {?AvatarDecorationData}
        */
-      this.avatarDecorationData = {
-        asset: data.avatar_decoration_data.asset,
-        skuId: data.avatar_decoration_data.sku_id,
-      };
+      this.avatarDecorationData = data.avatar_decoration_data
+        ? {
+            asset: data.avatar_decoration_data.asset,
+            skuId: data.avatar_decoration_data.sku_id,
+          }
+        : null;
     } else {
-      this.avatarDecorationData = null;
+      this.avatarDecorationData ??= null;
     }
 
     if ('collectibles' in data) {
