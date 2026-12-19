@@ -1,3 +1,3 @@
 import { API } from 'typescript/sync';
 
-export const tsAPI = new API();
+export const tsPI = new API();

@@ -155,35 +155,8 @@ export class DeclarationReferenceGenerator {
 			return undefined;
 		}
 
-		let localName: string = followedSymbol.name;
 		const entity: CollectorEntity | undefined = this.#collector.tryGetEntityForSymbol(followedSymbol);
-		if (entity?.nameForEmit) {
-			localName = entity.nameForEmit;
-		}
-
-		if (followedSymbol.escapedName === ts.InternalSymbolName.Constructor) {
-			localName = 'constructor';
-		} else {
-			const wellKnownName: string | undefined = TypeScriptHelpers.tryDecodeWellKnownSymbolName(
-				followedSymbol.escapedName,
-			);
-			if (wellKnownName) {
-				// TypeScript binds well-known ECMAScript symbols like 'Symbol.iterator' as '__@iterator'.
-				// This converts a string like '__@iterator' into the property name '[Symbol.iterator]'.
-				localName = wellKnownName;
-			} else if (TypeScriptHelpers.isUniqueSymbolName(followedSymbol.escapedName)) {
-				for (const decl of followedSymbol.declarations ?? []) {
-					const declName: ts.DeclarationName | undefined = ts.getNameOfDeclaration(decl.resolve());
-					if (declName && ts.isComputedPropertyName(declName)) {
-						const lateName: string | undefined = TypeScriptHelpers.tryGetLateBoundName(declName);
-						if (lateName !== undefined) {
-							localName = lateName;
-							break;
-						}
-					}
-				}
-			}
-		}
+		const localName = entity?.nameForEmit ?? this.#collector.typeChecker.symbolToString(followedSymbol);
 
 		const navigation: Navigation = this.#getNavigationToSymbol(followedSymbol);
 

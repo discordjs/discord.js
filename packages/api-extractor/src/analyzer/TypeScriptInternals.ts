@@ -138,6 +138,6 @@ export class TypeScriptInternals {
 	 */
 	public static isVarConst(node: ts.VariableDeclaration | ts.VariableDeclarationList): boolean {
 		// Compiler internal: https://github.com/microsoft/TypeScript/blob/71286e3d49c10e0e99faac360a6bbd40f12db7b6/src/compiler/utilities.ts#L925
-		return Boolean(node.flags & ts.NodeFlags.Const);
+		return Boolean(ts.getCombinedNodeFlags(node) & ts.NodeFlags.Const);
 	}
 }

@@ -1,6 +1,7 @@
 // Copyright (c) Microsoft Corporation. All rights reserved. Licensed under the MIT license.
 // See LICENSE in the project root for license information.
 
+import { EOL } from 'node:os';
 import type * as tsdoc from '@microsoft/tsdoc';
 import { Sort, InternalError } from '@rushstack/node-core-library';
 import { Colorize } from '@rushstack/terminal';
@@ -196,7 +197,7 @@ export class MessageRouter {
 				break;
 		}
 
-		const messageText: string = diagnostic.text;
+		const messageText: string = tsAPI.flattenDiagnosticMessage(diagnostic, EOL);
 		const options: IExtractorMessageOptions = {
 			category: ExtractorMessageCategory.Compiler,
 			messageId: `TS${diagnostic.code}`,
@@ -213,8 +214,8 @@ export class MessageRouter {
 			// 	useDtsLocation: true,
 			// });
 			options.sourceFilePath = diagnostic.fileName;
-			options.sourceFileLine = diagnostic.startPosition?.line;
-			options.sourceFileColumn = diagnostic.startPosition?.character;
+			options.sourceFileLine = diagnostic.startPosition?.line + 1;
+			options.sourceFileColumn = diagnostic.startPosition?.character + 1;
 		}
 
 		this.#messages.push(new ExtractorMessage(options));

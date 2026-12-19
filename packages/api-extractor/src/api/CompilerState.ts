@@ -5,9 +5,8 @@ import * as path from 'node:path';
 import { JsonFile } from '@rushstack/node-core-library';
 import { Colorize } from '@rushstack/terminal';
 import type { RootedFilePath } from 'typescript/ast';
-import type * as ts from 'typescript/sync';
+import * as tsAPI from 'typescript/sync';
 import { ExtractorConfig } from './ExtractorConfig.js';
-import { tsAPI } from './TypescriptAPI.js';
 
 /**
  * Options for {@link CompilerState.create}
@@ -34,11 +33,16 @@ export interface ICompilerStateCreateOptions {
  */
 export class CompilerState {
 	/**
+	 * The TypeScript compiler's `API` object.
+	 */
+	public readonly api: tsAPI.API;
+	/**
 	 * The TypeScript compiler's `Program` object, which represents a complete scope of analysis.
 	 */
 	public readonly program: unknown;
 
 	private constructor(properties: CompilerState) {
+		this.api = properties.api;
 		this.program = properties.program;
 	}
 
@@ -54,7 +58,9 @@ export class CompilerState {
 			configBasePath = path.resolve(path.dirname(extractorConfig.tsconfigFilePath));
 		}
 
-		const commandLine: ts.ParsedCommandLine = tsAPI.parseJsonConfigFileContent(tsconfig, {
+		const api = new tsAPI.API({ tsserverPath: options?.typescriptCompilerFolder });
+
+		const commandLine: tsAPI.ParsedCommandLine = api.parseJsonConfigFileContent(tsconfig, {
 			configDirectory: configBasePath,
 		});
 
@@ -90,13 +96,14 @@ export class CompilerState {
 
 		// const compilerHost: ts.CompilerHost = CompilerState._createCompilerHost(commandLine, options);
 
-		const program: ts.Program = tsAPI.createProgram(analysisFilePaths, commandLine.options);
+		const program: tsAPI.Program = api.createProgram(analysisFilePaths, commandLine.options);
 
 		if (commandLine.errors.length > 0) {
 			throw new Error(`Error parsing tsconfig.json content: ${commandLine.errors[0]!.text}`);
 		}
 
 		return new CompilerState({
+			api,
 			program,
 		});
 	}

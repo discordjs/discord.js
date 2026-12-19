@@ -15,7 +15,6 @@ import { AstSymbol } from './AstSymbol.js';
 import { ExportAnalyzer } from './ExportAnalyzer.js';
 import { PackageMetadataManager } from './PackageMetadataManager.js';
 import { SourceFileLocationFormatter } from './SourceFileLocationFormatter.js';
-import { SyntaxHelpers } from './SyntaxHelpers.js';
 import { TypeScriptHelpers } from './TypeScriptHelpers.js';
 import { TypeScriptInternals } from './TypeScriptInternals.js';
 
@@ -199,90 +198,6 @@ export class AstSymbolTable {
 		}
 
 		return this.#entitiesByNode.get(identifier);
-	}
-
-	/**
-	 * Builds an AstSymbol.localName for a given ts.Symbol.  In the current implementation, the localName is
-	 * a TypeScript-like expression that may be a string literal or ECMAScript symbol expression.
-	 *
-	 * ```ts
-	 * class X {
-	 *   // localName="identifier"
-	 *   public identifier: number = 1;
-	 *   // localName="\"identifier\""
-	 *   public "quoted string!": number = 2;
-	 *   // localName="[MyNamespace.MySymbol]"
-	 *   public [MyNamespace.MySymbol]: number = 3;
-	 * }
-	 * ```
-	 */
-	private getLocalNameForSymbol(symbol: tsAPI.Symbol): string {
-		// TypeScript binds well-known ECMAScript symbols like "[Symbol.iterator]" as "__@iterator".
-		// Decode it back into "[Symbol.iterator]".
-		const wellKnownSymbolName: string | undefined = TypeScriptHelpers.tryDecodeWellKnownSymbolName(symbol.escapedName);
-		if (wellKnownSymbolName) {
-			return wellKnownSymbolName;
-		}
-
-		const isUniqueSymbol: boolean = TypeScriptHelpers.isUniqueSymbolName(symbol.escapedName);
-
-		// We will try to obtain the name from a declaration; otherwise we'll fall back to the symbol name.
-		let unquotedName: string = symbol.name;
-
-		for (const declaration of symbol.declarations ?? []) {
-			const declarationResolved = declaration.resolve();
-			// Handle cases such as "export default class X { }" where the symbol name is "default"
-			// but the local name is "X".
-			const localSymbol: tsAPI.Symbol | undefined =
-				declarationResolved && (ts.isExportSpecifier(declarationResolved) || ts.isIdentifier(declarationResolved))
-					? this.#typeChecker.getExportSpecifierLocalTargetSymbol(declarationResolved)
-					: undefined;
-			if (localSymbol) {
-				unquotedName = localSymbol.name;
-			}
-
-			// If it is a non-well-known symbol, then return the late-bound name.  For example, "X.Y.z" in this example:
-			//
-			//   namespace X {
-			//     export namespace Y {
-			//       export const z: unique symbol = Symbol("z");
-			//     }
-			//  }
-			//
-			//  class C {
-			//    public [X.Y.z](): void { }
-			//  }
-			//
-			if (isUniqueSymbol) {
-				const declarationName: ts.DeclarationName | undefined = ts.getNameOfDeclaration(declaration.resolve());
-				if (declarationName && ts.isComputedPropertyName(declarationName)) {
-					const lateBoundName: string | undefined = TypeScriptHelpers.tryGetLateBoundName(declarationName);
-					if (lateBoundName) {
-						// Here the string may contain an expression such as "[X.Y.z]".  Names starting with "[" are always
-						// expressions.  If a string literal contains those characters, the code below will JSON.stringify() it
-						// to avoid a collision.
-						return lateBoundName;
-					}
-				}
-			}
-		}
-
-		// Otherwise that name may come from a quoted string or pseudonym like `__constructor`.
-		// If the string is not a safe identifier, then we must add quotes.
-		// Note that if it was quoted but did not need to be quoted, here we will remove the quotes.
-		if (!SyntaxHelpers.isSafeUnquotedMemberIdentifier(unquotedName)) {
-			// For API Extractor's purposes, a canonical form is more appropriate than trying to reflect whatever
-			// appeared in the source code.  The code is not even guaranteed to be consistent, for example:
-			//
-			//   class X {
-			//     public "f1"(x: string): void;
-			//     public f1(x: boolean): void;
-			//     public 'f1'(x: string | boolean): void { }
-			//   }
-			return JSON.stringify(unquotedName);
-		}
-
-		return unquotedName;
 	}
 
 	#analyzeAstNamespaceImport(astNamespaceImport: AstNamespaceImport): void {
@@ -646,7 +561,7 @@ export class AstSymbolTable {
 				}
 			}
 
-			const localName: string | undefined = options.localName ?? this.getLocalNameForSymbol(followedSymbol);
+			const localName: string | undefined = options.localName ?? this.#typeChecker.symbolToString(followedSymbol);
 
 			astSymbol = new AstSymbol({
 				followedSymbol,

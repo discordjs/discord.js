@@ -355,6 +355,7 @@ export class Extractor {
 		}
 
 		collector[Symbol.dispose]();
+		compilerState.api.close();
 
 		return new ExtractorResult({
 			compilerState,
