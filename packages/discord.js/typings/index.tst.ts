@@ -3102,9 +3102,19 @@ expect(guild.fetchAuditLogs({ type: AuditLogEvent.MessageDelete }).then(al => al
   Promise<{ channel: GuildTextBasedChannel | { id: Snowflake }; count: number } | undefined>
 >();
 
+expect(
+  guild.fetchAuditLogs({ type: AuditLogEvent.ChannelPositionUpdate }).then(al => al.entries.first()?.extra),
+).type.toBe<Promise<{ count: number } | undefined>>();
+
 expect(guild.fetchAuditLogs({ type: AuditLogEvent.MemberKick }).then(al => al.entries.first()?.target)).type.toBe<
   Promise<PartialUser | User | null | undefined>
 >();
+expect(guild.fetchAuditLogs({ type: AuditLogEvent.RolePositionUpdate }).then(al => al.entries.first())).type.toBe<
+  Promise<GuildAuditLogsEntry<AuditLogEvent.RolePositionUpdate, 'Update', 'Role'> | undefined>
+>();
+expect(
+  guild.fetchAuditLogs({ type: AuditLogEvent.RolePositionUpdate }).then(al => al.entries.first()?.target),
+).type.toBe<Promise<Role | { id: Snowflake } | null | undefined>>();
 expect(
   guild.fetchAuditLogs({ type: AuditLogEvent.StageInstanceCreate }).then(al => al.entries.first()?.target),
 ).type.toBe<Promise<StageInstance | undefined>>();
