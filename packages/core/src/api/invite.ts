@@ -1,11 +1,18 @@
 import { makeURLSearchParams, type RawFile, type REST } from '@discordjs/rest';
 import {
 	Routes,
+	type RESTDeleteAPIInviteTargetUserResult,
 	type RESTGetAPIInviteTargetUsersResult,
 	type RESTDeleteAPIInviteResult,
 	type RESTGetAPIInviteQuery,
 	type RESTGetAPIInviteResult,
 	type RESTGetAPIInviteTargetUsersJobStatusResult,
+	type RESTPostAPIInviteTargetUsersBulkAddJSONBody,
+	type RESTPostAPIInviteTargetUsersBulkAddResult,
+	type RESTPostAPIInviteTargetUsersBulkDeleteJSONBody,
+	type RESTPostAPIInviteTargetUsersBulkDeleteResult,
+	type RESTPutAPIInviteTargetUserResult,
+	type Snowflake,
 } from 'discord-api-types/v10';
 import type { RequestOptions, RequestOptionsWithReason } from '../util/types.js';
 
@@ -65,6 +72,71 @@ export class InvitesAPI {
 			...options,
 			files: [{ key: 'target_users_file', contentType: 'text/csv', ...targetUsersFile }],
 		});
+	}
+
+	/**
+	 * Adds a target user to an invite
+	 *
+	 * @see {@link https://docs.discord.com/developers/resources/invite#add-target-user}
+	 * @param code - The invite code
+	 * @param userId - The id of the user to add
+	 * @param options - The options for adding the invite target user
+	 */
+	public async addTargetUser(code: string, userId: Snowflake, options: RequestOptions = {}) {
+		return this.rest.put(Routes.inviteTargetUser(code, userId), options) as Promise<RESTPutAPIInviteTargetUserResult>;
+	}
+
+	/**
+	 * Removes a target user from an invite
+	 *
+	 * @see {@link https://docs.discord.com/developers/resources/invite#remove-target-user}
+	 * @param code - The invite code
+	 * @param userId - The id of the user to remove
+	 * @param options - The options for removing the invite target user
+	 */
+	public async removeTargetUser(code: string, userId: Snowflake, options: RequestOptions = {}) {
+		return this.rest.delete(
+			Routes.inviteTargetUser(code, userId),
+			options,
+		) as Promise<RESTDeleteAPIInviteTargetUserResult>;
+	}
+
+	/**
+	 * Adds multiple target users to an invite
+	 *
+	 * @see {@link https://docs.discord.com/developers/resources/invite#bulk-add-target-users}
+	 * @param code - The invite code
+	 * @param body - The data for adding the invite target users
+	 * @param options - The options for adding the invite target users
+	 */
+	public async bulkAddTargetUsers(
+		code: string,
+		body: RESTPostAPIInviteTargetUsersBulkAddJSONBody,
+		options: RequestOptions = {},
+	) {
+		return this.rest.post(Routes.inviteTargetUsersBulkAdd(code), {
+			...options,
+			body,
+		}) as Promise<RESTPostAPIInviteTargetUsersBulkAddResult>;
+	}
+
+	/**
+	 * Removes multiple target users from an invite
+	 *
+	 * @see {@link https://docs.discord.com/developers/resources/invite#bulk-delete-target-users}
+	 * @param code - The invite code
+	 * @param body - The data for removing the invite target users
+	 * @param options - The options for removing the invite target users
+	 */
+	public async bulkDeleteTargetUsers(
+		code: string,
+		body: RESTPostAPIInviteTargetUsersBulkDeleteJSONBody,
+		options: RequestOptions = {},
+	) {
+		return this.rest.post(Routes.inviteTargetUsersBulkDelete(code), {
+			...options,
+			body,
+		}) as Promise<RESTPostAPIInviteTargetUsersBulkDeleteResult>;
 	}
 
 	/**
