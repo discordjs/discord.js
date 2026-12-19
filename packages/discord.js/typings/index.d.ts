@@ -3183,6 +3183,7 @@ export class RichPresenceAssets {
   public smallImage: Snowflake | null;
   public smallText: string | null;
   public smallURL: string | null;
+  public equals(assets: RichPresenceAssets): boolean;
   public inviteCoverImageURL(options?: ImageURLOptions): string | null;
   public largeImageURL(options?: ImageURLOptions): string | null;
   public smallImageURL(options?: ImageURLOptions): string | null;
