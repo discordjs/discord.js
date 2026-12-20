@@ -2857,6 +2857,7 @@ ButtonBuilder.from(buttonData);
 
 declare const buttonComp: ButtonComponent;
 ButtonBuilder.from(buttonComp);
+expectType<Snowflake | null>(buttonComp.skuId);
 
 declare const modalData: APIModalInteractionResponseCallbackData;
 ModalBuilder.from(modalData);
