@@ -6978,21 +6978,20 @@ export interface BaseMenuActionItemComponentData<
   Style extends MenuActionItemStyle,
 > extends BaseComponentData<ComponentType.MenuActionItem> {
   label: string;
-  style: Style;
+  style?: Style;
   description?: string;
   emoji?: ComponentEmojiResolvable;
   disabled?: boolean;
 }
 
-export interface MenuActionItemComponentWithCustomIdData extends Omit<
-  BaseMenuActionItemComponentData<MenuActionItemStyle.Danger | MenuActionItemStyle.Default>,
-  'style'
+export interface MenuActionItemComponentWithCustomIdData extends BaseMenuActionItemComponentData<
+  MenuActionItemStyle.Danger | MenuActionItemStyle.Default
 > {
   customId: string;
-  style?: MenuActionItemStyle.Danger | MenuActionItemStyle.Default;
 }
 
 export interface MenuActionItemComponentWithURLData extends BaseMenuActionItemComponentData<MenuActionItemStyle.Link> {
+  style: MenuActionItemStyle.Link;
   url: string;
 }
 
