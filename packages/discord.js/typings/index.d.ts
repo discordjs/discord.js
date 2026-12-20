@@ -6473,6 +6473,7 @@ export interface ClientPresenceStatusData {
   web?: ClientPresenceStatus;
   mobile?: ClientPresenceStatus;
   desktop?: ClientPresenceStatus;
+  vr?: ClientPresenceStatus;
 }
 
 export interface ClientUserEditOptions {
