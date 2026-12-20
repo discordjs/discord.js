@@ -669,7 +669,6 @@ export class Collection<Key, Value> extends Map<Key, Value> {
 	 */
 	public reduce(
 		fn: (accumulator: Value, value: Value, key: Key, collection: this) => Value,
-		initialValue?: Value,
 	): Value;
 	public reduce<InitialValue>(
 		fn: (accumulator: InitialValue, value: Value, key: Key, collection: this) => InitialValue,
@@ -706,7 +705,6 @@ export class Collection<Key, Value> extends Map<Key, Value> {
 	 */
 	public reduceRight(
 		fn: (accumulator: Value, value: Value, key: Key, collection: this) => Value,
-		initialValue?: Value,
 	): Value;
 	public reduceRight<InitialValue>(
 		fn: (accumulator: InitialValue, value: Value, key: Key, collection: this) => InitialValue,
