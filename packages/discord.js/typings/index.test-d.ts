@@ -43,8 +43,10 @@ import {
   GuildScheduledEventRecurrenceRuleWeekday,
   MessageFlags,
   ThumbnailSize,
+  StatusDisplayType,
 } from 'discord-api-types/v10';
 import {
+  Activity,
   ApplicationCommand,
   ApplicationCommandAttachmentOption,
   ApplicationCommandAttachmentOptionData,
@@ -94,6 +96,7 @@ import {
   PartialUser,
   PermissionsBitField,
   ReactionCollector,
+  RichPresenceAssets,
   Role,
   RoleManager,
   Serialized,
@@ -888,6 +891,18 @@ client.on('presenceUpdate', (oldPresence, { client }) => {
   expectType<Client<true>>(oldPresence!.client);
   expectType<Client<true>>(client);
 });
+
+declare const activity: Activity;
+expectType<string | null>(activity.detailsURL);
+expectType<string | null>(activity.stateURL);
+expectType<StatusDisplayType | null>(activity.statusDisplayType);
+
+declare const richPresenceAssets: RichPresenceAssets;
+expectType<string | null>(richPresenceAssets.largeURL);
+expectType<string | null>(richPresenceAssets.smallURL);
+expectType<string | null>(richPresenceAssets.inviteCoverImage);
+expectType<string | null>(richPresenceAssets.inviteCoverImageURL());
+expectType<string | null>(richPresenceAssets.inviteCoverImageURL({ size: 512 }));
 
 declare const slashCommandBuilder: SlashCommandBuilder;
 declare const contextMenuCommandBuilder: ContextMenuCommandBuilder;
