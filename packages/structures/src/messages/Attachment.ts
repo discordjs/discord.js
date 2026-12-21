@@ -2,7 +2,7 @@ import type { APIAttachment, AttachmentFlags } from 'discord-api-types/v10';
 import { AttachmentFlagsBitField } from '../bitfields/AttachmentFlagsBitField.js';
 import { Structure } from '../Structure.js';
 import { dateToDiscordISOTimestamp } from '../utils/optimization.js';
-import { kClipCreatedAt, kData } from '../utils/symbols.js';
+import { kClipCreatedTimestamp, kData } from '../utils/symbols.js';
 import { isFieldSet } from '../utils/type-guards.js';
 import type { Partialize } from '../utils/types.js';
 
@@ -29,7 +29,7 @@ export class Attachment<Omitted extends keyof APIAttachment | '' = 'clip_created
 	 *
 	 * @internal
 	 */
-	protected [kClipCreatedAt]: number | null = null;
+	protected [kClipCreatedTimestamp]: number | null = null;
 
 	/**
 	 * @param data - The raw data received from the API for the connection
@@ -46,7 +46,7 @@ export class Attachment<Omitted extends keyof APIAttachment | '' = 'clip_created
 	 */
 	protected override optimizeData(data: Partial<APIAttachment>) {
 		if (data.clip_created_at) {
-			this[kClipCreatedAt] = Date.parse(data.clip_created_at);
+			this[kClipCreatedTimestamp] = Date.parse(data.clip_created_at);
 		}
 	}
 
@@ -165,10 +165,18 @@ export class Attachment<Omitted extends keyof APIAttachment | '' = 'clip_created
 	}
 
 	/**
-	 * For clips, when the clip was created
+	 * For clips, the timestamp the clip was created at
 	 */
-	public get clipCreatedAt() {
-		return this[kClipCreatedAt];
+	public get clipCreatedTimestamp() {
+		return this[kClipCreatedTimestamp];
+	}
+
+	/**
+	 * For clips, the time the clip was created at
+	 */
+	public get clipCreatedDate() {
+		const clipCreatedTimestamp = this.clipCreatedTimestamp;
+		return clipCreatedTimestamp ? new Date(clipCreatedTimestamp) : null;
 	}
 
 	/**
@@ -176,8 +184,8 @@ export class Attachment<Omitted extends keyof APIAttachment | '' = 'clip_created
 	 */
 	public override toJSON() {
 		const clone = super.toJSON();
-		if (this[kClipCreatedAt]) {
-			clone.clip_created_at = dateToDiscordISOTimestamp(new Date(this[kClipCreatedAt]));
+		if (this[kClipCreatedTimestamp]) {
+			clone.clip_created_at = dateToDiscordISOTimestamp(new Date(this[kClipCreatedTimestamp]));
 		}
 
 		return clone;
