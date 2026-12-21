@@ -201,13 +201,13 @@ export class Attachment extends Base {
 
     if ('clip_created_at' in data) {
       /**
-       * For clips, when the clip was created
+       * For clips, the timestamp the clip was created at
        *
-       * @type {?Date}
+       * @type {?number}
        */
-      this.clipCreatedAt = new Date(data.clip_created_at);
+      this.clipCreatedTimestamp = Date.parse(data.clip_created_at);
     } else {
-      this.clipCreatedAt ??= null;
+      this.clipCreatedTimestamp ??= null;
     }
 
     if ('application' in data) {
@@ -220,6 +220,16 @@ export class Attachment extends Base {
     } else {
       this.application ??= null;
     }
+  }
+
+  /**
+   * For clips, the time the clip was created at
+   *
+   * @type {?Date}
+   * @readonly
+   */
+  get clipCreatedAt() {
+    return this.clipCreatedTimestamp && new Date(this.clipCreatedTimestamp);
   }
 
   /**

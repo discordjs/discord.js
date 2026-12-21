@@ -2527,8 +2527,9 @@ export class AuthorizingIntegrationOwners extends Base {
 export class Attachment {
   private constructor(client: Client<true>, data: APIAttachment);
   private readonly attachment: BufferResolvable | Stream;
-  public application: ClientApplication | null;
-  public clipCreatedAt: Date | null;
+  public application: ClipApplication | null;
+  public get clipCreatedAt(): Date | null;
+  public clipCreatedTimestamp: number | null;
   public clipParticipantIds: readonly Snowflake[] | null;
   public clipParticipants: Collection<Snowflake, User> | null;
   public contentType: string | null;
