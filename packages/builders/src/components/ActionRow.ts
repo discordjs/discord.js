@@ -10,15 +10,13 @@ import type {
 	APIButtonComponentWithCustomId,
 	APIButtonComponentWithSKUId,
 	APIButtonComponentWithURL,
+	APIOverflowMenuComponent,
 } from 'discord-api-types/v10';
 import { ComponentType } from 'discord-api-types/v10';
 import { normalizeArray, type RestOrArray } from '../util/normalizeArray.js';
 import { resolveBuilder } from '../util/resolveBuilder.js';
 import { validate } from '../util/validation.js';
 import { actionRowPredicate } from './Assertions.js';
-import { ComponentBuilder } from './Component.js';
-import type { AnyActionRowComponentBuilder } from './Components.js';
-import { createComponentBuilder } from './Components.js';
 import {
 	DangerButtonBuilder,
 	PrimaryButtonBuilder,
@@ -27,6 +25,10 @@ import {
 } from './button/CustomIdButton.js';
 import { LinkButtonBuilder } from './button/LinkButton.js';
 import { PremiumButtonBuilder } from './button/PremiumButton.js';
+import { ComponentBuilder } from './Component.js';
+import type { AnyActionRowComponentBuilder } from './Components.js';
+import { createComponentBuilder } from './Components.js';
+import { OverflowMenuBuilder } from './overflowMenu/OverflowMenu.js';
 import { ChannelSelectMenuBuilder } from './selectMenu/ChannelSelectMenu.js';
 import { MentionableSelectMenuBuilder } from './selectMenu/MentionableSelectMenu.js';
 import { RoleSelectMenuBuilder } from './selectMenu/RoleSelectMenu.js';
@@ -215,6 +217,23 @@ export class ActionRowBuilder extends ComponentBuilder<APIActionRowComponent<API
 	}
 
 	/**
+	 * Adds overflow menu components to this action row.
+	 *
+	 * @param input - The overflow menus to add
+	 */
+	public addOverflowMenuComponents(
+		...input: RestOrArray<
+			APIOverflowMenuComponent | OverflowMenuBuilder | ((builder: OverflowMenuBuilder) => OverflowMenuBuilder)
+		>
+	): this {
+		const normalized = normalizeArray(input);
+		const resolved = normalized.map((component) => resolveBuilder(component, OverflowMenuBuilder));
+
+		this.data.components.push(...resolved);
+		return this;
+	}
+
+	/**
 	 * Adds a channel select menu component to this action row.
 	 *
 	 * @param input - A function that returns a component builder or an already built builder
@@ -336,7 +355,7 @@ export class ActionRowBuilder extends ComponentBuilder<APIActionRowComponent<API
 
 		const data = {
 			...structuredClone(rest),
-			components: components.map((component) => component.toJSON(validationOverride)),
+			components: components.map((component) => component.toJSON(false)),
 		};
 
 		validate(actionRowPredicate, data, validationOverride);

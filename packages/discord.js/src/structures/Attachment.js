@@ -1,11 +1,9 @@
-'use strict';
-
-const { Collection } = require('@discordjs/collection');
-const { AttachmentFlags } = require('discord-api-types/v10');
-const { AttachmentFlagsBitField } = require('../util/AttachmentFlagsBitField.js');
-const { flatten } = require('../util/Util.js');
-const { Base } = require('./Base.js');
-const { ClipApplication } = require('./ClipApplication.js');
+import { Collection } from '@discordjs/collection';
+import { AttachmentFlags } from 'discord-api-types/v10';
+import { AttachmentFlagsBitField } from '../util/AttachmentFlagsBitField.js';
+import { flatten } from '../util/Flatten.js';
+import { Base } from './Base.js';
+import { ClipApplication } from './ClipApplication.js';
 
 /**
  * @typedef {Object} AttachmentPayload
@@ -20,7 +18,7 @@ const { ClipApplication } = require('./ClipApplication.js');
 /**
  * Represents an attachment
  */
-class Attachment extends Base {
+export class Attachment extends Base {
   constructor(client, data) {
     super(client);
 
@@ -251,5 +249,3 @@ class Attachment extends Base {
     return flatten(this);
   }
 }
-
-exports.Attachment = Attachment;

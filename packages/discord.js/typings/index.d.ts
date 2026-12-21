@@ -26,6 +26,7 @@ import {
   APIAuthorizingIntegrationOwnersMap,
   APIAutoModerationRule,
   APIButtonComponent,
+  APIButtonComponentWithCustomId,
   APIChannel,
   APIChannelSelectComponent,
   APIComponentInActionRow,
@@ -64,14 +65,19 @@ import {
   APIMessageComponentEmoji,
   APIMessageComponentInteraction,
   APIMessageMentionableSelectInteractionData,
+  APIMessageMenuActionItemInteractionData,
   APIMessageRoleSelectInteractionData,
   APIMessageSharedClientTheme,
   APIMessageStringSelectInteractionData,
   APIMessageTopLevelComponent,
   APIMessageUserSelectInteractionData,
+  APIMenuActionItemComponent,
+  APIMenuActionItemComponentWithCustomId,
   APIModalComponent,
   APIModalInteractionResponseCallbackData,
   APIModalSubmitInteraction,
+  APIOverflowMenuComponent,
+  APIOverflowMenuGroup,
   APIOverwrite,
   APIPartialChannel,
   APIPartialEmoji,
@@ -141,6 +147,7 @@ import {
   GatewayInteractionCreateDispatchData,
   GatewayMessageUpdateDispatchData,
   GatewayPresenceUpdate,
+  GatewayRequestChannelInfoField,
   GatewaySendPayload,
   GatewayTypingStartDispatchData,
   GatewayVoiceChannelEffectSendDispatchData,
@@ -171,13 +178,19 @@ import {
   InteractionType,
   InviteFlags,
   InviteTargetType,
+  InviteTargetUsersJobStatus,
   InviteType,
   Locale,
   LocalizationMap,
+  MenuActionItemStyle,
   MessageActivityType,
   MessageFlags,
   MessageReferenceType,
   MessageType,
+  MessageSearchAuthorType,
+  MessageSearchEmbedType,
+  MessageSearchHasType,
+  MessageSearchSortMode,
   NameplatePalette,
   OAuth2Scopes,
   OverwriteType,
@@ -209,6 +222,7 @@ import {
   Snowflake,
   SortOrderType,
   StageInstancePrivacyLevel,
+  StatusDisplayType,
   StickerFormatType,
   StickerType,
   SubscriptionStatus,
@@ -219,11 +233,16 @@ import {
   ThreadAutoArchiveDuration,
   ThreadChannelType,
   ThreadMemberFlags,
+  ThumbnailSize,
   UnfurledMediaItemFlags,
   UserFlags,
   VideoQualityMode,
   VoiceChannelEffectSendAnimationType,
   WebhookType,
+  APIInviteRole,
+  type APICollapsibleComponent,
+  type APICollapsibleItem,
+  type APIComponentInCollapsibleItem,
 } from 'discord-api-types/v10';
 
 // #region Classes
@@ -237,6 +256,7 @@ export class Activity {
   public get createdAt(): Date;
   public createdTimestamp: number;
   public details: string | null;
+  public detailsURL: string | null;
   public emoji: Emoji | null;
   public flags: Readonly<ActivityFlagsBitField>;
   public name: string;
@@ -245,6 +265,8 @@ export class Activity {
     size: [number, number];
   } | null;
   public state: string | null;
+  public stateURL: string | null;
+  public statusDisplayType: StatusDisplayType | null;
   public syncId: string | null;
   public timestamps: {
     end: Date | null;
@@ -277,9 +299,9 @@ export class ActivityLocation extends Base {
 
 export type ActivityFlagsString = keyof typeof ActivityFlags;
 
-export interface BaseComponentData {
+export interface BaseComponentData<Type extends ComponentType = ComponentType> {
   id?: number;
-  type: ComponentType;
+  type: Type;
 }
 
 export type MessageActionRowComponentData =
@@ -287,6 +309,7 @@ export type MessageActionRowComponentData =
   | ChannelSelectMenuComponentData
   | JSONEncodable<APIComponentInMessageActionRow>
   | MentionableSelectMenuComponentData
+  | OverflowMenuComponentData
   | RoleSelectMenuComponentData
   | StringSelectMenuComponentData
   | UserSelectMenuComponentData;
@@ -296,15 +319,16 @@ export type ActionRowComponentData = MessageActionRowComponentData;
 export type ActionRowComponent = MessageActionRowComponent;
 
 export interface ActionRowData<
-  ComponentType extends ActionRowComponentData | JSONEncodable<APIComponentInActionRow>,
-> extends BaseComponentData {
-  components: readonly ComponentType[];
+  Type extends ActionRowComponentData | JSONEncodable<APIComponentInActionRow>,
+> extends BaseComponentData<ComponentType.ActionRow> {
+  components: readonly Type[];
 }
 
 export type ComponentInLabelData =
   | ChannelSelectMenuComponentData
   | CheckboxComponentData
   | CheckboxGroupComponentData
+  | ColorPickerComponentData
   | FileUploadComponentData
   | MentionableSelectMenuComponentData
   | RadioGroupComponentData
@@ -313,7 +337,7 @@ export type ComponentInLabelData =
   | TextInputComponentData
   | UserSelectMenuComponentData;
 
-export interface LabelData extends BaseComponentData {
+export interface LabelData extends BaseComponentData<ComponentType.Label> {
   component: ComponentInLabelData;
   description?: string;
   label: string;
@@ -323,6 +347,16 @@ export type MessageActionRowComponent =
   | ButtonComponent
   | ChannelSelectMenuComponent
   | MentionableSelectMenuComponent
+  | OverflowMenuComponent
+  | RoleSelectMenuComponent
+  | StringSelectMenuComponent
+  | UserSelectMenuComponent;
+
+export type MessageComponentInteractionComponent =
+  | ButtonComponent
+  | ChannelSelectMenuComponent
+  | MentionableSelectMenuComponent
+  | MenuActionItemComponent
   | RoleSelectMenuComponent
   | StringSelectMenuComponent
   | UserSelectMenuComponent;
@@ -716,9 +750,9 @@ export class ButtonInteraction<Cached extends CacheType = CacheType> extends Mes
   public get component(): CacheTypeReducer<
     Cached,
     ButtonComponent,
-    APIButtonComponent,
-    APIButtonComponent | ButtonComponent,
-    APIButtonComponent | ButtonComponent
+    APIButtonComponentWithCustomId,
+    APIButtonComponentWithCustomId | ButtonComponent,
+    APIButtonComponentWithCustomId | ButtonComponent
   >;
   public inGuild(): this is ButtonInteraction<'cached' | 'raw'>;
   public inCachedGuild(): this is ButtonInteraction<'cached'>;
@@ -743,6 +777,7 @@ export type AnyComponentV2 = APIComponentInContainer | APIContainerComponent | A
 
 export type TopLevelComponent =
   | ActionRow<MessageActionRowComponent>
+  | CollapsibleComponent
   | ContainerComponent
   | FileComponent
   | MediaGalleryComponent
@@ -752,6 +787,7 @@ export type TopLevelComponent =
 
 export type TopLevelComponentData =
   | ActionRowData<MessageActionRowComponentData>
+  | CollapsibleComponentData
   | ContainerComponentData
   | FileComponentData
   | MediaGalleryComponentData
@@ -767,9 +803,33 @@ export class ButtonComponent extends Component<APIButtonComponent> {
   public get disabled(): boolean;
   public get customId(): string | null;
   public get url(): string | null;
+  public get skuId(): Snowflake | null;
 }
 
 export type ComponentEmojiResolvable = APIMessageComponentEmoji | string;
+
+export class OverflowMenuComponent extends Component<APIOverflowMenuComponent> {
+  private constructor(data: APIOverflowMenuComponent);
+  public readonly groups: OverflowMenuGroup[];
+}
+
+export class OverflowMenuGroup {
+  private constructor(data: APIOverflowMenuGroup);
+  public readonly data: APIOverflowMenuGroup;
+  public readonly components: MenuActionItemComponent[];
+  public get label(): string | null;
+}
+
+export class MenuActionItemComponent extends Component<APIMenuActionItemComponent> {
+  private constructor(data: APIMenuActionItemComponent);
+  public get style(): MenuActionItemStyle;
+  public get description(): string | null;
+  public get label(): string;
+  public get emoji(): APIMessageComponentEmoji | null;
+  public get disabled(): boolean;
+  public get customId(): string | null;
+  public get url(): string | null;
+}
 
 export class TextInputComponent extends Component<APITextInputComponent> {
   public get customId(): string;
@@ -803,6 +863,51 @@ export class MentionableSelectMenuComponent extends BaseSelectMenuComponent<APIM
 
 export class ChannelSelectMenuComponent extends BaseSelectMenuComponent<APIChannelSelectComponent> {
   public getChannelTypes(): ChannelType[] | null;
+}
+
+export type ComponentInCollapsible =
+  | ActionRow<MessageActionRowComponent>
+  | FileComponent
+  | MediaGalleryComponent
+  | SectionComponent
+  | SeparatorComponent
+  | TextDisplayComponent;
+
+export type ComponentInCollapsibleData =
+  | ActionRowData<ActionRowComponentData>
+  | FileComponentData
+  | MediaGalleryComponentData
+  | SectionComponentData
+  | SeparatorComponentData
+  | TextDisplayComponentData;
+
+export interface CollapsibleComponentData extends BaseComponentData<ComponentType.Collapsible> {
+  items: readonly CollapsibleItemData[];
+}
+
+export interface CollapsibleItemData<
+  ComponentType extends ComponentInCollapsibleData | JSONEncodable<APIComponentInCollapsibleItem> =
+    | ComponentInCollapsibleData
+    | JSONEncodable<APIComponentInCollapsibleItem>,
+> {
+  description?: string;
+  components: readonly ComponentType[];
+  label: string;
+  expanded?: boolean;
+}
+
+export class CollapsibleItem {
+  private constructor(data: APICollapsibleItem);
+  public readonly data: APICollapsibleItem;
+  public readonly components: ComponentInCollapsible[];
+  public get description(): string | null;
+  public get label(): string;
+  public get expanded(): boolean;
+}
+
+export class CollapsibleComponent extends Component<APICollapsibleComponent> {
+  private constructor(data: APICollapsibleComponent);
+  public readonly items: CollapsibleItem[];
 }
 
 export class EmbedFlagsBitField extends BitField<EmbedFlagsString> {
@@ -857,6 +962,13 @@ export interface EmbedAssetData {
   width?: number;
 }
 
+export interface EmbedAudioData {
+  contentType: string | null;
+  description: string | null;
+  proxyURL: string | null;
+  url: string | null;
+}
+
 export class Embed {
   private constructor(data: APIEmbed);
   public readonly data: Readonly<APIEmbed>;
@@ -873,6 +985,7 @@ export class Embed {
   public get author(): EmbedAuthorData | null;
   public get provider(): APIEmbedProvider | null;
   public get video(): EmbedAssetData | null;
+  public get audio(): EmbedAudioData | null;
   public get length(): number;
   public get flags(): EmbedFlagsBitField;
   public equals(other: APIEmbed | Embed): boolean;
@@ -959,7 +1072,7 @@ export class Client<Ready extends boolean = boolean>
 {
   public constructor(options: ClientOptions);
   private readonly actions: unknown;
-  private readonly expectedGuilds: Set<Snowflake>;
+  private readonly expectedGuilds: Collection<number, Set<Snowflake>>;
   private readonly incomingPacketQueue: unknown[];
   private readonly presence: ClientPresence;
   private readonly readyTimeout: NodeJS.Timeout | null;
@@ -1125,6 +1238,7 @@ export class ClientVoiceManager {
 
 export type ComponentInContainer =
   | ActionRow<MessageActionRowComponent>
+  | CollapsibleComponent
   | FileComponent
   | MediaGalleryComponent
   | SectionComponent
@@ -1133,6 +1247,7 @@ export type ComponentInContainer =
 
 export type ComponentInContainerData =
   | ActionRowData<ActionRowComponentData>
+  | CollapsibleComponentData
   | FileComponentData
   | MediaGalleryComponentData
   | SectionComponentData
@@ -1143,7 +1258,7 @@ export interface ContainerComponentData<
   ComponentType extends ComponentInContainerData | JSONEncodable<APIComponentInContainer> =
     | ComponentInContainerData
     | JSONEncodable<APIComponentInContainer>,
-> extends BaseComponentData {
+> extends BaseComponentData<ComponentType.Container> {
   accentColor?: number;
   components: readonly ComponentType[];
   spoiler?: boolean;
@@ -1456,7 +1571,7 @@ export class Entitlement extends Base {
   public isGuildSubscription(): this is this & { guild: Guild; guildId: Snowflake };
 }
 
-export interface FileComponentData extends BaseComponentData {
+export interface FileComponentData extends BaseComponentData<ComponentType.File> {
   file: UnfurledMediaItemData;
   spoiler?: boolean;
 }
@@ -1464,6 +1579,13 @@ export class FileComponent extends Component<APIFileComponent> {
   private constructor(data: APIFileComponent);
   public readonly file: UnfurledMediaItem;
   public get spoiler(): boolean;
+  public get name(): string | null;
+  public get size(): number | null;
+}
+
+export interface RequestChannelInfoOptions {
+  fields: readonly GatewayRequestChannelInfoField[];
+  time?: number;
 }
 
 export class Guild extends AnonymousGuild {
@@ -1554,6 +1676,7 @@ export class Guild extends AnonymousGuild {
   public widgetImageURL(style?: GuildWidgetStyle): string;
   public leave(): Promise<Guild>;
   public disableInvites(disabled?: boolean): Promise<Guild>;
+  public searchMessages(options?: GuildSearchMessagesOptions): Promise<GuildSearchMessagesResult>;
   public setIncidentActions(incidentActions: IncidentActionsEditOptions): Promise<IncidentActions>;
   public setAFKChannel(afkChannel: VoiceChannelResolvable | null, reason?: string): Promise<Guild>;
   public setAFKTimeout(afkTimeout: number, reason?: string): Promise<Guild>;
@@ -1582,6 +1705,7 @@ export class Guild extends AnonymousGuild {
   public setVerificationLevel(verificationLevel: GuildVerificationLevel | null, reason?: string): Promise<Guild>;
   public setPremiumProgressBarEnabled(enabled?: boolean, reason?: string): Promise<Guild>;
   public setWidgetSettings(settings: GuildWidgetSettingsData, reason?: string): Promise<Guild>;
+  public requestChannelInfo(options: RequestChannelInfoOptions): Promise<Collection<Snowflake, VoiceChannel>>;
   public toJSON(): unknown;
 }
 
@@ -1859,12 +1983,16 @@ export class GuildScheduledEvent<Status extends GuildScheduledEventStatus = Guil
   public fetch(force?: boolean): Promise<GuildScheduledEvent<Status>>;
   public delete(): Promise<GuildScheduledEvent<Status>>;
   public setName(name: string, reason?: string): Promise<GuildScheduledEvent<Status>>;
+  public setImage(
+    image: Base64Resolvable | BufferResolvable | null,
+    reason?: string,
+  ): Promise<GuildScheduledEvent<Status>>;
   public setScheduledStartTime(
     scheduledStartTime: DateResolvable,
     reason?: string,
   ): Promise<GuildScheduledEvent<Status>>;
   public setScheduledEndTime(scheduledEndTime: DateResolvable, reason?: string): Promise<GuildScheduledEvent<Status>>;
-  public setDescription(description: string, reason?: string): Promise<GuildScheduledEvent<Status>>;
+  public setDescription(description: string | null, reason?: string): Promise<GuildScheduledEvent<Status>>;
   public setStatus<AcceptableStatus extends GuildScheduledEventSetStatusArg<Status>>(
     status: AcceptableStatus,
     reason?: string,
@@ -1991,6 +2119,7 @@ export type Interaction<Cached extends CacheType = CacheType> =
   | ButtonInteraction<Cached>
   | ChatInputCommandInteraction<Cached>
   | MessageContextMenuCommandInteraction<Cached>
+  | MenuActionItemInteraction<Cached>
   | ModalSubmitInteraction<Cached>
   | PrimaryEntryPointCommandInteraction<Cached>
   | SelectMenuInteraction<Cached>
@@ -2041,6 +2170,7 @@ export class BaseInteraction<Cached extends CacheType = CacheType> extends Base 
   public isCommand(): this is CommandInteraction<Cached>;
   public isContextMenuCommand(): this is ContextMenuCommandInteraction<Cached>;
   public isPrimaryEntryPointCommand(): this is PrimaryEntryPointCommandInteraction<Cached>;
+  public isMenuActionItem(): this is MenuActionItemInteraction<Cached>;
   public isMessageComponent(): this is MessageComponentInteraction<Cached>;
   public isMessageContextMenuCommand(): this is MessageContextMenuCommandInteraction<Cached>;
   public isModalSubmit(): this is ModalSubmitInteraction<Cached>;
@@ -2130,7 +2260,7 @@ export class BaseInvite<WithCounts extends boolean = boolean> extends Base {
   public get url(): string;
   public static InvitesPattern: RegExp;
   public toString(): string;
-  public toJSON(): unknown;
+  public toJSON(props?: Record<string, boolean | string>): unknown;
 }
 
 export class GuildInvite<WithCounts extends boolean = boolean> extends BaseInvite<WithCounts> {
@@ -2139,6 +2269,7 @@ export class GuildInvite<WithCounts extends boolean = boolean> extends BaseInvit
   public guild: Guild | InviteGuild | null;
   public readonly guildId: Snowflake;
   public channel: NonThreadGuildBasedChannel | null;
+  public roles: Collection<Snowflake, InviteRole | Role> | null;
   public targetType: InviteTargetType | null;
   public targetUser: User | null;
   public targetApplication: IntegrationApplication | null;
@@ -2149,6 +2280,10 @@ export class GuildInvite<WithCounts extends boolean = boolean> extends BaseInvit
   public approximatePresenceCount: WithCounts extends true ? number : null;
   public get deletable(): boolean;
   public delete(reason?: string): Promise<void>;
+  public updateTargetUsers(targetUsersFile: BufferResolvable | readonly UserResolvable[]): Promise<void>;
+  public fetchTargetUsersJobStatus(): Promise<TargetUsersJobStatusForInvite>;
+  public fetchTargetUsers(): Promise<Buffer>;
+  public toJSON(): unknown;
 }
 
 export type InviteFlagsString = keyof typeof InviteFlags;
@@ -2161,6 +2296,7 @@ export class InviteFlagsBitField extends BitField<InviteFlagsString> {
 export class GroupDMInvite<WithCounts extends boolean = boolean> extends BaseInvite<WithCounts> {
   public readonly type: InviteType.GroupDM;
   public channel: PartialGroupDMChannel | null;
+  public toJSON(): unknown;
 }
 
 export type Invite<WithCounts extends boolean = boolean> = GroupDMInvite<WithCounts> | GuildInvite<WithCounts>;
@@ -2176,7 +2312,7 @@ export class LimitedCollection<Key, Value> extends Collection<Key, Value> {
   public keepOverLimit: ((value: Value, key: Key, collection: this) => boolean) | null;
 }
 
-export interface MediaGalleryComponentData extends BaseComponentData {
+export interface MediaGalleryComponentData extends BaseComponentData<ComponentType.MediaGallery> {
   items: readonly MediaGalleryItemData[];
 }
 export class MediaGalleryComponent extends Component<APIMediaGalleryComponent> {
@@ -2197,6 +2333,23 @@ export class MediaGalleryItem {
   public get spoiler(): boolean;
 }
 
+export class MenuActionItemInteraction<
+  Cached extends CacheType = CacheType,
+> extends MessageComponentInteraction<Cached> {
+  private constructor(client: Client<true>, data: APIMessageMenuActionItemInteractionData);
+  public componentType: ComponentType.MenuActionItem;
+  public get component(): CacheTypeReducer<
+    Cached,
+    MenuActionItemComponent,
+    APIMenuActionItemComponentWithCustomId,
+    APIMenuActionItemComponentWithCustomId | MenuActionItemComponent,
+    APIMenuActionItemComponentWithCustomId | MenuActionItemComponent
+  >;
+  public inGuild(): this is MenuActionItemInteraction<'cached' | 'raw'>;
+  public inCachedGuild(): this is MenuActionItemInteraction<'cached'>;
+  public inRawGuild(): this is MenuActionItemInteraction<'raw'>;
+}
+
 export interface MessageCall {
   get endedAt(): Date | null;
   endedTimestamp: number | null;
@@ -2214,6 +2367,7 @@ export type MessageComponentType =
   | ComponentType.Button
   | ComponentType.ChannelSelect
   | ComponentType.MentionableSelect
+  | ComponentType.MenuActionItem
   | ComponentType.RoleSelect
   | ComponentType.StringSelect
   | ComponentType.UserSelect;
@@ -2258,6 +2412,7 @@ export interface MappedInteractionTypes<Cached extends boolean = boolean> {
   [ComponentType.RoleSelect]: RoleSelectMenuInteraction<WrapBooleanCache<Cached>>;
   [ComponentType.MentionableSelect]: MentionableSelectMenuInteraction<WrapBooleanCache<Cached>>;
   [ComponentType.ChannelSelect]: ChannelSelectMenuInteraction<WrapBooleanCache<Cached>>;
+  [ComponentType.MenuActionItem]: MenuActionItemInteraction<WrapBooleanCache<Cached>>;
 }
 
 export class Message<InGuild extends boolean = boolean> extends Base {
@@ -2266,6 +2421,7 @@ export class Message<InGuild extends boolean = boolean> extends Base {
   private _patch(data: APIMessage | GatewayMessageUpdateDispatchData): void;
 
   public activity: MessageActivity | null;
+  public actor: User | null;
   public applicationId: Snowflake | null;
   public attachments: Collection<Snowflake, Attachment>;
   public author: User;
@@ -2343,7 +2499,7 @@ export class Message<InGuild extends boolean = boolean> extends Base {
   public forward(
     channel: Exclude<TextBasedChannelResolvable, PartialGroupDMChannel>,
   ): Promise<OmitPartialGroupDMChannel<Message>>;
-  public resolveComponent(customId: string): MessageActionRowComponent | null;
+  public resolveComponent(customId: string): MessageComponentInteractionComponent | null;
   public startThread(options: StartThreadOptions): Promise<PublicThreadChannel<false>>;
   public suppressEmbeds(suppress?: boolean): Promise<OmitPartialGroupDMChannel<Message<InGuild>>>;
   public toJSON(): unknown;
@@ -2420,10 +2576,16 @@ export class MessageComponentInteraction<Cached extends CacheType = CacheType> e
   public type: InteractionType.MessageComponent;
   public get component(): CacheTypeReducer<
     Cached,
-    MessageActionRowComponent,
-    APIComponentInMessageActionRow,
-    APIComponentInMessageActionRow | MessageActionRowComponent,
-    APIComponentInMessageActionRow | MessageActionRowComponent
+    MessageComponentInteractionComponent,
+    APIButtonComponentWithCustomId | APISelectMenuComponent | APIMenuActionItemComponentWithCustomId,
+    | APIButtonComponentWithCustomId
+    | APISelectMenuComponent
+    | APIMenuActionItemComponentWithCustomId
+    | MessageComponentInteractionComponent,
+    | APIButtonComponentWithCustomId
+    | APISelectMenuComponent
+    | APIMenuActionItemComponentWithCustomId
+    | MessageComponentInteractionComponent
   >;
   public componentType: MessageComponentType;
   public customId: string;
@@ -2636,6 +2798,10 @@ export interface MessageReactionEventDetails {
   type: ReactionType;
 }
 
+export interface MessageReactionAddEventDetails extends MessageReactionEventDetails {
+  messageAuthorId: Snowflake | null;
+}
+
 export interface ModalComponentData {
   components: readonly (LabelData | TextDisplayComponentData)[];
   customId: string;
@@ -2691,9 +2857,15 @@ export interface CheckboxModalData extends BaseModalData<ComponentType.Checkbox>
   value: boolean;
 }
 
+export interface ColorPickerModalData extends BaseModalData<ComponentType.ColorPicker> {
+  customId: string;
+  value: number | null;
+}
+
 export type ModalData =
   | CheckboxGroupModalData
   | CheckboxModalData
+  | ColorPickerModalData
   | FileUploadModalData
   | RadioGroupModalData
   | SelectMenuModalData
@@ -2776,6 +2948,8 @@ export class ModalComponentResolver<Cached extends CacheType = CacheType> {
   public getRadioGroup(customId: string, required?: boolean): string | null;
   public getCheckboxGroup(customId: string): readonly string[];
   public getCheckbox(customId: string): boolean;
+  public getPickedColor(customId: string, required: true): number;
+  public getPickedColor(customId: string, required?: boolean): number | null;
 }
 
 export interface ModalMessageModalSubmitInteraction<
@@ -3055,10 +3229,15 @@ export class ReactionEmoji extends Emoji {
 export class RichPresenceAssets {
   private constructor(activity: Activity, assets: GatewayActivityAssets);
   public readonly activity: Activity;
+  public inviteCoverImage: string | null;
   public largeImage: Snowflake | null;
   public largeText: string | null;
+  public largeURL: string | null;
   public smallImage: Snowflake | null;
   public smallText: string | null;
+  public smallURL: string | null;
+  public equals(assets: RichPresenceAssets): boolean;
+  public inviteCoverImageURL(options?: ImageURLOptions): string | null;
   public largeImageURL(options?: ImageURLOptions): string | null;
   public smallImageURL(options?: ImageURLOptions): string | null;
 }
@@ -3081,32 +3260,42 @@ export interface RoleColorsEditResolvable {
   tertiaryColor?: ColorResolvable | null;
 }
 
-export class Role extends Base {
-  private constructor(client: Client<true>, data: APIRole, guild: Guild);
+export class BaseRole extends Base {
+  protected constructor(client: Client<true>, data: APIInviteRole | APIRole);
   public colors: RoleColors;
   public get createdAt(): Date;
   public get createdTimestamp(): number;
+  public get hexColor(): HexColorString;
+  public id: Snowflake;
+  public name: string;
+  public rawPosition: number;
+  public icon: string | null;
+  public unicodeEmoji: string | null;
+  public iconURL(options?: ImageURLOptions): string | null;
+  public toJSON(): unknown;
+  public toString(): RoleMention;
+}
+
+export class InviteRole extends BaseRole {
+  private constructor(client: Client<true>, data: APIInviteRole);
+}
+
+export class Role extends BaseRole {
+  private constructor(client: Client<true>, data: APIRole, guild: Guild);
   public get editable(): boolean;
   public flags: RoleFlagsBitField;
   public guild: Guild;
-  public get hexColor(): HexColorString;
   public hoist: boolean;
-  public id: Snowflake;
   public managed: boolean;
   public get members(): Collection<Snowflake, GuildMember>;
   public mentionable: boolean;
-  public name: string;
   public permissions: Readonly<PermissionsBitField>;
   public get position(): number;
-  public rawPosition: number;
   public tags: RoleTagData | null;
   public comparePositionTo(role: RoleResolvable): number;
-  public icon: string | null;
-  public unicodeEmoji: string | null;
   public delete(reason?: string): Promise<Role>;
   public edit(options: RoleEditOptions): Promise<Role>;
   public equals(role: Role): boolean;
-  public iconURL(options?: ImageURLOptions): string | null;
   public permissionsIn(
     channel: NonThreadGuildBasedChannel | Snowflake,
     checkAdmin?: boolean,
@@ -3119,8 +3308,6 @@ export class Role extends Base {
   public setIcon(icon: Base64Resolvable | BufferResolvable | EmojiResolvable | null, reason?: string): Promise<Role>;
   public setPosition(position: number, options?: SetRolePositionOptions): Promise<Role>;
   public setUnicodeEmoji(unicodeEmoji: string | null, reason?: string): Promise<Role>;
-  public toJSON(): unknown;
-  public toString(): RoleMention;
 }
 
 export type RoleFlagsString = keyof typeof RoleFlags;
@@ -3130,13 +3317,16 @@ export class RoleFlagsBitField extends BitField<RoleFlagsString> {
   public static resolve(bit?: BitFieldResolvable<RoleFlagsString, number>): number;
 }
 
-export interface SectionComponentData extends BaseComponentData {
-  accessory: ButtonComponentData | ThumbnailComponentData;
+export interface SectionComponentData extends BaseComponentData<ComponentType.Section> {
+  accessory: ButtonComponentData | ThumbnailComponentData | OverflowMenuComponentData;
   components: readonly TextDisplayComponentData[];
 }
 
 export class SectionComponent<
-  AccessoryType extends ButtonComponent | ThumbnailComponent = ButtonComponent | ThumbnailComponent,
+  AccessoryType extends ButtonComponent | OverflowMenuComponent | ThumbnailComponent =
+    | ButtonComponent
+    | OverflowMenuComponent
+    | ThumbnailComponent,
 > extends Component<APISectionComponent> {
   private constructor(data: APISectionComponent);
   public readonly accessory: AccessoryType;
@@ -3259,7 +3449,7 @@ export type SelectMenuInteraction<Cached extends CacheType = CacheType> =
 
 export type SelectMenuType = APISelectMenuComponent['type'];
 
-export interface SeparatorComponentData extends BaseComponentData {
+export interface SeparatorComponentData extends BaseComponentData<ComponentType.Separator> {
   divider?: boolean;
   spacing?: SeparatorSpacingSize;
 }
@@ -3619,7 +3809,7 @@ export class TextChannel extends BaseGuildTextChannel {
   public type: ChannelType.GuildText;
 }
 
-export interface TextDisplayComponentData extends BaseComponentData {
+export interface TextDisplayComponentData extends BaseComponentData<ComponentType.TextDisplay> {
   content: string;
 }
 
@@ -3728,9 +3918,10 @@ export class ThreadMemberFlagsBitField extends BitField<ThreadMemberFlagsString>
   public static resolve(bit?: BitFieldResolvable<ThreadMemberFlagsString, number>): number;
 }
 
-export interface ThumbnailComponentData extends BaseComponentData {
+export interface ThumbnailComponentData extends BaseComponentData<ComponentType.Thumbnail> {
   description?: string;
   media: UnfurledMediaItemData;
+  size?: ThumbnailSize;
   spoiler?: boolean;
 }
 
@@ -3739,6 +3930,7 @@ export class ThumbnailComponent extends Component<APIThumbnailComponent> {
   public readonly media: UnfurledMediaItem;
   public get description(): string | null;
   public get spoiler(): boolean;
+  public get size(): ThumbnailSize;
 }
 
 export class Typing extends Base {
@@ -3902,7 +4094,11 @@ export interface SendSoundboardSoundOptions {
 export class VoiceChannel extends BaseGuildVoiceChannel {
   public get speakable(): boolean;
   public type: ChannelType.GuildVoice;
+  public status: string | null;
+  public voiceStartTimestamp: number | null;
+  public get voiceStartAt(): Date | null;
   public sendSoundboardSound(sound: SendSoundboardSoundOptions | SoundboardSound): Promise<void>;
+  public setStatus(status: string | null, reason?: string): Promise<void>;
 }
 
 export class VoiceChannelEffect {
@@ -4114,7 +4310,6 @@ export const version: string;
 // #endregion
 
 // #region Errors
-/* eslint-disable typescript-sort-keys/string-enum */
 export enum DiscordjsErrorCodes {
   ClientInvalidOption = 'ClientInvalidOption',
   ClientInvalidProvidedShards = 'ClientInvalidProvidedShards',
@@ -4174,6 +4369,7 @@ export enum DiscordjsErrorCodes {
   GuildChannelUnowned = 'GuildChannelUnowned',
   GuildMembersTimeout = 'GuildMembersTimeout',
   GuildSoundboardSoundsTimeout = 'GuildSoundboardSoundsTimeout',
+  GuildChannelInfoTimeout = 'GuildChannelInfoTimeout',
   GuildUncachedMe = 'GuildUncachedMe',
   ChannelNotCached = 'ChannelNotCached',
   StageChannelResolve = 'StageChannelResolve',
@@ -4199,6 +4395,8 @@ export enum DiscordjsErrorCodes {
 
   NotGuildSoundboardSound = 'NotGuildSoundboardSound',
   NotGuildSticker = 'NotGuildSticker',
+
+  SearchIndexNotYetAvailable = 'SearchIndexNotYetAvailable',
 
   ReactionResolveUser = 'ReactionResolveUser',
 
@@ -4246,7 +4444,6 @@ export enum DiscordjsErrorCodes {
   PermissionOverwritesTypeMandatory = 'PermissionOverwritesTypeMandatory',
   PermissionOverwritesTypeMismatch = 'PermissionOverwritesTypeMismatch',
 }
-/* eslint-enable typescript-sort-keys/string-enum */
 
 export class DiscordjsError extends Error {
   private constructor(code: DiscordjsErrorCodes, ...args: unknown[]);
@@ -4654,10 +4851,24 @@ export class GuildBanManager extends CachedManager<Snowflake, GuildBan, GuildBan
   ): Promise<BulkBanResult>;
 }
 
+export interface TargetUsersJobStatusForInvite {
+  completedAt: Date | null;
+  createdAt: Date | null;
+  errorMessage: string | null;
+  processedUsers: number;
+  status: InviteTargetUsersJobStatus;
+  totalUsers: number;
+}
 export class GuildInviteManager extends DataManager<string, GuildInvite, GuildInviteResolvable> {
   private constructor(guild: Guild, iterable?: Iterable<unknown>);
   public guild: Guild;
   public create(channel: GuildInvitableChannelResolvable, options?: InviteCreateOptions): Promise<GuildInvite>;
+  public updateTargetUsers(
+    invite: InviteResolvable,
+    targetUsersFile: BufferResolvable | readonly UserResolvable[],
+  ): Promise<void>;
+  public fetchTargetUsers(invite: InviteResolvable): Promise<Buffer>;
+  public fetchTargetUsersJobStatus(invite: InviteResolvable): Promise<TargetUsersJobStatusForInvite>;
   public fetch(options: FetchInviteOptions | InviteResolvable): Promise<GuildInvite>;
   public fetch(options?: FetchInvitesOptions): Promise<Collection<string, GuildInvite>>;
   public delete(invite: InviteResolvable, reason?: string): Promise<void>;
@@ -4691,12 +4902,12 @@ export class GuildScheduledEventManager extends CachedManager<
 
 export interface GuildSoundboardSoundCreateOptions {
   contentType?: string;
-  emojiId?: Snowflake;
-  emojiName?: string;
+  emojiId?: Snowflake | null;
+  emojiName?: string | null;
   file: BufferResolvable | Stream;
   name: string;
   reason?: string;
-  volume?: number;
+  volume?: number | null;
 }
 
 export interface GuildSoundboardSoundEditOptions {
@@ -5630,6 +5841,7 @@ export interface ClientEventTypes {
   cacheSweep: [message: string];
   channelCreate: [channel: NonThreadGuildBasedChannel];
   channelDelete: [channel: DMChannel | NonThreadGuildBasedChannel];
+  channelInfo: [channels: ReadonlyCollection<Snowflake, VoiceChannel>, guild: Guild];
   channelPinsUpdate: [channel: TextBasedChannel, date: Date];
   channelUpdate: [
     oldChannel: DMChannel | NonThreadGuildBasedChannel,
@@ -5688,7 +5900,7 @@ export interface ClientEventTypes {
   messageReactionAdd: [
     reaction: MessageReaction | PartialMessageReaction,
     user: PartialUser | User,
-    details: MessageReactionEventDetails,
+    details: MessageReactionAddEventDetails,
   ];
   messageReactionRemove: [
     reaction: MessageReaction | PartialMessageReaction,
@@ -5731,6 +5943,8 @@ export interface ClientEventTypes {
   typingStart: [typing: Typing];
   userUpdate: [oldUser: PartialUser | User, newUser: User];
   voiceChannelEffectSend: [voiceChannelEffect: VoiceChannelEffect];
+  voiceChannelStartTimeUpdate: [oldChannel: VoiceChannel, newChannel: VoiceChannel];
+  voiceChannelStatusUpdate: [oldChannel: VoiceChannel, newChannel: VoiceChannel];
   voiceServerUpdate: [data: VoiceServerUpdateData];
   voiceStateUpdate: [oldState: VoiceState, newState: VoiceState];
   warn: [message: string];
@@ -5763,6 +5977,7 @@ export type ClientPresenceStatus = 'dnd' | 'idle' | 'online';
 export interface ClientPresenceStatusData {
   desktop?: ClientPresenceStatus;
   mobile?: ClientPresenceStatus;
+  vr?: ClientPresenceStatus;
   web?: ClientPresenceStatus;
 }
 
@@ -5874,6 +6089,7 @@ export enum Events {
   CacheSweep = 'cacheSweep',
   ChannelCreate = 'channelCreate',
   ChannelDelete = 'channelDelete',
+  ChannelInfo = 'channelInfo',
   ChannelPinsUpdate = 'channelPinsUpdate',
   ChannelUpdate = 'channelUpdate',
   ClientReady = 'clientReady',
@@ -5945,6 +6161,8 @@ export enum Events {
   TypingStart = 'typingStart',
   UserUpdate = 'userUpdate',
   VoiceChannelEffectSend = 'voiceChannelEffectSend',
+  VoiceChannelStartTimeUpdate = 'voiceChannelStartTimeUpdate',
+  VoiceChannelStatusUpdate = 'voiceChannelStatusUpdate',
   VoiceServerUpdate = 'voiceServerUpdate',
   VoiceStateUpdate = 'voiceStateUpdate',
   Warn = 'warn',
@@ -6515,6 +6733,45 @@ export interface GuildSearchMembersOptions {
   query: string;
 }
 
+export interface GuildSearchMessagesOptions {
+  attachmentExtensions?: readonly string[];
+  attachmentFilenames?: readonly string[];
+  authorIds?: readonly UserResolvable[];
+  authorTypes?: readonly MessageSearchAuthorType[];
+  cache?: boolean;
+  channelIds?: readonly ChannelResolvable[];
+  content?: string;
+  embedProviders?: readonly string[];
+  embedTypes?: readonly MessageSearchEmbedType[];
+  has?: readonly MessageSearchHasType[];
+  includeNsfw?: boolean;
+  limit?: number;
+  linkHostnames?: readonly string[];
+  maxId?: Snowflake;
+  mentionEveryone?: boolean;
+  mentions?: readonly UserResolvable[];
+  mentionsRoleIds?: readonly RoleResolvable[];
+  minId?: Snowflake;
+  offset?: number;
+  pinned?: boolean;
+  repliedToMessageIds?: readonly MessageResolvable[];
+  repliedToUserIds?: readonly UserResolvable[];
+  retryIfIndexNotYetAvailable?: boolean;
+  signal?: AbortSignal;
+  slop?: number;
+  sortBy?: MessageSearchSortMode;
+  sortOrder?: 'asc' | 'desc';
+}
+
+export interface GuildSearchMessagesResult {
+  documentsIndexed?: number;
+  doingDeepHistoricalIndex: boolean;
+  messages: ReadonlyCollection<Snowflake, Message<true>>;
+  threadMembers: ReadonlyCollection<Snowflake, ReadonlyCollection<Snowflake, ThreadMember>>;
+  threads: ReadonlyCollection<Snowflake, AnyThreadChannel>;
+  totalResults: number;
+}
+
 export interface GuildListMembersOptions {
   after?: Snowflake;
   cache?: boolean;
@@ -6523,7 +6780,7 @@ export interface GuildListMembersOptions {
 
 export interface BaseGuildScheduledEventOptions {
   channel?: GuildVoiceChannelResolvable | null;
-  description?: string;
+  description?: string | null;
   entityMetadata?: GuildScheduledEventEntityMetadataOptions;
   entityType?: GuildScheduledEventEntityType;
   image?: Base64Resolvable | BufferResolvable | null;
@@ -6538,6 +6795,7 @@ export interface BaseGuildScheduledEventOptions {
 // TODO: use conditional types for better TS support
 export interface GuildScheduledEventCreateOptions extends BaseGuildScheduledEventOptions {
   channel?: GuildVoiceChannelResolvable;
+  description?: string;
   entityType: GuildScheduledEventEntityType;
   name: string;
   privacyLevel: GuildScheduledEventPrivacyLevel;
@@ -6683,6 +6941,7 @@ export type CollectedInteraction<Cached extends CacheType = CacheType> =
   | ButtonInteraction<Cached>
   | ChannelSelectMenuInteraction<Cached>
   | MentionableSelectMenuInteraction<Cached>
+  | MenuActionItemInteraction<Cached>
   | ModalSubmitInteraction<Cached>
   | RoleSelectMenuInteraction<Cached>
   | StringSelectMenuInteraction<Cached>
@@ -6748,9 +7007,11 @@ export interface InviteCreateOptions {
   maxAge?: number;
   maxUses?: number;
   reason?: string;
+  roles?: readonly RoleResolvable[];
   targetApplication?: ApplicationResolvable;
   targetType?: InviteTargetType;
   targetUser?: UserResolvable;
+  targetUsersFile?: BufferResolvable | readonly UserResolvable[];
   temporary?: boolean;
   unique?: boolean;
 }
@@ -6779,7 +7040,7 @@ export interface MessageActivity {
   type: MessageActivityType;
 }
 
-export interface BaseButtonComponentData extends BaseComponentData {
+export interface BaseButtonComponentData extends BaseComponentData<ComponentType.Button> {
   disabled?: boolean;
   emoji?: ComponentEmojiResolvable;
   label?: string;
@@ -6798,6 +7059,37 @@ export interface InteractionButtonComponentData extends BaseButtonComponentData 
 }
 
 export type ButtonComponentData = InteractionButtonComponentData | LinkButtonComponentData;
+
+export interface OverflowMenuComponentData extends BaseComponentData<ComponentType.OverflowMenu> {
+  groups: readonly OverflowMenuGroupData[];
+}
+
+export interface OverflowMenuGroupData {
+  label?: string;
+  components: readonly MenuActionItemComponentData[];
+}
+
+export interface BaseMenuActionItemComponentData<
+  Style extends MenuActionItemStyle,
+> extends BaseComponentData<ComponentType.MenuActionItem> {
+  label: string;
+  style: Style;
+  description?: string;
+  emoji?: ComponentEmojiResolvable;
+  disabled?: boolean;
+}
+
+export interface MenuActionItemComponentWithCustomIdData extends BaseMenuActionItemComponentData<
+  MenuActionItemStyle.Danger | MenuActionItemStyle.Default
+> {
+  customId: string;
+}
+
+export interface MenuActionItemComponentWithURLData extends BaseMenuActionItemComponentData<MenuActionItemStyle.Link> {
+  url: string;
+}
+
+export type MenuActionItemComponentData = MenuActionItemComponentWithCustomIdData | MenuActionItemComponentWithURLData;
 
 export interface MessageCollectorOptions extends CollectorOptions<[Message, Collection<Snowflake, Message>]> {
   max?: number;
@@ -6829,6 +7121,8 @@ export interface MessageInteractionMetadata {
   id: Snowflake;
   interactedMessageId: Snowflake | null;
   originalResponseMessageId: Snowflake | null;
+  targetMessageId: Snowflake | null;
+  targetUser: User | null;
   triggeringInteractionMetadata: MessageInteractionMetadata | null;
   type: InteractionType;
   user: User;
@@ -6950,7 +7244,7 @@ export interface MessageReferenceOptions extends MessageReference {
 
 export type MessageResolvable = Message | Snowflake;
 
-export interface BaseSelectMenuComponentData extends BaseComponentData {
+export interface BaseSelectMenuComponentData<Type extends SelectMenuType> extends BaseComponentData<Type> {
   customId: string;
   disabled?: boolean;
   maxValues?: number;
@@ -6959,29 +7253,29 @@ export interface BaseSelectMenuComponentData extends BaseComponentData {
   required?: boolean;
 }
 
-export interface StringSelectMenuComponentData extends BaseSelectMenuComponentData {
+export interface StringSelectMenuComponentData extends BaseSelectMenuComponentData<ComponentType.StringSelect> {
   options: readonly SelectMenuComponentOptionData[];
   type: ComponentType.StringSelect;
 }
 
-export interface UserSelectMenuComponentData extends BaseSelectMenuComponentData {
+export interface UserSelectMenuComponentData extends BaseSelectMenuComponentData<ComponentType.UserSelect> {
   defaultValues?: readonly APISelectMenuDefaultValue<SelectMenuDefaultValueType.User>[];
   type: ComponentType.UserSelect;
 }
 
-export interface RoleSelectMenuComponentData extends BaseSelectMenuComponentData {
+export interface RoleSelectMenuComponentData extends BaseSelectMenuComponentData<ComponentType.RoleSelect> {
   defaultValues?: readonly APISelectMenuDefaultValue<SelectMenuDefaultValueType.Role>[];
   type: ComponentType.RoleSelect;
 }
 
-export interface MentionableSelectMenuComponentData extends BaseSelectMenuComponentData {
+export interface MentionableSelectMenuComponentData extends BaseSelectMenuComponentData<ComponentType.MentionableSelect> {
   defaultValues?: readonly APISelectMenuDefaultValue<
     SelectMenuDefaultValueType.Role | SelectMenuDefaultValueType.User
   >[];
   type: ComponentType.MentionableSelect;
 }
 
-export interface ChannelSelectMenuComponentData extends BaseSelectMenuComponentData {
+export interface ChannelSelectMenuComponentData extends BaseSelectMenuComponentData<ComponentType.ChannelSelect> {
   channelTypes?: readonly ChannelType[];
   defaultValues?: readonly APISelectMenuDefaultValue<SelectMenuDefaultValueType.Channel>[];
   type: ComponentType.ChannelSelect;
@@ -7008,7 +7302,7 @@ export interface SelectMenuComponentOptionData {
   value: string;
 }
 
-export interface TextInputComponentData extends BaseComponentData {
+export interface TextInputComponentData extends BaseComponentData<ComponentType.TextInput> {
   customId: string;
   maxLength?: number;
   minLength?: number;
@@ -7019,7 +7313,7 @@ export interface TextInputComponentData extends BaseComponentData {
   value?: string;
 }
 
-export interface FileUploadComponentData extends BaseComponentData {
+export interface FileUploadComponentData extends BaseComponentData<ComponentType.FileUpload> {
   customId: string;
   fileTypes?: readonly FileUploadType[];
   maxValues?: number;
@@ -7034,7 +7328,7 @@ export interface RadioGroupOption {
   label: string;
   value: string;
 }
-export interface RadioGroupComponentData extends BaseComponentData {
+export interface RadioGroupComponentData extends BaseComponentData<ComponentType.RadioGroup> {
   customId: string;
   options: readonly RadioGroupOption[];
   required?: boolean;
@@ -7047,7 +7341,7 @@ export interface CheckboxGroupOption {
   label: string;
   value: string;
 }
-export interface CheckboxGroupComponentData extends BaseComponentData {
+export interface CheckboxGroupComponentData extends BaseComponentData<ComponentType.CheckboxGroup> {
   customId: string;
   maxValues?: number;
   minValues?: number;
@@ -7056,10 +7350,17 @@ export interface CheckboxGroupComponentData extends BaseComponentData {
   type: ComponentType.CheckboxGroup;
 }
 
-export interface CheckboxComponentData extends BaseComponentData {
+export interface CheckboxComponentData extends BaseComponentData<ComponentType.Checkbox> {
   customId: string;
   default?: boolean;
   type: ComponentType.Checkbox;
+}
+
+export interface ColorPickerComponentData extends BaseComponentData<ComponentType.ColorPicker> {
+  customId: string;
+  default?: number;
+  required?: boolean;
+  type: ComponentType.ColorPicker;
 }
 
 export type MessageTarget =
@@ -7170,7 +7471,7 @@ export interface PartialPoll extends Partialize<
   null,
   'answers' | 'message' | 'question'
 > {
-  // eslint-disable-next-line no-restricted-syntax
+  // oxlint-disable-next-line discordjs/readonly-collections -- Retain Poll's mutable collection when narrowing its values.
   answers: Collection<number, PartialPollAnswer>;
   message: PartialMessage;
   question: { text: null };
@@ -7544,7 +7845,7 @@ export type Serialized<Value> = Value extends bigint | symbol | (() => any)
       : Value extends readonly (infer ItemType)[]
         ? Serialized<ItemType>[]
         : Value extends ReadonlyMap<unknown, unknown> | ReadonlySet<unknown>
-          ? {}
+          ? Record<string, never>
           : { [K in keyof Value]: Serialized<Value[K]> };
 
 // #endregion

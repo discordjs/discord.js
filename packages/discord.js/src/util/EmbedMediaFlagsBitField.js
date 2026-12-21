@@ -1,8 +1,5 @@
-/* eslint-disable jsdoc/check-values */
-'use strict';
-
-const { EmbedMediaFlags } = require('discord-api-types/v10');
-const { BitField } = require('./BitField.js');
+import { EmbedMediaFlags } from 'discord-api-types/v10';
+import { BitField } from './BitField.js';
 
 /**
  * Data structure that makes it easy to interact with embed media flags bitfields,
@@ -10,7 +7,7 @@ const { BitField } = require('./BitField.js');
  *
  * @extends {BitField}
  */
-class EmbedMediaFlagsBitField extends BitField {
+export class EmbedMediaFlagsBitField extends BitField {
   /**
    * Numeric embed media flags.
    *
@@ -26,5 +23,3 @@ class EmbedMediaFlagsBitField extends BitField {
  * @memberof EmbedMediaFlagsBitField
  * @param {BitFieldResolvable} [bits=0] Bit(s) to read from
  */
-
-exports.EmbedMediaFlagsBitField = EmbedMediaFlagsBitField;

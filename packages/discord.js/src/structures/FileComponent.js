@@ -1,14 +1,12 @@
-'use strict';
-
-const { Component } = require('./Component.js');
-const { UnfurledMediaItem } = require('./UnfurledMediaItem.js');
+import { Component } from './Component.js';
+import { UnfurledMediaItem } from './UnfurledMediaItem.js';
 
 /**
  * Represents a file component
  *
  * @extends {Component}
  */
-class FileComponent extends Component {
+export class FileComponent extends Component {
   constructor({ file, ...data }) {
     super(data);
 
@@ -32,6 +30,26 @@ class FileComponent extends Component {
   }
 
   /**
+   * The name of the file
+   *
+   * @type {?string}
+   * @readonly
+   */
+  get name() {
+    return this.data.name ?? null;
+  }
+
+  /**
+   * The size of the file in bytes
+   *
+   * @type {?number}
+   * @readonly
+   */
+  get size() {
+    return this.data.size ?? null;
+  }
+
+  /**
    * Returns the API-compatible JSON for this component
    *
    * @returns {APIFileComponent}
@@ -40,5 +58,3 @@ class FileComponent extends Component {
     return { ...this.data, file: this.file.toJSON() };
   }
 }
-
-exports.FileComponent = FileComponent;

@@ -61,6 +61,16 @@
  */
 
 /**
+ * @external APICollapsibleComponent
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APICollapsibleComponent}
+ */
+
+/**
+ * @external APICollapsibleItem
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APICollapsibleItem}
+ */
+
+/**
  * @external APIContainerComponent
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIContainerComponent}
  */
@@ -161,6 +171,11 @@
  */
 
 /**
+ * @external APIMenuActionItemComponent
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10#APIMenuActionItemComponent}
+ */
+
+/**
  * @external APIMessage
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIMessage}
  */
@@ -208,6 +223,16 @@
 /**
  * @external APIModalSubmission
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIModalSubmission}
+ */
+
+/**
+ * @external APIOverflowMenuComponent
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIOverflowMenuComponent}
+ */
+
+/**
+ * @external APIOverflowMenuGroup
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIOverflowMenuGroup}
  */
 
 /**
@@ -535,6 +560,11 @@
  */
 
 /**
+ * @external InviteTargetUsersJobStatus
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/InviteTargetUsersJobStatus}
+ */
+
+/**
  * @external InviteType
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/InviteType}
  */
@@ -555,6 +585,11 @@
  */
 
 /**
+ * @external MenuActionItemStyle
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/MenuActionItemStyle}
+ */
+
+/**
  * @external MessageActivityType
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/MessageActivityType}
  */
@@ -562,6 +597,26 @@
 /**
  * @external MessageReferenceType
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/MessageReferenceType}
+ */
+
+/**
+ * @external MessageSearchAuthorType
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/MessageSearchAuthorType}
+ */
+
+/**
+ * @external MessageSearchEmbedType
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/MessageSearchEmbedType}
+ */
+
+/**
+ * @external MessageSearchHasType
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/MessageSearchHasType}
+ */
+
+/**
+ * @external MessageSearchSortMode
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/MessageSearchSortMode}
  */
 
 /**
@@ -640,6 +695,11 @@
  */
 
 /**
+ * @external StatusDisplayType
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/StatusDisplayType}
+ */
+
+/**
  * @external StickerType
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/StickerType}
  */
@@ -672,6 +732,11 @@
 /**
  * @external ThreadMemberFlags
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/ThreadMemberFlags}
+ */
+
+/**
+ * @external ThumbnailSize
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/ThumbnailSize}
  */
 
 /**

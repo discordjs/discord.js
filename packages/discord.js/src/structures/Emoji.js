@@ -1,15 +1,13 @@
-'use strict';
-
-const { formatEmoji } = require('@discordjs/formatters');
-const { DiscordSnowflake } = require('@sapphire/snowflake');
-const { Base } = require('./Base.js');
+import { formatEmoji } from '@discordjs/formatters';
+import { DiscordSnowflake } from '@sapphire/snowflake';
+import { Base } from './Base.js';
 
 /**
  * Represents an emoji, see {@link ApplicationEmoji}, {@link GuildEmoji} and {@link ReactionEmoji}.
  *
  * @extends {Base}
  */
-class Emoji extends Base {
+export class Emoji extends Base {
   constructor(client, emoji) {
     super(client);
     /**
@@ -54,10 +52,9 @@ class Emoji extends Base {
   imageURL(options = {}) {
     if (!this.id) return null;
 
-    // Return a dynamic extension depending on whether the emoji is animated.
     const resolvedOptions = { extension: options.extension, size: options.size };
 
-    if (!options.extension || options.extension === 'webp') {
+    if (!options.extension || options.extension === 'webp' || options.extension === 'avif') {
       resolvedOptions.animated = options.animated ?? (this.animated || undefined);
     }
 
@@ -111,5 +108,3 @@ class Emoji extends Base {
     return json;
   }
 }
-
-exports.Emoji = Emoji;

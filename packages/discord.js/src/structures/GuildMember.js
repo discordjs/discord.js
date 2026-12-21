@@ -1,20 +1,18 @@
-'use strict';
-
-const { PermissionFlagsBits } = require('discord-api-types/v10');
-const { DiscordjsError, ErrorCodes } = require('../errors/index.js');
-const { GuildMemberRoleManager } = require('../managers/GuildMemberRoleManager.js');
-const { GuildMemberFlagsBitField } = require('../util/GuildMemberFlagsBitField.js');
-const { PermissionsBitField } = require('../util/PermissionsBitField.js');
-const { _transformCollectibles } = require('../util/Transformers.js');
-const { Base } = require('./Base.js');
-const { VoiceState } = require('./VoiceState.js');
+import { PermissionFlagsBits } from 'discord-api-types/v10';
+import { DiscordjsError, ErrorCodes } from '../errors/index.js';
+import { GuildMemberRoleManager } from '../managers/GuildMemberRoleManager.js';
+import { GuildMemberFlagsBitField } from '../util/GuildMemberFlagsBitField.js';
+import { PermissionsBitField } from '../util/PermissionsBitField.js';
+import { _transformCollectibles } from '../util/Transformers.js';
+import { Base } from './Base.js';
+import { VoiceState } from './VoiceState.js';
 
 /**
  * Represents a member of a guild on Discord.
  *
  * @extends {Base}
  */
-class GuildMember extends Base {
+export class GuildMember extends Base {
   constructor(client, data, guild) {
     super(client);
 
@@ -61,6 +59,22 @@ class GuildMember extends Base {
      * @private
      */
     Object.defineProperty(this, '_roles', { value: [], writable: true });
+
+    /**
+     * The server mute state of the member
+     * @name GuildMember#_serverMute
+     * @type {?boolean}
+     * @private
+     */
+    Object.defineProperty(this, '_serverMute', { value: null, writable: true });
+
+    /**
+     * The server deaf state of the member
+     * @name GuildMember#_serverDeaf
+     * @type {?boolean}
+     * @private
+     */
+    Object.defineProperty(this, '_serverDeaf', { value: null, writable: true });
 
     this._patch(data);
   }
@@ -114,6 +128,8 @@ class GuildMember extends Base {
     }
 
     if ('roles' in data) this._roles = data.roles;
+    if ('mute' in data) this._serverMute = data.mute;
+    if ('deaf' in data) this._serverDeaf = data.deaf;
 
     if ('pending' in data) {
       this.pending = data.pending;
@@ -138,18 +154,20 @@ class GuildMember extends Base {
       this.flags ??= new GuildMemberFlagsBitField().freeze();
     }
 
-    if (data.avatar_decoration_data) {
+    if ('avatar_decoration_data' in data) {
       /**
        * The member avatar decoration's data
        *
        * @type {?AvatarDecorationData}
        */
-      this.avatarDecorationData = {
-        asset: data.avatar_decoration_data.asset,
-        skuId: data.avatar_decoration_data.sku_id,
-      };
+      this.avatarDecorationData = data.avatar_decoration_data
+        ? {
+            asset: data.avatar_decoration_data.asset,
+            skuId: data.avatar_decoration_data.sku_id,
+          }
+        : null;
     } else {
-      this.avatarDecorationData = null;
+      this.avatarDecorationData ??= null;
     }
 
     if ('collectibles' in data) {
@@ -167,6 +185,8 @@ class GuildMember extends Base {
   _clone() {
     const clone = super._clone();
     clone._roles = this._roles.slice();
+    clone._serverMute = this._serverMute;
+    clone._serverDeaf = this._serverDeaf;
     return clone;
   }
 
@@ -197,7 +217,14 @@ class GuildMember extends Base {
    * @readonly
    */
   get voice() {
-    return this.guild.voiceStates.cache.get(this.id) ?? new VoiceState(this.guild, { user_id: this.id });
+    return (
+      this.guild.voiceStates.cache.get(this.id) ??
+      new VoiceState(this.guild, {
+        user_id: this.id,
+        mute: this._serverMute,
+        deaf: this._serverDeaf,
+      })
+    );
   }
 
   /**
@@ -605,6 +632,7 @@ class GuildMember extends Base {
       this.avatar === member.avatar &&
       this.banner === member.banner &&
       this.pending === member.pending &&
+      this.premiumSinceTimestamp === member.premiumSinceTimestamp &&
       this.communicationDisabledUntilTimestamp === member.communicationDisabledUntilTimestamp &&
       this.flags.bitfield === member.flags.bitfield &&
       (this._roles === member._roles ||
@@ -646,5 +674,3 @@ class GuildMember extends Base {
     return json;
   }
 }
-
-exports.GuildMember = GuildMember;

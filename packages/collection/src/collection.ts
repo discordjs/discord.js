@@ -38,7 +38,6 @@ export interface Collection<Key, Value> {
  * @typeParam Key - The key type this collection holds
  * @typeParam Value - The value type this collection holds
  */
-// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging
 export class Collection<Key, Value> extends Map<Key, Value> {
 	/**
 	 * Obtains the value of the given key if it exists, otherwise sets and returns the value provided by the default value generator.
@@ -88,6 +87,8 @@ export class Collection<Key, Value> extends Map<Key, Value> {
 	public first(amount: number): Value[];
 	public first(amount?: number): Value | Value[] | undefined {
 		if (amount === undefined) return this.values().next().value;
+		amount = Math.trunc(amount);
+		if (!amount) return [];
 		if (amount < 0) return this.last(amount * -1);
 		if (amount >= this.size) return [...this.values()];
 
@@ -112,6 +113,8 @@ export class Collection<Key, Value> extends Map<Key, Value> {
 	public firstKey(amount: number): Key[];
 	public firstKey(amount?: number): Key | Key[] | undefined {
 		if (amount === undefined) return this.keys().next().value;
+		amount = Math.trunc(amount);
+		if (!amount) return [];
 		if (amount < 0) return this.lastKey(amount * -1);
 		if (amount >= this.size) return [...this.keys()];
 
@@ -136,6 +139,7 @@ export class Collection<Key, Value> extends Map<Key, Value> {
 	public last(amount: number): Value[];
 	public last(amount?: number): Value | Value[] | undefined {
 		if (amount === undefined) return this.at(-1);
+		amount = Math.trunc(amount);
 		if (!amount) return [];
 		if (amount < 0) return this.first(amount * -1);
 
@@ -154,6 +158,7 @@ export class Collection<Key, Value> extends Map<Key, Value> {
 	public lastKey(amount: number): Key[];
 	public lastKey(amount?: number): Key | Key[] | undefined {
 		if (amount === undefined) return this.keyAt(-1);
+		amount = Math.trunc(amount);
 		if (!amount) return [];
 		if (amount < 0) return this.firstKey(amount * -1);
 

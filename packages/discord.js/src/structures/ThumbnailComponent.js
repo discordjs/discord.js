@@ -1,14 +1,13 @@
-'use strict';
-
-const { Component } = require('./Component.js');
-const { UnfurledMediaItem } = require('./UnfurledMediaItem.js');
+import { ThumbnailSize } from 'discord-api-types/v10';
+import { Component } from './Component.js';
+import { UnfurledMediaItem } from './UnfurledMediaItem.js';
 
 /**
  * Represents a thumbnail component
  *
  * @extends {Component}
  */
-class ThumbnailComponent extends Component {
+export class ThumbnailComponent extends Component {
   constructor({ media, ...data }) {
     super(data);
 
@@ -42,6 +41,16 @@ class ThumbnailComponent extends Component {
   }
 
   /**
+   * The size of this thumbnail
+   *
+   * @type {ThumbnailSize}
+   * @readonly
+   */
+  get size() {
+    return this.data.size ?? ThumbnailSize.LargeResponsive;
+  }
+
+  /**
    * Returns the API-compatible JSON for this component
    *
    * @returns {APIThumbnailComponent}
@@ -50,5 +59,3 @@ class ThumbnailComponent extends Component {
     return { ...this.data, media: this.media.toJSON() };
   }
 }
-
-exports.ThumbnailComponent = ThumbnailComponent;

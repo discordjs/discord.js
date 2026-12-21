@@ -1,9 +1,7 @@
-'use strict';
-
-const { ApplicationFlagsBitField } = require('../util/ApplicationFlagsBitField.js');
-const { PermissionsBitField } = require('../util/PermissionsBitField.js');
-const { Team } = require('./Team.js');
-const { Application } = require('./interfaces/Application.js');
+import { ApplicationFlagsBitField } from '../util/ApplicationFlagsBitField.js';
+import { PermissionsBitField } from '../util/PermissionsBitField.js';
+import { Application } from './interfaces/Application.js';
+import { Team } from './Team.js';
 
 /**
  * @typedef {Object} ClipApplicationInstallParams
@@ -16,7 +14,7 @@ const { Application } = require('./interfaces/Application.js');
  *
  * @extends {Application}
  */
-class ClipApplication extends Application {
+export class ClipApplication extends Application {
   _patch(data) {
     super._patch(data);
 
@@ -86,7 +84,6 @@ class ClipApplication extends Application {
      * Scopes and permissions regarding the installation context
      */
 
-    /* eslint-disable jsdoc/valid-types */
     /**
      * The application's supported installation context data.
      *
@@ -96,7 +93,6 @@ class ClipApplication extends Application {
      * @property {IntegrationTypesConfigurationContext} [1] Scopes and permissions
      * regarding the user-installation context
      */
-    /* eslint-enable jsdoc/valid-types */
 
     if ('integration_types_config' in data) {
       /**
@@ -310,5 +306,3 @@ class ClipApplication extends Application {
     return !this.name;
   }
 }
-
-exports.ClipApplication = ClipApplication;

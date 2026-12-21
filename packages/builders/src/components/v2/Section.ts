@@ -5,14 +5,13 @@ import type {
 	APIThumbnailComponent,
 	APIButtonComponentWithSKUId,
 	APIButtonComponentWithURL,
+	APIOverflowMenuComponent,
 	ButtonStyle,
 } from 'discord-api-types/v10';
 import { ComponentType } from 'discord-api-types/v10';
 import { normalizeArray, type RestOrArray } from '../../util/normalizeArray.js';
 import { resolveBuilder } from '../../util/resolveBuilder.js';
 import { validate } from '../../util/validation.js';
-import { ComponentBuilder } from '../Component.js';
-import { resolveAccessoryComponent, type ButtonBuilder } from '../Components.js';
 import {
 	DangerButtonBuilder,
 	PrimaryButtonBuilder,
@@ -21,11 +20,14 @@ import {
 } from '../button/CustomIdButton.js';
 import { LinkButtonBuilder } from '../button/LinkButton.js';
 import { PremiumButtonBuilder } from '../button/PremiumButton.js';
+import { ComponentBuilder } from '../Component.js';
+import { resolveAccessoryComponent, type ButtonBuilder } from '../Components.js';
+import { OverflowMenuBuilder } from '../overflowMenu/OverflowMenu.js';
 import { sectionPredicate } from './Assertions.js';
 import { TextDisplayBuilder } from './TextDisplay.js';
 import { ThumbnailBuilder } from './Thumbnail.js';
 
-export type SectionBuilderAccessory = ButtonBuilder | ThumbnailBuilder;
+export type SectionBuilderAccessory = ButtonBuilder | ThumbnailBuilder | OverflowMenuBuilder;
 
 export interface SectionBuilderData extends Partial<Omit<APISectionComponent, 'accessory' | 'components'>> {
 	accessory?: SectionBuilderAccessory;
@@ -213,6 +215,20 @@ export class SectionBuilder extends ComponentBuilder<APISectionComponent> {
 	}
 
 	/**
+	 * Sets an overflow menu component to be the accessory of this section.
+	 *
+	 * @param input - The overflow menu to set as the accessory
+	 */
+	public setOverflowMenuAccessory(
+		input: APIOverflowMenuComponent | OverflowMenuBuilder | ((builder: OverflowMenuBuilder) => OverflowMenuBuilder),
+	): this {
+		const builder = resolveBuilder(input, OverflowMenuBuilder);
+
+		this.data.accessory = builder;
+		return this;
+	}
+
+	/**
 	 * Sets a thumbnail component to be the accessory of this section.
 	 *
 	 * @param input - The thumbnail to set as the accessory
@@ -256,7 +272,7 @@ export class SectionBuilder extends ComponentBuilder<APISectionComponent> {
 		const data = {
 			...structuredClone(rest),
 			components: components.map((component) => component.toJSON(false)),
-			accessory: accessory?.toJSON(validationOverride),
+			accessory: accessory?.toJSON(false),
 		};
 
 		validate(sectionPredicate, data, validationOverride);

@@ -1,5 +1,6 @@
 import type {
 	APIChannelSelectComponent,
+	APIColorPickerComponent,
 	APIFileUploadComponent,
 	APILabelComponent,
 	APIMentionableSelectComponent,
@@ -11,6 +12,7 @@ import type {
 import { ComponentType } from 'discord-api-types/v10';
 import { resolveBuilder } from '../../util/resolveBuilder.js';
 import { validate } from '../../util/validation.js';
+import { ColorPickerBuilder } from '../colorPicker/ColorPicker.js';
 import { ComponentBuilder } from '../Component.js';
 import { createComponentBuilder } from '../Components.js';
 import { FileUploadBuilder } from '../fileUpload/FileUpload.js';
@@ -25,6 +27,7 @@ import { labelPredicate } from './Assertions.js';
 export interface LabelBuilderData extends Partial<Omit<APILabelComponent, 'component'>> {
 	component?:
 		| ChannelSelectMenuBuilder
+		| ColorPickerBuilder
 		| FileUploadBuilder
 		| MentionableSelectMenuBuilder
 		| RoleSelectMenuBuilder
@@ -194,6 +197,18 @@ export class LabelBuilder extends ComponentBuilder<APILabelComponent> {
 		input: APIFileUploadComponent | FileUploadBuilder | ((builder: FileUploadBuilder) => FileUploadBuilder),
 	): this {
 		this.data.component = resolveBuilder(input, FileUploadBuilder);
+		return this;
+	}
+
+	/**
+	 * Sets a color picker component to this label.
+	 *
+	 * @param input - A function that returns a component builder or an already built builder
+	 */
+	public setColorPickerComponent(
+		input: APIColorPickerComponent | ColorPickerBuilder | ((builder: ColorPickerBuilder) => ColorPickerBuilder),
+	): this {
+		this.data.component = resolveBuilder(input, ColorPickerBuilder);
 		return this;
 	}
 
