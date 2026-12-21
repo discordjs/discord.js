@@ -46,8 +46,20 @@ test('forced static AVIF avatar', () => {
 	);
 });
 
-test('avatar decoration preset', () => {
-	expect(cdn.avatarDecoration(hash)).toEqual(`${baseCDN}/avatar-decoration-presets/${hash}.png`);
+test('avatar decoration preset default', () => {
+	expect(cdn.avatarDecoration(hash)).toEqual(`${baseCDN}/avatar-decoration-presets/${hash}.webp`);
+});
+
+test('avatar decoration preset dynamic-animated', () => {
+	expect(cdn.avatarDecoration(animatedHash)).toEqual(
+		`${baseCDN}/avatar-decoration-presets/${animatedHash}.webp?animated=true`,
+	);
+});
+
+test('forced static avatar decoration preset with options', () => {
+	expect(cdn.avatarDecoration(animatedHash, { extension: 'avif', forceStatic: true, size: 128 })).toEqual(
+		`${baseCDN}/avatar-decoration-presets/${animatedHash}.avif?size=128`,
+	);
 });
 
 test('banner default', () => {
