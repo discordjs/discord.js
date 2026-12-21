@@ -19,7 +19,7 @@ export class ClipApplication extends Application {
     super._patch(data);
 
     /**
-     * The tags this application has (max of 5)
+     * The tags this application has
      *
      * @type {string[]}
      */
