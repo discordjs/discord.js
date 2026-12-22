@@ -3,4 +3,3 @@ declare module "*.wasm" {
   export default module;
 }
 declare const __EXTRACTOR__: string;
-declare const __HTML_BUILD__: string;

@@ -21,6 +21,11 @@ try {
   }
   const symbol = await check.request.get(origin + "/npm/discord.js/14.27.0?symbol=Client", { headers });
   assert.notEqual(symbol.headers()["x-grain-html"], "STATIC");
+  assert.match(symbol.headers()["cache-control"], /s-maxage=31536000/);
+  const latest = await check.request.get(origin + "/npm/discord.js?symbol=Client", { headers });
+  assert.match(latest.headers()["cache-control"], /s-maxage=300,/);
+  const missing = await check.request.get(origin + "/npm/discord.js?symbol=NotARealClass", { headers });
+  assert.match(missing.headers()["cache-control"], /no-store/);
   assert.match(await symbol.text(), /aria-label="Declaration source"/);
   await check.close();
   console.log(pins.length, "static overviews verified, symbol query renders separately");

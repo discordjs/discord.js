@@ -1,6 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
-import { createTanStackStartAdapter, validateReferenceHref } from "@graindoc/reference/tanstack-start";
+import {
+  createTanStackStartAdapter,
+  referenceHeaders,
+  validateReferenceHref,
+} from "@graindoc/reference/tanstack-start";
 import { site } from "../catalog";
 import { decorate } from "../members/decorate";
 import { generate } from "./generate.server";
@@ -11,6 +15,7 @@ const extract = createServerFn({ method: "GET" })
 
 export const docs = createTanStackStartAdapter({
   site,
+  streamAfterMs: false,
   compiler: __EXTRACTOR__,
   development: import.meta.env.DEV,
   extract: (href) => extract({ data: href }),
@@ -25,3 +30,8 @@ export function ReferenceError() {
     </main>
   );
 }
+
+export const headers = referenceHeaders({
+  latest: "public, max-age=0, s-maxage=300, stale-while-revalidate=300",
+  pinned: "public, max-age=0, s-maxage=31536000",
+});

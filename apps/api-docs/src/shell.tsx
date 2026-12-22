@@ -1,6 +1,6 @@
 import { MemberList } from "./members/member-list";
 import { DocsProvider } from "@graindoc/reference/docs-ui";
-import { layoutSignature } from "./reference/signature-layout.ts";
+import { layoutSignature } from "@graindoc/reference/signature-layout";
 import { ReferenceOptions } from "@graindoc/reference/members";
 import { UnbrandedPackage } from "@graindoc/reference/components/package-mark";
 import { useLocation } from "@tanstack/react-router";

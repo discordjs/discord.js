@@ -18,7 +18,8 @@ autoInstallPeers: false
 
 minimumReleaseAgeExclude:
   - discord-api-types@0.38.63
-  - '@graindoc/reference@0.3.0'
+  - '@graindoc/reference@0.4.0'
+  - '@graindoc/crawler@0.4.0'
 
 peerDependencyRules:
   allowAny:

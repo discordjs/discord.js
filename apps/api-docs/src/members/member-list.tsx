@@ -15,7 +15,8 @@ import {
   MemberDescription,
 } from "@graindoc/reference/members";
 import { KindIcon } from "@graindoc/reference/components/docs-controls";
-import { useMembers, type Member } from "./use-members";
+import { useMembers, type Member } from "@graindoc/reference/member-data";
+import { clientNote } from "./member-summary";
 
 function Signature({ name, signature }: Pick<Member, "name" | "signature">) {
   const offset = signature.indexOf(name);
@@ -90,7 +91,7 @@ function MemberEntry({ member }: { member: Member }) {
 
 export function MemberList(props: MemberListProps) {
   const [filter, setFilter] = useState("");
-  const { rows, total } = useMembers(props, filter);
+  const { rows, total } = useMembers(props, filter, clientNote);
   return (
     <DocSection
       id="members"

@@ -248,15 +248,12 @@ importers:
       '@fontsource-variable/jetbrains-mono':
         specifier: 5.3.1
         version: 5.3.1
-      '@graindoc/crawler':
-        specifier: 0.3.1
-        version: 0.3.1
       '@graindoc/model':
         specifier: 0.2.1
         version: 0.2.1
       '@graindoc/reference':
-        specifier: 0.3.0
-        version: 0.3.0(@tanstack/react-router@1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(tailwindcss@4.3.5)
+        specifier: 0.4.0
+        version: 0.4.0(@tanstack/react-router@1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(tailwindcss@4.3.5)
       '@tanstack/react-router':
         specifier: 1.171.0
         version: 1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -3328,6 +3325,9 @@ packages:
   '@graindoc/crawler@0.3.1':
     resolution: {integrity: sha512-oLxjHejE6d6J2n4pX396aqfCEQksOzDKxP7mkkxM+Iy68VBwlmlwVhdmwVfNC4NDPfTKhsMLMF7MjMnetr/2pg==}
 
+  '@graindoc/crawler@0.4.0':
+    resolution: {integrity: sha512-eR+M7W4vOhNlUlNQxyKrblbCE02A1fTwF7fG1iNRJpL1UwFPscnU4eNSOtfJrEBk8SDsDK1B+U9ZlbjHUR3oiQ==}
+
   '@graindoc/model@0.2.1':
     resolution: {integrity: sha512-tPzK6iqrJnBG8GOKd6bR74o20jIDrtJY+em23FbexYXpd87FTN8xIq+4F1XRvwhOpDuEOvXrZ7qEd5rOhZki4A==}
 
@@ -3336,8 +3336,8 @@ packages:
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
 
-  '@graindoc/reference@0.3.0':
-    resolution: {integrity: sha512-cHiXj7H+u6xkrhZZ5nOEuWnBrX8mq8hIMwzNhSFy8GLvsm/szLGrFnlUujiXMTPWtFlZdn/NHOjC8d9PGmQL/A==}
+  '@graindoc/reference@0.4.0':
+    resolution: {integrity: sha512-ASKV8FzsnWhem8Aqgb3eW3gP+2yVKdgB9d36es8vddSfvyo49xlEuwtG4mCYhCCEwQpB1DXYl/wt2kLreQYRQw==}
     peerDependencies:
       '@tanstack/react-router': ^1.171.0
       react: ^19.3.1
@@ -15711,6 +15711,10 @@ snapshots:
     dependencies:
       '@graindoc/model': 0.2.1
 
+  '@graindoc/crawler@0.4.0':
+    dependencies:
+      '@graindoc/model': 0.2.1
+
   '@graindoc/model@0.2.1': {}
 
   '@graindoc/react@0.4.1(react@19.3.1)':
@@ -15720,10 +15724,10 @@ snapshots:
       '@graindoc/model': 0.2.1
       react: 19.3.1
 
-  '@graindoc/reference@0.3.0(@tanstack/react-router@1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(tailwindcss@4.3.5)':
+  '@graindoc/reference@0.4.0(@tanstack/react-router@1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(tailwindcss@4.3.5)':
     dependencies:
       '@base-ui/react': 1.10.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@graindoc/crawler': 0.3.1
+      '@graindoc/crawler': 0.4.0
       '@graindoc/model': 0.2.1
       '@graindoc/react': 0.4.1(react@19.3.1)
       '@graindoc/wasm': 0.1.0

@@ -36,7 +36,9 @@ The switcher and build catalog contain only discord.js packages. Links to third-
 
 Edit `src/catalog.ts` to change the releases in the switcher. The build extracts each pin, writes a compressed package and index, and prerenders its overview. Symbol queries render separately. The browser preloads the sibling version index so switching versions can reuse local data.
 
-The `latest` route resolves npm metadata at runtime. The `@graindoc/reference/cloudflare` adapter caches extracted data in R2 and rendered responses at the edge. The site supplies its package catalog and Worker bindings in `src/reference/generate.server.ts`. Release identity and the compiler digest keep cached outputs separate across updates.
+TanStack Start uses its default server entry. The npm route serves prerendered overviews for pinned versions. Symbol queries and `latest` use SSR. Public route headers in `src/reference/docs.tsx` let Workers Cache keep pinned HTML for a year within a deployment and latest HTML for five minutes with five minutes of stale revalidation. Browsers revalidate HTML on reuse.
+
+Grain resolves `latest` at runtime and stores extracted packs in R2 by compiler, version and npm integrity. The first render waits for a readable pack. If a write fails, Grain embeds the pack and marks the page private.
 
 ## Grain dependencies
 
