@@ -37,7 +37,9 @@ You can also send messages via `process.send('hello')`, which would not contain 
 To have one shard send a message to every shard, send it to the manager
 with `process.send()` and have the manager rebroadcast it with
 `ShardingManager#broadcast()`. Give your message a `type` so you can tell
-it apart from the internal messages discord.js sends between processes:
+it apart from the internal messages discord.js sends between processes.
+This example uses process mode (the default); in worker mode, use the
+worker transport instead of `process.send()`.
 
 ```js title="bot.js"
 // Receiving, in each shard
@@ -47,27 +49,29 @@ process.on('message', (message) => {
 	}
 });
 
-// Sending, from any shard
+// Sending, from any shard, after startup
 process.send({ type: 'announcement', content: 'Hello from a shard!' });
 ```
 
+In your `index.js`, register the message listener when each shard is
+created, so messages sent during startup are not missed. This replaces
+the earlier `manager.spawn()` example above; keep exactly one
+`manager.spawn()` call:
+
 ```js title="index.js"
-manager
-	.spawn()
-	.then((shards) => {
-		shards.forEach((shard) => {
-			shard.on('message', (message) => {
-				if (message?.type === 'announcement') {
-					manager.broadcast(message);
-				}
-			});
-		});
-	})
-	.catch(console.error);
+manager.on('shardCreate', (shard) => {
+	shard.on('message', (message) => {
+		if (message?.type === 'announcement') {
+			manager.broadcast(message).catch(console.error);
+		}
+	});
+});
+
+manager.spawn().catch(console.error);
 ```
 
 Note that `broadcast()` sends to **all** shards, including the one that
-sent the original message.
+sent the original message, and only to shards that have already spawned.
 
 ## Specific shards
 
