@@ -1,0 +1,170 @@
+.code-block,
+.type-preview pre {
+  color: var(--ink);
+  background: var(--code-surface);
+}
+.code-block {
+  min-width: 0;
+  margin-block: 12px;
+  border: 1px solid var(--boundary);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.signature .code-block {
+  margin: 0;
+  border-width: 1px 0 0;
+  border-radius: 11px;
+}
+@media (max-width: 540px) {
+  .signature .code-block pre {
+    width: auto;
+    font-size: 0.8125rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+.code-toolbar {
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 10px 0 16px;
+  color: var(--muted-foreground);
+  font-size: 0.78rem;
+}
+.code-toolbar > span:first-child,
+.copy-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.code-toolbar > span:first-child {
+  min-width: 0;
+  font: 0.78rem/1.55 var(--mono);
+  overflow-wrap: anywhere;
+}
+.copy-button,
+.ts-mark {
+  flex: none;
+}
+.ts-mark {
+  font:
+    650 10px "Inter Variable",
+    sans-serif;
+  line-height: 18px;
+  letter-spacing: -0.04em;
+  border-radius: 3px;
+  width: 18px;
+  background: #2867ae;
+  color: #fff;
+  text-align: center;
+}
+.code-toolbar svg,
+.copy-button svg {
+  width: 15px;
+  height: 15px;
+}
+.copy-button {
+  min-height: var(--control-height);
+  padding: 2px 5px;
+  border-radius: 5px;
+  color: var(--muted-foreground);
+  font-size: 0.76rem;
+  font-weight: 500;
+}
+.copy-button:hover {
+  background: var(--accent-tint);
+  color: var(--accent-foreground);
+}
+.code-scroll {
+  overflow: auto;
+  scrollbar-width: thin;
+}
+/* Local covers hide each edge hint when the reader reaches that end. */
+.signature .code-scroll,
+.type-preview pre {
+  --edge: color-mix(in srgb, var(--ink) 9%, transparent);
+  background-image:
+    linear-gradient(to right, var(--code-surface) 50%, transparent),
+    linear-gradient(to left, var(--code-surface) 50%, transparent),
+    linear-gradient(to right, var(--edge), transparent), linear-gradient(to left, var(--edge), transparent);
+  background-position: left, right, left, right;
+  background-size:
+    24px 100%,
+    24px 100%,
+    12px 100%,
+    12px 100%;
+  background-repeat: no-repeat;
+  background-attachment: local, local, scroll, scroll;
+  scroll-padding-inline: 16px;
+}
+.code-scroll:focus-visible {
+  outline: 2px solid var(--accent-foreground);
+  outline-offset: -2px;
+}
+.code-block pre {
+  margin: 0;
+  padding: 14px 16px;
+  font: 0.875rem/1.7 var(--mono);
+  tab-size: 2;
+}
+.signature pre {
+  min-width: 100%;
+  width: max-content;
+  white-space: pre;
+}
+/* Tablet layouts can have a narrower reading column than a phone in landscape. */
+@container (max-width: 46.25rem) {
+  .signature pre:not(:has(.numbered)) {
+    width: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+@container (max-width: 540px) {
+  .signature .code-block pre {
+    padding-inline: 12px;
+  }
+}
+.code-block code {
+  font: inherit;
+}
+@media (min-width: 541px) {
+  .numbered {
+    display: block;
+    padding-left: 2.5em;
+    counter-reset: line;
+  }
+  .line-start::before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    width: 1.4em;
+    margin-left: -2.8em;
+    margin-right: 1.4em;
+    color: light-dark(#696b79, #a0a4b4);
+    text-align: right;
+    user-select: none;
+  }
+}
+a.code-reference,
+code a,
+a:has(> code):not(.context-list a, .implementations a) {
+  text-decoration: underline dotted;
+  text-underline-offset: 0.26em;
+  text-decoration-thickness: 1.4px;
+  text-decoration-skip-ink: none;
+  overflow-wrap: anywhere;
+}
+a.code-reference {
+  color: var(--type-link);
+}
+code .code-reference span {
+  color: inherit !important;
+}
+a.code-reference:is(:hover, :focus-visible, [data-popup-open]) {
+  background: color-mix(in srgb, currentColor 13%, transparent);
+  border-radius: 3px;
+  text-decoration-style: solid;
+}

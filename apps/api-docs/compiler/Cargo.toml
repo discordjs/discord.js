@@ -1,0 +1,33 @@
+[workspace]
+resolver = "3"
+members = ["extractor"]
+
+[workspace.package]
+license = "MIT"
+repository = "https://github.com/suneettipirneni/grain"
+edition = "2024"
+
+[workspace.dependencies]
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = "3"
+grain-core = "=0.2.1"
+grain-model = "=0.1.1"
+grain-extractor-typescript = { path = "extractor", default-features = false }
+
+[package]
+name = "grain-registry-worker"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[target.'cfg(target_os = "wasi")'.dependencies]
+grain-extractor-typescript = { workspace = true, features = ["tsrs"] }
+grain-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true

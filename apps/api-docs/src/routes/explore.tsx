@@ -1,0 +1,3 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { Browse } from "../explore";
+export const Route = createFileRoute("/explore")({ component: Browse });

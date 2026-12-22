@@ -1,0 +1,48 @@
+.section-toggle {
+  display: inline-flex;
+  align-items: center;
+  text-align: left;
+  gap: 6px;
+  color: inherit;
+  letter-spacing: inherit;
+  font: inherit;
+  padding-block: 4px;
+  margin-block: -4px;
+}
+.section-toggle svg {
+  flex: none;
+  color: var(--subtle);
+  transition: transform 180ms ease;
+}
+.section-toggle:hover svg {
+  color: var(--accent-foreground);
+}
+.section-toggle[aria-expanded="false"] svg {
+  transform: rotate(-90deg);
+}
+.section-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows 200ms ease,
+    opacity 160ms ease;
+}
+.section-panel > div {
+  min-height: 0;
+  overflow: clip;
+  overflow-clip-margin: 4px;
+}
+.section-panel[inert] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+.section-panel[inert] > div {
+  overflow-clip-margin: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .section-panel,
+  .section-toggle svg {
+    transition: none;
+  }
+}

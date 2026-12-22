@@ -1,0 +1,30 @@
+import { createRouter } from "@tanstack/react-router";
+import { routeTree } from "./routeTree.gen";
+export function getRouter() {
+  return createRouter({
+    routeTree,
+    scrollRestoration: true,
+    defaultPreload: false,
+    defaultViewTransition: true,
+    parseSearch: (search) => {
+      const params = new URLSearchParams(search);
+      return Object.fromEntries(
+        [...new Set(params.keys())].map((k) => [
+          k,
+          params.getAll(k).length === 1 ? params.get(k) : params.getAll(k),
+        ]),
+      );
+    },
+    stringifySearch: (search) => {
+      const params = new URLSearchParams();
+      for (const [k, v] of Object.entries(search))
+        for (const part of Array.isArray(v) ? v : [v]) if (part != null) params.append(k, String(part));
+      return params.size ? "?" + params : "";
+    },
+  });
+}
+declare module "@tanstack/react-router" {
+  interface Register {
+    router: ReturnType<typeof getRouter>;
+  }
+}

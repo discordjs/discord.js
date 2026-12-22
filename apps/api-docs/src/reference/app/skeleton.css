@@ -1,0 +1,96 @@
+.skeleton-block {
+  display: block;
+  border-radius: 4px;
+  background: var(--boundary);
+  max-inline-size: 100%;
+}
+.skeleton-line {
+  block-size: 0.75rem;
+}
+.skeleton-package-title {
+  inline-size: min(45%, 7rem);
+  block-size: 0.875rem;
+}
+.skeleton-package-version {
+  inline-size: 2.8rem;
+  block-size: 1.5rem;
+}
+.skeleton-package-action {
+  inline-size: 8.5rem;
+  block-size: 32px;
+  border-radius: var(--radius);
+}
+.skeleton-mobile-action {
+  display: none;
+  inline-size: 5.5rem;
+  block-size: 36px;
+}
+.skeleton-search {
+  block-size: 34px;
+  border-radius: var(--radius);
+  margin-block-end: 14px;
+}
+.skeleton-rail {
+  display: grid;
+  gap: 20px;
+}
+.skeleton-content {
+  display: grid;
+  gap: 14px;
+}
+.skeleton-declaration-title {
+  inline-size: min(78%, 23rem);
+  block-size: clamp(1.25rem, 3.25cqi, 1.5rem);
+}
+.skeleton-signature {
+  background: var(--canvas);
+}
+.skeleton-signature-toolbar {
+  padding: 14px 12px;
+
+  background: var(--paper);
+}
+.skeleton-signature-source {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+}
+.skeleton-table-row {
+  display: grid;
+  grid-template-columns: 1fr 0.42fr;
+  gap: 12px;
+  padding: 12px 0;
+}
+.skeleton-table-row + .skeleton-table-row {
+  border-top: 1px solid var(--boundary);
+}
+
+@media (max-width: 760px) {
+  .skeleton-mobile-action {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton-block {
+    animation: reference-skeleton-pulse 1.8s ease-in-out infinite alternate;
+  }
+  @keyframes reference-skeleton-pulse {
+    from {
+      opacity: 0.55;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+/* Only the reference changes. Keep the rest of the document stationary. */
+:root:has(.reference)::view-transition-group(root),
+:root:has(.reference)::view-transition-new(root) {
+  animation: none;
+}
+:root:has(.reference)::view-transition-old(root) {
+  animation: none;
+  opacity: 0;
+}
