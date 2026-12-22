@@ -667,8 +667,10 @@ export class Collection<Key, Value> extends Map<Key, Value> {
 	 * collection.reduce((acc, guild) => acc + guild.memberCount, 0);
 	 * ```
 	 */
+	public reduce(fn: (accumulator: Value, value: Value, key: Key, collection: this) => Value): Value;
 	public reduce(
 		fn: (accumulator: Value, value: Value, key: Key, collection: this) => Value,
+		initialValue: Value,
 	): Value;
 	public reduce<InitialValue>(
 		fn: (accumulator: InitialValue, value: Value, key: Key, collection: this) => InitialValue,
@@ -676,17 +678,17 @@ export class Collection<Key, Value> extends Map<Key, Value> {
 	): InitialValue;
 	public reduce<InitialValue>(
 		fn: (accumulator: InitialValue, value: Value, key: Key, collection: this) => InitialValue,
-		initialValue?: InitialValue,
+		...initialValue: [InitialValue?]
 	): InitialValue {
 		if (typeof fn !== 'function') throw new TypeError(`${fn} is not a function`);
 		let accumulator!: InitialValue;
 
 		const iterator = this.entries();
-		if (arguments.length < 2) {
+		if (initialValue.length === 0) {
 			if (this.size === 0) throw new TypeError('Reduce of empty collection with no initial value');
 			accumulator = iterator.next().value![1] as unknown as InitialValue;
 		} else {
-			accumulator = initialValue as InitialValue;
+			accumulator = initialValue[0] as InitialValue;
 		}
 
 		for (const { 0: key, 1: value } of iterator) {
@@ -703,8 +705,10 @@ export class Collection<Key, Value> extends Map<Key, Value> {
 	 * @param fn - Function used to reduce, taking four arguments; `accumulator`, `value`, `key`, and `collection`
 	 * @param initialValue - Starting value for the accumulator
 	 */
+	public reduceRight(fn: (accumulator: Value, value: Value, key: Key, collection: this) => Value): Value;
 	public reduceRight(
 		fn: (accumulator: Value, value: Value, key: Key, collection: this) => Value,
+		initialValue: Value,
 	): Value;
 	public reduceRight<InitialValue>(
 		fn: (accumulator: InitialValue, value: Value, key: Key, collection: this) => InitialValue,
@@ -712,19 +716,19 @@ export class Collection<Key, Value> extends Map<Key, Value> {
 	): InitialValue;
 	public reduceRight<InitialValue>(
 		fn: (accumulator: InitialValue, value: Value, key: Key, collection: this) => InitialValue,
-		initialValue?: InitialValue,
+		...initialValue: [InitialValue?]
 	): InitialValue {
 		if (typeof fn !== 'function') throw new TypeError(`${fn} is not a function`);
 		const entries = [...this.entries()];
 		let accumulator!: InitialValue;
 
 		let index: number;
-		if (arguments.length < 2) {
+		if (initialValue.length === 0) {
 			if (entries.length === 0) throw new TypeError('Reduce of empty collection with no initial value');
 			accumulator = entries[entries.length - 1]![1] as unknown as InitialValue;
 			index = entries.length - 1;
 		} else {
-			accumulator = initialValue as InitialValue;
+			accumulator = initialValue[0] as InitialValue;
 			index = entries.length;
 		}
 
