@@ -987,7 +987,7 @@ export class Embed {
   public get video(): EmbedAssetData | null;
   public get audio(): EmbedAudioData | null;
   public get length(): number;
-  public get flags(): EmbedFlagsBitField;
+  public get flags(): Readonly<EmbedFlagsBitField>;
   public equals(other: APIEmbed | Embed): boolean;
   public toJSON(): APIEmbed;
 }
@@ -3986,7 +3986,7 @@ export class UnfurledMediaItem {
   public get attachmentId(): Snowflake | null;
   public get contentType(): string | null;
   public get height(): number | null;
-  public get flags(): UnfurledMediaItemFlagsBitField;
+  public get flags(): Readonly<UnfurledMediaItemFlagsBitField>;
   public get placeholder(): string | null;
   public get placeholderVersion(): number | null;
   public get proxyURL(): string | null;

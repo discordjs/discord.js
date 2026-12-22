@@ -294,7 +294,7 @@ export class Embed {
       this.footer?.iconURL === other.footer?.icon_url &&
       this.footer?.text === other.footer?.text &&
       this.image?.url === other.image?.url &&
-      this.flags?.bitfield === (other.flags ?? 0) &&
+      this.flags.bitfield === (other.flags ?? 0) &&
       this.thumbnail?.url === other.thumbnail?.url &&
       (this.timestamp && Date.parse(this.timestamp)) === (other.timestamp ? Date.parse(other.timestamp) : null) &&
       this.title === (other.title ?? null) &&

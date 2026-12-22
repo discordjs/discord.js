@@ -68,32 +68,6 @@ export class ClipApplication extends Application {
       this.installParams ??= null;
     }
 
-    /**
-     * OAuth2 installation parameters.
-     *
-     * @typedef {Object} IntegrationTypesConfigurationParameters
-     * @property {OAuth2Scopes[]} scopes Scopes that will be set upon adding this application
-     * @property {Readonly<PermissionsBitField>} permissions Permissions that will be requested for the integrated role
-     */
-
-    /**
-     * The application's supported installation context data.
-     *
-     * @typedef {Object} IntegrationTypesConfigurationContext
-     * @property {?IntegrationTypesConfigurationParameters} oauth2InstallParams
-     * Scopes and permissions regarding the installation context
-     */
-
-    /**
-     * The application's supported installation context data.
-     *
-     * @typedef {Object} IntegrationTypesConfiguration
-     * @property {IntegrationTypesConfigurationContext} [0] Scopes and permissions
-     * regarding the guild-installation context
-     * @property {IntegrationTypesConfigurationContext} [1] Scopes and permissions
-     * regarding the user-installation context
-     */
-
     if ('integration_types_config' in data) {
       /**
        * Default scopes and permissions for each supported installation context.
