@@ -36,7 +36,7 @@ The switcher and build catalog contain only discord.js packages. Links to third-
 
 Edit `src/catalog.ts` to change the releases in the switcher. The build extracts each pin, writes a compressed package and index, and prerenders its overview. Symbol queries render separately. The browser preloads the sibling version index so switching versions can reuse local data.
 
-The `latest` route resolves npm metadata at runtime. The Worker reuses extracted data in R2 and rendered responses in the edge cache. Release identity and the compiler digest keep cached outputs separate across updates.
+The `latest` route resolves npm metadata at runtime. The `@graindoc/reference/cloudflare` adapter caches extracted data in R2 and rendered responses at the edge. The site supplies its package catalog and Worker bindings in `src/generate.server.ts`. Release identity and the compiler digest keep cached outputs separate across updates.
 
 ## Grain dependencies
 

@@ -1,7 +1,8 @@
+import { decorate } from "./decorate";
 import { pins, pinnedAsset, pinnedPack, type Pin } from "./catalog";
 import { downloadPack } from "./local";
-import { inflate, type Pack } from "./pack";
-import { bindBlocks, hydrateReference, prepareIndex, type Reference } from "./release";
+import { inflate, type Pack } from "@graindoc/reference/pack";
+import { bindBlocks, hydrateReference, prepareIndex, type Reference } from "@graindoc/reference/release";
 
 // Keep just one speculative index. Never look up a floating tag or preload
 // the declarations for an unselected release.
@@ -17,13 +18,17 @@ function loadIndex(pkg: Pin, priority: RequestPriority) {
     const { id } = index.release;
     if (id.name !== pkg.name || id.version !== pkg.version) throw Error("Index mismatch");
     let pack: Promise<Pack> | undefined;
-    return bindBlocks(index, async (i) => {
-      pack ??= downloadPack(pkg.name, key).catch((error) => {
-        pack = undefined;
-        throw error;
-      });
-      return inflate((await pack).block(i));
-    });
+    return bindBlocks(
+      index,
+      async (i) => {
+        pack ??= downloadPack(pkg.name, key).catch((error) => {
+          pack = undefined;
+          throw error;
+        });
+        return inflate((await pack).block(i));
+      },
+      decorate,
+    );
   });
   pending = { url, reference };
   reference.catch(() => {
@@ -47,6 +52,6 @@ export async function openOverview(pkg: Pin) {
     return await loadIndex(pkg, "high");
   } catch {
     // An old deployment or an interrupted speculative fetch can still use the full pack.
-    return hydrateReference({ name: pkg.name, key }, downloadPack);
+    return hydrateReference({ name: pkg.name, key }, downloadPack, decorate);
   }
 }

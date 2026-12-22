@@ -1,3 +1,4 @@
+import { decorate } from "./decorate";
 import { preload } from "react-dom";
 import { packUrl } from "./catalog";
 import { ClientOnly, Link } from "@tanstack/react-router";
@@ -5,7 +6,7 @@ import { ClientOnly, Link } from "@tanstack/react-router";
 import { SearchSource } from "./symbol-search";
 import { Suspense, use, useContext, useState, useEffect, memo } from "react";
 import { target } from "./selection";
-import { hydrateReference, type Reference } from "./release";
+import { hydrateReference, type Reference } from "@graindoc/reference/release";
 import { warmSibling } from "./pin-index";
 import { local, downloadPack } from "./local";
 
@@ -76,11 +77,15 @@ function Resolved({ href, stream, data, reference, browser }: Loaded) {
   const ref =
     reference ??
     use(
-      hydrateReference(data!.wire, (name, key, publishing) => {
-        const active = downloadPack(name, key, publishing);
-        if (!import.meta.env.DEV && !local.current) warmSibling(name, data!.wire.version);
-        return active;
-      }),
+      hydrateReference(
+        data!.wire,
+        (name, key, publishing) => {
+          const active = downloadPack(name, key, publishing);
+          if (!import.meta.env.DEV && !local.current) warmSibling(name, data!.wire.version);
+          return active;
+        },
+        decorate,
+      ),
     );
   return (
     <Article

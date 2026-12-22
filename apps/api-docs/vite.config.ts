@@ -1,51 +1,12 @@
-import { buildPin } from "./src/build-pin.ts";
-import { gunzipSync, gzipSync } from "node:zlib";
-import { createRequire } from "node:module";
-import { readFileSync } from "node:fs";
-import { createHash, randomUUID } from "node:crypto";
-import { defineConfig, type Plugin } from "vite";
+import { compiler, referencePins } from "@graindoc/reference/build";
+import { randomUUID } from "node:crypto";
+import { defineConfig } from "vite";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
 import tailwind from "@tailwindcss/vite";
 
 import { pins, pinRoute, pinnedAsset } from "./src/catalog.ts";
-import { openPack } from "./src/pack.ts";
-
-const bytes = readFileSync(createRequire(import.meta.url).resolve("@graindoc/reference/worker.wasm"));
-const compiler = createHash("sha256").update(bytes).digest("hex").slice(0, 20);
-const buildPins: Plugin = {
-  name: "grain-pins",
-  apply: "build",
-  applyToEnvironment: (env) => env.name === "client",
-  async buildStart() {
-    const wasm = new WebAssembly.Module(bytes);
-    this.emitFile({
-      type: "asset",
-      fileName: "_headers",
-      source: pins
-        .flatMap((pkg) =>
-          [".pack", ".index"].map(
-            (ext) =>
-              pinnedAsset(pkg, compiler) + ext + "\n  Cache-Control: public, max-age=31536000, immutable\n",
-          ),
-        )
-        .join(""),
-    });
-    for (const pkg of pins) {
-      const source = await buildPin(wasm, pkg);
-      // A version overview needs only the final gzip member. Compress it
-      // more aggressively here than is worthwhile on runtime misses.
-      const index = gzipSync(gunzipSync(openPack(source).index), { level: 9 });
-      this.emitFile({
-        type: "asset",
-        fileName: pinnedAsset(pkg, compiler).slice(1) + ".index",
-        source: index,
-      });
-      this.emitFile({ type: "asset", fileName: pinnedAsset(pkg, compiler).slice(1) + ".pack", source });
-    }
-  },
-};
 
 export default defineConfig({
   worker: { format: "es" },
@@ -54,7 +15,7 @@ export default defineConfig({
     __EXTRACTOR__: JSON.stringify(compiler),
   },
   plugins: [
-    buildPins,
+    referencePins(pins),
     cloudflare({ viteEnvironment: { name: "ssr" } }),
     tanstackStart({
       // Both routes already share the same renderer. Splitting the tiny

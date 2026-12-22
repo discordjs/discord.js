@@ -1,7 +1,8 @@
+import { decorate } from "./decorate";
 import { prepareAncestry } from "@graindoc/reference/components/type-ancestry";
 import { createServerFn } from "@tanstack/react-start";
 import { target } from "./selection";
-import { hydrateReference, stableReference, type Reference } from "./release";
+import { hydrateReference, stableReference, type Reference } from "@graindoc/reference/release";
 import { openOverview } from "./pin-index";
 import { local, downloadPack } from "./local";
 import { generate } from "./generate.server";
@@ -81,7 +82,7 @@ async function resolveReference(href: string) {
     const reference =
       recentPins.get(key) ??
       (selected.path.length || selected.id
-        ? await hydrateReference({ name: pkg.name, key }, downloadPack)
+        ? await hydrateReference({ name: pkg.name, key }, downloadPack, decorate)
         : await openOverview(pkg));
     remember(key, reference);
     await prepareSymbol(reference, selected);
@@ -103,7 +104,7 @@ async function resolveReference(href: string) {
     }
   }
   const data = await result;
-  const reference = await hydrateReference(data.wire, downloadPack);
+  const reference = await hydrateReference(data.wire, downloadPack, decorate);
   await prepareSymbol(reference, selected);
   return { href, data, reference };
 }

@@ -1,6 +1,6 @@
-import { fetchPublished } from "./publication";
-import { openPack } from "./pack";
-import type { Reference } from "./release";
+import { fetchPublished } from "@graindoc/reference/publication";
+import { openPack } from "@graindoc/reference/pack";
+import type { Reference } from "@graindoc/reference/release";
 import { packUrl } from "./catalog";
 
 // One active browser pack. Never store request data in the Worker isolate.

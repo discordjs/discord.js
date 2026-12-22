@@ -15,7 +15,7 @@
 		"@fontsource-variable/jetbrains-mono": "5.3.1",
 		"@graindoc/crawler": "0.3.1",
 		"@graindoc/model": "0.2.1",
-		"@graindoc/reference": "0.1.0",
+		"@graindoc/reference": "0.2.0",
 		"@tanstack/react-router": "1.171.0",
 		"@tanstack/react-start": "1.170.1",
 		"lucide-react": "1.94.0",
