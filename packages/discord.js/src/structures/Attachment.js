@@ -17,6 +17,8 @@ import { ClipApplication } from './ClipApplication.js';
 
 /**
  * Represents an attachment
+ *
+ * @extends {Base}
  */
 export class Attachment extends Base {
   constructor(client, data) {
@@ -216,7 +218,7 @@ export class Attachment extends Base {
        *
        * @type {?ClipApplication}
        */
-      this.application = new ClipApplication(this.client, data.application);
+      this.application = data.application && new ClipApplication(this.client, data.application);
     } else {
       this.application ??= null;
     }
@@ -233,16 +235,21 @@ export class Attachment extends Base {
   }
 
   /**
-   * For clips, the users who were in the stream
+   * For clips, the cached users who were in the stream
    *
    * @type {?Collection<Snowflake, User>}
    * @readonly
    */
   get clipParticipants() {
-    return this.clipParticipantIds.reduce(
-      (collection, id) => collection.set(id, this.client.users.cache.get(id)),
-      new Collection(),
-    );
+    if (!this.clipParticipantIds) return null;
+
+    const participants = new Collection();
+    for (const id of this.clipParticipantIds) {
+      const user = this.client.users.cache.get(id);
+      if (user) participants.set(id, user);
+    }
+
+    return participants;
   }
 
   /**

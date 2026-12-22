@@ -2524,14 +2524,14 @@ export class AuthorizingIntegrationOwners extends Base {
   public toJSON(): APIAuthorizingIntegrationOwnersMap;
 }
 
-export class Attachment {
+export class Attachment extends Base {
   private constructor(client: Client<true>, data: APIAttachment);
   private readonly attachment: BufferResolvable | Stream;
   public application: ClipApplication | null;
   public get clipCreatedAt(): Date | null;
   public clipCreatedTimestamp: number | null;
   public clipParticipantIds: readonly Snowflake[] | null;
-  public clipParticipants: Collection<Snowflake, User> | null;
+  public get clipParticipants(): Collection<Snowflake, User> | null;
   public contentType: string | null;
   public description: string | null;
   public duration: number | null;
