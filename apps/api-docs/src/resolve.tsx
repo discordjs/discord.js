@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
-import { resolveLocation } from "./reference/client/resolve";
-import { ReferenceSkeleton } from "./reference/components/reference-skeleton";
+import { resolveLocation } from "@graindoc/reference/client/resolve";
+import { ReferenceSkeleton } from "@graindoc/reference/components/reference-skeleton";
 export function ResolveRelease() {
   const go = useNavigate();
   useEffect(() => {

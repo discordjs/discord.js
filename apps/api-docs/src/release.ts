@@ -1,9 +1,9 @@
 import { parseSymbolChunk } from "@graindoc/model";
 import { createFragmentCrawler } from "@graindoc/crawler";
 import type { PackageId, PackageMeta, SymbolSummary, EntryPoint } from "@graindoc/model";
-import { address, exactVersion } from "./reference/lib/address.ts";
-import type { Details, Release, Selection } from "./reference/lib/types.ts";
-import { resolveDeclaration } from "./reference/lib/declarations.ts";
+import { address, exactVersion } from "@graindoc/reference/lib/address";
+import type { Details, Release, Selection } from "@graindoc/reference/lib/types";
+import { resolveDeclaration } from "@graindoc/reference/lib/declarations";
 import { inflate, openPack, type Pack } from "./pack";
 
 export type Snapshot = {

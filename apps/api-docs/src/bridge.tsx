@@ -1,13 +1,13 @@
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { Router, createPath, type Navigator } from "react-router";
 import { useMemo, useEffect, useState, useRef, type ReactNode } from "react";
-import { PendingTarget } from "./reference/components/docs-link";
+import { PendingTarget } from "@graindoc/reference/components/docs-link";
 
 import { stageReference, clearStage } from "./reference-loader";
 import { pinnedPackage } from "./catalog";
 import { local } from "./local";
 import { target } from "./selection";
-import { resolveLocation } from "./reference/client/resolve";
+import { resolveLocation } from "@graindoc/reference/client/resolve";
 
 // Existing registry controls use React Router links. TanStack owns the
 // history and loaders, including repeated symbol and condition parameters.

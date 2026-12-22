@@ -1,6 +1,6 @@
 import { catalog } from "./catalog.ts";
 import { releaseManifest, type ReleaseManifest } from "./latest.ts";
-import type { Manifest } from "./reference/client/npm/entries";
+import type { Manifest } from "@graindoc/reference/client/npm/entries";
 
 // Only immutable data crosses requests. Never share in-flight Worker I/O.
 const recent = new Map<string, { expires: number; manifest: ReleaseManifest }>();

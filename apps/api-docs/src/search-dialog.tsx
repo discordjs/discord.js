@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { Command, CommandInput, CommandItem, CommandList, CommandGroup } from "./ui/components/command";
-import { Dialog, DialogContent, DialogTitle } from "./ui/components/dialog";
+import { Command, CommandInput, CommandItem, CommandList, CommandGroup } from "@graindoc/reference/ui/command";
+import { Dialog, DialogContent, DialogTitle } from "@graindoc/reference/ui/dialog";
 import { Boxes } from "lucide-react";
-import { KindIcon } from "./reference/components/docs-controls";
+import { KindIcon } from "@graindoc/reference/components/docs-controls";
 
-import { packageHref } from "./reference/lib/address";
-import type { Release } from "./reference/lib/types";
+import { packageHref } from "@graindoc/reference/lib/address";
+import type { Release } from "@graindoc/reference/lib/types";
 
 export default function SearchDialog({
   release,

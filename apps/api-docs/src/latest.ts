@@ -1,5 +1,5 @@
-import type { Manifest } from "./reference/client/npm/entries.ts";
-import { exactVersion } from "./reference/lib/address.ts";
+import type { Manifest } from "@graindoc/reference/client/npm/entries";
+import { exactVersion } from "@graindoc/reference/lib/address";
 import { catalog } from "./catalog.ts";
 
 export function latestPackage(path: string) {

@@ -9,13 +9,13 @@ import { hydrateReference, type Reference } from "./release";
 import { warmSibling } from "./pin-index";
 import { local, downloadPack } from "./local";
 
-import { ReferencePage } from "./reference/components/reference-page";
-import { ReferenceSkeleton } from "./reference/components/reference-skeleton";
-import { provideRelease } from "./reference/client/npm/release";
-import { NpmPage } from "./reference/client/npm/page";
-import { useReexports } from "./reference/client/preferences";
-import { resolveDeclaration } from "./reference/lib/declarations";
-import type { Selection } from "./reference/lib/types";
+import { ReferencePage } from "@graindoc/reference/components/reference-page";
+import { ReferenceSkeleton } from "@graindoc/reference/components/reference-skeleton";
+import { provideRelease } from "@graindoc/reference/client/npm/release";
+import { NpmPage } from "@graindoc/reference/client/npm/page";
+import { useReexports } from "@graindoc/reference/client/preferences";
+import { resolveDeclaration } from "@graindoc/reference/lib/declarations";
+import type { Selection } from "@graindoc/reference/lib/types";
 import { ResolveRelease } from "./resolve";
 
 import type { Loaded } from "./reference-loader";

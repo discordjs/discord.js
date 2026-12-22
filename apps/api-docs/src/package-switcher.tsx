@@ -11,7 +11,7 @@ import {
   Wrench,
   Radio,
 } from "lucide-react";
-import { DocsLink } from "./reference/components/docs-link";
+import { DocsLink } from "@graindoc/reference/components/docs-link";
 import { catalog } from "./catalog";
 import "./package-switcher.css";
 

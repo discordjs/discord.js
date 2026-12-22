@@ -1,9 +1,9 @@
 import { use, useId, useState } from "react";
 import { ChevronRight, Search } from "lucide-react";
-import { DocSection } from "./docs-ui/index";
-import { DocsLink } from "./reference/components/docs-link";
-import { KindIcon } from "./reference/components/docs-controls";
-import type { MemberListProps } from "./reference/components/reference-options";
+import { DocSection } from "@graindoc/reference/docs-ui";
+import { DocsLink } from "@graindoc/reference/components/docs-link";
+import { KindIcon } from "@graindoc/reference/components/docs-controls";
+import type { MemberListProps } from "@graindoc/reference/components/reference-options";
 import { baseClass, canOverride, memberEntries, methodKey } from "./member-origin";
 import { clientNote, memberSummary } from "./member-summary";
 

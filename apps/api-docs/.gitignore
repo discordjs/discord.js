@@ -1,4 +1,4 @@
-/compiler/target/
+/.compiler/
 .cloudflare/
 .tanstack/
 dist/

@@ -1,4 +1,4 @@
-import { Explorer } from "./reference/components/explorer";
+import { Explorer } from "@graindoc/reference/components/explorer";
 import { useLocation } from "react-router";
 export function Browse() {
   const { pathname, search } = useLocation();

@@ -260,6 +260,9 @@ importers:
       '@graindoc/react':
         specifier: 0.4.1
         version: 0.4.1(react@19.3.1)
+      '@graindoc/reference':
+        specifier: https://codeload.github.com/suneettipirneni/grain/tar.gz/ecc5e524d99fdfbb049f5ce4a2917b84275e5b87
+        version: https://codeload.github.com/suneettipirneni/grain/tar.gz/ecc5e524d99fdfbb049f5ce4a2917b84275e5b87(@base-ui/react@1.10.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@graindoc/crawler@0.3.1)(@graindoc/model@0.2.1)(@graindoc/react@0.4.1(react@19.3.1))(@graindoc/wasm@0.1.0)(@shikijs/langs@4.6.1)(@shikijs/themes@4.6.1)(@vscode/codicons@0.0.46-24)(class-variance-authority@0.7.1)(cmdk@1.1.1(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(cn@0.5.2)(lucide-react@1.94.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-router@7.18.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(semver@7.7.4)(shadcn@4.24.1(supports-color@10.2.2))(shiki@4.6.1)(tailwindcss@4.3.5)(tw-animate-css@1.4.0)(typescript@5.9.3)
       '@graindoc/wasm':
         specifier: 0.1.0
         version: 0.1.0
@@ -342,6 +345,9 @@ importers:
       playwright:
         specifier: 1.65.1
         version: 1.65.1
+      tsx:
+        specifier: 4.21.0
+        version: 4.21.0
       typescript:
         specifier: 5.9.3
         version: 5.9.3
@@ -3377,6 +3383,32 @@ packages:
     resolution: {integrity: sha512-NEmOsRI4OpwKzATv45al/mW4aYwebb0x1xUrz9VZfxc8HgkLJu6YKl4N1HrfvzCW70s47aK3v/iY9F0uBLfrkw==}
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
+
+  '@graindoc/reference@https://codeload.github.com/suneettipirneni/grain/tar.gz/ecc5e524d99fdfbb049f5ce4a2917b84275e5b87':
+    resolution: {gitHosted: true, integrity: sha512-jWJUOByYD9JXk+MdTJlOx4gzbMUVqT1hKLTdMPW8ObbnTrlNx8bbYGD9cpU8c9CtHSf2W2Pwv7OCYWOSYUJv4Q==, tarball: https://codeload.github.com/suneettipirneni/grain/tar.gz/ecc5e524d99fdfbb049f5ce4a2917b84275e5b87}
+    version: 0.1.0
+    peerDependencies:
+      '@base-ui/react': ^1.10.0
+      '@graindoc/crawler': ^0.3.1
+      '@graindoc/model': ^0.2.1
+      '@graindoc/react': ^0.4.1
+      '@graindoc/wasm': ^0.1.0
+      '@shikijs/langs': ^4.6.1
+      '@shikijs/themes': ^4.6.1
+      '@vscode/codicons': ^0.0.46-24
+      class-variance-authority: ^0.7.1
+      cmdk: ^1.1.1
+      cn: ^0.5.2
+      lucide-react: ^1.94.0
+      react: ^19.3.1
+      react-dom: ^19.3.1
+      react-router: ^7.18.8
+      semver: ^7.7.4
+      shadcn: ^4.24.1
+      shiki: ^4.6.1
+      tailwindcss: ^4.3.5
+      tw-animate-css: ^1.4.0
+      typescript: ^5.9.3
 
   '@graindoc/wasm@0.1.0':
     resolution: {integrity: sha512-qZnQQyMLPxjph16vCz7h0bnQ9P3X0Qdp85yd/EiXaNHXvdTBPRfhDAudageYwHMC/6PRQUSYfwRDvQvwZtcVhQ==}
@@ -15773,6 +15805,30 @@ snapshots:
       '@graindoc/model': 0.2.1
       react: 19.3.1
 
+  '@graindoc/reference@https://codeload.github.com/suneettipirneni/grain/tar.gz/ecc5e524d99fdfbb049f5ce4a2917b84275e5b87(@base-ui/react@1.10.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@graindoc/crawler@0.3.1)(@graindoc/model@0.2.1)(@graindoc/react@0.4.1(react@19.3.1))(@graindoc/wasm@0.1.0)(@shikijs/langs@4.6.1)(@shikijs/themes@4.6.1)(@vscode/codicons@0.0.46-24)(class-variance-authority@0.7.1)(cmdk@1.1.1(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(cn@0.5.2)(lucide-react@1.94.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-router@7.18.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(semver@7.7.4)(shadcn@4.24.1(supports-color@10.2.2))(shiki@4.6.1)(tailwindcss@4.3.5)(tw-animate-css@1.4.0)(typescript@5.9.3)':
+    dependencies:
+      '@base-ui/react': 1.10.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@graindoc/crawler': 0.3.1
+      '@graindoc/model': 0.2.1
+      '@graindoc/react': 0.4.1(react@19.3.1)
+      '@graindoc/wasm': 0.1.0
+      '@shikijs/langs': 4.6.1
+      '@shikijs/themes': 4.6.1
+      '@vscode/codicons': 0.0.46-24
+      class-variance-authority: 0.7.1
+      cmdk: 1.1.1(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn: 0.5.2
+      lucide-react: 1.94.0(@types/react@19.3.4)(react@19.3.1)
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+      react-router: 7.18.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      semver: 7.7.4
+      shadcn: 4.24.1(supports-color@10.2.2)
+      shiki: 4.6.1
+      tailwindcss: 4.3.5
+      tw-animate-css: 1.4.0
+      typescript: 5.9.3
+
   '@graindoc/wasm@0.1.0':
     dependencies:
       '@emnapi/core': 2.0.0-beta.6
@@ -20152,6 +20208,7 @@ snapshots:
     transitivePeerDependencies:
       - '@types/node'
       - vite
+    optional: true
 
   '@vitest/coverage-v8@5.1.1(@types/node@26.6.6)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.21.0)(yaml@2.9.1))(vitest@5.1.1)':
     dependencies:
@@ -20190,6 +20247,7 @@ snapshots:
       magic-string: 1.4.5
     optionalDependencies:
       vite: 8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.21.0)(yaml@2.9.1)
+    optional: true
 
   '@vitest/mocker@5.1.1(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.21.0)(yaml@2.9.1))':
     dependencies:
@@ -27382,6 +27440,7 @@ snapshots:
       '@vitest/coverage-v8': 5.1.1(@types/node@24.19.2)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.21.0)(yaml@2.9.1))(vitest@5.1.1)
     transitivePeerDependencies:
       - msw
+    optional: true
 
   vitest@5.1.1(@edge-runtime/vm@3.2.0)(@opentelemetry/api@1.9.1)(@types/node@26.6.6)(@vitest/coverage-v8@5.1.1)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.21.0)(yaml@2.9.1)):
     dependencies:

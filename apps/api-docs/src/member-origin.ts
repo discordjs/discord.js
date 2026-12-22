@@ -1,5 +1,5 @@
 import type { Symbol, SymbolSummary } from "@graindoc/model";
-import type { MemberListProps } from "./reference/components/reference-options";
+import type { MemberListProps } from "@graindoc/reference/components/reference-options";
 
 export function memberEntries({ owner, entries, view, href, hrefFor }: MemberListProps) {
   const direct = entries.map((item) => ({

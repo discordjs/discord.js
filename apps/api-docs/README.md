@@ -36,7 +36,11 @@ Edit `src/catalog.ts` to change the releases in the switcher. The build extracts
 
 The `latest` route resolves npm metadata at runtime. The Worker reuses extracted data in R2 and rendered responses in the edge cache. Release identity and the compiler digest keep cached outputs separate across updates.
 
-The compiler in `compiler/` builds from source. Its local Grain TypeScript extractor includes source-map support for JavaScript documentation. The reference components live in `src/reference`, with reusable renderers in `src/docs-ui` and UI primitives in `src/ui`. No other checkout is required.
+## Grain dependencies
+
+The model, crawler, React bindings and browser WASM come from npm. The reference UI and server compiler share one pinned Grain commit through the `@graindoc/reference` dependency until those entry points are published. Update the commit in `package.json` and refresh the lockfile together.
+
+The `build:wasm` script compiles Grain’s `grain-registry-worker` crate from the installed dependency into the ignored `.compiler/` directory. No separate Grain checkout is required. The browser compiler and server compiler use different interfaces. Only the server compiler writes the compressed symbol blocks used for incremental rendering.
 
 ## Deployment
 

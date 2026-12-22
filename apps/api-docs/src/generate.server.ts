@@ -1,17 +1,17 @@
 import { publishPack } from "./publication";
 import { fetchManifest, latestManifest } from "./manifest.server";
 import type { ReleaseManifest } from "./latest";
-import { exactVersion } from "./reference/lib/address";
+import { exactVersion } from "@graindoc/reference/lib/address";
 import { renderState } from "./render.server";
 import { gunzipSync } from "node:zlib";
-import wasm from "../compiler/target/wasm32-wasip1/release/grain_registry_worker.wasm";
+import wasm from "../.compiler/wasm32-wasip1/release/grain_registry_worker.wasm";
 import { buildPack } from "./build-pack";
 
 import { catalog, packKey, pinnedPack, type Pin } from "./catalog";
 import { getRequestUrl } from "@tanstack/react-start/server";
 import { env, waitUntil } from "cloudflare:workers";
 import { encode, snapshot, prepareIndex, bindBlocks, type Reference } from "./release";
-import type { Selection } from "./reference/lib/types.ts";
+import type { Selection } from "@graindoc/reference/lib/types";
 import { openPack, type Pack } from "./pack";
 
 // Only cache bytes generated for an allowlisted release. Never key on user

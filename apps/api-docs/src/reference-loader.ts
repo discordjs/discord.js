@@ -1,13 +1,13 @@
-import { prepareAncestry } from "./reference/components/type-ancestry";
+import { prepareAncestry } from "@graindoc/reference/components/type-ancestry";
 import { createServerFn } from "@tanstack/react-start";
 import { target } from "./selection";
 import { hydrateReference, stableReference, type Reference } from "./release";
 import { openOverview } from "./pin-index";
 import { local, downloadPack } from "./local";
 import { generate } from "./generate.server";
-import { resolveDeclaration } from "./reference/lib/declarations";
-import type { Selection } from "./reference/lib/types";
-import { npmPage } from "./reference/client/npm/release";
+import { resolveDeclaration } from "@graindoc/reference/lib/declarations";
+import type { Selection } from "@graindoc/reference/lib/types";
+import { npmPage } from "@graindoc/reference/client/npm/release";
 import { catalog, homeReference, pinnedPack, pins } from "./catalog";
 
 async function prepareSymbol(reference: Reference, selected: Selection) {

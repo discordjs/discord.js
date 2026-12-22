@@ -1,6 +1,6 @@
 import { latestPackage } from "./latest.ts";
 import { pinnedPackage } from "./catalog.ts";
-import { npmTarget } from "./reference/client/npm/target.ts";
+import { npmTarget } from "@graindoc/reference/client/npm/target";
 export function target(href: string) {
   const url = new URL(href, "https://docs.invalid");
   const latest = latestPackage(url.pathname);

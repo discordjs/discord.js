@@ -1,3 +1,4 @@
+import { tsImport } from "tsx/esm/api";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
@@ -10,13 +11,10 @@ import react from "@vitejs/plugin-react";
 import tailwind from "@tailwindcss/vite";
 
 import { pins, pinRoute, pinnedAsset } from "./src/catalog.ts";
-import { buildPack } from "./src/build-pack.ts";
-import { fetchManifest } from "./src/manifest.server.ts";
-import { releaseManifest } from "./src/latest.ts";
 import { openPack } from "./src/pack.ts";
 
 const bytes = readFileSync(
-  new URL("./compiler/target/wasm32-wasip1/release/grain_registry_worker.wasm", import.meta.url),
+  new URL("./.compiler/wasm32-wasip1/release/grain_registry_worker.wasm", import.meta.url),
 );
 const compiler = createHash("sha256").update(bytes).digest("hex").slice(0, 20);
 const buildPins: Plugin = {
@@ -24,6 +22,8 @@ const buildPins: Plugin = {
   apply: "build",
   applyToEnvironment: (env) => env.name === "client",
   async buildStart() {
+    // Load the SDK’s TypeScript exports only during static extraction.
+    const { buildPin }: typeof import("./src/build-pin.ts") = await tsImport("./src/build-pin.ts", import.meta.url);
     const wasm = new WebAssembly.Module(bytes);
     this.emitFile({
       type: "asset",
@@ -38,8 +38,7 @@ const buildPins: Plugin = {
         .join(""),
     });
     for (const pkg of pins) {
-      const manifest = releaseManifest(pkg.name, await fetchManifest(pkg.name, pkg.version));
-      const source = await buildPack(wasm, pkg, manifest);
+      const source = await buildPin(wasm, pkg);
       // A version overview needs only the final gzip member. Compress it
       // more aggressively here than is worthwhile on runtime misses.
       const index = gzipSync(gunzipSync(openPack(source).index), { level: 9 });

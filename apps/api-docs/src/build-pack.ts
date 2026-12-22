@@ -1,6 +1,6 @@
 import { gzipSync } from "node:zlib";
-import { download } from "./reference/client/npm/archive.ts";
-import { choose, entries, type Manifest } from "./reference/client/npm/entries.ts";
+import { download } from "@graindoc/reference/client/npm/archive";
+import { choose, entries, type Manifest } from "@graindoc/reference/client/npm/entries";
 import type { Pin } from "./catalog.ts";
 
 type Binding = { memory: WebAssembly.Memory; reserve(size: number): number; generate(): number };

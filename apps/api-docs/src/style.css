@@ -1,6 +1,6 @@
 @import "@fontsource-variable/inter/wght.css";
 @import "@fontsource-variable/jetbrains-mono/wght.css";
-@import "./reference/app/global.css";
+@import "@graindoc/reference/styles.css";
 @import "./reference.css";
 @source "./";
 :root {
