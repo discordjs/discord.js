@@ -32,7 +32,7 @@ done
 
 ## Releases and caching
 
-The switcher and build catalog contain only discord.js packages. Links to third-party declarations can load the target package on demand in the browser. These dependencies stay out of history and bookmarks.
+The switcher and build catalog contain only discord.js packages. Links to third-party declarations can load the target package on demand in the browser. History includes every release you open, including third-party dependencies. Bookmarks are filtered to the discord.js ecosystem.
 
 Edit `src/catalog.ts` to change the releases in the switcher. The build extracts each pin, writes a compressed package and index, and prerenders its overview. Symbol queries render separately. The browser preloads the sibling version index so switching versions can reuse local data.
 

@@ -22,7 +22,7 @@ export function Library({ section }: { section: "recent" | "saved" }) {
   }, []);
   const items = entries.filter(
     ({ name, version }) =>
-      isDiscordPackage(name) &&
+      (section === "recent" || isDiscordPackage(name)) &&
       (name + "@" + version).toLowerCase().includes(query.trim().toLowerCase()),
   );
   return (
@@ -42,7 +42,7 @@ export function Library({ section }: { section: "recent" | "saved" }) {
             <DocsLink className="open-docs" href={packageHref(item)}>
               {item.name} <code>{item.version}</code>
             </DocsLink>
-            <SavePackage item={item} />
+            {isDiscordPackage(item.name) && <SavePackage item={item} />}
           </li>
         ))}
       </ul>
