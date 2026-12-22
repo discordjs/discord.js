@@ -32,6 +32,43 @@ As the property names imply, the `_eval` property is what the shard is attemptin
 
 You can also send messages via `process.send('hello')`, which would not contain the same information. This is why the `.message` property's type is declared as `*` in the `Shard#message` documentation.
 
+### Sending a message to all shards
+
+To have one shard send a message to every shard, send it to the manager
+with `process.send()` and have the manager rebroadcast it with
+`ShardingManager#broadcast()`. Give your message a `type` so you can tell
+it apart from the internal messages discord.js sends between processes:
+
+```js title="bot.js"
+// Receiving, in each shard
+process.on('message', (message) => {
+	if (message?.type === 'announcement') {
+		console.log(message.content);
+	}
+});
+
+// Sending, from any shard
+process.send({ type: 'announcement', content: 'Hello from a shard!' });
+```
+
+```js title="index.js"
+manager
+	.spawn()
+	.then((shards) => {
+		shards.forEach((shard) => {
+			shard.on('message', (message) => {
+				if (message?.type === 'announcement') {
+					manager.broadcast(message);
+				}
+			});
+		});
+	})
+	.catch(console.error);
+```
+
+Note that `broadcast()` sends to **all** shards, including the one that
+sent the original message.
+
 ## Specific shards
 
 There might be times where you want to target a specific shard. An example would be to kill a specific shard that isn't working as intended. You can achieve this by taking the following snippet (in a command, preferably):
