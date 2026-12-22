@@ -8,3 +8,4 @@ export * from './EmbedMediaFlagsBitField.js';
 export * from './MessageFlagsBitField.js';
 export * from './PermissionsBitField.js';
 export * from './SKUFlagsBitField.js';
+export * from './UnfurledMediaItemFlagsBitField.js';
