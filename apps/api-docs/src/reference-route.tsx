@@ -1,6 +1,6 @@
 import { preload } from "react-dom";
 import { packUrl } from "./catalog";
-import { ClientOnly } from "@tanstack/react-router";
+import { ClientOnly, Link } from "@tanstack/react-router";
 
 import { SearchSource } from "./symbol-search";
 import { Suspense, use, useContext, useState, useEffect, memo } from "react";
@@ -9,14 +9,24 @@ import { hydrateReference, type Reference } from "./release";
 import { warmSibling } from "./pin-index";
 import { local, downloadPack } from "./local";
 
-import { ReferencePage } from "@graindoc/reference/components/reference-page";
+import {
+  ReferenceRoot,
+  ReferenceGrid,
+  ReferenceSidebar,
+  ReferenceHeader,
+  ReferenceNavigation,
+  ReferenceContent,
+  ReferenceToolbar,
+  ReferenceBody,
+  ReferenceOutline,
+  type ReferencePageProps,
+} from "@graindoc/reference/layout";
 import { ReferenceSkeleton } from "@graindoc/reference/components/reference-skeleton";
 import { provideRelease } from "@graindoc/reference/client/npm/release";
 import { NpmPage } from "@graindoc/reference/client/npm/page";
 import { useReexports } from "@graindoc/reference/client/preferences";
 import { resolveDeclaration } from "@graindoc/reference/lib/declarations";
 import type { Selection } from "@graindoc/reference/lib/types";
-import { ResolveRelease } from "./resolve";
 
 import type { Loaded } from "./reference-loader";
 export const referenceOptions = {
@@ -38,7 +48,7 @@ export const referenceOptions = {
   errorComponent: () => (
     <main className="docs-error">
       <h1>Couldn’t open this reference</h1>
-      <button onClick={() => location.reload()}>Retry</button> · <a href="/explore">Explore packages</a>
+      <button onClick={() => location.reload()}>Retry</button> · <Link to="/">API home</Link>
     </main>
   ),
 };
@@ -55,7 +65,7 @@ function Resolved({ href, stream, data, reference, browser }: Loaded) {
   if (typeof window === "undefined" && data && !data.wire.fallback)
     preload(packUrl(data.wire.name, data.wire.key), { as: "fetch", crossOrigin: "anonymous" });
   const { id, selected, pkg } = target(href);
-  if (!id) return <ResolveRelease />;
+  if (!id) throw Error("Unresolved reference");
   if (browser) return <BrowserReference reference={browser} selected={selected} />;
   if (!reference && (!pkg || !data))
     return (
@@ -84,7 +94,28 @@ function Resolved({ href, stream, data, reference, browser }: Loaded) {
 }
 // Publishing readiness updates the footer. Avoid rebuilding the export rail
 // and all declaration rows when the reference props are unchanged.
-const ReferenceContent = memo(ReferencePage);
+const ApiReference = memo(function ApiReference(props: ReferencePageProps) {
+  const publish = useContext(SearchSource);
+  useEffect(() => {
+    publish(props.release);
+    return () => publish(undefined);
+  }, [props.release, publish]);
+  return (
+    <ReferenceRoot {...props}>
+      <ReferenceGrid>
+        <ReferenceSidebar>
+          <ReferenceHeader />
+          <ReferenceNavigation />
+        </ReferenceSidebar>
+        <ReferenceContent>
+          <ReferenceToolbar />
+          <ReferenceBody />
+        </ReferenceContent>
+        <ReferenceOutline />
+      </ReferenceGrid>
+    </ReferenceRoot>
+  );
+});
 
 function Article({
   reference,
@@ -100,11 +131,6 @@ function Article({
   timing?: string;
 }) {
   const { release, details } = reference;
-  const publish = useContext(SearchSource);
-  useEffect(() => {
-    publish(release);
-    return () => publish(undefined);
-  }, [release, publish]);
   const { id, view } = release;
   const { summary } = resolveDeclaration(view, selected);
   if (summary) use(view.symbol(summary.id));
@@ -121,7 +147,7 @@ function Article({
   }, [reference, id.name]);
   return (
     <>
-      <ReferenceContent {...{ release, details, selected, showReexports }} />
+      <ApiReference {...{ release, details, selected, showReexports }} />
       <footer
         hidden
         data-cache={cache}
@@ -135,5 +161,5 @@ function Article({
 
 function BrowserReference({ reference, selected }: { reference: Reference; selected: Selection }) {
   const showReexports = useReexports(false);
-  return <ReferencePage {...reference} selected={selected} showReexports={showReexports} />;
+  return <ApiReference {...reference} selected={selected} showReexports={showReexports} />;
 }

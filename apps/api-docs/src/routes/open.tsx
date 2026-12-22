@@ -1,3 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ResolveRelease } from "../resolve";
-export const Route = createFileRoute("/open")({ component: ResolveRelease });
+import { resolveRelease } from "../resolve";
+
+export const Route = createFileRoute("/open")({
+  ssr: false,
+  beforeLoad: resolveRelease,
+});

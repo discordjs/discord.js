@@ -307,3 +307,32 @@ body .reference {
 .browse .browse-bar h2 {
   font-size: 1rem;
 }
+
+.release-library {
+  width: min(42rem, 100% - 2rem);
+  margin: 3rem auto;
+  font-size: 0.875rem;
+}
+.release-library h1 {
+  font-size: 1.25rem;
+}
+.release-library input {
+  margin-block: 1rem;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.release-library li {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+.release-library .open-docs {
+  flex: 1;
+  padding-block: 0.75rem;
+}
+.release-library code {
+  margin-left: 0.375rem;
+  color: var(--muted-foreground);
+}

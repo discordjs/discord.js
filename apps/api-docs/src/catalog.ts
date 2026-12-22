@@ -13,9 +13,12 @@ export const catalog = [
   { name: "@discordjs/collection", version: "1.5.3", entry: ".", path: "Collection" },
   { name: "@discordjs/formatters", version: "0.6.2", entry: ".", path: "bold" },
   { name: "@discordjs/util", version: "1.2.0", entry: ".", path: "lazy" },
-  { name: "nanoid", version: "5.1.6", entry: ".", path: "nanoid" },
-  { name: "zod", version: "4.1.12", entry: ".", path: "ZodError", kind: "interface" },
 ];
+// Dependencies can open through Grain without becoming first-party releases.
+export function isDiscordPackage(name: string) {
+  return name === "discord.js" || name === "discord-api-types" || name.startsWith("@discordjs/");
+}
+
 export type Pin = (typeof catalog)[number];
 export const pins = [...catalog, { ...catalog.find((p) => p.name === "discord.js")!, version: "14.27.0" }];
 export function pinRoute(pkg: Pin) {

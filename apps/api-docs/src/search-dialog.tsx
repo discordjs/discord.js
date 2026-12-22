@@ -1,8 +1,13 @@
 import { useState } from "react";
-import { useNavigate } from "react-router";
-import { Command, CommandInput, CommandItem, CommandList, CommandGroup } from "@graindoc/reference/ui/command";
+import { useNavigate } from "@tanstack/react-router";
+import {
+  Command,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandGroup,
+} from "@graindoc/reference/ui/command";
 import { Dialog, DialogContent, DialogTitle } from "@graindoc/reference/ui/dialog";
-import { Boxes } from "lucide-react";
 import { KindIcon } from "@graindoc/reference/components/docs-controls";
 
 import { packageHref } from "@graindoc/reference/lib/address";
@@ -21,7 +26,7 @@ export default function SearchDialog({
   const navigate = useNavigate();
   function go(href: string) {
     setOpen(false);
-    navigate(href);
+    void navigate({ href });
   }
   const q = input.trim().toLowerCase();
   const results =
@@ -78,10 +83,6 @@ export default function SearchDialog({
                 {!results.length && <p>No matching declarations</p>}
               </CommandGroup>
             )}
-            <CommandItem value="npm" onSelect={() => go("/explore?q=" + encodeURIComponent(input))}>
-              <Boxes />
-              Search npm packages
-            </CommandItem>
           </CommandList>
         </Command>
       </DialogContent>

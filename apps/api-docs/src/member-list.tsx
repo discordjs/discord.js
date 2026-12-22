@@ -1,9 +1,20 @@
 import { use, useId, useState } from "react";
 import { ChevronRight, Search } from "lucide-react";
 import { DocSection } from "@graindoc/reference/docs-ui";
-import { DocsLink } from "@graindoc/reference/components/docs-link";
+import {
+  MemberList as MemberRows,
+  type MemberListProps,
+  MemberItem,
+  MemberRow,
+  MemberLink,
+  MemberHeading,
+  MemberBody,
+  MemberSignature,
+  MemberName,
+  MemberOrigin,
+  MemberDescription,
+} from "@graindoc/reference/members";
 import { KindIcon } from "@graindoc/reference/components/docs-controls";
-import type { MemberListProps } from "@graindoc/reference/components/reference-options";
 import { baseClass, canOverride, memberEntries, methodKey } from "./member-origin";
 import { clientNote, memberSummary } from "./member-summary";
 
@@ -75,34 +86,29 @@ export function MemberList(props: MemberListProps) {
     const content = (
       <>
         <KindIcon kind={kind} />
-        <span className="member-body">
-          <span className="member-heading">
-            <code className="member-signature">{signature}</code>
-            <code className="member-name">
+        <MemberBody>
+          <MemberHeading>
+            <MemberSignature>{signature}</MemberSignature>
+            <MemberName>
               <strong>{name}</strong>
               {callable && "()"}
               {item.symbol?.overload && <small>Overload {item.symbol.overload}</small>}
-            </code>
+            </MemberName>
             {badge && (
-              <span className="member-origin" data-inherited={!!inherited} title={label}>
+              <MemberOrigin data-inherited={!!inherited} title={label}>
                 {badge}
-              </span>
+              </MemberOrigin>
             )}
-          </span>
-          {summary && (
-            <span className="member-description" id={id + "-" + i}>
-              {summary}
-            </span>
-          )}
-        </span>
+          </MemberHeading>
+          {summary && <MemberDescription id={id + "-" + i}>{summary}</MemberDescription>}
+        </MemberBody>
         {destination && <ChevronRight size={15} aria-hidden="true" />}
       </>
     );
     rows.push(
-      <li key={i}>
+      <MemberItem key={i}>
         {destination ? (
-          <DocsLink
-            className="member-row"
+          <MemberLink
             href={destination}
             aria-describedby={summary ? id + "-" + i : undefined}
             aria-label={
@@ -111,11 +117,11 @@ export function MemberList(props: MemberListProps) {
             }
           >
             {content}
-          </DocsLink>
+          </MemberLink>
         ) : (
-          <div className="member-row">{content}</div>
+          <MemberRow>{content}</MemberRow>
         )}
-      </li>,
+      </MemberItem>,
     );
   }
   return (
@@ -138,7 +144,7 @@ export function MemberList(props: MemberListProps) {
         )
       }
     >
-      <ul className="member-list">{rows}</ul>
+      <MemberRows>{rows}</MemberRows>
       {!rows.length && (
         <p role="status" className="event-empty">
           No matching members.

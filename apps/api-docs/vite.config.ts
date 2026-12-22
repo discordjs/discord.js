@@ -1,6 +1,5 @@
-import { tsImport } from "tsx/esm/api";
+import { buildPin } from "./src/build-pin.ts";
 import { gunzipSync, gzipSync } from "node:zlib";
-import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import { createHash, randomUUID } from "node:crypto";
@@ -13,17 +12,13 @@ import tailwind from "@tailwindcss/vite";
 import { pins, pinRoute, pinnedAsset } from "./src/catalog.ts";
 import { openPack } from "./src/pack.ts";
 
-const bytes = readFileSync(
-  new URL("./.compiler/wasm32-wasip1/release/grain_registry_worker.wasm", import.meta.url),
-);
+const bytes = readFileSync(createRequire(import.meta.url).resolve("@graindoc/reference/worker.wasm"));
 const compiler = createHash("sha256").update(bytes).digest("hex").slice(0, 20);
 const buildPins: Plugin = {
   name: "grain-pins",
   apply: "build",
   applyToEnvironment: (env) => env.name === "client",
   async buildStart() {
-    // Load the SDK’s TypeScript exports only during static extraction.
-    const { buildPin }: typeof import("./src/build-pin.ts") = await tsImport("./src/build-pin.ts", import.meta.url);
     const wasm = new WebAssembly.Module(bytes);
     this.emitFile({
       type: "asset",
@@ -54,19 +49,6 @@ const buildPins: Plugin = {
 
 export default defineConfig({
   worker: { format: "es" },
-  resolve: {
-    alias: {
-      "grain-browser-compiler": fileURLToPath(
-        new URL(
-          "../dist/grain.wasip1-browser.js",
-          "file://" +
-            createRequire(import.meta.url).resolve(
-              "@graindoc/wasm",
-            ),
-        ),
-      ),
-    },
-  },
   define: {
     __HTML_BUILD__: JSON.stringify(randomUUID()),
     __EXTRACTOR__: JSON.stringify(compiler),

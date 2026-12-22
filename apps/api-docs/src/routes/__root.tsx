@@ -1,5 +1,5 @@
 import { createRootRoute, HeadContent, Scripts, Outlet } from "@tanstack/react-router";
-import { RegistryLinks } from "../bridge";
+import { ReferenceNavigation } from "../navigation";
 import { Shell } from "../shell";
 import css from "../style.css?url";
 export const Route = createRootRoute({
@@ -27,11 +27,11 @@ export const Route = createRootRoute({
         />
       </head>
       <body>
-        <RegistryLinks>
+        <ReferenceNavigation>
           <Shell>
             <Outlet />
           </Shell>
-        </RegistryLinks>
+        </ReferenceNavigation>
         <Scripts />
       </body>
     </html>

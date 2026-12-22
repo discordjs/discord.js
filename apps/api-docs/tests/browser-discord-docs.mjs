@@ -153,6 +153,10 @@ try {
   await link("History").click();
   await page.getByRole("heading", { name: "History", exact: true }).waitFor();
   await page.locator(".open-docs").filter({ hasText: "discord.js" }).first().waitFor();
+  await page.keyboard.press("Control+k");
+  await page.locator('input[aria-label="Filter releases"]:focus').waitFor();
+  assert.equal(new URL(page.url()).pathname, "/history");
+  assert.equal(await page.locator('a[href^="/explore"]').count(), 0);
   await page.setViewportSize({ width: 390, height: 844 });
   await header.locator(".wordmark").click();
   await heading("Client");
@@ -202,6 +206,5 @@ try {
         .catch(() => "")
     ).slice(0, 140),
   );
-  await page.screenshot({ path: "/tmp/djs-test.png" }).catch(() => {});
   await browser.close();
 }

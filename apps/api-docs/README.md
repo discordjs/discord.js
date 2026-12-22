@@ -4,7 +4,7 @@ This standalone TanStack Start app lives alongside the website and guide. It use
 
 ## Run locally
 
-Use Node.js 24.17 or newer, pnpm 12.23.0 and rustup. The toolchain file selects Rust and the WASI target. From the repository root, run
+Use Node.js 24.17 or newer and pnpm 12.23.0. From the repository root, run
 
 ```sh
 pnpm --filter @discordjs/api-docs install --frozen-lockfile
@@ -12,7 +12,7 @@ cd apps/api-docs
 pnpm dev
 ```
 
-The first run compiles the extractor. The production build also downloads the pinned releases from npm and generates the router and Cloudflare types. Run these commands from this directory to check the production build.
+The production build downloads the pinned releases from npm and generates the router and Cloudflare types. Run these commands from this directory to check the production build.
 
 ```sh
 pnpm build
@@ -32,15 +32,17 @@ done
 
 ## Releases and caching
 
+The switcher and build catalog contain only discord.js packages. Links to third-party declarations can load the target package on demand in the browser. These dependencies stay out of history and bookmarks.
+
 Edit `src/catalog.ts` to change the releases in the switcher. The build extracts each pin, writes a compressed package and index, and prerenders its overview. Symbol queries render separately. The browser preloads the sibling version index so switching versions can reuse local data.
 
 The `latest` route resolves npm metadata at runtime. The Worker reuses extracted data in R2 and rendered responses in the edge cache. Release identity and the compiler digest keep cached outputs separate across updates.
 
 ## Grain dependencies
 
-The model, crawler, React bindings and browser WASM come from npm. The reference UI and server compiler share one pinned Grain commit through the `@graindoc/reference` dependency until those entry points are published. Update the commit in `package.json` and refresh the lockfile together.
+Install the published `@graindoc/reference` package with the rest of the workspace dependencies. It includes JavaScript, declarations, CSS and a precompiled WASM extractor. Building this site requires no Rust toolchain or local Grain checkout.
 
-The `build:wasm` script compiles Grain’s `grain-registry-worker` crate from the installed dependency into the ignored `.compiler/` directory. No separate Grain checkout is required. The browser compiler and server compiler use different interfaces. Only the server compiler writes the compressed symbol blocks used for incremental rendering.
+TanStack Start owns routing. The reference loader keeps the old article visible while a new symbol loads. Repeated `symbol` and `condition` query keys preserve nested paths and entry-point conditions. The app composes the sidebar, toolbar, article and outline in `src/reference-route.tsx` and customizes the member rows in `src/member-list.tsx`.
 
 ## Deployment
 

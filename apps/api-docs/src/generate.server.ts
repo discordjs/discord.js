@@ -4,7 +4,7 @@ import type { ReleaseManifest } from "./latest";
 import { exactVersion } from "@graindoc/reference/lib/address";
 import { renderState } from "./render.server";
 import { gunzipSync } from "node:zlib";
-import wasm from "../.compiler/wasm32-wasip1/release/grain_registry_worker.wasm";
+import wasm from "@graindoc/reference/worker.wasm";
 import { buildPack } from "./build-pack";
 
 import { catalog, packKey, pinnedPack, type Pin } from "./catalog";

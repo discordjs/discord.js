@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { pins, pinRoute, pinnedAsset } from "./catalog.ts";
-import { target } from "./selection.ts";
-import { latestPackage } from "./latest.ts";
+import { pins, pinRoute, pinnedAsset } from "../src/catalog.ts";
+import { target } from "../src/selection.ts";
+import { latestPackage } from "../src/latest.ts";
 
 test("build inputs are unique exact releases and never alias latest", () => {
   const assets = new Set();
@@ -24,4 +24,16 @@ test("unversioned and latest stay dynamic and unknown pins remain client-side", 
   }
   assert.equal(target("/npm/discord.js/14.20.0").pkg, undefined);
   assert.equal(target("/npm/discord.js/14.27.0?entry=.%2Fother").pkg, undefined);
+});
+
+test("only Discord packages are extracted at build time", () => {
+  for (const { name } of pins) assert.match(name, /^(discord\.js|discord-api-types|@discordjs\/[a-z-]+)$/);
+});
+
+test("nested declarations and entry conditions keep their URL order", () => {
+  const { selected } = target(
+    "/npm/discord.js/14.28.1?entry=.&condition=import&condition=types&symbol=Client&symbol=login",
+  );
+  assert.deepEqual(selected.path, ["Client", "login"]);
+  assert.deepEqual(selected.entryPoint.conditions, ["import", "types"]);
 });

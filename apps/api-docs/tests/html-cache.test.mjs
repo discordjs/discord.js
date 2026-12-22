@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { serveHtml } from "./html-cache.ts";
+import { serveHtml } from "../src/html-cache.ts";
 
 const url = "https://preview.test/npm/discord.js?symbol=Client";
 function harness() {

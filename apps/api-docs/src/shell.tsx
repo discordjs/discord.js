@@ -1,9 +1,9 @@
 import { MemberList } from "./member-list";
 import { DocsProvider } from "@graindoc/reference/docs-ui";
 import { layoutSignature } from "./signature-layout.ts";
-import { ReferenceOptions } from "@graindoc/reference/components/reference-options";
+import { ReferenceOptions } from "@graindoc/reference/members";
 import { UnbrandedPackage } from "@graindoc/reference/components/package-mark";
-import { useLocation } from "react-router";
+import { useLocation } from "@tanstack/react-router";
 import { SearchSource, SymbolSearch } from "./symbol-search";
 import type { Release } from "@graindoc/reference/lib/types";
 import { useState, type ReactNode } from "react";
@@ -25,11 +25,13 @@ export function Shell({ children }: { children: ReactNode }) {
   const [release, setRelease] = useState<Release>();
   const location = useLocation();
   const { pathname, search } =
-    location.pathname === "/" ? new URL(homeReference, "https://docs.invalid") : location;
-  const { id, pkg } = target(pathname + search);
+    location.pathname === "/"
+      ? new URL(homeReference, "https://docs.invalid")
+      : { pathname: location.pathname, search: location.searchStr };
+  const { id } = target(pathname + search);
   return (
     <TooltipProvider delay={350}>
-      <UnbrandedPackage value="discord.js">
+      <UnbrandedPackage value={id?.name}>
         <LibraryProvider>
           <a href="#main" className="skip-link">
             Skip to content
@@ -37,9 +39,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <SiteHeader
             pathname={pathname}
             showReexports={false}
-            search={
-              pkg ? <SymbolSearch release={release?.id.name === pkg.name ? release : undefined} /> : undefined
-            }
+            search={id ? <SymbolSearch release={release?.id.name === id.name ? release : undefined} /> : null}
             brand={
               <span>
                 discord<span className="brand-suffix">.js</span>

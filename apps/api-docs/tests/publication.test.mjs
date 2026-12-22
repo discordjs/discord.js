@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { fetchPublished, publishPack } from "./publication.ts";
+import { fetchPublished, publishPack } from "../src/publication.ts";
 
 test("staged bytes unblock rendering without claiming a durable write", async () => {
   const r2 = Promise.withResolvers();

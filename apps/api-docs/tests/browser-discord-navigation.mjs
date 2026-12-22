@@ -86,6 +86,11 @@ try {
     assert.equal(page.url(), origin + "/");
     console.log("Client →", expected, "→ Back, no empty frames");
   }
+  await page.goto(origin + "/open?package=discord.js&version=14.28.1&symbol=Client&symbol=login");
+  await title.filter({ hasText: "login" }).waitFor();
+  const url = new URL(page.url());
+  assert.equal(url.pathname, "/npm/discord.js/14.28.1");
+  assert.deepEqual(url.searchParams.getAll("symbol"), ["Client", "login"]);
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

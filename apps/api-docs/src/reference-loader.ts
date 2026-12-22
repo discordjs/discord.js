@@ -128,6 +128,10 @@ export function clearStage() {
   staged = undefined;
 }
 export function loadReference(href: string) {
-  if (typeof window !== "undefined" && staged?.key === key(href)) return staged.result;
+  if (typeof window !== "undefined" && staged?.key === key(href)) {
+    const { result } = staged;
+    clearStage();
+    return result;
+  }
   return resolveReference(href);
 }

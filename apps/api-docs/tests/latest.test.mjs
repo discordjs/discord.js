@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { releaseManifest, revision } from "./latest.ts";
+import { releaseManifest, revision } from "../src/latest.ts";
 
 test("npm release identity uses integrity before the legacy tarball digest", () => {
   const pkg = { name: "discord.js", version: "1.2.3", dist: { shasum: "00".repeat(20) } };

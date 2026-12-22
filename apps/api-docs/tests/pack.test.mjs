@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { gzipSync } from "node:zlib";
-import { inflate, openPack } from "./pack.ts";
+import { inflate, openPack } from "../src/pack.ts";
 
 function fixture(header, body) {
   return Buffer.concat([Buffer.from(JSON.stringify(header) + "\n"), body]);

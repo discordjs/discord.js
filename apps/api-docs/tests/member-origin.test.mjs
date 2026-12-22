@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { baseClass, canOverride, methodKey, memberEntries } from "./member-origin.ts";
+import { baseClass, canOverride, methodKey, memberEntries } from "../src/member-origin.ts";
 
 test("override detection uses the base class, visibility and method scope", () => {
   const edge = (kind, target) => ({

@@ -25,8 +25,7 @@ const icons = new Map([
   ["@discordjs/formatters", Text],
   ["@discordjs/util", Wrench],
 ]);
-const packages = catalog
-  .filter((p) => icons.has(p.name))
+const packages = [...catalog]
   .sort((a, b) => Number(b.name === "discord.js") - Number(a.name === "discord.js"));
 
 function PackageIcon({ name }: { name: string }) {
@@ -103,7 +102,6 @@ export function PackageMenu({ current }: { current?: string }) {
         <DocsLink href="/history">History</DocsLink>
       </div>
       <div className="package-resources">
-        <DocsLink href="/explore">Explore npm</DocsLink>
         <a href="https://github.com/discordjs/discord.js">
           GitHub <ArrowUpRight size={14} />
         </a>

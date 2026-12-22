@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { layoutSignature } from "./signature-layout.ts";
+import { layoutSignature } from "../src/signature-layout.ts";
 
 const plain = (text) => ({ text, targets: [] });
 function format(source, parts = [plain(source)]) {
