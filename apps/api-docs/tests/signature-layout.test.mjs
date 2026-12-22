@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { layoutSignature } from "../src/signature-layout.ts";
+import { layoutSignature } from "../src/reference/signature-layout.ts";
 
 const plain = (text) => ({ text, targets: [] });
 function format(source, parts = [plain(source)]) {
@@ -34,7 +34,8 @@ test("normalizes source indentation, including trailing commas", () => {
 });
 
 test("respects string literals, nested calls and arrow types", () => {
-  const source = 'public on(event: "ready, (ok)", listener: (name: string, id: ID) => Promise<void>): this;';
+  const source =
+    'public on(event: "ready, (ok)", listener: (name: string, id: ID) => Promise<void>): this;';
   assert.equal(
     format(source).text,
     'public on(\n  event: "ready, (ok)",\n  listener: (name: string, id: ID) => Promise<void>\n): this;',
@@ -49,5 +50,18 @@ test("keeps short, ambiguous and excessively large declarations intact", () => {
     "f(" + "arg, ".repeat(4000) + ")",
   ]) {
     assert.equal(format(source).text, source);
+  }
+});
+
+test("preserves the entire signature if a line break would split a linked fragment", () => {
+  const source = "public handle(first: VeryLongEventType, second: AnotherLongEventType): void;";
+  const linked = { text: source, targets: [{ reference: { target: "event" } }] };
+  assert.deepEqual(format(source, [linked]).parts, [linked]);
+});
+
+test("falls back to the original text for unterminated literals and mismatched delimiters", () => {
+  const prefix = "type Events = " + "Event | ".repeat(12);
+  for (const suffix of ["'unfinished", "Foo<Bar)", "Tuple[Key>"]) {
+    assert.equal(format(prefix + suffix).text, prefix + suffix);
   }
 });

@@ -1,0 +1,124 @@
+.reference .api-table :is(th, td) {
+  padding-block: 7px;
+}
+.reference .api-table .code-reference {
+  border-bottom: 0;
+  text-decoration: none;
+}
+.reference .api-table .code-reference:hover {
+  text-decoration: underline;
+}
+.detail-section[data-expanded="false"] .event-filter {
+  display: none;
+}
+.event-filter {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  min-height: 30px;
+  width: min(172px, 47%);
+  border-radius: 8px;
+  padding: 4px 8px;
+  background: var(--paper);
+  border: 1px solid var(--soft-line);
+  color: var(--muted-foreground);
+  font-size: 0.81rem;
+}
+.event-filter:focus-within {
+  outline: 2px solid var(--docs-blue);
+  outline-offset: 1px;
+}
+.event-filter input {
+  width: 100%;
+  min-width: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+}
+.event-filter input::placeholder {
+  color: var(--muted-foreground);
+}
+.event-empty {
+  padding: 20px 0;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+}
+.reference .api-table-scroll {
+  border: 1px solid var(--boundary);
+  border-radius: 12px;
+}
+.reference .api-table thead {
+  background: var(--rail-paper);
+}
+.reference .api-table thead th {
+  color: var(--muted-foreground);
+  font-weight: 560;
+  font-size: 0.78rem;
+  padding-block: 7px;
+}
+.reference .api-table :is(th, td):first-child {
+  padding-left: 16px;
+}
+.reference .api-table :is(th, td):last-child {
+  padding-right: 16px;
+}
+.reference .api-table tbody:hover {
+  background: color-mix(in srgb, var(--docs-tint) 34%, transparent);
+}
+.reference .events-table thead th:first-child {
+  width: 31%;
+}
+.reference .events-table thead th:nth-child(2) {
+  width: 25%;
+}
+.reference .events-table code {
+  font-size: 0.8rem;
+}
+.reference .events-table th[scope="row"] {
+  font-weight: 500;
+}
+.reference .events-table th[scope="rowgroup"] {
+  font-weight: 590;
+}
+@container (max-width: 579px) {
+  .reference .api-table-scroll {
+    border-radius: 10px;
+  }
+  .reference .api-table :is(th, td) {
+    padding-inline: 12px;
+  }
+  .reference .events-table thead {
+    display: none;
+  }
+  .reference .events-table,
+  .reference .events-table tbody {
+    display: block;
+  }
+  .reference .events-table tbody + tbody {
+    border-top: 1px solid var(--boundary);
+  }
+  .reference .events-table tr {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 0 11px 8px;
+    gap: 4px 8px;
+  }
+  .reference .events-table tr :is(th, td) {
+    border: 0;
+    padding: 0;
+    font-size: 0.82rem;
+    flex: 1 1 115px;
+  }
+  .reference .events-table tr th[scope="rowgroup"] {
+    flex: 1 1 100%;
+    padding: 8px 0 2px;
+  }
+  .reference .events-table tr th[scope="row"] {
+    flex: 0 1 auto;
+    max-width: 45%;
+    color: var(--muted-foreground);
+  }
+  .reference .events-table tr th[scope="row"]::after {
+    content: ":";
+  }
+}

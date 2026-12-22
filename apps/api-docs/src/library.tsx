@@ -11,7 +11,8 @@ export function Library({ section }: { section: "recent" | "saved" }) {
   useEffect(() => {
     function focus(event: KeyboardEvent) {
       if (event.isComposing) return;
-      if (event.key !== "/" && !((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k")) return;
+      if (event.key !== "/" && !((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k"))
+        return;
       event.stopPropagation();
       if (event.target === input.current && event.key === "/") return;
       event.preventDefault();
@@ -20,15 +21,17 @@ export function Library({ section }: { section: "recent" | "saved" }) {
     document.addEventListener("keydown", focus, true);
     return () => document.removeEventListener("keydown", focus, true);
   }, []);
+  const filter = query.trim().toLowerCase();
   const items = entries.filter(
     ({ name, version }) =>
       (section === "recent" || isDiscordPackage(name)) &&
-      (name + "@" + version).toLowerCase().includes(query.trim().toLowerCase()),
+      (name + "@" + version).toLowerCase().includes(filter),
   );
   return (
-    <main id="main" className="release-library">
-      <h1>{section === "recent" ? "History" : "Bookmarks"}</h1>
+    <main id="main" className="mx-auto my-12 max-w-2xl px-4 text-sm">
+      <h1 className="text-xl">{section === "recent" ? "History" : "Bookmarks"}</h1>
       <input
+        className="my-4 w-full rounded-(--radius) border border-border px-3 py-2"
         ref={input}
         type="search"
         aria-label="Filter releases"
@@ -38,9 +41,9 @@ export function Library({ section }: { section: "recent" | "saved" }) {
       />
       <ul>
         {items.map((item) => (
-          <li key={packageHref(item)}>
-            <DocsLink className="open-docs" href={packageHref(item)}>
-              {item.name} <code>{item.version}</code>
+          <li className="flex items-center border-b border-border" key={packageHref(item)}>
+            <DocsLink className="open-docs min-w-0 flex-1 py-3 wrap-anywhere" href={packageHref(item)}>
+              {item.name} <code className="ml-1.5 text-muted-foreground">{item.version}</code>
             </DocsLink>
             {isDiscordPackage(item.name) && <SavePackage item={item} />}
           </li>

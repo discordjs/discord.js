@@ -1,14 +1,25 @@
-import { pinnedAsset as assetPath } from "@graindoc/reference/paths";
+import { pinnedAsset as assetPath, type Pin as ReferencePin } from "@graindoc/reference/paths";
 export { packUrl } from "@graindoc/reference/paths";
+
+export type Pin = ReferencePin & { path: string };
+
+const discord: Pin = {
+  name: "discord.js",
+  version: "14.28.1",
+  includeSources: true,
+  entry: ".",
+  path: "Client",
+};
+
 // Primary releases also define which packages support runtime latest resolution.
-export const catalog = [
+export const catalog: Pin[] = [
+  discord,
   {
     name: "discord-api-types",
     version: "0.38.62",
     entry: "./v10",
     path: "RESTPutAPIApplicationCommandsResult",
   },
-  { name: "discord.js", version: "14.28.1", includeSources: true, entry: ".", path: "Client" },
   {
     name: "@discordjs/builders",
     version: "1.15.0",
@@ -27,8 +38,7 @@ export function isDiscordPackage(name: string) {
   return name === "discord.js" || name === "discord-api-types" || name.startsWith("@discordjs/");
 }
 
-export type Pin = (typeof catalog)[number];
-export const pins = [...catalog, { ...catalog.find((p) => p.name === "discord.js")!, version: "14.27.0" }];
+export const pins = [...catalog, { ...discord, version: "14.27.0" }];
 export function pinRoute(pkg: Pin) {
   return "/npm/" + pkg.name + "/" + pkg.version;
 }
@@ -49,3 +59,8 @@ export function href(name: string, path: string) {
 }
 
 export const homeReference = href("discord.js", "Client");
+
+export function latestPackage(path: string) {
+  if (path === "/") return discord;
+  return catalog.find((p) => path === "/npm/" + p.name || path === "/npm/" + p.name + "/latest");
+}

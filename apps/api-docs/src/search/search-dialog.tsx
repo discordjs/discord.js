@@ -11,7 +11,10 @@ import { Dialog, DialogContent, DialogTitle } from "@graindoc/reference/ui/dialo
 import { KindIcon } from "@graindoc/reference/components/docs-controls";
 
 import { packageHref } from "@graindoc/reference/lib/address";
+import type { SymbolSummary } from "@graindoc/model";
 import type { Release } from "@graindoc/reference/lib/types";
+
+import { searchSymbols } from "./search-symbols";
 
 export default function SearchDialog({
   release,
@@ -24,59 +27,45 @@ export default function SearchDialog({
 }) {
   const [input, setInput] = useState("");
   const navigate = useNavigate();
-  function go(href: string) {
+  const results = open && release ? searchSymbols(release.view.meta.symbols, input) : [];
+
+  function select({ id, path }: SymbolSummary) {
+    if (!release) return;
+    const href = packageHref(release.id, { id, path, entryPoint: release.view.entryPoints()[0] });
     setOpen(false);
     void navigate({ href });
   }
-  const q = input.trim().toLowerCase();
-  const results =
-    open && release
-      ? release.view.meta.symbols
-          .flatMap((s) => {
-            if (s.hidden || s.visibility !== "public" || s.kind === "type-parameter" || !s.path.length)
-              return [];
-            const label = s.path.join(".");
-            const match = label.toLowerCase().indexOf(q);
-            if (match < 0 || (!q && s.path.length > 1)) return [];
-            const rank = label.toLowerCase() === q ? 0 : s.name.toLowerCase() === q ? 1 : match === 0 ? 2 : 3;
-            return [{ label, rank, s }];
-          })
-          .sort((a, b) => a.rank - b.rank || a.label.length - b.label.length)
-          .slice(0, 24)
-      : [];
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent showCloseButton={false} className="symbol-command">
+      <DialogContent
+        showCloseButton={false}
+        className="top-[13dvh] max-w-[min(600px,100vw-24px)] -translate-x-1/2 translate-y-0 transform-none p-1.5 sm:max-w-[min(600px,100vw-24px)]"
+      >
         <DialogTitle className="visually-hidden">Search API reference</DialogTitle>
         <Command shouldFilter={false}>
           <CommandInput
+            className="h-10"
             autoFocus
             value={input}
             onValueChange={setInput}
             placeholder="Search classes, methods, events…"
           />
-          <CommandList>
+          <CommandList className="max-h-[55dvh]">
             {release && (
               <CommandGroup heading={release.id.name}>
-                {results.map(({ s, label }) => (
+                {results.map(({ symbol, label }) => (
                   <CommandItem
-                    key={s.id}
-                    value={s.id}
-                    onSelect={() =>
-                      go(
-                        packageHref(release.id, {
-                          path: s.path,
-                          id: s.id,
-                          entryPoint: release.view.entryPoints()[0],
-                        }),
-                      )
-                    }
+                    className="min-h-8.5 cursor-pointer px-3 wrap-anywhere data-[selected=true]:bg-tint data-[selected=true]:text-brand [&>svg:last-child]:hidden"
+                    key={symbol.id}
+                    value={symbol.id}
+                    onSelect={() => select(symbol)}
                   >
-                    <KindIcon kind={s.kind} />
+                    <KindIcon kind={symbol.kind} />
                     <span>{label}</span>
-                    <small>
-                      {s.kind}
-                      {s.overload ? " " + s.overload : ""}
+                    <small className="ml-auto whitespace-nowrap text-muted-foreground">
+                      {symbol.kind}
+                      {symbol.overload ? " " + symbol.overload : ""}
                     </small>
                   </CommandItem>
                 ))}

@@ -3,9 +3,8 @@ import wasm from "@graindoc/reference/worker.wasm";
 import { getRequestUrl } from "@tanstack/react-start/server";
 import { env, waitUntil } from "cloudflare:workers";
 import type { Selection } from "@graindoc/reference/lib/types";
-import { catalog, pinnedPackage, type Pin } from "./catalog";
-import { latestPackage } from "./latest";
-import { decorate } from "./decorate";
+import { catalog, latestPackage, pinnedPackage, type Pin } from "../catalog";
+import { decorate } from "../members/decorate";
 
 const adapter = createCloudflareAdapter({
   catalog,

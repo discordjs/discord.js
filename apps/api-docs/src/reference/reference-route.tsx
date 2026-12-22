@@ -1,9 +1,9 @@
-import { decorate } from "./decorate";
+import { decorate } from "../members/decorate";
 import { preload } from "react-dom";
-import { packUrl } from "./catalog";
+import { packUrl } from "../catalog";
 import { ClientOnly, Link } from "@tanstack/react-router";
 
-import { SearchSource } from "./symbol-search";
+import { SearchSource } from "../search/symbol-search";
 import { Suspense, use, useContext, useState, useEffect, memo } from "react";
 import { target } from "./selection";
 import { hydrateReference, type Reference } from "@graindoc/reference/release";
@@ -29,14 +29,16 @@ import { useReexports } from "@graindoc/reference/client/preferences";
 import { resolveDeclaration } from "@graindoc/reference/lib/declarations";
 import type { Selection } from "@graindoc/reference/lib/types";
 
-import type { Loaded } from "./reference-loader";
+import type { Loaded, ServerResult } from "./reference-loader";
 export const referenceOptions = {
   gcTime: 0,
   headers: ({ loaderData }: { loaderData?: Loaded }) => {
     const headers: Record<string, string> = { "Cache-Control": "private, no-store" };
-    if (loaderData?.stream) headers["X-Grain-Source"] = "STREAM";
-    if (loaderData?.data?.found && loaderData.data.cache !== "BYPASS")
-      headers["X-Grain-Source"] = loaderData.data.cache;
+    if (loaderData?.source === "stream") headers["X-Grain-Source"] = "STREAM";
+    if (loaderData?.source === "server") {
+      const { found, cache } = loaderData.data;
+      if (found && cache !== "BYPASS") headers["X-Grain-Source"] = cache;
+    }
     return headers;
   },
   head: ({ loaderData }: { loaderData?: Loaded }) => {
@@ -47,56 +49,65 @@ export const referenceOptions = {
   },
   pendingMs: Infinity,
   errorComponent: () => (
-    <main className="docs-error">
-      <h1>Couldn’t open this reference</h1>
+    <main className="mx-auto my-[10vh] max-w-xl p-8">
+      <h1 className="mb-4 text-2xl font-[650]">Couldn’t open this reference</h1>
       <button onClick={() => location.reload()}>Retry</button> · <Link to="/">API home</Link>
     </main>
   ),
 };
-export function ReferenceRoute(props: Loaded) {
-  if (!props.stream) return <Resolved {...props} />;
-  return (
-    <Suspense fallback={<ReferenceSkeleton />}>
-      <Resolved {...props} />
-    </Suspense>
-  );
-}
-function Resolved({ href, stream, data, reference, browser }: Loaded) {
-  if (stream) data = use(stream);
-  if (typeof window === "undefined" && data && !data.wire.fallback)
-    preload(packUrl(data.wire.name, data.wire.key), { as: "fetch", crossOrigin: "anonymous" });
-  const { id, selected, pkg } = target(href);
+
+export function ReferenceRoute(page: Loaded) {
+  const { id, selected } = target(page.href);
   if (!id) throw Error("Unresolved reference");
-  if (browser) return <BrowserReference reference={browser} selected={selected} />;
-  if (!reference && (!pkg || !data))
-    return (
-      <ClientOnly fallback={<ReferenceSkeleton id={id} selected={selected} />}>
-        <NpmPage />
-      </ClientOnly>
-    );
-  const ref =
-    reference ??
-    use(
-      hydrateReference(
-        data!.wire,
-        (name, key, publishing) => {
-          const active = downloadPack(name, key, publishing);
-          if (!import.meta.env.DEV && !local.current) warmSibling(name, data!.wire.version);
-          return active;
-        },
-        decorate,
-      ),
-    );
-  return (
-    <Article
-      reference={ref}
-      selected={selected}
-      cache={data?.cache ?? "LOCAL"}
-      render={data?.request}
-      timing={data && JSON.stringify(data.timings)}
-    />
-  );
+
+  switch (page.source) {
+    case "client":
+      return (
+        <ClientOnly fallback={<ReferenceSkeleton id={id} selected={selected} />}>
+          <NpmPage />
+        </ClientOnly>
+      );
+    case "dependency":
+      return <BrowserReference reference={page.reference} selected={selected} />;
+    case "local":
+      return <Article reference={page.reference} selected={selected} result={page.data} />;
+    case "server":
+      return <ServerArticle result={page.data} selected={selected} />;
+    case "stream":
+      return (
+        <Suspense fallback={<ReferenceSkeleton />}>
+          <ServerArticle result={page.stream} selected={selected} />
+        </Suspense>
+      );
+  }
 }
+
+function ServerArticle({
+  result,
+  selected,
+}: {
+  result: ServerResult | Promise<ServerResult>;
+  selected: Selection;
+}) {
+  const data = "wire" in result ? result : use(result);
+  const { wire } = data;
+  if (typeof window === "undefined" && !wire.fallback) {
+    preload(packUrl(wire.name, wire.key), { as: "fetch", crossOrigin: "anonymous" });
+  }
+  const hydrated = use(
+    hydrateReference(
+      wire,
+      (name, key, publishing) => {
+        const active = downloadPack(name, key, publishing);
+        if (!import.meta.env.DEV && !local.current) warmSibling(name, wire.version);
+        return active;
+      },
+      decorate,
+    ),
+  );
+  return <Article reference={hydrated} selected={selected} result={data} />;
+}
+
 // Publishing readiness updates the footer. Avoid rebuilding the export rail
 // and all declaration rows when the reference props are unchanged.
 const ApiReference = memo(function ApiReference(props: ReferencePageProps) {
@@ -125,15 +136,11 @@ const ApiReference = memo(function ApiReference(props: ReferencePageProps) {
 function Article({
   reference,
   selected,
-  cache,
-  render,
-  timing,
+  result,
 }: {
   reference: Reference;
   selected: Selection;
-  cache: string;
-  render?: string;
-  timing?: string;
+  result?: ServerResult;
 }) {
   const { release, details } = reference;
   const { id, view } = release;
@@ -155,10 +162,10 @@ function Article({
       <ApiReference {...{ release, details, selected, showReexports }} />
       <footer
         hidden
-        data-cache={cache}
+        data-cache={result?.cache ?? "LOCAL"}
         data-ready={ready === id.name}
-        data-render={render}
-        data-timing={timing}
+        data-render={result?.request}
+        data-timing={result && JSON.stringify(result.timings)}
       />
     </>
   );

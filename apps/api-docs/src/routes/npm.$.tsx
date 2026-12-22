@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { loadReference } from "../reference-loader";
-import { referenceOptions, ReferenceRoute } from "../reference-route";
-import { target } from "../selection";
-import { resolveRelease } from "../resolve";
+import { loadReference } from "../reference/reference-loader";
+import { referenceOptions, ReferenceRoute } from "../reference/reference-route";
+import { target } from "../reference/selection";
+import { resolveRelease } from "../reference/resolve";
 
 export const Route = createFileRoute("/npm/$")({
   ...referenceOptions,

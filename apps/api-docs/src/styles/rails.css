@@ -1,0 +1,174 @@
+.package-sidebar {
+  background: var(--rail-paper);
+  padding-right: 12px;
+}
+.package-sidebar .package-heading {
+  padding-top: 10px;
+}
+.package-sidebar .symbol-input {
+  border-radius: 9px;
+  box-shadow: none;
+}
+.reference-context > section + section,
+.page-outline + section {
+  margin-top: 16px;
+  padding-top: 14px;
+}
+.reference-context .page-outline a {
+  padding-block: 4px;
+}
+.reference-context .context-list a {
+  font-size: 0.79rem;
+}
+.reference .package-sidebar .package-title h1 {
+  font-size: 0.92rem;
+  font-weight: 640;
+}
+.reference .package-sidebar .generic-mark {
+  display: none;
+}
+.reference .package-sidebar .package-identity {
+  column-gap: 4px;
+}
+.reference .package-sidebar .version-picker summary {
+  padding-inline: 5px;
+  font-size: 0.71rem;
+  border-color: transparent;
+  background: transparent;
+}
+.reference .package-sidebar .version-picker summary:hover {
+  background: var(--docs-tint);
+}
+.desktop-export-rail .nav-group summary .kind-icon,
+.reference .context-list .kind-icon,
+.reference .declaration-list .kind-icon {
+  background: transparent;
+}
+.desktop-export-rail .nav-group summary .kind-icon {
+  color: var(--muted-foreground);
+}
+.desktop-export-rail .nav-group[open] summary .kind-icon {
+  color: var(--docs-blue);
+}
+.reference .package-sidebar .package-heading {
+  background: inherit;
+}
+.reference .package-sidebar .package-actions {
+  gap: 5px;
+  padding-block: 0;
+}
+.reference .desktop-export-rail {
+  padding-top: 10px;
+}
+.desktop-export-rail .symbol-input {
+  background: var(--paper);
+  border-color: var(--soft-line);
+  min-height: 33px;
+}
+.desktop-export-rail .overview-link {
+  margin-block: 3px;
+}
+.symbol-rail .nav-label {
+  font-size: 0.67rem;
+  letter-spacing: 0.09em;
+  margin: 7px 4px 3px;
+}
+.symbol-rail .nav-group summary {
+  min-height: 27px;
+  font-size: 0.84rem;
+  gap: 8px;
+  font-weight: 555;
+}
+.symbol-rail .nav-group .group-count {
+  font-size: 0.72rem;
+}
+.symbol-rail .nav-group .nav-item {
+  font-size: 0.816rem;
+  letter-spacing: -0.01em;
+}
+.desktop-export-rail .nav-group .nav-item[aria-current] {
+  background: var(--docs-tint);
+  color: var(--docs-blue);
+  font-weight: 605;
+}
+.desktop-export-rail .nav-group[data-multiline="true"] .scroll-list[data-virtual="true"] {
+  --item-height: 2rem;
+}
+.desktop-export-rail .nav-group ul {
+  margin-left: 10px;
+}
+.desktop-export-rail .nav-group .nav-item {
+  padding: 0 4px 0 10px;
+  font-size: 0.79rem;
+}
+.desktop-export-rail .nav-group .scroll-list[data-virtual="true"] .nav-item > span:last-child {
+  line-height: 1.18;
+}
+.reference .reference-context h2,
+.dependency-list summary {
+  font-size: 0.84rem;
+  color: var(--ink);
+  font-weight: 615;
+  letter-spacing: -0.018em;
+}
+.reference .page-outline a {
+  font-size: 0.81rem;
+  padding-left: 12px;
+}
+.reference .page-outline a:not([aria-current]) {
+  border-left-color: var(--boundary);
+}
+.reference .page-outline a[aria-current] {
+  font-weight: 600;
+}
+.reference .reference-context .context-list a.code-reference code {
+  text-decoration: none;
+}
+.dependency-list summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  list-style: none;
+}
+.dependency-list summary::-webkit-details-marker {
+  display: none;
+}
+.dependency-list summary span,
+.reference .section-toggle [data-slot="badge"] {
+  background: var(--canvas);
+  color: var(--muted-foreground);
+  font:
+    550 0.73rem/1.6 "Inter Variable",
+    sans-serif;
+  min-width: 21px;
+  padding-inline: 6px;
+  border-radius: 6px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.dependency-list summary svg {
+  margin-left: auto;
+  color: var(--muted-foreground);
+}
+.dependency-list[open] summary svg {
+  transform: rotate(180deg);
+}
+.dependency-list ul {
+  margin-top: 12px;
+}
+.dependency-list .context-list a {
+  padding-block: 6px;
+}
+@media (max-width: 760px) {
+  .reference .package-sidebar {
+    background: var(--paper);
+    padding-right: 0;
+  }
+  .reference .package-sidebar .package-heading {
+    padding-top: 5px;
+  }
+  .reference .package-sidebar .package-title h1 {
+    font-size: 0.9rem;
+  }
+}

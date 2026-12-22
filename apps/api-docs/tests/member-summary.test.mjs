@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { memberSummary, clientNote } from "../src/member-summary.ts";
-import { decorate } from "../src/decorate.ts";
+import { memberSummary, clientNote } from "../src/members/member-summary.ts";
+import { decorate } from "../src/members/decorate.ts";
 
 test("summarizes member prose without markup or parameter tags", () => {
   assert.equal(memberSummary("Returns a {@link Message}. More detail."), "Returns a Message.");

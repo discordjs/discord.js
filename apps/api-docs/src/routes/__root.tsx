@@ -1,5 +1,5 @@
 import { createRootRoute, HeadContent, Scripts, Outlet } from "@tanstack/react-router";
-import { ReferenceNavigation } from "../navigation";
+import { ReferenceNavigation } from "../reference/navigation";
 import { Shell } from "../shell";
 import css from "../style.css?url";
 export const Route = createRootRoute({

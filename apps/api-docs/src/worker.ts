@@ -1,5 +1,5 @@
 import start from "@tanstack/react-start/server-entry";
-import { handle } from "./generate.server";
+import { handle } from "./reference/generate.server";
 
 export default {
   fetch(request: Request) {

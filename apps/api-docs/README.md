@@ -36,13 +36,27 @@ The switcher and build catalog contain only discord.js packages. Links to third-
 
 Edit `src/catalog.ts` to change the releases in the switcher. The build extracts each pin, writes a compressed package and index, and prerenders its overview. Symbol queries render separately. The browser preloads the sibling version index so switching versions can reuse local data.
 
-The `latest` route resolves npm metadata at runtime. The `@graindoc/reference/cloudflare` adapter caches extracted data in R2 and rendered responses at the edge. The site supplies its package catalog and Worker bindings in `src/generate.server.ts`. Release identity and the compiler digest keep cached outputs separate across updates.
+The `latest` route resolves npm metadata at runtime. The `@graindoc/reference/cloudflare` adapter caches extracted data in R2 and rendered responses at the edge. The site supplies its package catalog and Worker bindings in `src/reference/generate.server.ts`. Release identity and the compiler digest keep cached outputs separate across updates.
 
 ## Grain dependencies
 
 Install the published `@graindoc/reference` package with the rest of the workspace dependencies. It includes JavaScript, declarations, CSS and a precompiled WASM extractor. Building this site requires no Rust toolchain or local Grain checkout.
 
-TanStack Start owns routing. The reference loader keeps the old article visible while a new symbol loads. Repeated `symbol` and `condition` query keys preserve nested paths and entry-point conditions. The app composes the sidebar, toolbar, article and outline in `src/reference-route.tsx` and customizes the member rows in `src/member-list.tsx`.
+TanStack Start owns routing. The reference loader keeps the old article visible while a new symbol loads. Repeated `symbol` and `condition` query keys preserve nested paths and entry-point conditions.
+
+## Finding the right file
+
+| Change | Start here |
+| --- | --- |
+| Packages, ordering and pinned versions | `src/catalog.ts` |
+| Server rendering, browser extraction and version switching | `src/reference/reference-loader.ts` |
+| Sidebar, toolbar, article and outline | `src/reference/reference-route.tsx` |
+| Signature wrapping and safe fallbacks | `src/reference/signature-layout.ts` |
+| Inherited members and overrides | `src/members/use-members.ts` |
+| Member row markup | `src/members/member-list.tsx` |
+| Search ranking and visibility | `src/search/search-symbols.ts` |
+
+Grain includes Tailwind v4. The app registers its source directory and theme in `src/style.css`. Use utilities on app components. Keep overrides for Grain's internal markup in the matching file under `src/styles/`. These rules use the components layer so utilities can override them.
 
 ## Deployment
 
