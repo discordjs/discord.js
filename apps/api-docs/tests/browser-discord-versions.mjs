@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-import { pins, pinRoute } from "../src/catalog.ts";
+import { pins } from "../src/catalog.ts";
+import { pinRoute } from "@graindoc/reference/catalog";
 
 const origin = new URL(process.argv[2]).origin;
 const runs = Number(process.argv[3] ?? 1);

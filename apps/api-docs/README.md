@@ -42,15 +42,15 @@ The `latest` route resolves npm metadata at runtime. The `@graindoc/reference/cl
 
 Install the published `@graindoc/reference` package with the rest of the workspace dependencies. It includes JavaScript, declarations, CSS and a precompiled WASM extractor. Building this site requires no Rust toolchain or local Grain checkout.
 
-TanStack Start owns routing. The reference loader keeps the old article visible while a new symbol loads. Repeated `symbol` and `condition` query keys preserve nested paths and entry-point conditions.
+TanStack Start owns routing. The `@graindoc/reference/tanstack-start` adapter handles loaders, streaming, hydration and version switching. Its navigation provider keeps the old article visible until the new symbol is ready. Repeated `symbol` and `condition` query keys preserve nested paths and entry-point conditions.
 
 ## Finding the right file
 
 | Change | Start here |
 | --- | --- |
 | Packages, ordering and pinned versions | `src/catalog.ts` |
-| Server rendering, browser extraction and version switching | `src/reference/reference-loader.ts` |
-| Sidebar, toolbar, article and outline | `src/reference/reference-route.tsx` |
+| Server function, page layout and loader configuration | `src/reference/docs.tsx` |
+| Navigation, search and layout providers | `src/shell.tsx` |
 | Signature wrapping and safe fallbacks | `src/reference/signature-layout.ts` |
 | Inherited members and overrides | `src/members/use-members.ts` |
 | Member row markup | `src/members/member-list.tsx` |

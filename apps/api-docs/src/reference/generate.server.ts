@@ -2,14 +2,11 @@ import { createCloudflareAdapter } from "@graindoc/reference/cloudflare";
 import wasm from "@graindoc/reference/worker.wasm";
 import { getRequestUrl } from "@tanstack/react-start/server";
 import { env, waitUntil } from "cloudflare:workers";
-import type { Selection } from "@graindoc/reference/lib/types";
-import { catalog, latestPackage, pinnedPackage, type Pin } from "../catalog";
+import { site } from "../catalog";
 import { decorate } from "../members/decorate";
 
 const adapter = createCloudflareAdapter({
-  catalog,
-  latestPackage,
-  pinnedPackage,
+  ...site,
   decorate,
   wasm,
   compiler: __EXTRACTOR__,
@@ -21,6 +18,8 @@ const adapter = createCloudflareAdapter({
 });
 
 export const { handle, servePack } = adapter;
-export function generate(pkg: Pin, selected: Selection, latest: boolean) {
+
+export function generate(href: string) {
+  const { pkg, selected, latest } = site.requireRelease(href);
   return adapter.generate(pkg, selected, latest, getRequestUrl());
 }

@@ -54,15 +54,6 @@ body {
   }
 }
 
-@keyframes reference-progress {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(0.92);
-  }
-}
-
 @supports (top: anchor(bottom)) {
   #package-menu {
     position-anchor: --package-button;
@@ -102,11 +93,6 @@ body {
   width: min(330px, 100vw - 24px);
   @apply fixed m-0 overflow-y-auto overscroll-contain rounded-2xl border;
   @apply border-border bg-paper p-1.5 text-ink shadow-xl;
-}
-
-@utility navigation-progress {
-  @apply pointer-events-none fixed inset-x-0 top-0 z-100 h-0.5 origin-left bg-brand;
-  @apply motion-safe:animate-[reference-progress_4s_ease-out_forwards];
 }
 
 @utility origin-badge {

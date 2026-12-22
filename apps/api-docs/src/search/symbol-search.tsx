@@ -1,9 +1,8 @@
-import { createContext, lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Search } from "lucide-react";
 import { SearchShortcut } from "@graindoc/reference/components/search-shortcut";
 import type { Release } from "@graindoc/reference/lib/types";
 const SearchDialog = lazy(() => import("./search-dialog"));
-export const SearchSource = createContext<(release?: Release) => void>(() => {});
 export function SymbolSearch({ release }: { release?: Release }) {
   const [open, setOpen] = useState(false);
   return (

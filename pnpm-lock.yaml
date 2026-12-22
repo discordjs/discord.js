@@ -255,8 +255,8 @@ importers:
         specifier: 0.2.1
         version: 0.2.1
       '@graindoc/reference':
-        specifier: 0.2.0
-        version: 0.2.0(@tanstack/react-router@1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(tailwindcss@4.3.5)
+        specifier: 0.3.0
+        version: 0.3.0(@tanstack/react-router@1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(tailwindcss@4.3.5)
       '@tanstack/react-router':
         specifier: 1.171.0
         version: 1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -3336,8 +3336,8 @@ packages:
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
 
-  '@graindoc/reference@0.2.0':
-    resolution: {integrity: sha512-0sNLXYxY6ZyxqzFUJoOm1uzHiGxcU+N2kjNpaVmOMCsdHAyTH3wBAtT8K558bOH75FRijDMPERchSd2pdZug6g==}
+  '@graindoc/reference@0.3.0':
+    resolution: {integrity: sha512-cHiXj7H+u6xkrhZZ5nOEuWnBrX8mq8hIMwzNhSFy8GLvsm/szLGrFnlUujiXMTPWtFlZdn/NHOjC8d9PGmQL/A==}
     peerDependencies:
       '@tanstack/react-router': ^1.171.0
       react: ^19.3.1
@@ -15720,7 +15720,7 @@ snapshots:
       '@graindoc/model': 0.2.1
       react: 19.3.1
 
-  '@graindoc/reference@0.2.0(@tanstack/react-router@1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(tailwindcss@4.3.5)':
+  '@graindoc/reference@0.3.0(@tanstack/react-router@1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(tailwindcss@4.3.5)':
     dependencies:
       '@base-ui/react': 1.10.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@graindoc/crawler': 0.3.1

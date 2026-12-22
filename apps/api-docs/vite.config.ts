@@ -6,7 +6,9 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
 import tailwind from "@tailwindcss/vite";
 
-import { pins, pinRoute, pinnedAsset } from "./src/catalog.ts";
+import { pins } from "./src/catalog.ts";
+import { pinRoute } from "@graindoc/reference/catalog";
+import { pinnedAsset } from "@graindoc/reference/paths";
 
 export default defineConfig({
   worker: { format: "es" },

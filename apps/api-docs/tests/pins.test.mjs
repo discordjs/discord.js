@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { latestPackage, pins, pinRoute, pinnedAsset } from "../src/catalog.ts";
-import { target } from "../src/reference/selection.ts";
+import { site, pins } from "../src/catalog.ts";
+import { pinRoute } from "@graindoc/reference/catalog";
+import { pinnedAsset } from "@graindoc/reference/paths";
+const { latestPackage, target } = site;
 
 test("build inputs are unique exact releases and never alias latest", () => {
   const assets = new Set();

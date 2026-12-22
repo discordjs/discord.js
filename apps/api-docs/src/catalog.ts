@@ -1,5 +1,5 @@
-import { pinnedAsset as assetPath, type Pin as ReferencePin } from "@graindoc/reference/paths";
-export { packUrl } from "@graindoc/reference/paths";
+import { createReferenceCatalog } from "@graindoc/reference/catalog";
+import type { Pin as ReferencePin } from "@graindoc/reference/paths";
 
 export type Pin = ReferencePin & { path: string };
 
@@ -39,28 +39,4 @@ export function isDiscordPackage(name: string) {
 }
 
 export const pins = [...catalog, { ...discord, version: "14.27.0" }];
-export function pinRoute(pkg: Pin) {
-  return "/npm/" + pkg.name + "/" + pkg.version;
-}
-export function pinnedPackage(path: string) {
-  return pins.find((pkg) => pinRoute(pkg) === path);
-}
-export function pinnedAsset(pkg: Pin, compiler = __EXTRACTOR__) {
-  return assetPath(pkg, compiler);
-}
-
-export function pinnedPack(pkg: Pin) {
-  return pinnedAsset(pkg) + ".pack";
-}
-
-export function href(name: string, path: string) {
-  const kind = catalog.find((p) => p.name === name && p.path === path)?.kind;
-  return "/npm/" + name + "?symbol=" + encodeURIComponent(path) + (kind ? "&kind=" + kind : "");
-}
-
-export const homeReference = href("discord.js", "Client");
-
-export function latestPackage(path: string) {
-  if (path === "/") return discord;
-  return catalog.find((p) => path === "/npm/" + p.name || path === "/npm/" + p.name + "/latest");
-}
+export const site = createReferenceCatalog({ catalog, pins, home: discord });
