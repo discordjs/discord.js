@@ -15,6 +15,7 @@ import {
 	MemberOrigin,
 	MemberDescription,
 } from '@graindoc/reference/members';
+import { useHydrated } from '@tanstack/react-router';
 import { ChevronRight, Search } from 'lucide-react';
 import { useId, useState } from 'react';
 import { clientNote } from '../reference/client-notes';
@@ -83,6 +84,7 @@ function MemberEntry({ member }: { member: MemberPreview }) {
 }
 
 export function MemberList(props: MemberListProps) {
+	const hydrated = useHydrated();
 	const [filter, setFilter] = useState('');
 	const { rows: members, total } = useMembers(props, filter, clientNote);
 	return (
@@ -97,6 +99,7 @@ export function MemberList(props: MemberListProps) {
 						<input
 							type="search"
 							aria-label="Filter members"
+							disabled={!hydrated}
 							placeholder="Filter members…"
 							value={filter}
 							onChange={(e) => setFilter(e.target.value)}

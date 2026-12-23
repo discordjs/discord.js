@@ -25,22 +25,21 @@ try {
 		if (request.url().includes('/packs/') || /\.(pack|index)$/.test(new URL(request.url()).pathname))
 			packs.push(new URL(request.url()));
 	});
-	// The reference must be readable while the separate package fetch is stalled.
+	// The streamed list is readable before the browser has the declarations needed to filter it.
+	const members = page.getByRole('searchbox', { name: 'Filter members' });
 	const gate = Promise.withResolvers();
-	await page.route(
-		'**/_serverFn/**',
-		async (route) => {
-			await gate.promise;
-			await route.continue();
-		},
-		{ times: 1 },
-	);
+	await page.route('**/_serverFn/**', async (route) => {
+		await gate.promise;
+		await route.continue();
+	});
 	const res = await page.goto(base.href, { waitUntil: 'commit' });
 	assert.equal(res.request().redirectedFrom(), null);
 	assert.equal(res.status(), 200);
 	const html = await res.text();
 	assert.doesNotMatch(html, /[A-Za-z0-9+/]{10000}/);
 	await page.locator('[aria-label="Declaration source"]').first().waitFor();
+	await members.waitFor();
+	assert.ok(await members.isDisabled());
 	gate.resolve();
 	assert.match(html, /Declaration source/);
 	await heading('Client');
@@ -82,7 +81,6 @@ try {
 	await filter.blur();
 	await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
 
-	const members = page.getByRole('searchbox', { name: 'Filter members' });
 	await page.locator('.member-origin').first().waitFor();
 	assert.equal(await page.locator('#inherited-members').count(), 0);
 	assert.equal(await page.locator('#members').count(), 1);
