@@ -1,7 +1,10 @@
+import { site } from "../catalog";
 import { createFileRoute } from "@tanstack/react-router";
-import { docs } from "./npm/-page";
+import { loadPage } from "./npm/-load";
+import { Page, pageOptions } from "./npm/-page";
 
 export const Route = createFileRoute("/")({
-  ...docs.homeOptions,
-  component: () => <docs.Page {...Route.useLoaderData()} />,
+  ...pageOptions,
+  loader: () => loadPage(site.homeReference),
+  component: () => <Page {...Route.useLoaderData()} />,
 });

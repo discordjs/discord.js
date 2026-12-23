@@ -46,11 +46,11 @@ SSR batches symbol IDs requested by AQL in the same render pass. SQLite returns 
 
 Install the published `@graindoc/reference` package with the rest of the workspace dependencies. It includes JavaScript, declarations, CSS and a precompiled WASM extractor. Building this site requires no Rust toolchain or local Grain checkout.
 
-The files in `src/routes/npm` split scoped and unscoped packages into separate routes with and without a version. Define AQL at the point of use in the server function, browser loader or search index. Share a query only when multiple callers need it. The `@graindoc/reference/tanstack-start` adapter handles loaders, streaming, hydration and version switching. Its navigation provider keeps the old article visible until the new symbol is ready. Repeated `symbol` and `condition` query keys preserve nested paths and entry-point conditions.
+The files in `src/routes/npm` split scoped and unscoped packages into separate routes with and without a version. Define AQL at the point of use in the server function, browser loader or search index. Share a query only when multiple callers need it. The home and npm route files declare their loaders directly. They call `-load.ts` for release selection and `-browser.ts` for browser index reads. The app navigation provider keeps the old article visible until the new symbol is ready. Repeated `symbol` and `condition` query keys preserve nested paths and entry-point conditions.
 
-For a page change, start with `src/routes/npm/-page.tsx` for loading and rendering or `-functions.ts` for server data. The four route files select the URL and whether to serve a static overview. Shared UI lives in `src/components`.
+For a page change, start with `src/routes/npm/-page.tsx` for rendering and headers or `-functions.ts` for server data. The four route files select the URL and whether to serve a static overview. Shared UI lives in `src/components`.
 
-Server functions import one `db` from `src/reference/database.server.ts`. Pass an AQL statement directly to `db.get` for the first match or `db.all` for every match. `db.batch` returns one result per statement in input order. Each call uses its own AQL connection. When SSR already has the selected package view, the description query reuses that view to avoid a second database read.
+`@graindoc/aql` defines the language. `@graindoc/crawler/aql` runs statements and plans cross-package reads. Server functions import one `db` from `src/reference/database.server.ts`. Pass an AQL statement directly to `db.get` for the first match or `db.all` for every match. `db.batch` returns one result per statement in input order. Each call uses its own AQL connection. When SSR already has the selected package view, the description query reuses that view to avoid a second database read.
 
 ```ts
 import { eq, Method, Package, select } from "@graindoc/aql";
@@ -70,7 +70,7 @@ A query can start at any declaration collection. The catalog includes pinned rel
 | Change | Start here |
 | --- | --- |
 | Packages, ordering and pinned versions | `src/catalog.ts` |
-| Page layout and loader configuration | `src/routes/npm/-page.tsx` |
+| Page layout and headers | `src/routes/npm/-page.tsx` |
 | Navigation, search and layout providers | `src/components/shell.tsx` |
 | Server functions and SSR queries | `src/routes/npm/-functions.ts` |
 | SQLite import and reads | `src/reference/database.server.ts`, `src/reference/storage.ts` |

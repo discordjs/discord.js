@@ -1,7 +1,7 @@
 import { eq, Package, select, symbols as s } from "@graindoc/aql";
 import { query, visible } from "../../reference/aql";
 import { createServerFn } from "@tanstack/react-start";
-import { validateReferenceHref } from "@graindoc/reference/tanstack-start";
+import { validateReferenceHref } from "@graindoc/reference/catalog";
 import { db, readIndex, openPage } from "../../reference/database.server";
 import { validateIds, validateRelease } from "../../reference/declarations";
 

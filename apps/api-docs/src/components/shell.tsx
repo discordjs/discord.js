@@ -7,7 +7,7 @@ import { useLocation } from "@tanstack/react-router";
 import { lazy, Suspense, useState, type ReactNode } from "react";
 import { SearchShortcut } from "@graindoc/reference/components/search-shortcut";
 import type { Release } from "@graindoc/reference/lib/types";
-import { useActiveRelease } from "@graindoc/reference/tanstack-start";
+import { useActiveRelease } from "./navigation";
 import { TooltipProvider } from "@graindoc/reference/ui/tooltip";
 import { LibraryProvider, SiteHeader } from "@graindoc/reference/components/library";
 import { site } from "../catalog";

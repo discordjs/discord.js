@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { docs } from "./-page";
+import { loadPage } from "./-load";
+import { Page, pageOptions } from "./-page";
 
 export const Route = createFileRoute("/npm/@{$scope}/$package")({
-  ...docs.routeOptions,
-  component: () => <docs.Page {...Route.useLoaderData()} />,
+  ...pageOptions,
+  loader: ({ location }) => loadPage(location.href),
+  component: () => <Page {...Route.useLoaderData()} />,
 });

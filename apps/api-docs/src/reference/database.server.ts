@@ -5,7 +5,7 @@ import { fetchManifest, type ReleaseManifest } from "@graindoc/reference/manifes
 import { pinnedAsset, type Pin } from "@graindoc/reference/paths";
 import wasm from "@graindoc/reference/worker.wasm";
 import { ReleaseStore } from "./storage";
-import { createDatabase } from "./aql";
+import { createDatabase } from "@graindoc/crawler/aql";
 import { inflate } from "@graindoc/reference/pack";
 import { openSelection, prepareIndex, type Reference } from "@graindoc/reference/release";
 import { withDeclarations } from "./declarations";
@@ -19,6 +19,8 @@ const names = new Set(site.catalog.map((pkg) => pkg.name));
 
 export const db = createDatabase({
   packages: [...names],
+  ecosystem: "npm",
+  language: "typescript",
   async releases(name) {
     const releases = await database(name).releases();
     return [...(pinsByName.get(name) ?? []), ...releases];
