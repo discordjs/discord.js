@@ -240,10 +240,13 @@ export class GuildMember extends Base {
   /**
    * A link to the member's avatar decoration.
    *
+   * @param {ImageURLOptions} [options={}] Options for the image URL
    * @returns {?string}
    */
-  avatarDecorationURL() {
-    return this.avatarDecorationData ? this.client.rest.cdn.avatarDecoration(this.avatarDecorationData.asset) : null;
+  avatarDecorationURL(options = {}) {
+    return this.avatarDecorationData
+      ? this.client.rest.cdn.avatarDecoration(this.avatarDecorationData.asset, options)
+      : null;
   }
 
   /**
@@ -282,10 +285,11 @@ export class GuildMember extends Base {
    * A link to the member's guild avatar decoration if they have one.
    * Otherwise, a link to their {@link User#avatarDecorationURL} will be returned.
    *
+   * @param {ImageURLOptions} [options={}] Options for the image URL
    * @returns {?string}
    */
-  displayAvatarDecorationURL() {
-    return this.avatarDecorationURL() ?? this.user.avatarDecorationURL();
+  displayAvatarDecorationURL(options) {
+    return this.avatarDecorationURL(options) ?? this.user.avatarDecorationURL(options);
   }
 
   /**

@@ -251,10 +251,13 @@ export class User extends Base {
   /**
    * A link to the user's avatar decoration.
    *
+   * @param {ImageURLOptions} [options={}] Options for the image URL
    * @returns {?string}
    */
-  avatarDecorationURL() {
-    return this.avatarDecorationData ? this.client.rest.cdn.avatarDecoration(this.avatarDecorationData.asset) : null;
+  avatarDecorationURL(options = {}) {
+    return this.avatarDecorationData
+      ? this.client.rest.cdn.avatarDecoration(this.avatarDecorationData.asset, options)
+      : null;
   }
 
   /**
