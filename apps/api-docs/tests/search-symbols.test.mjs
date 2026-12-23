@@ -7,10 +7,9 @@ function declaration(label, options = {}) {
   return { id: label, name: path.at(-1), path, visibility: "public", kind: "class", ...options };
 }
 
-test("search ranks exact paths, member names, prefixes and substrings in order", () => {
-  const symbols = ["BaseClient", "ClientOptions", "Guild.client", "Client"].map((name) =>
-    declaration(name),
-  );
+test("search ranks exact paths, member names, prefixes and substrings in order", async () => {
+  const rows = ["BaseClient", "ClientOptions", "Guild.client", "Client"].map((name) => declaration(name));
+  const symbols = await searchIndex({ meta: { symbols: rows } });
   assert.deepEqual(
     searchSymbols(symbols, " CLIENT ").map((match) => match.label),
     ["Client", "Guild.client", "ClientOptions", "BaseClient"],

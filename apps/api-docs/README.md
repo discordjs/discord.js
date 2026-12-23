@@ -34,11 +34,11 @@ done
 
 The switcher and build catalog contain only discord.js packages. Links to third-party declarations can load the target package on demand in the browser. History includes every release you open, including third-party dependencies. Bookmarks are filtered to the discord.js ecosystem.
 
-Edit `src/catalog.ts` to change the releases in the switcher. The build extracts each pin, writes a compressed package and index, and prerenders its overview. Symbol queries render separately. The browser preloads the sibling version index so switching versions can reuse local data.
+Edit `src/catalog.ts` to change the releases in the switcher. The build extracts each pin, writes a compressed package and index, and prerenders its overview. Symbol queries render separately. The browser fetches the selected index and reuses the two most recent releases. Opening a declaration requests its compressed blocks on demand. Each block contains up to 64 declarations.
 
 TanStack Start uses its default server entry. The npm route serves prerendered overviews for pinned versions. Symbol queries and `latest` use SSR. Public route headers in `src/reference/docs.tsx` let Workers Cache keep pinned HTML for a year within a deployment and latest HTML for five minutes with five minutes of stale revalidation. Browsers revalidate HTML on reuse.
 
-Grain resolves `latest` at runtime and stores extracted packs in R2 by compiler, version and npm integrity. The first render waits for a readable pack. If a write fails, Grain embeds the pack and marks the page private.
+Grain resolves `latest` at runtime and stores extracted packs in R2 by compiler, version and npm integrity. The first render waits for a readable pack. A cold Worker reads the whole pack to serve an index or block and can reuse the last compressed pack up to 4 MiB. If a write fails, Grain embeds the pack and marks the page private.
 
 ## Grain dependencies
 

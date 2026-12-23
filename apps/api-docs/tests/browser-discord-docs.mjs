@@ -20,7 +20,7 @@ const heading = async (name) => {
 try {
   const packs = [];
   page.on("request", (request) => {
-    if (request.url().includes("/packs/")) packs.push(new URL(request.url()).pathname);
+    if (request.url().includes("/packs/")) packs.push(new URL(request.url()));
   });
   // The reference must be readable while the separate package fetch is stalled.
   const gate = Promise.withResolvers();
@@ -56,7 +56,8 @@ try {
   await page.waitForFunction(() => {
     const list = document.querySelector(".desktop-export-rail .nav-group[open] ul");
     return (
-      Math.abs(list.lastElementChild.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom) < 1
+      Math.abs(list.lastElementChild.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom) <
+      1
     );
   });
   const dependencies = page.locator(".dependency-list").first();
@@ -121,8 +122,10 @@ try {
   await page.getByRole("button", { name: "Search API reference" }).waitFor();
   await page.keyboard.press("Control+k");
   const search = page.getByPlaceholder("Search classes, methods, events…");
+  const beforeSearch = packs.length;
   await search.fill("Client.login");
   await page.getByRole("option").first().filter({ hasText: "Client.login" }).waitFor();
+  assert.equal(packs.length, beforeSearch);
   await page.keyboard.press("Enter");
   await heading("login");
   assert.equal(calls.length, 0);
@@ -137,7 +140,17 @@ try {
   await page.locator('#package-menu a[href="/npm/discord-api-types"]').click();
   await page.locator(".overview-heading").waitFor();
   assert.equal(new URL(page.url()).pathname, "/npm/discord-api-types");
-  assert.deepEqual(packs, ["/packs/discord.js", "/packs/discord-api-types"]);
+  assert.deepEqual(
+    packs.filter((url) => url.searchParams.get("part") === "index").map((url) => url.pathname),
+    ["/packs/discord.js", "/packs/discord-api-types"],
+  );
+  assert.ok(
+    packs.every(
+      (url) =>
+        url.searchParams.get("part") === "index" ||
+        (url.pathname === "/packs/discord.js" && /^\d+$/.test(url.searchParams.get("part"))),
+    ),
+  );
   await header.getByRole("button", { name: /Switch package/ }).click();
   assert.equal(await page.locator('[popovertarget="package-menu"]').count(), 1);
   assert.equal(await header.locator(".wordmark + .package-trigger").count(), 1);

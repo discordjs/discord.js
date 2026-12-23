@@ -19,6 +19,11 @@ import { KindIcon } from "@graindoc/reference/components/docs-controls";
 import { DocsLink } from "@graindoc/reference";
 import { clientNote } from "./member-summary";
 
+type MemberPreview = Pick<
+  Member,
+  "name" | "signature" | "href" | "kind" | "origin" | "overload" | "summary"
+>;
+
 function Signature({ name, signature }: Pick<Member, "name" | "signature">) {
   const offset = signature.indexOf(name);
   if (offset < 0) return signature;
@@ -31,7 +36,7 @@ function Signature({ name, signature }: Pick<Member, "name" | "signature">) {
   );
 }
 
-function MemberTitle({ member }: { member: Member }) {
+function MemberTitle({ member }: { member: MemberPreview }) {
   const { name, kind, overload, origin } = member;
   const callable = kind === "method" || kind === "function" || kind === "constructor";
   return (
@@ -57,7 +62,7 @@ function MemberTitle({ member }: { member: Member }) {
   );
 }
 
-function MemberEntry({ member }: { member: Member }) {
+function MemberEntry({ member }: { member: MemberPreview }) {
   const descriptionId = useId();
   const { name, href, kind, origin, overload, summary } = member;
   const label = overload ? `${name} (${overload})` : name;

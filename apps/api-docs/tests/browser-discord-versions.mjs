@@ -17,7 +17,8 @@ try {
     assert.equal(response.headers()["x-grain-html"], "STATIC", route);
     const html = await response.text();
     assert.ok(html.includes("overview-heading") && html.includes(route), route);
-    assert.match(html, /\/pinned\/[^"]+\.pack/);
+    assert.match(html, /<link [^>]*href="\/pinned\/[^"]+\.index"/);
+    assert.doesNotMatch(html, /<link [^>]*href="[^"]+\.pack"/);
   }
   const symbol = await check.request.get(origin + "/npm/discord.js/14.27.0?symbol=Client", { headers });
   assert.notEqual(symbol.headers()["x-grain-html"], "STATIC");
@@ -33,6 +34,10 @@ try {
     headers,
   });
   assert.match(await login.text(), /<meta name="description" content="Logs the client in/);
+  const pack = new URL("/packs/discord.js", origin);
+  pack.searchParams.set("v", "/pinned/unknown/discord.js/14.28.1.pack");
+  pack.searchParams.set("part", "0");
+  assert.equal((await check.request.get(pack.href)).status(), 404);
   await check.close();
   console.log(pins.length, "static overviews verified, symbol query renders separately");
   const samples = [[], [], []];
@@ -53,6 +58,8 @@ try {
     const response = await page.goto(origin + "/");
     assert.notEqual(response.headers()["x-grain-html"], "STATIC");
     await page.waitForSelector("footer[data-ready=true]", { state: "attached" });
+    // Finish loading Client members before counting requests made by the version switch.
+    await page.waitForLoadState("networkidle");
     const original = await page.locator(".version-picker summary:visible").first().innerText();
     const network = [];
     page.on("request", (r) => {
@@ -65,7 +72,7 @@ try {
         pathname.startsWith("/packs/") ||
         pathname.startsWith("/pinned/")
       )
-        network.push(pathname);
+        network.push(pathname + new URL(r.url()).search);
     });
     for (const [j, v] of ["14.27.0", "14.28.1", "14.27.0"].entries()) {
       await page.locator(".version-picker summary:visible").first().click();
@@ -112,7 +119,12 @@ try {
         .filter({ hasText: /^Client$/ })
         .waitFor();
       assert.match(page.url(), /discord.js\/14\.27\.0/);
-      assert.ok(network.some((path) => path.endsWith("/14.27.0.pack")));
+      assert.ok(network.length > 0);
+      assert.ok(
+        network.every(
+          (path) => path.startsWith("/packs/discord.js?") && /14\.27\.0\.pack&part=\d+$/.test(path),
+        ),
+      );
     }
     assert.deepEqual(errors, []);
     await page.close();
