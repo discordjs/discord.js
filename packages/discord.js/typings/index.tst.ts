@@ -3102,6 +3102,13 @@ expect(guild.fetchAuditLogs({ type: AuditLogEvent.MessageDelete }).then(al => al
   Promise<{ channel: GuildTextBasedChannel | { id: Snowflake }; count: number } | undefined>
 >();
 
+expect(
+  guild.fetchAuditLogs({ type: AuditLogEvent.VoiceChannelStatusCreate }).then(al => al.entries.first()?.extra),
+).type.toBe<Promise<{ channel: VoiceBasedChannel | { id: Snowflake }; status: string } | undefined>>();
+expect(guild.fetchAuditLogs({ type: AuditLogEvent.VoiceChannelStatusDelete }).then(al => al.entries.first())).type.toBe<
+  Promise<GuildAuditLogsEntry<AuditLogEvent.VoiceChannelStatusDelete, 'Delete', 'Channel'> | undefined>
+>();
+
 expect(guild.fetchAuditLogs({ type: AuditLogEvent.MemberKick }).then(al => al.entries.first()?.target)).type.toBe<
   Promise<PartialUser | User | null | undefined>
 >();
