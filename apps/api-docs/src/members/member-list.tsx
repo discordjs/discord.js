@@ -6,7 +6,8 @@ import {
   type MemberListProps,
   MemberItem,
   MemberRow,
-  MemberLink,
+  useMembers,
+  type Member,
   MemberHeading,
   MemberBody,
   MemberSignature,
@@ -15,7 +16,7 @@ import {
   MemberDescription,
 } from "@graindoc/reference/members";
 import { KindIcon } from "@graindoc/reference/components/docs-controls";
-import { useMembers, type Member } from "@graindoc/reference/member-data";
+import { DocsLink } from "@graindoc/reference";
 import { clientNote } from "./member-summary";
 
 function Signature({ name, signature }: Pick<Member, "name" | "signature">) {
@@ -60,8 +61,13 @@ function MemberEntry({ member }: { member: Member }) {
   const descriptionId = useId();
   const { name, href, kind, origin, overload, summary } = member;
   const label = overload ? `${name} (${overload})` : name;
-  const content = (
-    <>
+  return (
+    <MemberRow
+      render={href ? <DocsLink href={href} /> : undefined}
+      className="member-layout [&[href]]:hover:bg-rail [&[href]]:focus-visible:bg-rail"
+      aria-describedby={summary ? descriptionId : undefined}
+      aria-label={href ? (origin ? `${label}, ${origin.label}` : label) : undefined}
+    >
       <span className="compact:hidden">
         <KindIcon kind={kind} />
       </span>
@@ -74,18 +80,7 @@ function MemberEntry({ member }: { member: Member }) {
         )}
       </MemberBody>
       {href && <ChevronRight className="mt-1 text-muted-foreground" size={15} aria-hidden="true" />}
-    </>
-  );
-  if (!href) return <MemberRow className="member-layout">{content}</MemberRow>;
-  return (
-    <MemberLink
-      className="member-layout hover:bg-rail focus-visible:bg-rail"
-      href={href}
-      aria-describedby={summary ? descriptionId : undefined}
-      aria-label={origin ? `${label}, ${origin.label}` : label}
-    >
-      {content}
-    </MemberLink>
+    </MemberRow>
   );
 }
 

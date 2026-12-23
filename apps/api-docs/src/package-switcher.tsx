@@ -11,7 +11,7 @@ import {
   Wrench,
   Radio,
 } from "lucide-react";
-import { DocsLink } from "@graindoc/reference/components/docs-link";
+import { DocsLink } from "@graindoc/reference";
 import { catalog } from "./catalog";
 import type { KeyboardEvent, ToggleEvent } from "react";
 

@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { searchSymbols } from "../src/search/search-symbols.ts";
+import { searchIndex, searchSymbols } from "../src/search/search-symbols.ts";
 
 function declaration(label, options = {}) {
   const path = label.split(".");
-  return { name: path.at(-1), path, visibility: "public", kind: "class", ...options };
+  return { id: label, name: path.at(-1), path, visibility: "public", kind: "class", ...options };
 }
 
 test("search ranks exact paths, member names, prefixes and substrings in order", () => {
@@ -17,20 +17,31 @@ test("search ranks exact paths, member names, prefixes and substrings in order",
   );
 });
 
-test("empty search lists public top-level declarations and excludes type parameters", () => {
-  const symbols = [
+test("empty search lists public top-level declarations and excludes type parameters", async () => {
+  const rows = [
     declaration("Client"),
-    declaration("Client.login"),
+    declaration("Client.login", { parent: "Client" }),
+    declaration("Secret.login", { parent: "Secret" }),
+    declaration("Internal.login", { parent: "Internal" }),
     declaration("T", { kind: "type-parameter" }),
     declaration("Secret", { hidden: true }),
     declaration("Internal", { visibility: "private" }),
   ];
+  const view = {
+    meta: { symbols: rows },
+    symbol() {
+      assert.fail("search read a declaration");
+    },
+  };
+  const index = searchIndex(view);
+  assert.equal(index, searchIndex(view));
+  const symbols = await index;
   assert.deepEqual(
     searchSymbols(symbols, "").map((match) => match.label),
     ["Client"],
   );
   assert.deepEqual(
-    searchSymbols(symbols, "client.login").map((match) => match.label),
+    searchSymbols(symbols, "login").map((match) => match.label),
     ["Client.login"],
   );
 });

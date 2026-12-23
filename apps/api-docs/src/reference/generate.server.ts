@@ -1,3 +1,5 @@
+import { eq, ne, select, symbols as s, Visibility } from "@graindoc/aql";
+import { connect } from "@graindoc/crawler/aql";
 import { createCloudflareAdapter } from "@graindoc/reference/cloudflare";
 import wasm from "@graindoc/reference/worker.wasm";
 import { getRequestUrl } from "@tanstack/react-start/server";
@@ -16,7 +18,22 @@ const adapter = createCloudflareAdapter({
 
 export const { serveOverview, servePack } = adapter;
 
-export function generate(href: string) {
+export async function generate(href: string) {
   const { pkg, selected, latest } = site.requireRelease(href);
-  return adapter.generate(pkg, selected, latest, getRequestUrl());
+  const { data, view, symbolId } = await adapter.open(pkg, selected, latest, getRequestUrl());
+  if (!symbolId) return data;
+
+  const db = connect();
+  db.attach(view);
+  try {
+    const row = await db.get(
+      select({ docs: s.documentation })
+        .from(s)
+        .where(eq(s.id, symbolId), eq(s.visibility, Visibility.Public), ne(s.hidden, true)),
+    );
+    const description = row?.docs.summary.trim().replace(/\s+/g, " ").slice(0, 200);
+    return description ? { ...data, description } : data;
+  } finally {
+    db.close();
+  }
 }

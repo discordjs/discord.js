@@ -1,5 +1,5 @@
 import { MemberList } from "./members/member-list";
-import { DocsProvider } from "@graindoc/reference/docs-ui";
+import { DocsProvider, DocsLink } from "@graindoc/reference";
 import { layoutSignature } from "@graindoc/reference/signature-layout";
 import { ReferenceOptions } from "@graindoc/reference/members";
 import { UnbrandedPackage } from "@graindoc/reference/components/package-mark";
@@ -9,7 +9,6 @@ import { useActiveRelease } from "@graindoc/reference/tanstack-start";
 import type { ReactNode } from "react";
 import { TooltipProvider } from "@graindoc/reference/ui/tooltip";
 import { LibraryProvider, SiteHeader } from "@graindoc/reference/components/library";
-import { DocsLink } from "@graindoc/reference/components/docs-link";
 import { site } from "./catalog";
 import { Bookmark, History } from "lucide-react";
 import { PackageMenu, PackageTrigger } from "./package-switcher";

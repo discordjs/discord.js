@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { SavePackage, useLibrary } from "@graindoc/reference/components/library";
-import { DocsLink } from "@graindoc/reference/components/docs-link";
+import { DocsLink } from "@graindoc/reference";
 import { packageHref } from "@graindoc/reference/lib/address";
 import { isDiscordPackage } from "./catalog";
 

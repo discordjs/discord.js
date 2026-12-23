@@ -27,6 +27,12 @@ try {
   const missing = await check.request.get(origin + "/npm/discord.js?symbol=NotARealClass", { headers });
   assert.match(missing.headers()["cache-control"], /no-store/);
   assert.match(await symbol.text(), /aria-label="Declaration source"/);
+  assert.match(await latest.text(), /<meta name="description" content="[^"]+"/);
+  assert.doesNotMatch(await missing.text(), /<meta name="description"/);
+  const login = await check.request.get(origin + "/npm/discord.js/14.28.1?symbol=Client&symbol=login", {
+    headers,
+  });
+  assert.match(await login.text(), /<meta name="description" content="Logs the client in/);
   await check.close();
   console.log(pins.length, "static overviews verified, symbol query renders separately");
   const samples = [[], [], []];
@@ -91,7 +97,9 @@ try {
         );
         assert.equal(indexes, 1);
         if (cold) assert.equal(network.length, 1);
-        assert.ok(network.every((path) => path.startsWith("/pinned/") && path.endsWith("/" + v + ".index")));
+        assert.ok(
+          network.every((path) => path.startsWith("/pinned/") && path.endsWith("/" + v + ".index")),
+        );
       }
       network.length = 0;
     }

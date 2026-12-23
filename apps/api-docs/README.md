@@ -46,6 +46,8 @@ Install the published `@graindoc/reference` package with the rest of the workspa
 
 TanStack Start owns routing. The `@graindoc/reference/tanstack-start` adapter handles loaders, streaming, hydration and version switching. Its navigation provider keeps the old article visible until the new symbol is ready. Repeated `symbol` and `condition` query keys preserve nested paths and entry-point conditions.
 
+Declare queries with `@graindoc/aql` and use `connect` from `@graindoc/crawler/aql` to execute them. The Start server function queries the selected declaration with AQL against the open pack. Only the page description and loader data cross the network. Search joins public symbols to their owners once per package view so hidden and private owners do not expose members in results. Typing requires no server calls or declaration downloads.
+
 ## Finding the right file
 
 | Change | Start here |
@@ -53,8 +55,8 @@ TanStack Start owns routing. The `@graindoc/reference/tanstack-start` adapter ha
 | Packages, ordering and pinned versions | `src/catalog.ts` |
 | Server function, page layout and loader configuration | `src/reference/docs.tsx` |
 | Navigation, search and layout providers | `src/shell.tsx` |
-| Signature wrapping and safe fallbacks | `src/reference/signature-layout.ts` |
-| Inherited members and overrides | `src/members/use-members.ts` |
+| Server-side AQL and package storage | `src/reference/generate.server.ts` |
+| Inherited members and overrides | `@graindoc/reference/members` |
 | Member row markup | `src/members/member-list.tsx` |
 | Search ranking and visibility | `src/search/search-symbols.ts` |
 

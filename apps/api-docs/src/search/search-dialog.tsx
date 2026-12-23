@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { use, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import {
   Command,
@@ -11,10 +11,9 @@ import { Dialog, DialogContent, DialogTitle } from "@graindoc/reference/ui/dialo
 import { KindIcon } from "@graindoc/reference/components/docs-controls";
 
 import { packageHref } from "@graindoc/reference/lib/address";
-import type { SymbolSummary } from "@graindoc/model";
 import type { Release } from "@graindoc/reference/lib/types";
 
-import { searchSymbols } from "./search-symbols";
+import { searchIndex, searchSymbols, type SearchSymbol } from "./search-symbols";
 
 export default function SearchDialog({
   release,
@@ -27,9 +26,9 @@ export default function SearchDialog({
 }) {
   const [input, setInput] = useState("");
   const navigate = useNavigate();
-  const results = open && release ? searchSymbols(release.view.meta.symbols, input) : [];
+  const results = open && release ? searchSymbols(use(searchIndex(release.view)), input) : [];
 
-  function select({ id, path }: SymbolSummary) {
+  function select({ id, path }: SearchSymbol) {
     if (!release) return;
     const href = packageHref(release.id, { id, path, entryPoint: release.view.entryPoints()[0] });
     setOpen(false);
