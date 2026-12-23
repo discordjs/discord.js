@@ -1,6 +1,9 @@
 {
 	"name": "@discordjs/api-docs",
+	"version": "0.1.0",
 	"private": true,
+	"description": "Discord.js API reference powered by Grain and TanStack Start",
+	"license": "MIT",
 	"type": "module",
 	"scripts": {
 		"dev": "vite",
@@ -13,14 +16,12 @@
 	"dependencies": {
 		"@fontsource-variable/inter": "5.3.2",
 		"@fontsource-variable/jetbrains-mono": "5.3.1",
-		"@graindoc/aql": "0.2.0",
-		"@graindoc/crawler": "1.2.0",
+		"@graindoc/aql": "0.3.0",
+		"@graindoc/crawler": "1.3.0",
 		"@graindoc/model": "0.2.1",
-		"@graindoc/reference": "2.0.1",
-		"@tanstack/react-query": "5.108.0",
+		"@graindoc/reference": "2.1.0",
 		"@tanstack/react-router": "1.171.0",
 		"@tanstack/react-start": "1.170.1",
-		"dataloader": "2.2.3",
 		"lucide-react": "1.94.0",
 		"react": "19.3.1",
 		"react-dom": "19.3.1",
@@ -32,13 +33,11 @@
 		"@types/node": "24.19.5",
 		"@types/react": "19.3.4",
 		"@types/react-dom": "19.3.0",
-		"@vitejs/plugin-react": "6.3.1",
+		"@vitejs/plugin-react": "6.4.0",
 		"cf": "1.2.0",
+		"oxc-transform-react": "0.164.0",
 		"playwright": "1.65.1",
 		"typescript": "5.9.3",
-		"vite": "8.4.4"
-	},
-	"version": "0.1.0",
-	"license": "MIT",
-	"description": "Discord.js API reference powered by Grain and TanStack Start"
+		"vite": "8.4.5"
+	}
 }

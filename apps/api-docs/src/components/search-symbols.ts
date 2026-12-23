@@ -1,40 +1,32 @@
-import type { Connection } from "@graindoc/crawler/aql";
-import { Kind, ne, on, select, Declaration as s, Visibility } from "@graindoc/aql";
-import { visible } from "../data/aql.ts";
+import { Kind } from '@graindoc/aql';
+import type { ReferenceRows } from '@graindoc/reference/release';
 
-export async function searchIndex(db: Connection) {
-  const searchable = select({ id: s.id, path: s.path, name: s.name, kind: s.kind, overload: s.overload })
-    .from(s)
-    .where(...visible, ne(s.kind, Kind.TypeParameter));
-
-  const owners = select({ hidden: s.hidden, visibility: s.visibility }).from(s);
-  const rows = await db.all(searchable.leftJoin(owners, on(s.parent, s.id)));
-  return rows.flatMap(({ left: { id, path, kind, overload, name }, right: owner }) => {
-    if (!path.length || (owner && (owner.hidden || owner.visibility !== Visibility.Public))) return [];
-    const label = path.join(".");
-    return [{ id, path, kind, overload, label, normalized: label.toLowerCase(), name: name.toLowerCase() }];
-  });
+export function searchOptions(declarations: ReferenceRows['declarations']) {
+	return declarations.flatMap(({ id, path, kind, overload, name }) => {
+		if (!path.length || kind === Kind.TypeParameter) return [];
+		const label = path.join('.');
+		return [{ id, path, kind, overload, label, normalized: label.toLowerCase(), name: name.toLowerCase() }];
+	});
 }
 
-type SearchIndex = Awaited<ReturnType<typeof searchIndex>>;
-export type SearchSymbol = SearchIndex[number];
+export type SearchSymbol = ReturnType<typeof searchOptions>[number];
 
 function rank(label: string, name: string, query: string) {
-  if (label === query) return 0;
-  if (name === query) return 1;
-  if (label.startsWith(query)) return 2;
-  return 3;
+	if (label === query) return 0;
+	if (name === query) return 1;
+	if (label.startsWith(query)) return 2;
+	return 3;
 }
 
 export function searchSymbols(symbols: readonly SearchSymbol[], input: string) {
-  const query = input.trim().toLowerCase();
-  const matches = [];
-  for (const symbol of symbols) {
-    if (!query && symbol.path.length > 1) continue;
-    const { label, normalized } = symbol;
-    if (!normalized.includes(query)) continue;
-    matches.push({ symbol, label, rank: rank(normalized, symbol.name, query) });
-  }
-  matches.sort((a, b) => a.rank - b.rank || a.label.length - b.label.length);
-  return matches.slice(0, 24);
+	const query = input.trim().toLowerCase();
+	const matches = [];
+	for (const symbol of symbols) {
+		if (!query && symbol.path.length > 1) continue;
+		const { label, normalized } = symbol;
+		if (!normalized.includes(query)) continue;
+		matches.push({ symbol, label, rank: rank(normalized, symbol.name, query) });
+	}
+	matches.sort((a, b) => a.rank - b.rank || a.label.length - b.label.length);
+	return matches.slice(0, 24);
 }
