@@ -5,6 +5,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { cacheHeaders, pageHead } from '../-http';
 import { site } from '../../../catalog';
 import { ExternalPackage } from '../../../components/external-package';
+import { getMembers } from '../../../components/members/get-members.server';
 import { Reference } from '../../../components/reference';
 import { db } from '../../../db.server';
 import { decorate } from '../../../reference/client-notes';
@@ -21,13 +22,14 @@ export const Route = createFileRoute('/npm/@{-$scope}/$package/{-$version}/$symb
 		if (!pkg) return { href, packageData: null, declaration: null };
 
 		// The parent loads the package once. Start the symbol lookup without waiting for it.
-		const [parent, declaration] = await Promise.all([parentMatchPromise, getDeclaration({ data: href })]);
+		const [parent, { declaration, members }] = await Promise.all([parentMatchPromise, getDeclaration({ data: href })]);
 		return {
 			href,
 			latest,
 			packageData: parent.loaderData,
 			selected: { ...selected, id: declaration.id },
 			declaration,
+			members,
 		};
 	},
 	headers: cacheHeaders,
@@ -36,9 +38,11 @@ export const Route = createFileRoute('/npm/@{-$scope}/$package/{-$version}/$symb
 });
 
 function SymbolArticle() {
-	const { href, packageData, selected, declaration } = Route.useLoaderData();
+	const { href, packageData, selected, declaration, members } = Route.useLoaderData();
 	if (!packageData || !declaration) return <ExternalPackage href={href} />;
-	return <Reference packageData={packageData} href={href} selected={selected} declaration={declaration} />;
+	return (
+		<Reference packageData={packageData} href={href} selected={selected} declaration={declaration} members={members} />
+	);
 }
 
 export const getDeclaration = createServerFn({ method: 'POST', strict: { output: false } })
@@ -59,5 +63,6 @@ export const getDeclaration = createServerFn({ method: 'POST', strict: { output:
 		if (!match) throw notFound();
 		const { package: pkg, ...declaration } = match.right;
 		decorate(pkg, declaration);
-		return declaration;
+		const members = await getMembers(release, declaration);
+		return { declaration, members };
 	});

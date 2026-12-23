@@ -14,14 +14,7 @@ export function publicDeclarationsQuery(release: PackageQuery) {
 		.where(eq(Declaration.visibility, Visibility.Public), ne(Declaration.hidden, true));
 }
 
-export function validateDeclarationIds(data: { href: string; ids: string[] }) {
-	const { ids } = data;
-	if (
-		!Array.isArray(ids) ||
-		!ids.length ||
-		ids.length > 256 ||
-		ids.some((id) => typeof id !== 'string' || !id || id.length > 2048)
-	)
-		throw Error('Invalid IDs');
-	return { href: validateReferenceHref(data.href), ids };
+export function validateDeclarationId({ href, id }: { href: string; id: string }) {
+	if (typeof id !== 'string' || !id || id.length > 2048) throw Error('Invalid declaration ID');
+	return { href: validateReferenceHref(href), id };
 }

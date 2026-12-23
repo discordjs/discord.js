@@ -39,13 +39,11 @@ To follow `/npm/discord.js/latest/Client`, open `src/routes/npm/@{-$scope}.$pack
 3. `SymbolArticle` reads both results with `Route.useLoaderData()` and passes them to `Reference`. A member URL such as `/npm/discord.js/14.28.1/Client/login` follows the same steps.
 4. For the package overview, `index.tsx` needs only the parent result. The home route in `src/routes/index.tsx` calls both server functions in parallel for the latest discord.js Client.
 
-## How a component reads data
+## What the server returns
 
-Open `src/components/members/member-list.tsx`. When `MemberList` calls `useMembers`, Grain groups the requested member IDs into batches. `MemberProvider` connects those batches to `getMemberDetails({ data: { href, ids } })`. The provider sits above Suspense so React can retry rendering without starting the same read again.
+`getDeclaration` returns the article and its member summaries. The member query lives next to the list in `src/components/members/get-members.server.ts`. It selects direct members by parent ID and inherited members by target ID. Filtering the list runs locally. Linked declarations are fetched by ID when needed in `src/components/reference.tsx`.
 
-TanStack Start runs the handler on the server, including when the browser calls it. The handler selects the fields needed for signatures, summaries and inheritance. Filtering the loaded list runs locally. Full linked declarations use a separate read in `src/components/reference.tsx`.
-
-Functions ending in `Query` build AQL statements. Server functions starting with `get` execute them with `db.get` or `db.all` and return data. Keep a view's selection in its file. Only shared statements belong in `src/reference/queries.ts`.
+Shared functions ending in `Query` build AQL statements. The server executes them with `db.get` or `db.all`. Only shared statements belong in `src/reference/queries.ts`.
 
 ## Where to make changes
 

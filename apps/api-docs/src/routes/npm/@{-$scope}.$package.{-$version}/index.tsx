@@ -33,7 +33,9 @@ function Overview() {
 // Only plain HTML requests for a pinned overview can use the build artifact.
 async function pinnedOverview(request: Request) {
 	const url = new URL(request.url);
-	if (import.meta.env.DEV || url.search || !request.headers.get('Accept')?.includes('text/html')) return;
+	if (import.meta.env.DEV || url.search) return;
+	const accept = request.headers.get('Accept') ?? '*/*';
+	if (!accept.includes('text/html') && !accept.includes('*/*')) return;
 	if (['Authorization', 'Cookie', 'Range', 'X-TSR-ServerFn', 'Upgrade'].some((h) => request.headers.has(h))) return;
 	const pin = site.pinnedPackage(url.pathname);
 	if (!pin) return;

@@ -12,11 +12,7 @@ export class PackageDatabase extends DurableObject<Env> {
 		assets: import.meta.env.DEV ? undefined : this.env.ASSETS,
 	});
 
-	open() {
-		return { query: (request: ReferenceQuery) => this.query(request) };
-	}
-
-	private query(request: ReferenceQuery) {
+	query(request: ReferenceQuery) {
 		if ('plan' in request) return this.database.query(request);
 		// Concurrent loaders must only import a new release once.
 		return this.ctx.blockConcurrencyWhile(() => this.database.query(request));
