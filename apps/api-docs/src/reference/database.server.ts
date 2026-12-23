@@ -1,3 +1,4 @@
+import { site } from "../catalog";
 import { DurableObject } from "cloudflare:workers";
 import { buildPack } from "@graindoc/reference/extract";
 import { fetchManifest, type ReleaseManifest } from "@graindoc/reference/manifest";
@@ -43,11 +44,8 @@ export class PackageDatabase extends DurableObject<Env> {
         bytes = new Uint8Array(await asset.arrayBuffer());
         cache = "STATIC";
       } else {
-        const previous = manifest && (await this.env.DOCS.get(key));
-        bytes = previous
-          ? new Uint8Array(await previous.arrayBuffer())
-          : await buildPack(wasm, pkg, manifest);
-        cache = previous ? "MIGRATED" : "MISS";
+        bytes = await buildPack(wasm, pkg, manifest);
+        cache = "MISS";
       }
       const index = this.ctx.storage.transactionSync(() => this.store.import(key, bytes));
       return { key, index, cache };
@@ -58,7 +56,12 @@ export class PackageDatabase extends DurableObject<Env> {
     return this.store.declarations(key, ids);
   }
 
-  part(key: string, part: "index" | number) {
-    return part === "index" ? this.store.index(key) : this.store.block(key, part);
+  async index(key: string) {
+    const existing = this.store.index(key);
+    if (existing) return existing;
+    const pin = site.pins.find(
+      (p) => pinnedAsset(p, __EXTRACTOR__) + ".pack" === key && p.name === this.ctx.id.name,
+    );
+    if (pin) return (await this.open(pin, false)).index;
   }
 }

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { docs, headers, ReferenceError } from "../reference/docs";
+import { docs, headers, ReferenceError } from "./npm/-page";
 
 export const Route = createFileRoute("/")({
   ...docs.homeOptions,

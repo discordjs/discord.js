@@ -1,4 +1,4 @@
-import { gunzipSync, gzipSync } from "node:zlib";
+import { gunzipSync } from "node:zlib";
 import { openPack } from "@graindoc/reference/pack";
 
 // The release row and all its declarations become visible in one transaction.
@@ -60,18 +60,5 @@ export class ReleaseStore {
       )
       .toArray()
       .map((row) => row.body);
-  }
-
-  block(key: string, block: number) {
-    const rows = this.sql
-      .exec<{ body: string }>(
-        `SELECT body FROM symbols
-      WHERE release=(SELECT id FROM releases WHERE key=?) AND block=? ORDER BY position`,
-        key,
-        block,
-      )
-      .toArray();
-    if (!rows.length) return;
-    return new Uint8Array(gzipSync("[" + rows.map((row) => row.body).join(",") + "]")).buffer;
   }
 }

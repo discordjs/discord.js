@@ -34,10 +34,10 @@ try {
     headers,
   });
   assert.match(await login.text(), /<meta name="description" content="Logs the client in/);
-  const pack = new URL("/packs/discord.js", origin);
-  pack.searchParams.set("v", "/pinned/unknown/discord.js/14.28.1.pack");
-  pack.searchParams.set("part", "0");
-  assert.equal((await check.request.get(pack.href)).status(), 404);
+  const scoped = await check.request.get(origin + "/npm/@discordjs/rest/2.6.3?symbol=REST", { headers });
+  assert.match(await scoped.text(), /<title>REST · @discordjs\/rest/);
+  const malformed = await check.request.get(origin + "/npm/discord.js/14.28.1/unexpected", { headers });
+  assert.equal(malformed.status(), 404);
   await check.close();
   console.log(pins.length, "static overviews verified, symbol query renders separately");
   const samples = [[], [], []];
@@ -120,11 +120,7 @@ try {
         .waitFor();
       assert.match(page.url(), /discord.js\/14\.27\.0/);
       assert.ok(network.length > 0);
-      assert.ok(
-        network.every(
-          (path) => path.startsWith("/packs/discord.js?") && /14\.27\.0\.pack&part=\d+$/.test(path),
-        ),
-      );
+      assert.ok(network.every((path) => path.startsWith("/_serverFn/")));
     }
     assert.deepEqual(errors, []);
     await page.close();

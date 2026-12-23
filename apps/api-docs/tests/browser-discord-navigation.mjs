@@ -18,10 +18,10 @@ try {
     // Package readiness can precede the first streamed declaration. Measure from a visible page.
     await title.filter({ hasText: /^Client$/ }).waitFor();
     const gate = Promise.withResolvers();
-    const started = page.waitForRequest("**/packs/discord-api-types?*");
+    const started = page.waitForRequest(/\/_serverFn\/.*discord-api-types/);
     const done = Promise.withResolvers();
     await page.route(
-      "**/packs/discord-api-types?*",
+      /\/_serverFn\/.*discord-api-types/,
       async (route) => {
         await gate.promise;
         await route.continue();

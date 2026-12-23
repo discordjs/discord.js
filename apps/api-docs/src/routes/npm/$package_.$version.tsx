@@ -1,8 +1,8 @@
-import { serveOverview } from "../reference/generate.server";
+import { serveOverview } from "./-data.server";
 import { createFileRoute } from "@tanstack/react-router";
-import { docs, headers, ReferenceError } from "../reference/docs";
+import { docs, headers, ReferenceError } from "./-page";
 
-export const Route = createFileRoute("/npm/$")({
+export const Route = createFileRoute("/npm/$package_/$version")({
   ...docs.routeOptions,
   headers,
   server: { handlers: { GET: async ({ request, next }) => (await serveOverview(request)) ?? next() } },

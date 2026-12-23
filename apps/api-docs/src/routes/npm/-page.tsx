@@ -2,29 +2,22 @@ import { use } from "react";
 import { preload } from "react-dom";
 import { pinnedAsset } from "@graindoc/reference/paths";
 import { snapshot } from "@graindoc/reference/release";
-import { partUrl, referenceFor } from "./parts";
+import { referenceFor } from "./-client";
 import { Link } from "@tanstack/react-router";
-import { createServerFn } from "@tanstack/react-start";
+import { getPage } from "./-functions";
 import {
   createTanStackStartAdapter,
   type Loaded,
   type ServerResult,
   referenceHeaders,
-  validateReferenceHref,
 } from "@graindoc/reference/tanstack-start";
-import { site } from "../catalog";
-import { decorate } from "../members/decorate";
-import { generate } from "./generate.server";
-
-const extract = createServerFn({ method: "GET" })
-  .validator(validateReferenceHref)
-  .handler(({ data }) => generate(data));
+import { site } from "../../catalog";
+import { decorate } from "../../members/decorate";
 
 async function load(href: string): Promise<ServerResult> {
-  if (typeof window === "undefined") return extract({ data: href });
+  if (typeof window === "undefined") return getPage({ data: href });
   const { pkg, latest, selected } = site.requireRelease(href);
-  const data = latest || import.meta.env.DEV ? await extract({ data: href }) : undefined;
-  if (data?.wire.fallback) return data;
+  const data = latest || import.meta.env.DEV ? await getPage({ data: href }) : undefined;
   const wire = data?.wire ?? {
     name: pkg.name,
     version: pkg.version,
@@ -50,8 +43,8 @@ const start = createTanStackStartAdapter({
 function Page(page: Loaded) {
   if (page.source !== "server") return <start.Page {...page} />;
   const { wire } = page.data;
-  if (typeof window === "undefined" && !wire.fallback)
-    preload(partUrl(wire, "index"), { as: "fetch", crossOrigin: "anonymous" });
+  if (typeof window === "undefined" && wire.key.startsWith("/pinned/"))
+    preload(wire.key.replace(/\.pack$/, ".index"), { as: "fetch", crossOrigin: "anonymous" });
   return (
     <start.Page source="local" href={page.href} data={page.data} reference={use(referenceFor(wire))} />
   );

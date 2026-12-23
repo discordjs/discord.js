@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { descriptionFor, packageFor } from "../src/reference/queries.ts";
+import { declarationBatches, validateIds } from "../src/routes/npm/-requests.ts";
+import { select, symbols as s, eq } from "@graindoc/aql";
+import { query, visible } from "../src/reference/aql.ts";
 import { withDeclarations } from "../src/reference/selection.ts";
 
 test("metadata reads only the selected public declaration", async () => {
@@ -19,9 +21,22 @@ test("metadata reads only the selected public declaration", async () => {
       return { id, documentation: { summary: "  Logs the client\n in.  " } };
     },
   };
-  for (const id of ["missing", "hidden", "private"])
-    assert.equal(await descriptionFor(view, id), undefined);
-  assert.equal(await descriptionFor(view, "login"), "Logs the client in.");
+  const result = await query(view, (db) =>
+    db.all(
+      select({ docs: s.documentation })
+        .from(s)
+        .where(...visible, eq(s.id, "login")),
+    ),
+  );
+  assert.equal(result.length, 1);
+  const publicIds = await query(view, (db) =>
+    db.all(
+      select({ id: s.id })
+        .from(s)
+        .where(...visible),
+    ),
+  );
+  assert.deepEqual(publicIds, [{ id: "Client" }, { id: "login" }]);
   assert.deepEqual(reads, ["login"]);
 });
 
@@ -51,13 +66,30 @@ test("AQL batches the selected IDs, reuses rows, and accepts SQLite results in a
         }),
       );
   });
-  assert.equal((await packageFor(view, id.name, id.version)).version, id.version);
-  assert.equal(await packageFor(view, id.name, "14.27.0"), undefined);
-  assert.deepEqual(reads, []);
+  const rows = await query(view, (db) =>
+    Promise.all(["Client", "Guild", "Client"].map((name) => db.get(select(s).where(eq(s.id, name))))),
+  );
   assert.deepEqual(
-    await Promise.all(["Client", "Guild", "Client"].map((name) => descriptionFor(view, name))),
+    rows.map((row) => row.id),
     ["Client", "Guild", "Client"],
   );
-  assert.equal(await descriptionFor(view, "Guild"), "Guild");
+  assert.equal((await query(view, (db) => db.get(select(s).where(eq(s.id, "Guild"))))).id, "Guild");
   assert.deepEqual(reads, [["Client", "Guild"]]);
+});
+
+test("declaration requests split long member lists and reject invalid IDs", () => {
+  const release = { name: "discord.js", key: "v1" };
+  const ids = Array.from({ length: 521 }, (_, i) => "Client." + i);
+  const batches = declarationBatches(ids);
+  assert.deepEqual(
+    batches.map((batch) => batch.length),
+    [256, 256, 9],
+  );
+  assert.deepEqual(
+    batches.flatMap((batch) => validateIds({ ...release, ids: batch }).ids),
+    ids,
+  );
+  for (const invalid of [ids, [], [""], [false]]) {
+    assert.throws(() => validateIds({ ...release, ids: invalid }), /Invalid declaration IDs/);
+  }
 });

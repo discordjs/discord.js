@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
-import { gzipSync, gunzipSync } from "node:zlib";
+import { gzipSync } from "node:zlib";
 import { ReleaseStore } from "../src/reference/storage.ts";
 
 function pack(name) {
@@ -19,7 +19,7 @@ function pack(name) {
   return new Uint8Array(Buffer.concat([Buffer.from(JSON.stringify(offsets) + "\n"), ...blocks]));
 }
 
-test("SQLite isolates versions, returns just requested IDs and preserves browser block order", () => {
+test("SQLite isolates versions and returns only requested IDs", () => {
   const db = new DatabaseSync(":memory:");
   const store = new ReleaseStore({
     exec(sql, ...params) {
@@ -39,12 +39,6 @@ test("SQLite isolates versions, returns just requested IDs and preserves browser
       [{ id: "login", name: "login" }],
     );
     assert.equal(JSON.parse(store.declarations("v1", ["login"])[0]).name, "old");
-    assert.deepEqual(
-      JSON.parse(gunzipSync(store.block("v2", 0))).map((row) => row.id),
-      ["login", "Client"],
-    );
-    assert.equal(store.block("v2", 2), undefined);
-    assert.equal(store.block("absent", 0), undefined);
   } finally {
     db.close();
   }
