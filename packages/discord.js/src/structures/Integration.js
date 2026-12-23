@@ -1,4 +1,3 @@
-import { Routes } from 'discord-api-types/v10';
 import { Base } from './Base.js';
 import { IntegrationApplication } from './IntegrationApplication.js';
 
@@ -43,26 +42,42 @@ export class Integration extends Base {
      */
     this.id = data.id;
 
-    /**
-     * The integration name
-     *
-     * @type {string}
-     */
-    this.name = data.name;
+    this._patch(data);
+  }
 
-    /**
-     * The integration type
-     *
-     * @type {IntegrationType}
-     */
-    this.type = data.type;
+  _patch(data) {
+    if ('name' in data) {
+      /**
+       * The integration name
+       *
+       * @type {?string}
+       */
+      this.name = data.name;
+    } else {
+      this.name ??= null;
+    }
 
-    /**
-     * Whether this integration is enabled
-     *
-     * @type {?boolean}
-     */
-    this.enabled = data.enabled ?? null;
+    if ('type' in data) {
+      /**
+       * The integration type
+       *
+       * @type {?IntegrationType}
+       */
+      this.type = data.type;
+    } else {
+      this.type ??= null;
+    }
+
+    if ('enabled' in data) {
+      /**
+       * Whether this integration is enabled
+       *
+       * @type {?boolean}
+       */
+      this.enabled = data.enabled;
+    } else {
+      this.enabled ??= null;
+    }
 
     if ('syncing' in data) {
       /**
@@ -75,12 +90,16 @@ export class Integration extends Base {
       this.syncing ??= null;
     }
 
-    /**
-     * The role that this integration uses for subscribers
-     *
-     * @type {?Role}
-     */
-    this.role = this.guild.roles.resolve(data.role_id);
+    if ('role_id' in data) {
+      /**
+       * The role that this integration uses for subscribers
+       *
+       * @type {?Role}
+       */
+      this.role = this.guild.roles.resolve(data.role_id);
+    } else {
+      this.role ??= null;
+    }
 
     if ('enable_emoticons' in data) {
       /**
@@ -104,12 +123,16 @@ export class Integration extends Base {
       this.user ??= null;
     }
 
-    /**
-     * The account integration information
-     *
-     * @type {IntegrationAccount}
-     */
-    this.account = data.account;
+    if ('account' in data) {
+      /**
+       * The account integration information
+       *
+       * @type {?IntegrationAccount}
+       */
+      this.account = data.account;
+    } else {
+      this.account ??= null;
+    }
 
     if ('synced_at' in data) {
       /**
@@ -144,31 +167,6 @@ export class Integration extends Base {
       this.revoked ??= null;
     }
 
-    this._patch(data);
-  }
-
-  /**
-   * The date at which this integration was last synced at
-   *
-   * @type {?Date}
-   * @readonly
-   */
-  get syncedAt() {
-    return this.syncedTimestamp && new Date(this.syncedTimestamp);
-  }
-
-  /**
-   * All roles that are managed by this integration
-   *
-   * @type {Collection<Snowflake, Role>}
-   * @readonly
-   */
-  get roles() {
-    const roles = this.guild.roles.cache;
-    return roles.filter(role => role.tags?.integrationId === this.id);
-  }
-
-  _patch(data) {
     if ('expire_behavior' in data) {
       /**
        * The behavior of expiring subscribers
@@ -206,6 +204,18 @@ export class Integration extends Base {
       this.application ??= null;
     }
 
+    const applicationId = data.application_id ?? data.application?.id;
+    if (applicationId) {
+      /**
+       * The id of the application for this integration
+       *
+       * @type {?Snowflake}
+       */
+      this.applicationId = applicationId;
+    } else {
+      this.applicationId ??= null;
+    }
+
     if ('scopes' in data) {
       /**
        * The scopes this application has been authorized for
@@ -218,6 +228,43 @@ export class Integration extends Base {
     }
   }
 
+  _clone() {
+    const clone = super._clone();
+    clone.application = this.application?._clone() ?? null;
+    return clone;
+  }
+
+  /**
+   * Whether this integration is partial
+   *
+   * @type {boolean}
+   * @readonly
+   */
+  get partial() {
+    return this.enabled === null;
+  }
+
+  /**
+   * The date at which this integration was last synced at
+   *
+   * @type {?Date}
+   * @readonly
+   */
+  get syncedAt() {
+    return this.syncedTimestamp && new Date(this.syncedTimestamp);
+  }
+
+  /**
+   * All roles that are managed by this integration
+   *
+   * @type {Collection<Snowflake, Role>}
+   * @readonly
+   */
+  get roles() {
+    const roles = this.guild.roles.cache;
+    return roles.filter(role => role.tags?.integrationId === this.id);
+  }
+
   /**
    * Deletes this integration.
    *
@@ -225,7 +272,7 @@ export class Integration extends Base {
    * @param {string} [reason] Reason for deleting this integration
    */
   async delete(reason) {
-    await this.client.rest.delete(Routes.guildIntegration(this.guild.id, this.id), { reason });
+    await this.guild.integrations.delete(this.id, reason);
     return this;
   }
 

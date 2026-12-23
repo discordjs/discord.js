@@ -1609,6 +1609,7 @@ export class Guild extends AnonymousGuild {
   public discoverySplash: string | null;
   public emojis: GuildEmojiManager;
   public explicitContentFilter: GuildExplicitContentFilter;
+  public integrations: GuildIntegrationManager;
   public invites: GuildInviteManager;
   public get joinedAt(): Date;
   public joinedTimestamp: number;
@@ -1663,7 +1664,6 @@ export class Guild extends AnonymousGuild {
   public fetchAuditLogs<Event extends GuildAuditLogsResolvable = AuditLogEvent>(
     options?: GuildAuditLogsFetchOptions<Event>,
   ): Promise<GuildAuditLogs<Event extends null ? AuditLogEvent : Event>>;
-  public fetchIntegrations(): Promise<Collection<Snowflake | string, Integration>>;
   public fetchOnboarding(): Promise<GuildOnboarding>;
   public fetchOwner(options?: BaseFetchOptions): Promise<GuildMember>;
   public fetchPreview(): Promise<GuildPreview>;
@@ -2061,12 +2061,14 @@ export class Integration extends Base {
   private constructor(client: Client<true>, data: APIGuildIntegration, guild: Guild);
   public account: IntegrationAccount;
   public application: IntegrationApplication | null;
+  public applicationId: Snowflake | null;
   public enabled: boolean | null;
   public expireBehavior: IntegrationExpireBehavior | null;
   public expireGracePeriod: number | null;
   public guild: Guild;
   public id: Snowflake | string;
   public name: string;
+  public get partial(): false;
   public role: Role | null;
   public enableEmoticons: boolean | null;
   public get roles(): Collection<Snowflake, Role>;
@@ -4860,6 +4862,14 @@ export interface TargetUsersJobStatusForInvite {
   status: InviteTargetUsersJobStatus;
   totalUsers: number;
 }
+
+export class GuildIntegrationManager extends CachedManager<Snowflake | string, Integration, IntegrationResolvable> {
+  private constructor(guild: Guild, iterable?: Iterable<APIGuildIntegration>);
+  public guild: Guild;
+  public delete(integration: IntegrationResolvable, reason?: string): Promise<void>;
+  public fetch(options?: FetchGuildIntegrationsOptions): Promise<Collection<Snowflake | string, Integration>>;
+}
+
 export class GuildInviteManager extends DataManager<string, GuildInvite, GuildInviteResolvable> {
   private constructor(guild: Guild, iterable?: Iterable<unknown>);
   public guild: Guild;
@@ -5275,6 +5285,7 @@ export type AllowedPartial =
   | Channel
   | GuildMember
   | GuildScheduledEvent
+  | Integration
   | Message
   | MessageReaction
   | Poll
@@ -5707,6 +5718,7 @@ export interface Caches {
   // TODO: GuildChannelManager: [manager: typeof GuildChannelManager, holds: typeof GuildChannel];
   GuildEmojiManager: [manager: typeof GuildEmojiManager, holds: typeof GuildEmoji];
   GuildForumThreadManager: [manager: typeof GuildForumThreadManager, holds: typeof ThreadChannel<true>];
+  GuildIntegrationManager: [manager: typeof GuildIntegrationManager, holds: typeof Integration];
   GuildInviteManager: [manager: typeof GuildInviteManager, holds: typeof GuildInvite];
   // TODO: GuildManager: [manager: typeof GuildManager, holds: typeof Guild];
   GuildMemberManager: [manager: typeof GuildMemberManager, holds: typeof GuildMember];
@@ -5886,6 +5898,9 @@ export interface ClientEventTypes {
   guildSoundboardSoundsUpdate: [soundboardSounds: ReadonlyCollection<Snowflake, GuildSoundboardSound>, guild: Guild];
   guildUnavailable: [guild: Guild];
   guildUpdate: [oldGuild: Guild, newGuild: Guild];
+  integrationCreate: [integration: Integration];
+  integrationDelete: [integration: Integration | PartialIntegration];
+  integrationUpdate: [oldIntegration: Integration | null, newIntegration: Integration];
   interactionCreate: [interaction: Interaction];
   invalidated: [];
   inviteCreate: [invite: GuildInvite];
@@ -6131,6 +6146,9 @@ export enum Events {
   GuildStickerUpdate = 'stickerUpdate',
   GuildUnavailable = 'guildUnavailable',
   GuildUpdate = 'guildUpdate',
+  IntegrationCreate = 'integrationCreate',
+  IntegrationDelete = 'integrationDelete',
+  IntegrationUpdate = 'integrationUpdate',
   InteractionCreate = 'interactionCreate',
   Invalidated = 'invalidated',
   InviteCreate = 'inviteCreate',
@@ -6286,6 +6304,10 @@ export interface FetchedThreads {
 
 export interface FetchedThreadsMore extends FetchedThreads {
   hasMore: boolean;
+}
+
+export interface FetchGuildIntegrationsOptions {
+  cache?: boolean;
 }
 
 export interface FetchGuildOptions extends BaseFetchOptions {
@@ -6926,6 +6948,8 @@ export interface IntegrationAccount {
   name: string;
 }
 
+export type IntegrationResolvable = Integration | Snowflake;
+
 export type IntegrationType = 'discord' | 'guild_subscription' | 'twitch' | 'youtube';
 
 export type IntegrationTypesConfigurationParameters = ClientApplicationInstallParams;
@@ -7492,6 +7516,8 @@ export interface PartialThreadMember extends Partialize<ThreadMember, 'flags' | 
 
 export interface PartialSoundboardSound extends Partialize<SoundboardSound, 'available' | 'name' | 'volume'> {}
 
+export interface PartialIntegration extends Partialize<Integration, 'account' | 'enabled' | 'name' | 'type'> {}
+
 export enum Partials {
   User,
   Channel,
@@ -7503,6 +7529,7 @@ export enum Partials {
   Poll,
   PollAnswer,
   SoundboardSound,
+  Integration,
 }
 
 export interface PartialUser extends Partialize<User, 'discriminator' | 'tag' | 'username'> {}
