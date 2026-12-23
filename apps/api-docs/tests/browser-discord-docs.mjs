@@ -91,10 +91,10 @@ try {
   assert.equal(await rows.count(), Number(await page.locator("#members [data-slot=badge]").innerText()));
   const inherited = rows.filter({ hasText: "rest: REST" });
   assert.equal(await inherited.locator(".member-origin").innerText(), "Inherited");
-  assert.match(await inherited.getAttribute("href"), /symbol=BaseClient&symbol=rest/);
+  assert.match(await inherited.getAttribute("href"), /\/BaseClient\/rest(?:\?|$)/);
   const override = rows.filter({ hasText: "destroy()" });
   assert.equal(await override.locator(".member-origin").innerText(), "Overrides");
-  assert.match(await override.getAttribute("href"), /symbol=Client&symbol=destroy/);
+  assert.match(await override.getAttribute("href"), /\/Client\/destroy(?:\?|$)/);
   await members.fill("asyncDispose");
   assert.equal(await rows.count(), 1);
   assert.equal(await rows.locator(".member-origin").innerText(), "Inherited");

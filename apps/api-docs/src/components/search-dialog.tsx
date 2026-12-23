@@ -1,3 +1,4 @@
+import { resourceUri } from "../reference/uri";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
@@ -39,7 +40,7 @@ export default function SearchDialog({
   function select({ id, path }: SearchSymbol) {
     const href = packageHref(release.id, { id, path, entryPoint: release.view.entryPoints()[0] });
     setOpen(false);
-    void navigate({ href });
+    void navigate({ href: resourceUri(href) });
   }
 
   return (

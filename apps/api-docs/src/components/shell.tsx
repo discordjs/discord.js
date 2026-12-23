@@ -1,3 +1,4 @@
+import { grainHref } from "../reference/uri";
 import { MemberList } from "./member-list";
 import { DocsProvider, DocsLink } from "@graindoc/reference";
 import { layoutSignature } from "@graindoc/reference/signature-layout";
@@ -71,7 +72,7 @@ function LibraryLinks({ pathname }: { pathname: string }) {
 
 export function Shell({ children }: { children: ReactNode }) {
   const location = useLocation();
-  const href = location.pathname === "/" ? site.homeReference : location.href;
+  const href = location.pathname === "/" ? site.homeReference : grainHref(location.href);
   const pathname = href.split("?")[0];
   const { id, pkg } = site.target(href);
   return (

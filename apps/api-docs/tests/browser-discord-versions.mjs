@@ -20,26 +20,32 @@ try {
     assert.match(html, /<link [^>]*href="\/pinned\/[^"]+\.index"/);
     assert.doesNotMatch(html, /<link [^>]*href="[^"]+\.pack"/);
   }
-  const symbol = await check.request.get(origin + "/npm/discord.js/14.27.0?symbol=Client", { headers });
+  const symbol = await check.request.get(origin + "/npm/discord.js/14.27.0/Client", { headers });
   assert.notEqual(symbol.headers()["x-grain-html"], "STATIC");
   assert.match(symbol.headers()["cache-control"], /s-maxage=31536000/);
-  const latest = await check.request.get(origin + "/npm/discord.js?symbol=Client", { headers });
+  const latest = await check.request.get(origin + "/npm/discord.js/latest/Client", { headers });
   assert.match(latest.headers()["cache-control"], /s-maxage=300,/);
-  const missing = await check.request.get(origin + "/npm/discord.js?symbol=NotARealClass", { headers });
+  const missing = await check.request.get(origin + "/npm/discord.js/latest/NotARealClass", { headers });
+  assert.equal(missing.status(), 404);
   assert.match(missing.headers()["cache-control"], /no-store/);
   assert.match(await symbol.text(), /aria-label="Declaration source"/);
   assert.match(await latest.text(), /<meta name="description" content="[^"]+"/);
   assert.doesNotMatch(await missing.text(), /<meta name="description"/);
-  const login = await check.request.get(origin + "/npm/discord.js/14.28.1?symbol=Client&symbol=login", {
+  const login = await check.request.get(origin + "/npm/discord.js/14.28.1/Client/login", {
     headers,
   });
   assert.match(await login.text(), /<meta name="description" content="Logs the client in/);
-  const scoped = await check.request.get(origin + "/npm/@discordjs/rest/2.6.3?symbol=REST", { headers });
+  const scoped = await check.request.get(origin + "/npm/@discordjs/rest/2.6.3/REST", { headers });
+  assert.equal(scoped.status(), 200);
   assert.match(await scoped.text(), /<title>REST · @discordjs\/rest/);
+  const legacy = await check.request.get(origin + "/npm/discord.js/14.28.1?symbol=Client&symbol=login", {
+    headers,
+  });
+  assert.equal(new URL(legacy.url()).pathname, "/npm/discord.js/14.28.1/Client/login");
   const malformed = await check.request.get(origin + "/npm/discord.js/14.28.1/unexpected", { headers });
   assert.equal(malformed.status(), 404);
   await check.close();
-  console.log(pins.length, "static overviews verified, symbol query renders separately");
+  console.log(pins.length, "static overviews and declaration paths verified");
   const samples = [[], [], []];
   for (let i = 0; i < runs; i++) {
     const page = await browser.newPage();

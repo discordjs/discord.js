@@ -75,7 +75,7 @@ try {
     if (supersede) await title.filter({ hasText: expected }).waitFor();
     else await page.locator(".overview-heading").waitFor();
     await page.locator(".navigation-progress").waitFor({ state: "hidden" });
-    if (supersede) assert.equal(new URL(page.url()).searchParams.get("symbol"), expected);
+    if (supersede) assert.equal(new URL(page.url()).pathname, "/npm/discord.js/14.28.1/Guild");
     else assert.equal(new URL(page.url()).pathname, "/npm/discord-api-types");
     const endpoint = new URL(first.url()).pathname;
     assert.equal(
@@ -103,8 +103,8 @@ try {
   await page.goto(origin + "/open?package=discord.js&version=14.28.1&symbol=Client&symbol=login");
   await title.filter({ hasText: "login" }).waitFor();
   const url = new URL(page.url());
-  assert.equal(url.pathname, "/npm/discord.js/14.28.1");
-  assert.deepEqual(url.searchParams.getAll("symbol"), ["Client", "login"]);
+  assert.equal(url.pathname, "/npm/discord.js/14.28.1/Client/login");
+  assert.equal(url.searchParams.has("symbol"), false);
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

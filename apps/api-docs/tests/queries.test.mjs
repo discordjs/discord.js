@@ -133,7 +133,7 @@ test("an export alias selects one overload without fetching sibling declarations
   const lookup = (name) => query(view, (db) => db.all(declarationMetadata({ path: [name], overload: 2 })));
   assert.deepEqual(await lookup("missing"), []);
   assert.deepEqual(await lookup("post"), [
-    { left: { symbolId: "send-1" }, right: { docs: { summary: "send-2" } } },
+    { left: { symbolId: "send-1" }, right: { id: "send-2", docs: { summary: "send-2" } } },
   ]);
   assert.deepEqual(reads, ["send-2"]);
 });

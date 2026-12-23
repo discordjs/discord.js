@@ -1,3 +1,4 @@
+import { grainHref, resourceUri } from "../reference/uri";
 import { DocsProvider } from "@graindoc/reference";
 import { site } from "../catalog";
 import { Link, useRouter } from "@tanstack/react-router";
@@ -6,9 +7,10 @@ import { useEffect, useState, type ComponentProps, type ReactNode } from "react"
 
 function InternalLink({ href, ...props }: ComponentProps<"a"> & { href: string }) {
   const router = useRouter();
-  const url = new URL(href, "https://docs.invalid");
+  const uri = resourceUri(href);
+  const url = new URL(uri, "https://docs.invalid");
   return (
-    <Target.Provider value={href}>
+    <Target.Provider value={uri}>
       <Link
         {...props}
         to={url.pathname}
@@ -33,7 +35,7 @@ export function Navigation({ children }: { children: ReactNode }) {
         setWaiting(undefined);
         if (action !== "PUSH" && action !== "REPLACE") return false;
         if (next.pathname === current.pathname && next.search === current.search) return false;
-        if (next.pathname !== "/" && !site.target(next.href).pkg) return false;
+        if (next.pathname !== "/" && !site.target(grainHref(next.href)).pkg) return false;
         pending = next;
         setWaiting(next.href);
         await router.preloadRoute({ to: next.pathname, search: router.options.parseSearch(next.search) });
@@ -49,7 +51,7 @@ export function Navigation({ children }: { children: ReactNode }) {
         Link={InternalLink}
         navigate={(href, options) =>
           router.navigate({
-            href,
+            href: resourceUri(href),
             replace: options?.replace,
             resetScroll: options?.scroll,
             viewTransition: options?.viewTransition,

@@ -25,7 +25,7 @@ export function releaseQuery(href: string, renderedKey?: string) {
   const { name, version } = pkg;
   return queryOptions({
     queryKey: ["release", name, latest ? "latest" : version],
-    staleTime: Infinity,
+    staleTime: latest && !renderedKey ? 300_000 : Infinity,
     structuralSharing: false,
     queryFn: async ({ client }): Promise<Snapshot> => {
       const pinned = !latest && !import.meta.env.SSR && !import.meta.env.DEV;

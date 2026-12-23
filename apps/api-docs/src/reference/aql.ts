@@ -31,7 +31,7 @@ export function declarationMetadata({ path, entryPoint, id, kind, overload }: Se
       eq(Export.release, Release.Public),
       ...(entryPoint?.conditions?.length ? [eq(Export.conditions, entryPoint.conditions)] : []),
     );
-  const declarations = select({ docs: Declaration.documentation })
+  const declarations = select({ id: Declaration.id, docs: Declaration.documentation })
     .from(Declaration)
     .where(
       ...visible,
