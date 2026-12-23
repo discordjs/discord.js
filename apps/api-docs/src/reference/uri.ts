@@ -15,12 +15,11 @@ export function resourceUri(href: string) {
 	if (!href.startsWith('/npm/')) return href;
 	const url = new URL(href, 'https://docs.invalid');
 	const names = url.searchParams.getAll('symbol');
-	if (!names.length) return href;
-
 	const { packagePath, version, symbols } = splitNpmPath(url.pathname);
-	if (symbols.length) return href;
+	if (!names.length || symbols.length) return href;
 	const release = version || 'latest';
 	const path = release === 'latest' && names.length === 1 ? names[0].split('.') : names;
+	// Keep empty and relative segments out of the URL path.
 	if (path.some((part) => ['', '.', '..'].includes(part))) return href;
 
 	url.searchParams.delete('symbol');

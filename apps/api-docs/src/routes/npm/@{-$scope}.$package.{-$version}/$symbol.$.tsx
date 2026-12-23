@@ -8,19 +8,17 @@ import { ExternalPackage } from '../../../components/external-package';
 import { getMembers } from '../../../components/members/get-members.server';
 import { Reference } from '../../../components/reference';
 import { db } from '../../../db.server';
-import { addClientDescription } from '../../../reference/client-notes';
+import { toDeclaration } from '../../../reference/client-notes';
 import { publicDeclarationsQuery, releaseQuery } from '../../../reference/queries';
+import { Route as PackageRoute } from './route';
 
 export const Route = createFileRoute('/npm/@{-$scope}/$package/{-$version}/$symbol/$')({
 	// Without a version, the final segment belongs to the package overview.
 	params: { parse: (params) => ('version' in params && params.version ? params : false) },
 	loaderDeps: ({ search }) => search,
-	loader: async ({ context, parentMatchPromise }) => {
-		const { href, packageHref } = context;
-		if (!packageHref) return { href, packageData: null };
-
-		const [parent, article] = await Promise.all([parentMatchPromise, getArticle({ data: href })]);
-		return { href, packageData: parent.loaderData?.packageData, article };
+	loader: async ({ context: { href, packageHref } }) => {
+		const article = packageHref ? await getArticle({ data: href }) : undefined;
+		return { href, article };
 	},
 	headers: cacheHeaders,
 	head: pageHead,
@@ -28,7 +26,8 @@ export const Route = createFileRoute('/npm/@{-$scope}/$package/{-$version}/$symb
 });
 
 function SymbolArticle() {
-	const { href, packageData, article } = Route.useLoaderData();
+	const { packageData } = PackageRoute.useLoaderData();
+	const { href, article } = Route.useLoaderData();
 	if (!packageData) return <ExternalPackage href={href} />;
 	return <Reference href={href} packageData={packageData} article={article} />;
 }
@@ -52,8 +51,7 @@ export const getArticle = createServerFn({ method: 'POST', strict: { output: fal
 		const match = await db.get(exportQuery.innerJoin(declarations, on(Export.symbolId, Declaration.symbolId)));
 		if (!match) throw notFound();
 
-		const { package: pkg, ...declaration } = match.right;
-		addClientDescription(pkg, declaration);
+		const declaration = toDeclaration(match.right);
 		const members = await getMembers(release, declaration);
 		return { declaration, members };
 	});

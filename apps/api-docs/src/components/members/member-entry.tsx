@@ -13,13 +13,12 @@ export function MemberEntry({ member }: MemberEntryProps) {
 	const descriptionId = useId();
 	const { name, href, kind, origin, overload, summary } = member;
 	const title = overload ? `${name} (${overload})` : name;
-	const label = origin ? `${title}, ${origin.label}` : title;
+	const label = [title, origin?.label].filter(Boolean).join(', ');
 	return (
 		<MemberRow
-			render={href ? <DocsLink href={href} /> : undefined}
+			render={href ? <DocsLink href={href} aria-label={label} /> : undefined}
 			className="member-layout [&[href]]:hover:bg-rail [&[href]]:focus-visible:bg-rail"
 			aria-describedby={summary ? descriptionId : undefined}
-			aria-label={href ? label : undefined}
 		>
 			<span className="compact:hidden">
 				<KindIcon kind={kind} />

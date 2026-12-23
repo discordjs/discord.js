@@ -17,6 +17,5 @@ export const Route = createFileRoute('/')({
 });
 
 function Home() {
-	const { href, packageData, article } = Route.useLoaderData();
-	return <Reference href={href} packageData={packageData} article={article} />;
+	return <Reference {...Route.useLoaderData()} />;
 }

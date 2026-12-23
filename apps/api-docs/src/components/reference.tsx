@@ -10,7 +10,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { useEffect } from 'react';
 import { site } from '../catalog';
 import { db } from '../db.server';
-import { addClientDescription } from '../reference/client-notes';
+import { toDeclaration } from '../reference/client-notes';
 import { publicDeclarationsQuery, releaseQuery, validateDeclarationId } from '../reference/queries';
 
 export interface ReferenceProps {
@@ -21,18 +21,16 @@ export interface ReferenceProps {
 
 export function Reference({ href, packageData, article }: ReferenceProps) {
 	const { selected } = site.target(href);
-	const selection = article ? { ...selected, id: article.declaration.id } : selected;
+	const selection = { ...selected, id: article?.declaration.id ?? selected.id };
 	const reference = fromRows(packageData);
 	const { release, details } = reference;
 
-	// Grain asks for symbols by ID. Only follow links back to the server when needed.
+	// React.use can read the loaded symbols immediately without suspending during navigation.
+	const loaded = article ? [article.declaration, ...article.members] : [];
 	const symbols = new Map<string, Promise<ApiSymbol>>();
-	if (article) {
-		const { declaration, members } = article;
-		// React reads the article with use(). Mark it ready to avoid a loading flash on navigation.
-		const resolved = Object.assign(Promise.resolve(declaration), { status: 'fulfilled', value: declaration });
-		symbols.set(declaration.id, resolved);
-		for (const member of members) symbols.set(member.id, Promise.resolve(member));
+	for (const symbol of loaded) {
+		const resolved = Object.assign(Promise.resolve(symbol), { status: 'fulfilled', value: symbol });
+		symbols.set(symbol.id, resolved);
 	}
 	release.view.symbol = (id) => symbols.get(id) ?? getLinkedDeclaration({ data: { href, id } });
 
@@ -54,8 +52,5 @@ const getLinkedDeclaration = createServerFn({ method: 'POST', strict: { output: 
 	.handler(async ({ data: { href, id } }) => {
 		const declarations = publicDeclarationsQuery(releaseQuery(href));
 		const match = await db.get(declarations.where(eq(Declaration.id, id)));
-		if (!match) return;
-		const { package: pkg, ...declaration } = match;
-		addClientDescription(pkg, declaration);
-		return declaration;
+		return match && toDeclaration(match);
 	});

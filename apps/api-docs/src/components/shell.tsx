@@ -23,11 +23,13 @@ const referenceOptions = {
 };
 
 export function Shell({ children }: ShellProps) {
-	// Every docs page returns its package, including the home page.
-	const page = useMatches({ select: (matches) => matches.at(-1) });
+	const matches = useMatches();
+	const page = matches.at(-1);
+	// The npm layout and the home route both load the package for search.
+	const loaders = matches.map((match) => match.loaderData);
+	const packageData = loaders.find((data) => !!data && 'packageData' in data)?.packageData;
 	const href = page?.loaderData?.href ?? page?.pathname ?? '/';
 	const pathname = href.split('?')[0];
-	const packageData = page?.loaderData?.packageData;
 	const name = packageData?.pkg.name ?? site.target(href).id?.name;
 	return (
 		<TooltipProvider delay={350}>

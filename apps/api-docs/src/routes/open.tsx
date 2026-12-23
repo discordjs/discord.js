@@ -1,13 +1,13 @@
-import { resourceUri } from "../reference/uri";
-import { createFileRoute, redirect } from "@tanstack/react-router";
-import { resolveLocation } from "@graindoc/reference/client/resolve";
+import { resolveLocation } from '@graindoc/reference/client/resolve';
+import { createFileRoute, redirect } from '@tanstack/react-router';
+import { resourceUri } from '../reference/uri';
 
 export async function resolveRelease(uri: string): Promise<never> {
-  const href = await resolveLocation(new URL(uri, "https://docs.invalid"));
-  throw redirect({ href: resourceUri(href || "/"), replace: true });
+	const href = await resolveLocation(new URL(uri, 'https://docs.invalid'));
+	throw redirect({ href: resourceUri(href || '/'), replace: true });
 }
 
-export const Route = createFileRoute("/open")({
-  ssr: false,
-  beforeLoad: ({ location }) => resolveRelease(location.href),
+export const Route = createFileRoute('/open')({
+	ssr: false,
+	beforeLoad: ({ location }) => resolveRelease(location.href),
 });

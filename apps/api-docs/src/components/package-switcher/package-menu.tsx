@@ -2,6 +2,7 @@ import { DocsLink } from '@graindoc/reference';
 import { ArrowUpRight, Check } from 'lucide-react';
 import type { KeyboardEvent, ToggleEvent } from 'react';
 import { catalog } from '../../catalog';
+import { libraryLinks } from '../library/library-links';
 import { PackageIcon } from './package-icon';
 
 interface PackageMenuProps {
@@ -43,12 +44,11 @@ export function PackageMenu({ current }: PackageMenuProps) {
 				))}
 			</div>
 			<div className="hidden justify-between border-t border-border pt-1 narrow:flex">
-				<DocsLink className={menuLink} href="/bookmarks">
-					Bookmarks
-				</DocsLink>
-				<DocsLink className={menuLink} href="/history">
-					History
-				</DocsLink>
+				{libraryLinks.map(({ href, label }) => (
+					<DocsLink key={href} className={menuLink} href={href}>
+						{label}
+					</DocsLink>
+				))}
 			</div>
 			<div className="flex border-t border-border pt-1">
 				<a className={menuLink} href="https://github.com/discordjs/discord.js">

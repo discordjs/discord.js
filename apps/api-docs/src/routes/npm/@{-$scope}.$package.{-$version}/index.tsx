@@ -5,13 +5,11 @@ import { cacheHeaders, pageHead } from '../-http';
 import { site } from '../../../catalog';
 import { ExternalPackage } from '../../../components/external-package';
 import { Reference } from '../../../components/reference';
+import { Route as PackageRoute } from './route';
 
 export const Route = createFileRoute('/npm/@{-$scope}/$package/{-$version}/')({
 	loaderDeps: ({ search }) => search,
-	loader: async ({ context, parentMatchPromise }) => {
-		const { loaderData } = await parentMatchPromise;
-		return { href: context.href, packageData: loaderData?.packageData };
-	},
+	loader: ({ context: { href } }) => ({ href }),
 	headers: cacheHeaders,
 	head: pageHead,
 	component: Overview,
@@ -23,7 +21,8 @@ export const Route = createFileRoute('/npm/@{-$scope}/$package/{-$version}/')({
 });
 
 function Overview() {
-	const { href, packageData } = Route.useLoaderData();
+	const { packageData } = PackageRoute.useLoaderData();
+	const { href } = Route.useLoaderData();
 	if (!packageData) return <ExternalPackage href={href} />;
 	return <Reference href={href} packageData={packageData} />;
 }

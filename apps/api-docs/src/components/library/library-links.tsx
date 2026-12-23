@@ -5,7 +5,7 @@ interface LibraryLinksProps {
 	pathname: string;
 }
 
-const links = [
+export const libraryLinks = [
 	{ href: '/bookmarks', label: 'Bookmarks', Icon: Bookmark },
 	{ href: '/history', label: 'History', Icon: History },
 ];
@@ -13,7 +13,7 @@ const links = [
 export function LibraryLinks({ pathname }: LibraryLinksProps) {
 	return (
 		<nav className="flex items-center gap-1 narrow:hidden" aria-label="Library">
-			{links.map(({ href, label, Icon }) => (
+			{libraryLinks.map(({ href, label, Icon }) => (
 				<DocsLink
 					key={href}
 					href={href}

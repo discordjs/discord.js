@@ -1,19 +1,14 @@
-import type { PackageId, Symbol as ApiSymbol } from '@graindoc/model';
+import type { SymbolRow } from '@graindoc/aql';
 
-export function addClientDescription(pkg: PackageId, declaration: ApiSymbol) {
-	// This release publishes an undocumented Client class. Keep upstream
-	// comments authoritative when present.
-	if (
-		pkg.name === 'discord.js' &&
-		declaration.kind === 'class' &&
-		declaration.name === 'Client' &&
-		!declaration.documentation.summary &&
-		!declaration.documentation.markdown
-	) {
-		const summary =
-			'The main interface to the Discord API. A client manages the connection to Discord, receives gateway events, and provides access to guilds, channels, and users.';
-		declaration.documentation = { summary, markdown: summary };
-	}
+// Strip the database's package column and fill in the introduction only for undocumented Client releases.
+export function toDeclaration({ package: pkg, ...declaration }: SymbolRow) {
+	const { name, kind, documentation } = declaration;
+	if (pkg.name !== 'discord.js' || kind !== 'class' || name !== 'Client') return declaration;
+	if (documentation.summary || documentation.markdown) return declaration;
+
+	const summary =
+		'The main interface to the Discord API. A client manages the connection to Discord, receives gateway events, and provides access to guilds, channels, and users.';
+	return { ...declaration, documentation: { summary, markdown: summary } };
 }
 
 // Short editorial descriptions for Client members without public comments in 14.28.1.

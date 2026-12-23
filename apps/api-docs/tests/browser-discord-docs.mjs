@@ -20,18 +20,15 @@ const heading = async (name) => {
 try {
 	const packs = [];
 	const marks = [];
+	const calls = [];
 	page.on('request', (request) => {
+		if (request.url().includes('_serverFn/')) calls.push(request);
 		if (new URL(request.url()).pathname === '/marks/discord.js.svg') marks.push(request.url());
 		if (request.url().includes('/packs/') || /\.(pack|index)$/.test(new URL(request.url()).pathname))
 			packs.push(new URL(request.url()));
 	});
-	// The streamed list is readable before the browser has the declarations needed to filter it.
+	// A server-rendered article includes the information needed to filter and show override badges.
 	const members = page.getByRole('searchbox', { name: 'Filter members' });
-	const gate = Promise.withResolvers();
-	await page.route('**/_serverFn/**', async (route) => {
-		await gate.promise;
-		await route.continue();
-	});
 	const res = await page.goto(base.href, { waitUntil: 'commit' });
 	assert.equal(res.request().redirectedFrom(), null);
 	assert.equal(res.status(), 200);
@@ -39,8 +36,11 @@ try {
 	assert.doesNotMatch(html, /[A-Za-z0-9+/]{10000}/);
 	await page.locator('[aria-label="Declaration source"]').first().waitFor();
 	await members.waitFor();
-	assert.ok(await members.isDisabled());
-	gate.resolve();
+	assert.match(html, /<input[^>]*aria-label="Filter members"[^>]*disabled/);
+	await members.fill('destroy');
+	await page.locator('.member-origin').filter({ hasText: 'Overrides' }).first().waitFor();
+	await members.fill('');
+	assert.equal(calls.length, 0, 'Client should render overrides without browser lookups');
 	assert.match(html, /Declaration source/);
 	await heading('Client');
 	const version = await page.locator('footer[data-render]').getAttribute('data-render');
@@ -93,11 +93,6 @@ try {
 	const override = rows.filter({ hasText: 'destroy()' });
 	assert.equal(await override.locator('.member-origin').innerText(), 'Overrides');
 	assert.match(await override.getAttribute('href'), /\/Client\/destroy(?:\?|$)/);
-	await page.locator('input[aria-label="Filter members"]:enabled').waitFor();
-	const calls = [];
-	page.on('request', (req) => {
-		if (req.url().includes('_serverFn/')) calls.push(req);
-	});
 	await members.fill('asyncDispose');
 	assert.equal(await rows.count(), 1);
 	assert.equal(await rows.locator('.member-origin').innerText(), 'Inherited');

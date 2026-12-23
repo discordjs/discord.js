@@ -2,11 +2,12 @@ import { Kind } from '@graindoc/aql';
 import type { ReferenceRows } from '@graindoc/reference/release';
 
 export function searchOptions(declarations: ReferenceRows['declarations']) {
-	return declarations.flatMap(({ id, path, kind, overload, name }) => {
-		if (!path.length || kind === Kind.TypeParameter) return [];
-		const label = path.join('.');
-		return [{ id, path, kind, overload, label, normalized: label.toLowerCase(), name: name.toLowerCase() }];
-	});
+	return declarations
+		.filter(({ path, kind }) => path.length > 0 && kind !== Kind.TypeParameter)
+		.map(({ id, path, kind, overload, name }) => {
+			const label = path.join('.');
+			return { id, path, kind, overload, label, normalized: label.toLowerCase(), name: name.toLowerCase() };
+		});
 }
 
 export type SearchSymbol = ReturnType<typeof searchOptions>[number];
@@ -21,8 +22,10 @@ export function searchSymbols(symbols: readonly SearchSymbol[], input: string) {
 		return 3;
 	}
 
-	return symbols
-		.filter((symbol) => (query ? symbol.normalized.includes(query) : symbol.path.length === 1))
-		.sort((a, b) => rank(a) - rank(b) || a.label.length - b.label.length)
-		.slice(0, 24);
+	const matches = query
+		? symbols.filter(({ normalized }) => normalized.includes(query))
+		: symbols.filter(({ path }) => path.length === 1);
+
+	matches.sort((a, b) => rank(a) - rank(b) || a.label.length - b.label.length);
+	return matches.slice(0, 24);
 }
