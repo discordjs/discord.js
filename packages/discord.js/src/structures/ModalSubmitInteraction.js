@@ -232,7 +232,7 @@ export class ModalSubmitInteraction extends BaseInteraction {
           data.attachments = new Collection();
           for (const [id, attachment] of Object.entries(attachments)) {
             if (valueSet.has(id)) {
-              data.attachments.set(id, new Attachment(attachment));
+              data.attachments.set(id, new Attachment(this.client, attachment));
             }
           }
         }
