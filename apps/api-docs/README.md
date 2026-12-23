@@ -32,29 +32,28 @@ done
 
 ## How a page works
 
-Start in the route file. Each route chooses what to read and what to render.
+To follow `/npm/discord.js/latest/Client`, open `src/routes/npm/@{-$scope}.$package.{-$version}/`.
 
-| Resource    | Example                                | Route under `src/routes`                            |
-| ----------- | -------------------------------------- | --------------------------------------------------- |
-| Home        | `/`                                    | `index.tsx`                                         |
-| Package     | `/npm/@discordjs/rest/2.6.3`           | `npm/@{-$scope}.$package.{-$version}.tsx`           |
-| Declaration | `/npm/discord.js/latest/Client`        | `npm/@{-$scope}.$package.{-$version}.$symbol.$.tsx` |
-| Member      | `/npm/discord.js/14.28.1/Client/login` | Same declaration route with the member path         |
-| Bookmarks   | `/bookmarks`                           | `bookmarks.tsx`                                     |
-| History     | `/history`                             | `history.tsx`                                       |
+1. The parent in `route.tsx` calls `getPackage`. It reads package metadata, exports and public declaration summaries. Navigation and search share those summaries.
+2. The child in `$symbol.$.tsx` calls `getDeclaration` while the parent loads. The server function joins the export path to the requested declaration and returns it. The loader uses `parentMatchPromise` to include the package result without fetching it again.
+3. `SymbolArticle` reads both results with `Route.useLoaderData()` and passes them to `Reference`. A member URL such as `/npm/discord.js/14.28.1/Client/login` follows the same steps.
+4. For the package overview, `index.tsx` needs only the parent result. The home route in `src/routes/index.tsx` calls both server functions in parallel for the latest discord.js Client.
 
-The package loader calls `packageQuery` in `npm/-package.ts`. Its AQL projections fetch package details, export paths and public declaration summaries. The package overview and symbol routes share that result through `PackageRoute.useLoaderData()`. Search ranks these summaries locally.
+## How a component reads data
 
-The symbol loader calls `declarationQuery` in `npm/-declaration.ts`. It joins the public export path to declarations by symbol ID and selects the requested overload. Home loads the latest discord.js package and its Client declaration in parallel. Start serializes the typed results. TanStack Router reuses loaded matches for five minutes, matching the freshness window for latest.
+Open `src/components/members/member-list.tsx`. When `MemberList` calls `useMembers`, Grain groups the requested member IDs into batches. `MemberProvider` connects those batches to `getMemberDetails({ data: { href, ids } })`. The provider sits above Suspense so React can retry rendering without starting the same read again.
 
-## Where data comes from
+TanStack Start runs the handler on the server, including when the browser calls it. The handler selects the fields needed for signatures, summaries and inheritance. Filtering the loaded list runs locally. Full linked declarations use a separate read in `src/components/reference.tsx`.
 
-- `src/db.server.ts` exports the shared AQL connection and binds one SQLite Durable Object per package. Concurrent loaders and streamed reads share one RPC session per package until the response finishes. Grain owns SQL storage, release imports and the WASM extractor. The app needs no Rust toolchain.
-- `src/routes/npm/-queries.ts` scopes reads to a package URI and defines which declarations are public. `src/components/reference.tsx` requests related declarations by ID in batches of up to 256.
-- `src/catalog.ts` lists available packages and exact versions. The build extracts pins and prerenders their overviews. The overview route serves static HTML for ordinary pinned requests. Latest resolves at runtime. Third-party links resolve in the browser.
-- `src/routes/npm/-http.ts` sets HTML cache headers. Shared caches can keep pinned pages for a year and latest pages for five minutes with another five minutes of stale revalidation. Missing pages use no-store.
+Functions ending in `Query` build AQL statements. Server functions starting with `get` execute them with `db.get` or `db.all` and return data. Keep a view's selection in its file. Only shared statements belong in `src/reference/queries.ts`.
+
+## Where to make changes
+
+- `src/db.server.ts` exports the shared AQL connection. The Worker entry point in `src/server.ts` hosts one SQLite Durable Object per package. Grain handles storage, release imports and extraction. The app needs no Rust toolchain.
+- `src/catalog.ts` lists available packages and versions. The build extracts pinned releases and prerenders their overviews. Latest resolves at runtime. Third-party links resolve in the browser.
+- `src/routes/npm/-http.ts` sets HTML cache headers. Shared caches can keep pinned pages for a year and latest pages for five minutes with another five minutes of stale revalidation. Missing pages use no-store. TanStack Router reuses loaded matches for five minutes.
 - `src/reference/uri.ts` translates Grain links into resource paths while preserving repeated entry conditions and symbol segments.
-- `src/components/` contains the shell, navigation, search and rendering. Change member rendering in `member-list.tsx` and search ranking in `search-symbols.ts`.
+- `src/components/members/member-entry.tsx` renders each member. `src/components/search/search-symbols.ts` ranks local search results. The bookmarks and history routes read from the browser with `useLibrary()` and pass releases to `src/components/library/release-list.tsx`.
 
 Vite runs the native React Compiler through `@vitejs/plugin-react` and `oxc-transform-react`.
 

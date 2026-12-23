@@ -1,4 +1,5 @@
-import { createRouter, Link } from '@tanstack/react-router';
+import { createRouter } from '@tanstack/react-router';
+import { ReferenceError } from './components/reference-error';
 import { parseSearch, stringifySearch } from './reference/uri';
 import { routeTree } from './routeTree.gen';
 
@@ -14,15 +15,6 @@ export function getRouter() {
 		stringifySearch,
 		defaultErrorComponent: ReferenceError,
 	});
-}
-
-function ReferenceError() {
-	return (
-		<main className="mx-auto my-[10vh] max-w-xl p-8">
-			<h1 className="mb-4 text-2xl font-[650]">Couldn’t open this reference</h1>
-			<button onClick={() => location.reload()}>Retry</button> · <Link to="/">API home</Link>
-		</main>
-	);
 }
 
 declare module '@tanstack/react-router' {

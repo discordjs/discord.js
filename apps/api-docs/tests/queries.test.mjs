@@ -3,7 +3,7 @@ import test from 'node:test';
 import { Declaration, select } from '@graindoc/aql';
 import { connect } from '@graindoc/crawler/aql';
 import { bindDeclarations } from '@graindoc/reference/release';
-import { publicDeclarationsQuery, releaseQuery } from '../src/routes/npm/-queries.ts';
+import { publicDeclarationsQuery, releaseQuery, validateDeclarationIds } from '../src/reference/queries.ts';
 
 function declaration(id) {
 	return {
@@ -112,4 +112,13 @@ test('public declarations are scoped to the requested package URI without readin
 	const names = (href) => db.all(select({ name: Declaration.name }).from(publicDeclarationsQuery(releaseQuery(href))));
 	assert.deepEqual(await names('/npm/discord.js'), [{ name: 'Latest' }]);
 	assert.deepEqual(await names('/npm/discord.js/14.28.1'), [{ name: 'Pinned' }]);
+});
+
+test('declaration and member readers accept only bounded batches of IDs', () => {
+	const href = '/npm/discord.js/14.28.1';
+	const ids = ['Client', 'Client.login'];
+	assert.deepEqual(validateDeclarationIds({ href, ids }), { href, ids });
+	for (const invalid of [[], [''], [null], ['x'.repeat(2049)], Array(257).fill('Client')]) {
+		assert.throws(() => validateDeclarationIds({ href, ids: invalid }), /Invalid IDs/);
+	}
 });

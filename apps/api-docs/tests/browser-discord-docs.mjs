@@ -92,6 +92,11 @@ try {
 	const override = rows.filter({ hasText: 'destroy()' });
 	assert.equal(await override.locator('.member-origin').innerText(), 'Overrides');
 	assert.match(await override.getAttribute('href'), /\/Client\/destroy(?:\?|$)/);
+	await page.locator('input[aria-label="Filter members"]:enabled').waitFor();
+	const calls = [];
+	page.on('request', (req) => {
+		if (req.url().includes('_serverFn/')) calls.push(req);
+	});
 	await members.fill('asyncDispose');
 	assert.equal(await rows.count(), 1);
 	assert.equal(await rows.locator('.member-origin').innerText(), 'Inherited');
@@ -112,11 +117,8 @@ try {
 	await page.setViewportSize({ width: 1360, height: 880 });
 	await members.fill('');
 	await members.blur();
+	assert.equal(calls.length, 0, 'Filtering loaded members should not request more data');
 	await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-	const calls = [];
-	page.on('request', (req) => {
-		if (req.url().includes('_serverFn/')) calls.push(req);
-	});
 	await page.getByRole('button', { name: 'Search API reference' }).waitFor();
 	await page.keyboard.press('Control+k');
 	const search = page.getByPlaceholder('Search classes, methods, events…');

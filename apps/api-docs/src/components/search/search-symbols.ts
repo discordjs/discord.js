@@ -23,10 +23,10 @@ export function searchSymbols(symbols: readonly SearchSymbol[], input: string) {
 	const matches = [];
 	for (const symbol of symbols) {
 		if (!query && symbol.path.length > 1) continue;
-		const { label, normalized } = symbol;
+		const { normalized } = symbol;
 		if (!normalized.includes(query)) continue;
-		matches.push({ symbol, label, rank: rank(normalized, symbol.name, query) });
+		matches.push({ symbol, rank: rank(normalized, symbol.name, query) });
 	}
-	matches.sort((a, b) => a.rank - b.rank || a.label.length - b.label.length);
-	return matches.slice(0, 24);
+	matches.sort((a, b) => a.rank - b.rank || a.symbol.label.length - b.symbol.label.length);
+	return matches.slice(0, 24).map(({ symbol }) => symbol);
 }

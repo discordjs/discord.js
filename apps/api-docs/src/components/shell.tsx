@@ -1,39 +1,18 @@
-import { DocsLink } from '@graindoc/reference';
 import { LibraryProvider, SiteHeader } from '@graindoc/reference/components/library';
-import { SearchShortcut } from '@graindoc/reference/components/search-shortcut';
 import { ReferenceOptions } from '@graindoc/reference/members';
 import { TooltipProvider } from '@graindoc/reference/ui/tooltip';
 import { useLocation } from '@tanstack/react-router';
-import { Bookmark, History, Search } from 'lucide-react';
-import { lazy, Suspense, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { site } from '../catalog';
 import { grainHref } from '../reference/uri';
-import { MemberList } from './member-list';
-import { PackageMenu, PackageTrigger } from './package-switcher';
+import { LibraryLinks } from './library/library-links';
+import { MemberList } from './members/member-list';
+import { PackageMenu } from './package-switcher/package-menu';
+import { PackageTrigger } from './package-switcher/package-trigger';
+import { SymbolSearch } from './search/symbol-search';
 
-const SearchDialog = lazy(() => import('./search-dialog'));
-function SymbolSearch() {
-	const [open, setOpen] = useState(false);
-	return (
-		<>
-			<button
-				type="button"
-				aria-label="Search API reference"
-				aria-keyshortcuts="Meta+K Control+K"
-				className="quick-search mr-2 ml-auto h-8 w-[clamp(190px,25vw,380px)] max-w-none rounded-[10px] border-line bg-rail shadow-none hover:border-(--input-line) compact:mr-0 compact:w-10"
-				onClick={() => setOpen(true)}
-			>
-				<Search />
-				<span>Search API reference…</span>
-				<SearchShortcut />
-			</button>
-			{open && (
-				<Suspense fallback={null}>
-					<SearchDialog setOpen={setOpen} />
-				</Suspense>
-			)}
-		</>
-	);
+interface ShellProps {
+	children: ReactNode;
 }
 
 const referenceOptions = {
@@ -44,31 +23,7 @@ const referenceOptions = {
 	foldDependencies: true,
 };
 
-const links = [
-	{ href: '/bookmarks', label: 'Bookmarks', Icon: Bookmark },
-	{ href: '/history', label: 'History', Icon: History },
-];
-
-function LibraryLinks({ pathname }: { pathname: string }) {
-	return (
-		<nav className="flex items-center gap-1 narrow:hidden" aria-label="Library">
-			{links.map(({ href, label, Icon }) => (
-				<DocsLink
-					key={href}
-					href={href}
-					title={label}
-					aria-label={label}
-					aria-current={pathname === href ? 'page' : undefined}
-					className="grid size-8.5 place-items-center rounded-lg text-muted-foreground hover:bg-tint hover:text-brand aria-[current=page]:bg-tint aria-[current=page]:text-brand"
-				>
-					<Icon size={17} />
-				</DocsLink>
-			))}
-		</nav>
-	);
-}
-
-export function Shell({ children }: { children: ReactNode }) {
+export function Shell({ children }: ShellProps) {
 	const location = useLocation();
 	const href = location.pathname === '/' ? site.homeReference : grainHref(location.href);
 	const pathname = href.split('?')[0];
