@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+# [@discordjs/builders@1.16.0](https://github.com/discordjs/discord.js/compare/@discordjs/builders@1.15.0...@discordjs/builders@1.16.0) - (2026-12-23)
+
+## Bug Fixes
+
+- **builders:** Validate required option order (#11690) ([d982636](https://github.com/discordjs/discord.js/commit/d982636f6f1c94f3ed3b5b9eac2de80dc3786ed5))
+- **builders:** Require select menu max_values to be at least 1 (#11565) ([3dea692](https://github.com/discordjs/discord.js/commit/3dea6921c487b782887a0cc4d82fe18146ebb995))
+- **builders:** Update allowed channel types to include DM and GroupDM (#11623) ([b795a5e](https://github.com/discordjs/discord.js/commit/b795a5e3e0caab64d5b9a593b92625d930eea02b))
+
+## Features
+
+- Backporting new components (#11758) ([445e34a](https://github.com/discordjs/discord.js/commit/445e34ae9ac534183bcdafae837ba7e367fb4dfc))
+- Enforce limit of URLs for link buttons (#11011) ([6acdeac](https://github.com/discordjs/discord.js/commit/6acdeac5a3067216a61b25b5477a27a4d542c87d))
+
 # [@discordjs/builders@1.15.0](https://github.com/discordjs/discord.js/compare/@discordjs/builders@1.14.1...@discordjs/builders@1.15.0) - (2026-10-30)
 
 ## Bug Fixes
