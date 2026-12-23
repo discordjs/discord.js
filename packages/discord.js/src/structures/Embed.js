@@ -2,6 +2,7 @@
 
 const { embedLength } = require('@discordjs/builders');
 const isEqual = require('fast-deep-equal');
+const { createComponent } = require('../util/Components');
 
 /**
  * Represents an embed.
@@ -197,6 +198,16 @@ class Embed {
       iconURL: this.data.footer.icon_url,
       proxyIconURL: this.data.footer.proxy_icon_url,
     };
+  }
+
+  /**
+   * The components that make up this embed. Only present on
+   * {@link https://docs.discord.com/developers/link-previews/component-embeds component embeds}.
+   * @type {ContainerComponent[]}
+   * @readonly
+   */
+  get components() {
+    return this.data.components?.map(component => createComponent(component)) ?? [];
   }
 
   /**
