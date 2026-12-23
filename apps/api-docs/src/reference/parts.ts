@@ -1,3 +1,4 @@
+import { packageFor } from "./queries";
 import { inflate } from "@graindoc/reference/pack";
 import {
   bindBlocks,
@@ -21,8 +22,8 @@ async function read(wire: Snapshot, part: "index" | number) {
 
 async function open(wire: Snapshot) {
   const index = await prepareIndex(await read(wire, "index"));
-  const { id } = index.release;
-  if (id.name !== wire.name || id.version !== wire.version) throw Error("Unexpected package version");
+  if (!wire.version || !(await packageFor(index.release.view, wire.name, wire.version)))
+    throw Error("Unexpected package version");
   const ref = bindBlocks(index, (i) => read(wire, i), decorate);
   if (wire.latest) ref.latestUntil = Date.now() + 300_000;
   return ref;

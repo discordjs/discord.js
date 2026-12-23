@@ -1,4 +1,4 @@
-import { eq, ne, select, symbols as s, Visibility } from "@graindoc/aql";
+import { eq, ne, Package, select, symbols as s, Visibility } from "@graindoc/aql";
 import type { FragmentPackage } from "@graindoc/crawler";
 import { connect } from "@graindoc/crawler/aql";
 
@@ -26,4 +26,9 @@ export async function descriptionFor(view: FragmentPackage, id: string) {
     ),
   );
   return row?.docs.summary.trim().replace(/\s+/g, " ").slice(0, 200) || undefined;
+}
+
+export function packageFor(view: FragmentPackage, name: string, version: string) {
+  const pkg = select(Package).where(eq(Package.name, name), eq(Package.version, version));
+  return query(view, (db) => db.get(pkg));
 }

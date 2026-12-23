@@ -36,9 +36,11 @@ The switcher and build catalog contain only discord.js packages. Links to third-
 
 Edit `src/catalog.ts` to change the releases in the switcher. The build extracts each pin, writes a compressed package and index, and prerenders its overview. Symbol queries render separately. The browser fetches the selected index and reuses the two most recent releases. Opening a declaration requests its compressed blocks on demand. Each block contains up to 64 declarations.
 
-TanStack Start uses its default server entry. The npm route serves prerendered overviews for pinned versions. Symbol queries and `latest` use SSR. Public route headers in `src/reference/docs.tsx` let Workers Cache keep pinned HTML for a year within a deployment and latest HTML for five minutes with five minutes of stale revalidation. Browsers revalidate HTML on reuse.
+The Worker entry re-exports the default TanStack Start handler and the SQLite-backed PackageDatabase Durable Object. The npm route serves prerendered overviews for pinned versions. Symbol queries and `latest` use SSR. Public route headers in `src/reference/docs.tsx` let Workers Cache keep pinned HTML for a year within a deployment and latest HTML for five minutes with five minutes of stale revalidation. Browsers revalidate HTML on reuse.
 
-Grain resolves `latest` at runtime and stores extracted packs in R2 by compiler, version and npm integrity. The first render waits for a readable pack. A cold Worker reads the whole pack to serve an index or block and can reuse the last compressed pack up to 4 MiB. If a write fails, Grain embeds the pack and marks the page private.
+Each Discord package has a SQLite-backed Durable Object. The first request for a release imports the navigation index and declaration rows in one transaction. Pinned releases use build assets. For `latest`, the object checks npm at runtime and keys the release by compiler, package, version, integrity and entry point. It reads the matching legacy R2 pack once if present, otherwise it extracts from npm. New releases are written only to SQLite. The R2 binding remains available for migration and older clients requesting full packs.
+
+SSR batches symbol IDs requested by AQL in the same render pass. SQLite returns only matching declarations. The browser still requests compressed blocks, which SQLite reconstructs in source order. Search uses the local index. Static pinned overviews do not need a database round trip at request time.
 
 ## Grain dependencies
 
@@ -46,7 +48,7 @@ Install the published `@graindoc/reference` package with the rest of the workspa
 
 TanStack Start owns routing. The `@graindoc/reference/tanstack-start` adapter handles loaders, streaming, hydration and version switching. Its navigation provider keeps the old article visible until the new symbol is ready. Repeated `symbol` and `condition` query keys preserve nested paths and entry-point conditions.
 
-Declare queries with `@graindoc/aql` and use `connect` from `@graindoc/crawler/aql` to execute them. The Start server function queries the selected declaration with AQL against the open pack. Only the page description and loader data cross the network. Search joins public symbols to their owners once per package view so hidden and private owners do not expose members in results. Typing requires no server calls or declaration downloads.
+Declare queries with `@graindoc/aql` and use `connect` from `@graindoc/crawler/aql` to execute them. The Start server function queries the selected declaration with AQL against a SQLite-backed package view. Only the page description and loader data cross the network. Search joins public symbols to their owners once per package view so hidden and private owners do not expose members in results. Typing requires no server calls or declaration downloads.
 
 ## Finding the right file
 
@@ -55,7 +57,8 @@ Declare queries with `@graindoc/aql` and use `connect` from `@graindoc/crawler/a
 | Packages, ordering and pinned versions | `src/catalog.ts` |
 | Server function, page layout and loader configuration | `src/reference/docs.tsx` |
 | Navigation, search and layout providers | `src/shell.tsx` |
-| Server-side AQL and package storage | `src/reference/generate.server.ts` |
+| AQL queries and SSR | `src/reference/queries.ts`, `src/reference/generate.server.ts` |
+| SQLite import and reads | `src/reference/database.server.ts`, `src/reference/storage.ts` |
 | Inherited members and overrides | `@graindoc/reference/members` |
 | Member row markup | `src/members/member-list.tsx` |
 | Search ranking and visibility | `src/search/search-symbols.ts` |

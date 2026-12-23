@@ -1,68 +1,67 @@
-import { openPack, type Pack } from "@graindoc/reference/pack";
+import { inflate } from "@graindoc/reference/pack";
 import { pinnedAsset } from "@graindoc/reference/paths";
-import { descriptionFor } from "./queries";
+import { openSelection, prepareIndex } from "@graindoc/reference/release";
 import { createCloudflareAdapter } from "@graindoc/reference/cloudflare";
 import wasm from "@graindoc/reference/worker.wasm";
-import { getRequestUrl } from "@tanstack/react-start/server";
-import { env } from "cloudflare:workers";
+import { env, exports as worker } from "cloudflare:workers";
 import { site } from "../catalog";
-import { decorate } from "../members/decorate";
+import { withDeclarations } from "./selection";
+import { descriptionFor } from "./queries";
 
-const adapter = createCloudflareAdapter({
+const databases = worker.PackageDatabase;
+
+// Keep old full-pack URLs working for clients running the previous deployment.
+const legacy = createCloudflareAdapter({
   ...site,
-  decorate,
   wasm,
   compiler: __EXTRACTOR__,
   bucket: env.DOCS,
   assets: import.meta.env.DEV ? undefined : env.ASSETS,
 });
-
-export const { serveOverview } = adapter;
-
-// Reuse only completed immutable bytes. Worker requests cannot share an in-flight R2 body.
-let lastPack: { name: string; key: string; pack: Pack } | undefined;
-async function readPack(name: string, key: string, request: Request) {
-  if (lastPack?.name === name && lastPack.key === key) return lastPack.pack;
-  const pinned = site.pins.find(
-    (pin) => pin.name === name && pinnedAsset(pin, __EXTRACTOR__) + ".pack" === key,
-  );
-  const response = pinned
-    ? await env.ASSETS.fetch(new URL(pinnedAsset(pinned, __EXTRACTOR__) + ".pack", request.url))
-    : await adapter.servePack(name, request);
-  if (!response.ok) return;
-  const pack = openPack(new Uint8Array(await response.arrayBuffer()));
-  if (pack.index.buffer.byteLength <= 4 * 1024 * 1024) lastPack = { name, key, pack };
-  return pack;
-}
+export const { serveOverview } = legacy;
 
 export async function servePack(name: string, request: Request) {
   const params = new URL(request.url).searchParams;
   const part = params.get("part");
-  if (part === null) return adapter.servePack(name, request);
+  if (part === null) return legacy.servePack(name, request);
   const missing = () => new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
-  if (part !== "index" && !/^(0|[1-9]\d{0,5})$/.test(part)) return missing();
-
   const key = params.get("v");
-  if (!key) return missing();
-  const pack = await readPack(name, key, request);
-  if (!pack) return missing();
-  try {
-    return new Response(part === "index" ? pack.index : pack.block(Number(part)), {
-      headers: {
-        "Content-Type": "application/octet-stream",
-        "Cache-Control": "public,max-age=31536000,immutable",
-      },
-    });
-  } catch {
-    return missing();
+  if (!key || key.length > 512 || !site.catalog.some((p) => p.name === name)) return missing();
+  if (part !== "index" && !/^(0|[1-9]\d{0,5})$/.test(part)) return missing();
+  const db = databases.getByName(name);
+  const target = part === "index" ? part : Number(part);
+  let bytes = await db.part(key, target);
+  if (!bytes && key.startsWith("/pinned/")) {
+    const pin = site.pins.find((p) => p.name === name && pinnedAsset(p, __EXTRACTOR__) + ".pack" === key);
+    if (!pin) return missing();
+    await db.open(pin, false);
+    bytes = await db.part(key, target);
   }
+  if (!bytes) return missing();
+  return new Response(bytes, {
+    headers: {
+      "Content-Type": "application/octet-stream",
+      "Cache-Control": "public,max-age=31536000,immutable",
+    },
+  });
 }
 
 export async function generate(href: string) {
   const { pkg, selected, latest } = site.requireRelease(href);
-  const { data, view, symbolId } = await adapter.open(pkg, selected, latest, getRequestUrl());
-  if (!symbolId) return data;
-
-  const description = await descriptionFor(view, symbolId);
-  return description ? { ...data, description } : data;
+  const db = databases.getByName(pkg.name);
+  const started = Date.now();
+  const { index, key, cache } = await db.open(pkg, latest);
+  const reference = withDeclarations(await prepareIndex(await inflate(new Uint8Array(index))), (ids) =>
+    db.declarations(key, ids),
+  );
+  const { data, view, symbolId } = await openSelection(reference, selected, key);
+  data.wire.latest = latest;
+  const description = symbolId ? await descriptionFor(view, symbolId) : undefined;
+  return {
+    ...data,
+    description,
+    cache,
+    request: crypto.randomUUID(),
+    timings: { open: Date.now() - started },
+  };
 }
