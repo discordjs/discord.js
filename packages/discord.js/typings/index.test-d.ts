@@ -1861,6 +1861,12 @@ declare const guildChannelManager: GuildChannelManager;
     guildChannelManager.fetch(undefined, {}),
   );
   expectType<Promise<GuildBasedChannel | null>>(guildChannelManager.fetch('0'));
+  expectType<Promise<Readonly<PermissionsBitField>>>(
+    guildChannelManager.fetchMemberPermissions({ channel: '0', user: '0', implicit: true }),
+  );
+  expectType<Promise<Readonly<PermissionsBitField>>>(
+    guildChannelManager.fetchRolePermissions({ channel: '0', role: '0' }),
+  );
 
   const channel = guildChannelManager.cache.first()!;
 
@@ -1935,6 +1941,7 @@ declare const guildMemberManager: GuildMemberManager;
   expectType<Promise<GuildMember>>(guildMemberManager.fetch({ user: '12345678901234567', cache: true, force: false }));
   expectType<Promise<GuildMember>>(guildMemberManager.fetch({ user: '12345678901234567', cache: true, force: false }));
   expectType<Promise<Collection<Snowflake, GuildMember>>>(guildMemberManager.fetch());
+  expectType<Promise<Readonly<PermissionsBitField>>>(guildMemberManager.fetchPermissions('12345678901234567'));
   expectType<Promise<Collection<Snowflake, GuildMember>>>(guildMemberManager.fetch({}));
   expectType<Promise<Collection<Snowflake, GuildMember>>>(guildMemberManager.fetch({ user: ['12345678901234567'] }));
   expectType<Promise<Collection<Snowflake, GuildMember>>>(guildMemberManager.fetch({ withPresences: false }));
@@ -1974,6 +1981,7 @@ declare const pollAnswerVoterManager: PollAnswerVoterManager;
 
 declare const roleManager: RoleManager;
 expectType<Promise<Collection<Snowflake, Role>>>(roleManager.fetch());
+expectType<Promise<Readonly<PermissionsBitField>>>(roleManager.fetchPermissions('0'));
 expectType<Promise<Collection<Snowflake, Role>>>(roleManager.fetch(undefined, {}));
 expectType<Promise<Role | null>>(roleManager.fetch('0'));
 

@@ -101,6 +101,19 @@ class RoleManager extends CachedManager {
   }
 
   /**
+   * Fetches the computed guild permissions of a role, combined with those of `@everyone`.
+   * <info>This does not include other roles or member-specific restrictions.</info>
+   * @param {RoleResolvable} role The role to fetch the permissions of
+   * @returns {Promise<Readonly<PermissionsBitField>>}
+   */
+  async fetchPermissions(role) {
+    const id = this.resolveId(role);
+    if (!id) throw new DiscordjsTypeError(ErrorCodes.InvalidType, 'role', 'RoleResolvable');
+    const data = await this.client.rest.get(Routes.guildPermissionsRole(this.guild.id, id));
+    return new PermissionsBitField(BigInt(data.permissions)).freeze();
+  }
+
+  /**
    * Data that can be resolved to a Role object. This can be:
    * * A Role
    * * A Snowflake
