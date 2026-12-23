@@ -6985,11 +6985,14 @@ interface GuildAuditLogsTypes {
   [AuditLogEvent.AutoModerationBlockMessage]: ['User', 'Update'];
   [AuditLogEvent.AutoModerationFlagToChannel]: ['User', 'Update'];
   [AuditLogEvent.AutoModerationUserCommunicationDisabled]: ['User', 'Update'];
+  [AuditLogEvent.AutoModerationQuarantineUser]: ['User', 'Update'];
   [AuditLogEvent.OnboardingPromptCreate]: ['GuildOnboardingPrompt', 'Create'];
   [AuditLogEvent.OnboardingPromptUpdate]: ['GuildOnboardingPrompt', 'Update'];
   [AuditLogEvent.OnboardingPromptDelete]: ['GuildOnboardingPrompt', 'Delete'];
   [AuditLogEvent.OnboardingCreate]: ['GuildOnboarding', 'Create'];
   [AuditLogEvent.OnboardingUpdate]: ['GuildOnboarding', 'Update'];
+  [AuditLogEvent.VoiceChannelStatusCreate]: ['Channel', 'Create'];
+  [AuditLogEvent.VoiceChannelStatusDelete]: ['Channel', 'Delete'];
 }
 
 export type GuildAuditLogsActionType = GuildAuditLogsTypes[keyof GuildAuditLogsTypes][1] | 'All';
@@ -7038,6 +7041,13 @@ export interface GuildAuditLogsEntryExtraField {
     autoModerationRuleTriggerType: AuditLogRuleTriggerType;
     channel: GuildTextBasedChannel | { id: Snowflake };
   };
+  [AuditLogEvent.AutoModerationQuarantineUser]: {
+    autoModerationRuleName: string;
+    autoModerationRuleTriggerType: AuditLogRuleTriggerType;
+    channel: GuildTextBasedChannel | { id: Snowflake };
+  };
+  [AuditLogEvent.VoiceChannelStatusCreate]: { channel: VoiceBasedChannel | { id: Snowflake }; status: string };
+  [AuditLogEvent.VoiceChannelStatusDelete]: { channel: VoiceBasedChannel | { id: Snowflake } };
 }
 
 export interface GuildAuditLogsEntryTargetField<TAction extends AuditLogEvent> {
