@@ -16,19 +16,22 @@ export function Navigation({ children }: NavigationProps) {
 	const [waiting, setWaiting] = useState<string>();
 	useEffect(() => {
 		// Hold the URL as well as the article until Router has loaded the destination.
-		let pending: typeof router.history.location | undefined;
+		let destination: typeof router.history.location | undefined;
 		return router.history.block({
 			enableBeforeUnload: false,
 			async blockerFn({ action, nextLocation: next, currentLocation: current }) {
-				pending = undefined;
-				setWaiting(undefined);
-				if (action !== 'PUSH' && action !== 'REPLACE') return false;
-				if (next.pathname === current.pathname && next.search === current.search) return false;
-				if (next.pathname !== '/' && !site.target(grainHref(next.href)).pkg) return false;
-				pending = next;
+				destination = next;
+				const isLink = ['PUSH', 'REPLACE'].includes(action);
+				const samePage = next.pathname === current.pathname && next.search === current.search;
+				if (!isLink || samePage || !site.target(grainHref(next.href)).pkg) {
+					setWaiting(undefined);
+					return false;
+				}
+
 				setWaiting(next.href);
 				await router.preloadRoute({ to: next.pathname, search: router.options.parseSearch(next.search) });
-				if (pending !== next) return true;
+				// A later click wins even if this preload finishes first.
+				if (destination !== next) return true;
 				setWaiting(undefined);
 				return false;
 			},

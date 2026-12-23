@@ -12,22 +12,25 @@ import { resolveRelease } from '../../open';
 export const Route = createFileRoute('/npm/@{-$scope}/$package/{-$version}')({
 	params: { parse: (params) => (params.package.startsWith('@') ? false : params) },
 	ssr: ({ location }) => !!site.target(grainHref(location.href)).pkg,
-	beforeLoad: ({ location: { href } }) => {
-		const uri = resourceUri(href);
-		if (uri !== href) throw redirect({ href: uri, replace: true });
-		const target = grainHref(href);
-		if (!site.target(target).id) return resolveRelease(target);
+	beforeLoad: ({ location }) => {
+		const uri = resourceUri(location.href);
+		if (uri !== location.href) throw redirect({ href: uri, replace: true });
+
+		const href = grainHref(uri);
+		const { id, pkg } = site.target(href);
+		if (!id) return resolveRelease(href);
+
+		// Only catalog packages are available in the server database.
+		return { href, packageHref: pkg ? href.split(/[?#]/)[0] : null };
 	},
 	// A different symbol uses the same package. Alternate entry points can require the browser reader.
 	loaderDeps: ({ search }: { search: Record<string, unknown> }) => ({
 		entry: search.entry,
 		condition: search.condition,
 	}),
-	loader: ({ location }) => {
-		const href = grainHref(location.href);
-		if (!site.target(href).pkg) return null;
-		const packageHref = href.split(/[?#]/)[0];
-		return getPackage({ data: packageHref });
+	loader: async ({ context: { packageHref } }) => {
+		const packageData = packageHref ? await getPackage({ data: packageHref }) : null;
+		return { href: packageHref, packageData };
 	},
 });
 

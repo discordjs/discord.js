@@ -1,10 +1,9 @@
 import { LibraryProvider, SiteHeader } from '@graindoc/reference/components/library';
 import { ReferenceOptions } from '@graindoc/reference/members';
 import { TooltipProvider } from '@graindoc/reference/ui/tooltip';
-import { useLocation } from '@tanstack/react-router';
+import { useMatches } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { site } from '../catalog';
-import { grainHref } from '../reference/uri';
 import { LibraryLinks } from './library/library-links';
 import { MemberList } from './members/member-list';
 import { PackageMenu } from './package-switcher/package-menu';
@@ -24,10 +23,12 @@ const referenceOptions = {
 };
 
 export function Shell({ children }: ShellProps) {
-	const location = useLocation();
-	const href = location.pathname === '/' ? site.homeReference : grainHref(location.href);
+	// Every docs page returns its package, including the home page.
+	const page = useMatches({ select: (matches) => matches.at(-1) });
+	const href = page?.loaderData?.href ?? page?.pathname ?? '/';
 	const pathname = href.split('?')[0];
-	const { id, pkg } = site.target(href);
+	const packageData = page?.loaderData?.packageData;
+	const name = packageData?.pkg.name ?? site.target(href).id?.name;
 	return (
 		<TooltipProvider delay={350}>
 			<LibraryProvider>
@@ -37,17 +38,17 @@ export function Shell({ children }: ShellProps) {
 				<SiteHeader
 					pathname={pathname}
 					showReexports={false}
-					search={pkg ? <SymbolSearch /> : null}
+					search={!!packageData && <SymbolSearch packageData={packageData} />}
 					brand={
 						<span>
 							discord<span className="text-brand">.js</span>
 						</span>
 					}
-					primary={<PackageTrigger name={id?.name} />}
+					primary={<PackageTrigger name={name} />}
 					navigation={<LibraryLinks pathname={pathname} />}
 				/>
 				<ReferenceOptions value={referenceOptions}>{children}</ReferenceOptions>
-				<PackageMenu current={id?.name} />
+				<PackageMenu current={name} />
 			</LibraryProvider>
 		</TooltipProvider>
 	);

@@ -41,20 +41,20 @@ For example, `/npm/discord.js/latest/Client` matches two routes in `src/routes/n
 | `route.tsx`     | `getPackage`    | `packageData` contains the package, exports and public declaration summaries for navigation and search. |
 | `$symbol.$.tsx` | `getArticle`    | `article` contains the selected declaration and its members.                                            |
 
-The two reads run in parallel. The symbol loader uses `parentMatchPromise` to reuse the package result. `SymbolArticle` reads `{ href, packageData, article }` with `Route.useLoaderData()` and passes those values to `Reference`. A member URL such as `/npm/discord.js/14.28.1/Client/login` follows the same steps.
+The parent resolves the package in `beforeLoad`. Its route context gives both loaders the article URL and the package URL. The two reads run in parallel. The symbol loader uses `parentMatchPromise` to reuse the package result. `SymbolArticle` reads `{ href, packageData, article }` with `Route.useLoaderData()` and passes those values to `Reference`. A member URL such as `/npm/discord.js/14.28.1/Client/login` follows the same steps.
 
 The package overview in `index.tsx` uses only the parent result. The home route in `src/routes/index.tsx` calls both server functions for the latest discord.js Client.
 
 ## How the member list works
 
-The member query lives next to the list in `src/components/members/get-members.server.ts`. It selects direct members by parent ID and inherited members by target ID. Filtering the list runs locally. Linked declarations are fetched by ID when needed in `src/components/reference.tsx`.
+The member query lives next to the list in `src/components/members/get-members.server.ts`. It selects direct members by parent ID and inherited members by target ID. Filtering the list runs locally. The header passes the active page’s package summaries to search. Linked declarations are fetched by ID when needed in `src/components/reference.tsx`.
 
 Shared functions ending in `Query` build AQL statements. The server executes them with `db.get` or `db.all`. Only shared statements belong in `src/reference/queries.ts`.
 
 ## Where to make changes
 
 - `src/db.server.ts` exports the shared AQL connection. The Worker entry point in `src/server.ts` hosts one SQLite Durable Object per package. Grain handles storage, release imports and extraction. The app needs no Rust toolchain.
-- `src/catalog.ts` lists available packages and versions. The build extracts pinned releases and prerenders their overviews. Latest resolves at runtime. Third-party links resolve in the browser.
+- `src/catalog.ts` lists available packages and versions. The build extracts pinned releases and prerenders their overviews. Latest resolves at runtime. Add an exact version to `pins` to keep its links server-rendered. Unpinned versions and third-party links resolve in the browser.
 - `src/routes/npm/-http.ts` sets HTML cache headers. Shared caches can keep pinned pages for a year and latest pages for five minutes with another five minutes of stale revalidation. Missing pages use no-store. TanStack Router reuses loaded matches for five minutes.
 - `src/reference/uri.ts` translates Grain links into resource paths while preserving repeated entry conditions and symbol segments.
 - `src/components/members/member-entry.tsx` renders each member. `src/components/search/search-symbols.ts` ranks local search results. The bookmarks and history routes read from the browser with `useLibrary()` and pass releases to `src/components/library/release-list.tsx`.

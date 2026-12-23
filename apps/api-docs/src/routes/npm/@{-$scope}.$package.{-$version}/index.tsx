@@ -8,9 +8,9 @@ import { Reference } from '../../../components/reference';
 
 export const Route = createFileRoute('/npm/@{-$scope}/$package/{-$version}/')({
 	loaderDeps: ({ search }) => search,
-	loader: async ({ location, parentMatchPromise }) => {
-		const parent = await parentMatchPromise;
-		return { href: location.href, packageData: parent.loaderData };
+	loader: async ({ context, parentMatchPromise }) => {
+		const { loaderData } = await parentMatchPromise;
+		return { href: context.href, packageData: loaderData?.packageData };
 	},
 	headers: cacheHeaders,
 	head: pageHead,
@@ -31,12 +31,14 @@ function Overview() {
 // Only plain HTML requests for a pinned overview can use the build artifact.
 async function pinnedOverview(request: Request) {
 	const url = new URL(request.url);
-	if (import.meta.env.DEV || url.search) return;
-	const accept = request.headers.get('Accept') ?? '*/*';
-	if (!accept.includes('text/html') && !accept.includes('*/*')) return;
-	if (['Authorization', 'Cookie', 'Range', 'X-TSR-ServerFn', 'Upgrade'].some((h) => request.headers.has(h))) return;
 	const pin = site.pinnedPackage(url.pathname);
-	if (!pin) return;
+	if (!pin || import.meta.env.DEV || url.search) return;
+
+	const accept = request.headers.get('Accept') ?? '*/*';
+	const wantsHtml = accept.includes('text/html') || accept.includes('*/*');
+	const bypass = ['Authorization', 'Cookie', 'Range', 'X-TSR-ServerFn', 'Upgrade'];
+	if (!wantsHtml || bypass.some((header) => request.headers.has(header))) return;
+
 	const asset = await env.ASSETS.fetch(new URL(pinnedAsset(pin, __EXTRACTOR__) + '.html', url));
 	if (!asset.ok) return;
 	const headers = new Headers(asset.headers);

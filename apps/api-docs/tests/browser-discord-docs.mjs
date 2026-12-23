@@ -43,6 +43,7 @@ try {
 	gate.resolve();
 	assert.match(html, /Declaration source/);
 	await heading('Client');
+	const version = await page.locator('footer[data-render]').getAttribute('data-render');
 	assert.equal(await page.locator('img[src="/marks/discord.js.svg"]').count(), 0);
 	await page.waitForLoadState('load');
 	await page.evaluate(() => document.fonts.ready);
@@ -131,7 +132,8 @@ try {
 	// Home follows latest. Search links to the resolved, pinned version.
 	const packageReads = calls.filter((req) => req.method() === 'GET');
 	assert.equal(packageReads.length, 1);
-	assert.match(packageReads[0].url(), /discord.js.*14\.28\.1/);
+	assert.ok(packageReads[0].url().includes(version));
+	assert.equal(new URL(page.url()).pathname, `/npm/discord.js/${version}/Client/login`);
 	await page.goBack();
 	await heading('Client');
 	await page.locator('.desktop-export-rail input[name=q]').fill('Guild');
@@ -156,8 +158,14 @@ try {
 	await page.keyboard.press('ArrowDown');
 	assert.match(await page.locator('#package-menu a:focus').innerText(), /builders/);
 	await page.locator('#package-menu a').filter({ hasText: '@discordjs/rest' }).click();
-	await page.locator('.overview-heading').waitFor();
-	console.log('overview', page.url());
+	await page.locator('.overview-heading').filter({ hasText: '@discordjs/rest' }).waitFor();
+	// The previous page also has REST-prefixed declarations.
+	await page.keyboard.press('Control+k');
+	await search.fill('REST');
+	await page.getByRole('option').first().getByText('REST', { exact: true }).waitFor();
+	await page.keyboard.press('Enter');
+	await heading('REST');
+	assert.match(page.url(), /\/npm\/@discordjs\/rest\/[^/]+\/REST(?:[?#]|$)/);
 	await page.getByRole('button', { name: /Switch to dark mode/ }).click();
 	assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
 	await link('History').click();
@@ -178,6 +186,10 @@ try {
 	await link('Bookmarks').click();
 	await page.getByRole('heading', { name: 'Bookmarks', exact: true }).waitFor();
 	const releases = page.getByRole('searchbox', { name: 'Filter releases' });
+	await page.keyboard.press('/');
+	await page.locator('input[aria-label="Filter releases"]:focus').waitFor();
+	await page.keyboard.press('/');
+	assert.equal(await releases.inputValue(), '/');
 	await releases.fill('unrelated');
 	await page.getByText('No matching releases.').waitFor();
 	await releases.fill('');

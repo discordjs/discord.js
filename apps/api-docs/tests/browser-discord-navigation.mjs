@@ -15,6 +15,7 @@ try {
 	for (const supersede of [false, true]) {
 		await page.goto(origin + '/');
 		await ready();
+		const version = await page.locator('footer[data-render]').getAttribute('data-render');
 		// Package readiness can precede the first streamed declaration. Measure from a visible page.
 		await title.filter({ hasText: /^Client$/ }).waitFor();
 		const gate = Promise.withResolvers();
@@ -75,7 +76,7 @@ try {
 		if (supersede) await title.filter({ hasText: expected }).waitFor();
 		else await page.locator('.overview-heading').waitFor();
 		await page.locator('.navigation-progress').waitFor({ state: 'hidden' });
-		if (supersede) assert.equal(new URL(page.url()).pathname, '/npm/discord.js/14.28.1/Guild');
+		if (supersede) assert.equal(new URL(page.url()).pathname, `/npm/discord.js/${version}/Guild`);
 		else assert.equal(new URL(page.url()).pathname, '/npm/discord-api-types');
 		const endpoint = first.url();
 		assert.equal(requests.filter((url) => url === endpoint).length, 1, 'the loader and view share one package query');

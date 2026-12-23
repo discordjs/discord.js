@@ -10,9 +10,11 @@ export function ReleaseFilter({ value, onChange }: ReleaseFilterProps) {
 	useEffect(() => {
 		function focus(event: KeyboardEvent) {
 			if (event.isComposing) return;
-			if (event.key !== '/' && !((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k')) return;
+			const slash = event.key === '/' && event.target !== input.current;
+			const commandK = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k';
+			if (!slash && !commandK) return;
+
 			event.stopPropagation();
-			if (event.target === input.current && event.key === '/') return;
 			event.preventDefault();
 			input.current?.focus();
 		}

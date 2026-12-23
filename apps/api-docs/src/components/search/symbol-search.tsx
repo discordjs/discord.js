@@ -1,21 +1,16 @@
 import { SearchShortcut } from '@graindoc/reference/components/search-shortcut';
-import { useMatch } from '@tanstack/react-router';
+import type { ReferenceRows } from '@graindoc/reference/release';
 import { Search } from 'lucide-react';
 import { lazy, Suspense, useState } from 'react';
 
 const SearchDialog = lazy(() => import('./search-dialog'));
 
-export function SymbolSearch() {
+interface SymbolSearchProps {
+	packageData: ReferenceRows;
+}
+
+export function SymbolSearch({ packageData }: SymbolSearchProps) {
 	const [open, setOpen] = useState(false);
-	// The home and package loaders already fetched the summaries we search.
-	const homePackage = useMatch({ from: '/', shouldThrow: false, select: (match) => match.loaderData?.packageData });
-	const release = useMatch({
-		from: '/npm/@{-$scope}/$package/{-$version}',
-		shouldThrow: false,
-		select: (match) => match.loaderData,
-	});
-	const packageData = release ?? homePackage;
-	if (!packageData) return null;
 	return (
 		<>
 			<button

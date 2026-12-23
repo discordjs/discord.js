@@ -68,7 +68,7 @@ function focusCurrent(event: ToggleEvent<HTMLDivElement>) {
 }
 
 function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
-	if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+	if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return;
 	const links = Array.from(event.currentTarget.querySelectorAll('a')).filter((link) => link.getClientRects().length);
 	const index = links.indexOf(event.target as HTMLAnchorElement);
 	if (index < 0) return;

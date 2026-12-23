@@ -10,18 +10,17 @@ import { Reference } from '../../../components/reference';
 import { db } from '../../../db.server';
 import { addClientDescription } from '../../../reference/client-notes';
 import { publicDeclarationsQuery, releaseQuery } from '../../../reference/queries';
-import { grainHref } from '../../../reference/uri';
 
 export const Route = createFileRoute('/npm/@{-$scope}/$package/{-$version}/$symbol/$')({
 	// Without a version, the final segment belongs to the package overview.
 	params: { parse: (params) => ('version' in params && params.version ? params : false) },
 	loaderDeps: ({ search }) => search,
-	loader: async ({ location, parentMatchPromise }) => {
-		const href = grainHref(location.href);
-		if (!site.target(href).pkg) return { href, packageData: null };
+	loader: async ({ context, parentMatchPromise }) => {
+		const { href, packageHref } = context;
+		if (!packageHref) return { href, packageData: null };
 
 		const [parent, article] = await Promise.all([parentMatchPromise, getArticle({ data: href })]);
-		return { href, packageData: parent.loaderData, article };
+		return { href, packageData: parent.loaderData?.packageData, article };
 	},
 	headers: cacheHeaders,
 	head: pageHead,
