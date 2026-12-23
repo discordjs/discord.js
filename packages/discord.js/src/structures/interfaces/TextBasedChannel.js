@@ -289,19 +289,36 @@ export class TextBasedChannel {
   }
 
   /**
+   * Options used to bulk delete messages.
+   *
+   * @typedef {Object} BulkDeleteOptions
+   * @property {boolean} [filterOld=false] Filter messages to remove those which are older than two weeks automatically
+   * @property {string} [reason] The reason for bulk deleting the messages
+   * <info>This is not sent when only a single message ends up being deleted,
+   * as deleting a single message does not support a reason.</info>
+   */
+
+  /**
    * Bulk deletes given messages up to 2 weeks old.
    *
    * @param {Collection<Snowflake, Message>|MessageResolvable[]|number} messages
    * Messages or number of messages to delete
-   * @param {boolean} [filterOld=false] Filter messages to remove those which are older than two weeks automatically
+   * @param {BulkDeleteOptions} [options={}] Options for bulk deleting the messages
    * @returns {Promise<Snowflake[]>} Returns the deleted messages ids
    * @example
    * // Bulk delete messages
    * channel.bulkDelete(5)
    *   .then(messages => console.log(`Bulk deleted ${messages.length} messages`))
    *   .catch(console.error);
+   * @example
+   * // Bulk delete messages, skipping those older than two weeks
+   * channel.bulkDelete(100, { filterOld: true, reason: 'Cleaning up' })
+   *   .then(messages => console.log(`Bulk deleted ${messages.length} messages`))
+   *   .catch(console.error);
    */
-  async bulkDelete(messages, filterOld = false) {
+  async bulkDelete(messages, options = {}) {
+    const { filterOld = false, reason } = options;
+
     if (Array.isArray(messages) || messages instanceof Collection) {
       let messageIds =
         messages instanceof Collection ? [...messages.keys()] : messages.map(message => message.id ?? message);
@@ -319,13 +336,13 @@ export class TextBasedChannel {
         return messageIds;
       }
 
-      await this.client.rest.post(Routes.channelBulkDelete(this.id), { body: { messages: messageIds } });
+      await this.client.rest.post(Routes.channelBulkDelete(this.id), { body: { messages: messageIds }, reason });
       return messageIds;
     }
 
     if (!Number.isNaN(messages)) {
       const msgs = await this.messages.fetch({ limit: messages });
-      return this.bulkDelete(msgs, filterOld);
+      return this.bulkDelete(msgs, options);
     }
 
     throw new DiscordjsTypeError(ErrorCodes.MessageBulkDeleteType);
