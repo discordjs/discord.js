@@ -18,7 +18,7 @@ export class ApplicationCommandInteractionMetadata<
 	public static override readonly DataTemplate: Partial<APIApplicationCommandInteractionMetadata> = {};
 
 	/**
-	 * @param data - The raw data received from the API for the connection
+	 * @param data - The raw data received from the API for the application command interaction metadata
 	 */
 	public constructor(data: Partialize<APIApplicationCommandInteractionMetadata, Omitted>) {
 		super(data);

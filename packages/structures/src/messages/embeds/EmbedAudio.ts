@@ -10,7 +10,7 @@ import type { Partialize } from '../../utils/types.js';
  */
 export class EmbedAudio<Omitted extends keyof APIEmbedAudio | '' = ''> extends Structure<APIEmbedAudio, Omitted> {
 	/**
-	 * @param data - The raw data received from the API for the connection
+	 * @param data - The raw data received from the API for the embed audio
 	 */
 	public constructor(data: Partialize<APIEmbedAudio, Omitted>) {
 		super(data);

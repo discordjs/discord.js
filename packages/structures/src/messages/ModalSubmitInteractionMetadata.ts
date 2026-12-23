@@ -17,7 +17,7 @@ export class ModalSubmitInteractionMetadata<
 	public static override readonly DataTemplate: Partial<APIModalSubmitInteractionMetadata> = {};
 
 	/**
-	 * @param data - The raw data received from the API for the connection
+	 * @param data - The raw data received from the API for the modal submit interaction metadata
 	 */
 	public constructor(data: Partialize<APIModalSubmitInteractionMetadata, Omitted>) {
 		super(data);
