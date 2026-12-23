@@ -143,6 +143,7 @@ import {
   TextInputBuilder,
   TextInputComponent,
   Embed,
+  ContainerComponent,
   MessageActionRowComponentBuilder,
   GuildBanManager,
   GuildBan,
@@ -2889,6 +2890,7 @@ EmbedBuilder.from(embedData);
 
 declare const embedComp: Embed;
 EmbedBuilder.from(embedComp);
+expectType<ContainerComponent[]>(embedComp.components);
 
 declare const overflowMenuData: APIOverflowMenuComponent;
 OverflowMenuBuilder.from(overflowMenuData);
