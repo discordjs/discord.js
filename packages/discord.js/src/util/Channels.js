@@ -68,7 +68,7 @@ function createChannel(client, data, guild, { allowUnknownGuild } = {}) {
         case ChannelType.PublicThread:
         case ChannelType.PrivateThread: {
           channel = new (getThreadChannel())(guild, data, client);
-          if (!allowUnknownGuild) channel.parent?.threads.cache.set(channel.id, channel);
+          if (!allowUnknownGuild) channel.parent?.threads?.cache.set(channel.id, channel);
           break;
         }
         case ChannelType.GuildDirectory:
