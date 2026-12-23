@@ -442,16 +442,23 @@ class GuildChannelManager extends CachedManager {
    */
 
   /**
+   * Options used to batch-update the positions of channels.
+   * @typedef {Object} SetChannelPositionsOptions
+   * @property {string} [reason] The reason for changing the positions
+   */
+
+  /**
    * Batch-updates the guild's channels' positions.
    * <info>Only one channel's parent can be changed at a time</info>
    * @param {ChannelPosition[]} channelPositions Channel positions to update
+   * @param {SetChannelPositionsOptions} [options] Options for setting the positions
    * @returns {Promise<Guild>}
    * @example
    * guild.channels.setPositions([{ channel: channelId, position: newChannelIndex }])
    *   .then(guild => console.log(`Updated channel positions for ${guild}`))
    *   .catch(console.error);
    */
-  async setPositions(channelPositions) {
+  async setPositions(channelPositions, { reason } = {}) {
     channelPositions = channelPositions.map(channelPosition => ({
       id: this.client.channels.resolveId(channelPosition.channel),
       position: channelPosition.position,
@@ -459,7 +466,7 @@ class GuildChannelManager extends CachedManager {
       parent_id: channelPosition.parent !== undefined ? this.resolveId(channelPosition.parent) : undefined,
     }));
 
-    await this.client.rest.patch(Routes.guildChannels(this.guild.id), { body: channelPositions });
+    await this.client.rest.patch(Routes.guildChannels(this.guild.id), { body: channelPositions, reason });
     return this.client.actions.GuildChannelsPositionUpdate.handle({
       guild_id: this.guild.id,
       channels: channelPositions,

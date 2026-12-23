@@ -2631,6 +2631,9 @@ expectType<Promise<StageChannel | { id: Snowflake } | undefined>>(
 expectType<Promise<{ channel: GuildTextBasedChannel | { id: Snowflake }; count: number } | undefined>>(
   guild.fetchAuditLogs({ type: AuditLogEvent.MessageDelete }).then(al => al.entries.first()?.extra),
 );
+expectType<Promise<{ count: number } | undefined>>(
+  guild.fetchAuditLogs({ type: AuditLogEvent.ChannelPositionUpdate }).then(al => al.entries.first()?.extra),
+);
 
 expectType<Promise<{ channel: VoiceBasedChannel | { id: Snowflake }; status: string } | undefined>>(
   guild.fetchAuditLogs({ type: AuditLogEvent.VoiceChannelStatusCreate }).then(al => al.entries.first()?.extra),
@@ -2641,6 +2644,12 @@ expectType<Promise<GuildAuditLogsEntry<AuditLogEvent.VoiceChannelStatusDelete, '
 
 expectType<Promise<User | PartialUser | null | undefined>>(
   guild.fetchAuditLogs({ type: AuditLogEvent.MemberKick }).then(al => al.entries.first()?.target),
+);
+expectType<Promise<GuildAuditLogsEntry<AuditLogEvent.RolePositionUpdate, 'Update', 'Role'> | undefined>>(
+  guild.fetchAuditLogs({ type: AuditLogEvent.RolePositionUpdate }).then(al => al.entries.first()),
+);
+expectType<Promise<Role | { id: Snowflake } | null | undefined>>(
+  guild.fetchAuditLogs({ type: AuditLogEvent.RolePositionUpdate }).then(al => al.entries.first()?.target),
 );
 expectType<Promise<StageInstance | undefined>>(
   guild.fetchAuditLogs({ type: AuditLogEvent.StageInstanceCreate }).then(al => al.entries.first()?.target),
