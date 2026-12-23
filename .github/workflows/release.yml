@@ -86,9 +86,7 @@ jobs:
         working-directory: ./main
         env:
           COREPACK_ENABLE_STRICT: 0
-        run: |
-          pnpm self-update 12
-          pnpm install --filter @discordjs/actions --frozen-lockfile --prefer-offline --loglevel error
+        run: npx --yes pnpm@12.23.0 install --filter @discordjs/actions --frozen-lockfile --prefer-offline --loglevel error
 
       - name: Release packages (non-main ref)
         if: ${{ inputs.ref && inputs.ref != 'main' }}
