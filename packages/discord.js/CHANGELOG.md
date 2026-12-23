@@ -2,6 +2,57 @@
 
 All notable changes to this project will be documented in this file.
 
+# [14.29.0](https://github.com/discordjs/discord.js/compare/14.28.1...14.29.0) - (2026-12-23)
+
+## Bug Fixes
+
+- **Channels:** Tolerate thread parents without a thread manager (#11804) ([bd19800](https://github.com/discordjs/discord.js/commit/bd19800b65048a939b868de7b144250364a211a1))
+- **Activity:** Compare assets in equals (#11796) ([29bf3b0](https://github.com/discordjs/discord.js/commit/29bf3b09235872597fd4ab009dfd6a0f29310e29))
+- **Component:** Compare children in equals (#11781) ([8c5e382](https://github.com/discordjs/discord.js/commit/8c5e3829794ec623a669f2951b72afbdba79b469))
+- **Util:** Don't throw on role mentions in group DMs in cleanContent (#11780) ([fa0b6f3](https://github.com/discordjs/discord.js/commit/fa0b6f35766dd671c0cf5d0fe4b06495cf1d5ffd))
+- Export CategoryChannelChildManager and PartialGroupDMMessageManager (#11779) ([a3e0ce1](https://github.com/discordjs/discord.js/commit/a3e0ce11bbe1d8021253e3f180af4daae5f724b1))
+- **GuildMember:** Keep avatar decoration data on partial updates (#11777) ([b6a56e7](https://github.com/discordjs/discord.js/commit/b6a56e766ef540979b0eb32a06827b9c1f82a233))
+- Check left guilds & clear expected guilds (#11547) ([f4af1e7](https://github.com/discordjs/discord.js/commit/f4af1e77104dca6c15784eb20086fda162a8839e))
+- **Guild:** Require Message lazily to fix circular import ([33436fa](https://github.com/discordjs/discord.js/commit/33436fa17c375236ed14c7b6779bbde13240f064))
+- **structures:** Use rawPosition instead of position in equals (#11620) ([d273b25](https://github.com/discordjs/discord.js/commit/d273b255d0cbee9dddb92e5128fb6d332e5143e6))
+- **ApplicationCommand:** Compare choice localizations in equals (#11731) ([dad48dd](https://github.com/discordjs/discord.js/commit/dad48dde97616d53f1f7e78b9dddb83949f4ba9d))
+- **Poll:** Don't throw when the channel is not cached (#11708) ([759b85b](https://github.com/discordjs/discord.js/commit/759b85b4890f8e0bfea79f6d65bbcacd6e722764))
+- **GuildMember:** Add premiumSinceTimestamp to equals (#11619) ([fa1a4e1](https://github.com/discordjs/discord.js/commit/fa1a4e165e5571e8a6102bb359b6bbc488257493))
+- Update collector options.time and options.idle in resetTimer (#11534) ([4ac84d6](https://github.com/discordjs/discord.js/commit/4ac84d649157597fd07fd5470308429dd4af5eaf))
+- **GuildEmoji:** Consider CreateGuildExpressions in deletable (#11628) ([24067f9](https://github.com/discordjs/discord.js/commit/24067f9ec2405f56c4b14280a9be33a6b5cb7f8b))
+- **Message:** Check if `NEWS` feature is on guild for crosspostable (#11665) ([d857037](https://github.com/discordjs/discord.js/commit/d8570371c0047f5967f3ddd77662fd4063ec66e1))
+- Ignore `None` flags on serialization of bitfields (#11563) ([9b0f655](https://github.com/discordjs/discord.js/commit/9b0f655e376a6c47aadbc988820aee1e39f75a56))
+
+## Documentation
+
+- **Role:** Fix Role#tags docs (#11524) ([9eccb49](https://github.com/discordjs/discord.js/commit/9eccb49769d799ab5983e141ef2bdd6b348b5fc8))
+
+## Features
+
+- **Embed:** Add components getter (#11812) ([21478d7](https://github.com/discordjs/discord.js/commit/21478d7619a89d781acaf852cca67a13089f342b))
+- **Presence:** Add missing activity fields (#11795) ([b9110b7](https://github.com/discordjs/discord.js/commit/b9110b7b2fa573a7c1c3d3cecb3c6972a88925bd))
+- **Presence:** Add vr client status (#11794) ([73fe7bf](https://github.com/discordjs/discord.js/commit/73fe7bf5a598e495349a7b00c6a58ae0fd632187))
+- **FileComponent:** Add name and size (#11793) ([9493f35](https://github.com/discordjs/discord.js/commit/9493f35aea06d15d528cd15ac9b63f4c1cb2eb41))
+- **ButtonComponent:** Add skuId (#11792) ([8118950](https://github.com/discordjs/discord.js/commit/8118950f85a841e4560a48cbf0c0800a3caffeb5))
+- **Embed:** Add audio embeds (#11791) ([d5125cb](https://github.com/discordjs/discord.js/commit/d5125cbc8d98cec647b62394f8639f2139c2903d))
+- **MessageReaction:** Add message author id to reaction add details (#11790) ([5493bdf](https://github.com/discordjs/discord.js/commit/5493bdff55dd25b7894fd2c710d68fba2989d3b5))
+- **GuildMember:** Populate voice server mute/deaf when not in voice (#11783) ([632597d](https://github.com/discordjs/discord.js/commit/632597d745dd9fc8a0cf216aea7a80c746251ea9))
+- **Message:** Add actor (#11778) ([1d45c39](https://github.com/discordjs/discord.js/commit/1d45c39bec6fb368b1aef33980791832d2e44246))
+- Backporting new components (#11758) ([445e34a](https://github.com/discordjs/discord.js/commit/445e34ae9ac534183bcdafae837ba7e367fb4dfc))
+- Voice channel status (#11537) ([194ff93](https://github.com/discordjs/discord.js/commit/194ff9349dfd97c6e1d0aed80ae0731e579588a2))
+- **ShardingManager:** Allow setting custom api url (#11471) ([b162048](https://github.com/discordjs/discord.js/commit/b1620484133cc2c99d3ca16422b6e0d1d2877b90))
+- **GuildScheduledEvent:** Add .setImage method to set the Cover Image (#11644) ([94e1264](https://github.com/discordjs/discord.js/commit/94e1264b574aeba256dae82def9387a01b7b86c6))
+- **Guild:** Add message search (#11459) ([4c9637d](https://github.com/discordjs/discord.js/commit/4c9637d2cf3f17d599598f86e3e8f7900a3395c0))
+- **Message:** Add context menu targets to interaction metadata (#11627) ([f39d5f6](https://github.com/discordjs/discord.js/commit/f39d5f6ae79839cb0f5071b40ddedea22e1d6730))
+
+## Typings
+
+- **Client:** Add missing fetchDefaultSoundboardSounds (#11775) ([c4ccd7b](https://github.com/discordjs/discord.js/commit/c4ccd7b11701fb6a8d6049ee39feaaf8c292f291))
+- **v14:** Required select in label (#11699) ([fb19a85](https://github.com/discordjs/discord.js/commit/fb19a85e36c9e6f220d6c572976e7cadb9b73215))
+- Fix `Client#pings` visibility and stale private declarations (#11597) ([e0fbfd9](https://github.com/discordjs/discord.js/commit/e0fbfd9fd96aa8dc155a610dd4946841ee2e60d8))
+- **GuildScheduledEvent:** Allow setting null for description (#11629) ([36b18e6](https://github.com/discordjs/discord.js/commit/36b18e675071aa836617278725c2e65dc886c5c9))
+- **GuildSoundboardSoundManager:** Nullable emoji and volume (#11630) ([c913b1b](https://github.com/discordjs/discord.js/commit/c913b1be23c2dec61349db92ced7154728d617a0))
+
 # [14.28.1](https://github.com/discordjs/discord.js/compare/14.28.0...14.28.1) - (2026-11-03)
 
 ## Bug Fixes
