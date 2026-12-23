@@ -1,10 +1,15 @@
 import { site } from "../catalog";
 import { createFileRoute } from "@tanstack/react-router";
-import { loadPage } from "./npm/-load";
-import { Page, pageOptions } from "./npm/-page";
+import { getPage } from "./npm/-functions";
+import { cachedPage } from "./npm/-preload";
+import { Page, ReferenceError, cacheHeaders, pageHead } from "./npm/-page";
 
 export const Route = createFileRoute("/")({
-  ...pageOptions,
-  loader: () => loadPage(site.homeReference),
+  gcTime: 0,
+  pendingMs: Infinity,
+  loader: () => cachedPage(site.homeReference) ?? getPage({ data: site.homeReference }),
+  headers: cacheHeaders,
+  head: pageHead,
+  errorComponent: ReferenceError,
   component: () => <Page {...Route.useLoaderData()} />,
 });

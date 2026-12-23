@@ -7,37 +7,39 @@ import { site } from "../../catalog";
 import { getPage } from "./-functions";
 import { referenceFor } from "./-browser";
 
-type PageData = Awaited<ReturnType<typeof getPage>> & { description?: string };
+type PageData = Awaited<ReturnType<typeof getPage>>["data"] & { description?: string };
 export type Loaded = { href: string; data?: PageData; reference?: Reference };
 
 // Browser-only. Latest can satisfy an exact link until the next version switch.
 let current: Reference | undefined;
 
-async function resolvePage(href: string): Promise<Loaded> {
+function localPage(href: string): Promise<Loaded> | undefined {
   const { pkg, id, selected, latest } = site.target(href);
-  if (typeof window === "undefined") return { href, data: pkg ? await getPage({ data: href }) : undefined };
-  if (!id) return { href };
-  let reference: Reference;
-  let data: PageData | undefined;
+  if (!id) return Promise.resolve({ href });
   if (!pkg) {
-    const { release, details } = await npmPage(id, selected.entryPoint);
-    if (!release) return { href };
-    reference = stableReference({ release, details }, release.view.symbol.bind(release.view));
-  } else if (
+    return npmPage(id, selected.entryPoint).then(({ release, details }) => {
+      if (!release) return { href };
+      const reference = stableReference({ release, details }, release.view.symbol.bind(release.view));
+      return prepare(href, reference);
+    });
+  }
+  if (
     current?.release.id.name === id.name &&
     (latest ? (current.latestUntil ?? 0) > Date.now() : current.release.id.version === id.version)
   ) {
-    reference = current;
-  } else {
-    if (latest || import.meta.env.DEV) data = await getPage({ data: href });
-    const wire: Snapshot = data?.wire ?? {
-      name: pkg.name,
-      version: pkg.version,
-      key: pinnedAsset(pkg, __EXTRACTOR__) + ".pack",
-    };
-    reference = await referenceFor(wire);
+    return prepare(href, current);
   }
+  if (latest || import.meta.env.DEV) return;
+  const wire: Snapshot = {
+    name: pkg.name,
+    version: pkg.version,
+    key: pinnedAsset(pkg, __EXTRACTOR__) + ".pack",
+  };
+  return referenceFor(wire).then((ref) => prepare(href, ref));
+}
 
+async function prepare(href: string, reference: Reference, data?: PageData): Promise<Loaded> {
+  const { selected } = site.target(href);
   const { view } = reference.release;
   const { summary } = resolveDeclaration(view, selected);
   const symbol = summary && (await view.symbol(summary.id));
@@ -56,15 +58,20 @@ export function setCurrent(reference: Reference) {
 let staged: { href: string; result: Promise<Loaded> } | undefined;
 export function stagePage(url: string) {
   const href = url.split(/[?#]/)[0] === "/" ? site.homeReference : url;
-  if (staged?.href !== href) staged = { href, result: resolvePage(href) };
+  if (staged?.href !== href) {
+    const result =
+      localPage(href) ??
+      getPage({ data: href }).then(async ({ data }) => prepare(href, await referenceFor(data.wire), data));
+    staged = { href, result };
+  }
   return staged.result;
 }
 export function clearStage() {
   staged = undefined;
 }
-export function loadPage(href: string) {
-  if (typeof window === "undefined") return resolvePage(href);
-  const result = staged?.href === href ? staged.result : resolvePage(href);
+export function cachedPage(href: string): Promise<Loaded> | undefined {
+  if (typeof window === "undefined") return;
+  const result = staged?.href === href ? staged.result : localPage(href);
   clearStage();
   return result;
 }

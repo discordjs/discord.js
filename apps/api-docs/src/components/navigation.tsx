@@ -1,6 +1,6 @@
 import { DocsProvider } from "@graindoc/reference";
 import { site } from "../catalog";
-import { stagePage, clearStage } from "../routes/npm/-load";
+import { stagePage, clearStage } from "../routes/npm/-preload";
 import type { Release } from "@graindoc/reference/lib/types";
 import { Link, useRouter } from "@tanstack/react-router";
 import { PendingTarget, Target } from "@graindoc/reference/components/docs-link";

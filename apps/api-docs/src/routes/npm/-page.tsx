@@ -12,9 +12,8 @@ import { useReexports } from "@graindoc/reference/client/preferences";
 import { resolveDeclaration } from "@graindoc/reference/lib/declarations";
 import { site } from "../../catalog";
 import { PublishRelease } from "../../components/navigation";
-import { resolveRelease } from "../open";
 import { referenceFor } from "./-browser";
-import { setCurrent, type Loaded } from "./-load";
+import { setCurrent, type Loaded } from "./-preload";
 
 export function Page(page: Loaded) {
   const { id, selected } = site.target(page.href);
@@ -65,36 +64,26 @@ function Article({ href, data, reference }: Loaded) {
   );
 }
 
-type Context = { location: { href: string } };
-export const pageOptions = {
-  gcTime: 0,
-  pendingMs: Infinity,
-  errorComponent: ReferenceError,
-  ssr: ({ location }: Context) => !!site.target(location.href).id,
-  beforeLoad: (context: Context) => {
-    if (!site.target(context.location.href).id) return resolveRelease(context);
-  },
-  loaderDeps: ({ search }: { search: Record<string, unknown> }) => search,
-  head: ({ loaderData }: { loaderData?: Loaded }) => {
-    const { id, selected } = site.target(loaderData?.href ?? "/");
-    const title = [selected.path.join("."), id?.name, "API Reference"].filter(Boolean).join(" · ");
-    const description = loaderData?.data?.description;
-    return { meta: description ? [{ title }, { name: "description", content: description }] : [{ title }] };
-  },
-  headers: ({ loaderData }: { loaderData?: Loaded }): Record<string, string> => {
-    const data = loaderData?.data;
-    if (!data?.found || data.cache === "BYPASS" || data.wire.fallback || data.wire.publishing)
-      return { "Cache-Control": "private, no-store" };
-    return {
-      "X-Grain-Source": data.cache,
-      "Cache-Control": data.wire.latest
-        ? "public, max-age=0, s-maxage=300, stale-while-revalidate=300"
-        : "public, max-age=0, s-maxage=31536000",
-    };
-  },
-};
+export function pageHead({ loaderData }: { loaderData?: Loaded }) {
+  const { id, selected } = site.target(loaderData?.href ?? "/");
+  const title = [selected.path.join("."), id?.name, "API Reference"].filter(Boolean).join(" · ");
+  const description = loaderData?.data?.description;
+  return { meta: description ? [{ title }, { name: "description", content: description }] : [{ title }] };
+}
 
-function ReferenceError() {
+export function cacheHeaders({ loaderData }: { loaderData?: Loaded }): Record<string, string> {
+  const data = loaderData?.data;
+  if (!data?.found || data.cache === "BYPASS" || data.wire.fallback || data.wire.publishing)
+    return { "Cache-Control": "private, no-store" };
+  return {
+    "X-Grain-Source": data.cache,
+    "Cache-Control": data.wire.latest
+      ? "public, max-age=0, s-maxage=300, stale-while-revalidate=300"
+      : "public, max-age=0, s-maxage=31536000",
+  };
+}
+
+export function ReferenceError() {
   return (
     <main className="mx-auto my-[10vh] max-w-xl p-8">
       <h1 className="mb-4 text-2xl font-[650]">Couldn’t open this reference</h1>

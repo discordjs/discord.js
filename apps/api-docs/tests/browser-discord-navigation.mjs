@@ -18,6 +18,11 @@ try {
     // Package readiness can precede the first streamed declaration. Measure from a visible page.
     await title.filter({ hasText: /^Client$/ }).waitFor();
     const gate = Promise.withResolvers();
+    const requests = [];
+    const countPageReads = (request) => {
+      if (request.method() === "GET" && request.url().includes("/_serverFn/")) requests.push(request.url());
+    };
+    page.on("request", countPageReads);
     const started = page.waitForRequest(/\/_serverFn\/.*discord-api-types/);
     const done = Promise.withResolvers();
     await page.route(
@@ -51,7 +56,7 @@ try {
     });
     await page.getByRole("button", { name: /Switch package/ }).click();
     await api.click();
-    await started;
+    const first = await started;
     await page.locator(".navigation-progress").waitFor();
     // Cover the old 180ms pending threshold.
     await page.waitForTimeout(300);
@@ -72,6 +77,13 @@ try {
     await page.locator(".navigation-progress").waitFor({ state: "hidden" });
     if (supersede) assert.equal(new URL(page.url()).searchParams.get("symbol"), expected);
     else assert.equal(new URL(page.url()).pathname, "/npm/discord-api-types");
+    page.off("request", countPageReads);
+    const endpoint = new URL(first.url()).pathname;
+    assert.equal(
+      requests.filter((url) => new URL(url).pathname === endpoint).length,
+      1,
+      "reuse the staged page",
+    );
     const gap = await page.evaluate(() => window.firstGap);
     if (gap) console.log(gap);
     assert.equal(

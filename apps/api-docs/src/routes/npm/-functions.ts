@@ -9,13 +9,13 @@ export const getPage = createServerFn({ method: "GET" })
   .validator(validateReferenceHref)
   .handler(async ({ data: href }) => {
     const { page, view, symbolId } = await openPage(href);
-    if (!symbolId) return page;
+    if (!symbolId) return { href, data: page };
     const metadata = select({ docs: s.documentation })
       .from(s)
       .where(eq(s.id, symbolId), ...visible);
     const row = await query(view, (connection) => connection.get(metadata));
     const description = row?.docs.summary.trim().replace(/\s+/g, " ").slice(0, 200);
-    return description ? { ...page, description } : page;
+    return { href, data: { ...page, description } };
   });
 
 function release(name: string, key: string) {
