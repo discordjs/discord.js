@@ -252,6 +252,11 @@ import {
   ThumbnailComponentData,
   MenuActionItemComponentData,
   UnfurledMediaItemData,
+  UnfurledMediaItem,
+  UnfurledMediaItemFlagsBitField,
+  ClipApplication,
+  EmbedFlagsBitField,
+  EmbedMediaFlagsBitField,
   MediaGalleryComponentData,
   MediaGalleryItemData,
   SeparatorComponentData,
@@ -2898,6 +2903,23 @@ EmbedBuilder.from(embedData);
 declare const embedComp: Embed;
 EmbedBuilder.from(embedComp);
 expectType<ContainerComponent[]>(embedComp.components);
+expectType<Readonly<EmbedFlagsBitField>>(embedComp.flags);
+expectType<Readonly<EmbedMediaFlagsBitField> | undefined>(embedComp.image?.flags);
+expectType<string | undefined>(embedComp.thumbnail?.contentType);
+expectType<number | undefined>(embedComp.video?.placeholderVersion);
+new EmbedBuilder({ image: { url: 'https://discord.js.org' } });
+
+declare const unfurledMediaItem: UnfurledMediaItem;
+expectType<Readonly<UnfurledMediaItemFlagsBitField>>(unfurledMediaItem.flags);
+expectType<Snowflake | null>(unfurledMediaItem.attachmentId);
+expectType<string | null>(unfurledMediaItem.proxyURL);
+
+declare const attachment: Attachment;
+expectType<ClipApplication | null>(attachment.application);
+expectType<Date | null>(attachment.clipCreatedAt);
+expectType<readonly Snowflake[] | null>(attachment.clipParticipantIds);
+expectType<Collection<Snowflake, User> | null>(attachment.clipParticipants);
+expectType<string | null>(attachment.placeholder);
 
 declare const overflowMenuData: APIOverflowMenuComponent;
 OverflowMenuBuilder.from(overflowMenuData);

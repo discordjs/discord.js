@@ -510,7 +510,7 @@ function transformResolved(
   if (attachments) {
     result.attachments = new Collection();
     for (const attachment of Object.values(attachments)) {
-      const patched = new Attachment(attachment);
+      const patched = new Attachment(client, attachment);
       result.attachments.set(attachment.id, patched);
     }
   }
