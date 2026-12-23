@@ -1,5 +1,6 @@
 import { embedLength } from '@discordjs/util';
 import isEqual from 'fast-deep-equal';
+import { createComponent } from '../util/Components.js';
 import { EmbedFlagsBitField } from '../util/EmbedFlagsBitField.js';
 import { EmbedMediaFlagsBitField } from '../util/EmbedMediaFlagsBitField.js';
 
@@ -241,6 +242,17 @@ export class Embed {
       iconURL: this.data.footer.icon_url,
       proxyIconURL: this.data.footer.proxy_icon_url,
     };
+  }
+
+  /**
+   * The components that make up this embed. Only present on
+   * {@link https://docs.discord.com/developers/link-previews/component-embeds component embeds}.
+   *
+   * @type {ContainerComponent[]}
+   * @readonly
+   */
+  get components() {
+    return this.data.components?.map(component => createComponent(component)) ?? [];
   }
 
   /**
