@@ -5260,7 +5260,10 @@ export class GuildChannelManager extends CachedManager<Snowflake, GuildBasedChan
     position: number,
     options?: SetChannelPositionOptions,
   ): Promise<GuildChannel>;
-  public setPositions(channelPositions: readonly ChannelPosition[]): Promise<Guild>;
+  public setPositions(
+    channelPositions: readonly ChannelPosition[],
+    options?: SetChannelPositionsOptions,
+  ): Promise<Guild>;
   public fetchActiveThreads(cache?: boolean): Promise<FetchedThreads>;
   private rawFetchGuildActiveThreads(): Promise<RESTGetAPIGuildThreadsResult>;
   public delete(channel: GuildChannelResolvable, reason?: string): Promise<void>;
@@ -6935,6 +6938,7 @@ interface GuildAuditLogsTypes {
   [AuditLogEvent.ChannelOverwriteCreate]: ['Channel', 'Create'];
   [AuditLogEvent.ChannelOverwriteUpdate]: ['Channel', 'Update'];
   [AuditLogEvent.ChannelOverwriteDelete]: ['Channel', 'Delete'];
+  [AuditLogEvent.ChannelPositionUpdate]: ['Channel', 'Update'];
   [AuditLogEvent.MemberKick]: ['User', 'Delete'];
   [AuditLogEvent.MemberPrune]: ['User', 'Delete'];
   [AuditLogEvent.MemberBanAdd]: ['User', 'Delete'];
@@ -6947,6 +6951,7 @@ interface GuildAuditLogsTypes {
   [AuditLogEvent.RoleCreate]: ['Role', 'Create'];
   [AuditLogEvent.RoleUpdate]: ['Role', 'Update'];
   [AuditLogEvent.RoleDelete]: ['Role', 'Delete'];
+  [AuditLogEvent.RolePositionUpdate]: ['Role', 'Update'];
   [AuditLogEvent.InviteCreate]: ['Invite', 'Create'];
   [AuditLogEvent.InviteUpdate]: ['Invite', 'Update'];
   [AuditLogEvent.InviteDelete]: ['Invite', 'Delete'];
@@ -7007,6 +7012,8 @@ export interface GuildAuditLogsEntryExtraField {
   [AuditLogEvent.MessagePin]: { channel: GuildTextBasedChannel | { id: Snowflake }; messageId: Snowflake };
   [AuditLogEvent.MessageUnpin]: { channel: GuildTextBasedChannel | { id: Snowflake }; messageId: Snowflake };
   [AuditLogEvent.MemberDisconnect]: { count: number };
+  [AuditLogEvent.ChannelPositionUpdate]: { count: number };
+  [AuditLogEvent.RolePositionUpdate]: { count: number };
   [AuditLogEvent.ChannelOverwriteCreate]:
     | Role
     | GuildMember
@@ -7056,10 +7063,12 @@ export interface GuildAuditLogsEntryTargetField<TAction extends AuditLogEvent> {
   Webhook: Webhook<WebhookType.ChannelFollower | WebhookType.Incoming>;
   Invite: Invite;
   Emoji: GuildEmoji | { id: Snowflake };
-  Role: Role | { id: Snowflake };
+  Role: TAction extends AuditLogEvent.RolePositionUpdate ? Role | { id: Snowflake } | null : Role | { id: Snowflake };
   Message: TAction extends AuditLogEvent.MessageBulkDelete ? GuildTextBasedChannel | { id: Snowflake } : User | null;
   Integration: Integration;
-  Channel: NonThreadGuildBasedChannel | { id: Snowflake; [x: string]: unknown };
+  Channel: TAction extends AuditLogEvent.ChannelPositionUpdate
+    ? NonThreadGuildBasedChannel | { id: Snowflake; [x: string]: unknown } | null
+    : NonThreadGuildBasedChannel | { id: Snowflake; [x: string]: unknown };
   Thread: AnyThreadChannel | { id: Snowflake; [x: string]: unknown };
   StageInstance: StageInstance;
   Sticker: Sticker;
@@ -8156,6 +8165,10 @@ export interface RoleTagData {
 
 export interface SetChannelPositionOptions {
   relative?: boolean;
+  reason?: string;
+}
+
+export interface SetChannelPositionsOptions {
   reason?: string;
 }
 
