@@ -23,7 +23,7 @@ export class Embed<Omitted extends keyof APIEmbed | '' = ''> extends Structure<A
 	protected [kCreatedTimestamp]: number | null = null;
 
 	/**
-	 * @param data - The raw data received from the API for the connection
+	 * @param data - The raw data received from the API for the embed
 	 */
 	public constructor(data: Partialize<APIEmbed, Omitted>) {
 		super(data);

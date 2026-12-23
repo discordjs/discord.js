@@ -32,7 +32,7 @@ export class Attachment<Omitted extends keyof APIAttachment | '' = 'clip_created
 	protected [kClipCreatedTimestamp]: number | null = null;
 
 	/**
-	 * @param data - The raw data received from the API for the connection
+	 * @param data - The raw data received from the API for the attachment
 	 */
 	public constructor(data: Partialize<APIAttachment, Omitted>) {
 		super(data);

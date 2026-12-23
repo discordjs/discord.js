@@ -19,7 +19,7 @@ export abstract class InteractionMetadata<
 	Omitted extends keyof InteractionMetadataType<Type> | '' = '',
 > extends Structure<InteractionMetadataType<Type>, Omitted> {
 	/**
-	 * @param data - The raw data received from the API for the connection
+	 * @param data - The raw data received from the API for the interaction metadata
 	 */
 	public constructor(data: Partialize<InteractionMetadataType<Type>, Omitted>) {
 		super(data as InteractionMetadataType<Type>);

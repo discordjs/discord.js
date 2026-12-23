@@ -12,7 +12,7 @@ export abstract class RoleSubscriptionData<
 	Omitted extends keyof APIMessageRoleSubscriptionData | '' = '',
 > extends Structure<APIMessageRoleSubscriptionData, Omitted> {
 	/**
-	 * @param data - The raw data received from the API for the connection
+	 * @param data - The raw data received from the API for the role subscription data
 	 */
 	public constructor(data: Partialize<APIMessageRoleSubscriptionData, Omitted>) {
 		super(data);
