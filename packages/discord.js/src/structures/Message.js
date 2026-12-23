@@ -1175,7 +1175,7 @@ export class Message extends Base {
       equal =
         this.mentions.everyone === message.mentions.everyone &&
         this.createdTimestamp === Date.parse(rawData.timestamp) &&
-        this.editedTimestamp === Date.parse(rawData.edited_timestamp);
+        this.editedTimestamp === (rawData.edited_timestamp ? Date.parse(rawData.edited_timestamp) : null);
     }
 
     return equal;
