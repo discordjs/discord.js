@@ -350,6 +350,21 @@ describe('Message formatters', () => {
 		])('GIVEN a date and style from enum THEN returns "<t:${time}:${style}>"', (style, expectedStyle) => {
 			expect<`<t:1867424897:${typeof style}>`>(time(1_867_424_897, style)).toEqual(`<t:1867424897:${expectedStyle}>`);
 		});
+
+		test('GIVEN a fractional timestamp THEN returns a floored integer timestamp', () => {
+			expect(time(1_867_424_897.9)).toEqual('<t:1867424897>');
+			expect(time(1_867_424_897.9, 'd')).toEqual('<t:1867424897:d>');
+		});
+
+		test('GIVEN an invalid date THEN throws', () => {
+			expect(() => time(new Date('not-a-date'))).toThrow(new TypeError('Invalid date.'));
+		});
+
+		test('GIVEN a non-finite timestamp THEN throws', () => {
+			expect(() => time(Number.NaN)).toThrow(new TypeError('Invalid timestamp.'));
+			expect(() => time(Number.POSITIVE_INFINITY)).toThrow(new TypeError('Invalid timestamp.'));
+			expect(() => time(Number.NEGATIVE_INFINITY, 'd')).toThrow(new TypeError('Invalid timestamp.'));
+		});
 	});
 
 	describe('applicationDirectory', () => {

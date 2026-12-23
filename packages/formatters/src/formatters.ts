@@ -625,12 +625,23 @@ export function time<Seconds extends number, Style extends TimestampStylesString
 ): `<t:${Seconds}:${Style}>`;
 
 export function time(timeOrSeconds?: Date | number, style?: TimestampStylesString): string {
-	if (typeof timeOrSeconds !== 'number') {
-		// eslint-disable-next-line no-param-reassign
-		timeOrSeconds = Math.floor((timeOrSeconds?.getTime() ?? Date.now()) / 1_000);
+	let seconds: number;
+	if (typeof timeOrSeconds === 'number') {
+		if (Number.isFinite(timeOrSeconds)) {
+			seconds = Math.floor(timeOrSeconds);
+		} else {
+			throw new TypeError('Invalid timestamp.');
+		}
+	} else {
+		const ms = timeOrSeconds?.getTime() ?? Date.now();
+		if (Number.isFinite(ms)) {
+			seconds = Math.floor(ms / 1_000);
+		} else {
+			throw new TypeError('Invalid date.');
+		}
 	}
 
-	return typeof style === 'string' ? `<t:${timeOrSeconds}:${style}>` : `<t:${timeOrSeconds}>`;
+	return typeof style === 'string' ? `<t:${seconds}:${style}>` : `<t:${seconds}>`;
 }
 
 /**
