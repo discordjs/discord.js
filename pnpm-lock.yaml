@@ -249,17 +249,17 @@ importers:
         specifier: 5.3.1
         version: 5.3.1
       '@graindoc/aql':
-        specifier: 0.1.0
-        version: 0.1.0
+        specifier: 0.2.0
+        version: 0.2.0
       '@graindoc/crawler':
-        specifier: 1.1.0
-        version: 1.1.0
+        specifier: 1.2.0
+        version: 1.2.0
       '@graindoc/model':
         specifier: 0.2.1
         version: 0.2.1
       '@graindoc/reference':
-        specifier: 2.0.0
-        version: 2.0.0(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(tailwindcss@4.3.5)
+        specifier: 2.0.1
+        version: 2.0.1(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(tailwindcss@4.3.5)
       '@tanstack/react-router':
         specifier: 1.171.0
         version: 1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -3324,15 +3324,15 @@ packages:
   '@fumari/image-size@0.1.1':
     resolution: {integrity: sha512-iaiV2wyzJ4mW358NX4CX3yGit+WjKYzpaQ+rldK9BjL/5jFpeV6ruWnZVq7MEyMn3Gd0DLi8g/79NZAAQaGscw==}
 
-  '@graindoc/aql@0.1.0':
-    resolution: {integrity: sha512-oncHjbKgwjqPxY1VecsATn1qZ8MjsRxQWuDYKc8qx/TlKd2V/Oov7Qv5Wutz27B8MDdX7no2IVMqTilSWY2dfQ==}
+  '@graindoc/aql@0.2.0':
+    resolution: {integrity: sha512-l+H4kbB2aQVAcg2X5bQdjcUmD3DDckyTc7Tii4nWw/qOtSYrPq37G8rbSVhLJ5t1Oz/unVZ4r06t1ow4m896qg==}
 
   '@graindoc/client@0.2.2':
     resolution: {integrity: sha512-WbQ/gf+1qbnR1CZT/QnG/zH0fbuZ7GZq2b/hsKu0ZIh5GSyMz/gm+wBq1Z+OVcwrS4RAGoREpfOOEgfGzdC1QA==}
     hasBin: true
 
-  '@graindoc/crawler@1.1.0':
-    resolution: {integrity: sha512-g7hMgD0VcEHXIu95ylD/7Lm1HNlgN9v5KUgs0jxQ7+1KTbs8iqtzf+ztEa4Ok3geWdPG44zBYdFyyDprELJYZg==}
+  '@graindoc/crawler@1.2.0':
+    resolution: {integrity: sha512-GT7kp1GtVi7qMZdW7OdNaFU2Xh8nX7PkSJTcvI+YqgA/UjlIRNlMaP/YXLMPFNG0itcPFwkWPsmAtLiFrkxgig==}
 
   '@graindoc/model@0.2.1':
     resolution: {integrity: sha512-tPzK6iqrJnBG8GOKd6bR74o20jIDrtJY+em23FbexYXpd87FTN8xIq+4F1XRvwhOpDuEOvXrZ7qEd5rOhZki4A==}
@@ -3342,8 +3342,8 @@ packages:
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
 
-  '@graindoc/reference@2.0.0':
-    resolution: {integrity: sha512-HRRVpJRNQxTv4tB5d04JdBtTMN3h79owQ/S6hJ9R6ikCF4N0tQnFkZ9WVrdZo4yprtSEfdSRWuPQJPnxGF9UYg==}
+  '@graindoc/reference@2.0.1':
+    resolution: {integrity: sha512-S8r2NBpjhBZXrmVtO/UbOaBdoARH/zuB2HkkhAMCgJTiOCXCEbJ2fQy95s/5aShuJf0HRok+S3tzaghgMZxdVw==}
     peerDependencies:
       react: ^19.3.1
       react-dom: ^19.3.1
@@ -15707,18 +15707,18 @@ snapshots:
 
   '@fumari/image-size@0.1.1': {}
 
-  '@graindoc/aql@0.1.0':
+  '@graindoc/aql@0.2.0':
     dependencies:
       '@graindoc/model': 0.2.1
 
   '@graindoc/client@0.2.2':
     dependencies:
-      '@graindoc/crawler': 1.1.0
+      '@graindoc/crawler': 1.2.0
       '@graindoc/model': 0.2.1
 
-  '@graindoc/crawler@1.1.0':
+  '@graindoc/crawler@1.2.0':
     dependencies:
-      '@graindoc/aql': 0.1.0
+      '@graindoc/aql': 0.2.0
       '@graindoc/model': 0.2.1
 
   '@graindoc/model@0.2.1': {}
@@ -15726,14 +15726,14 @@ snapshots:
   '@graindoc/react@0.4.2(react@19.3.1)':
     dependencies:
       '@graindoc/client': 0.2.2
-      '@graindoc/crawler': 1.1.0
+      '@graindoc/crawler': 1.2.0
       '@graindoc/model': 0.2.1
       react: 19.3.1
 
-  '@graindoc/reference@2.0.0(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(tailwindcss@4.3.5)':
+  '@graindoc/reference@2.0.1(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(tailwindcss@4.3.5)':
     dependencies:
       '@base-ui/react': 1.10.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@graindoc/crawler': 1.1.0
+      '@graindoc/crawler': 1.2.0
       '@graindoc/model': 0.2.1
       '@graindoc/react': 0.4.2(react@19.3.1)
       '@graindoc/wasm': 0.1.0

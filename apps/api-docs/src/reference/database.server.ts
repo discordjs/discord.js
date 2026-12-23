@@ -7,8 +7,8 @@ import wasm from "@graindoc/reference/worker.wasm";
 import { ReleaseStore } from "./storage";
 import { createDatabase } from "@graindoc/crawler/aql";
 import { inflate } from "@graindoc/reference/pack";
-import { openSelection, prepareIndex, type Reference } from "@graindoc/reference/release";
-import { withDeclarations } from "./declarations";
+import { prepareIndex, type Reference } from "@graindoc/reference/release";
+import { rendered, withDeclarations } from "./declarations";
 
 const pins = site.pins.map((pin) => ({
   name: pin.name,
@@ -37,10 +37,11 @@ export async function openPage(href: string) {
   const store = database(pkg.name);
   const { key, index, cache } = await store.open(pkg, latest);
   const reference = await openReference(store, key, index);
-  const { data, view, symbolId } = await openSelection(reference, selected, key);
-  data.wire.latest = latest;
-  const page = { ...data, cache, request: crypto.randomUUID(), timings: { open: Date.now() - started } };
-  return { page, view, symbolId };
+  const { id, view } = reference.release;
+  const wire = { name: id.name, version: id.version, key, latest };
+  rendered.set(wire, Promise.resolve(reference));
+  const page = { wire, cache, request: crypto.randomUUID(), timings: { open: Date.now() - started } };
+  return { page, view, selected };
 }
 
 export function readIndex({ name, alias }: { name: string; alias: string }) {

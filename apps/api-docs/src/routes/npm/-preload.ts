@@ -1,28 +1,20 @@
 import { pinnedAsset } from "@graindoc/reference/paths";
-import { stableReference, type Reference, type Snapshot } from "@graindoc/reference/release";
-import { npmPage } from "@graindoc/reference/client/npm/release";
-import { resolveDeclaration } from "@graindoc/reference/lib/declarations";
-import { prepareAncestry } from "@graindoc/reference/components/type-ancestry";
+import type { Reference, Snapshot } from "@graindoc/reference/release";
+import { Declaration, select } from "@graindoc/aql";
+import { query, selection } from "../../reference/aql";
 import { site } from "../../catalog";
 import { getPage } from "./-functions";
 import { referenceFor } from "./-browser";
 
-type PageData = Awaited<ReturnType<typeof getPage>>["data"] & { description?: string };
+type PageData = Awaited<ReturnType<typeof getPage>>["data"];
 export type Loaded = { href: string; data?: PageData; reference?: Reference };
 
 // Browser-only. Latest can satisfy an exact link until the next version switch.
 let current: Reference | undefined;
 
 function localPage(href: string): Promise<Loaded> | undefined {
-  const { pkg, id, selected, latest } = site.target(href);
-  if (!id) return Promise.resolve({ href });
-  if (!pkg) {
-    return npmPage(id, selected.entryPoint).then(({ release, details }) => {
-      if (!release) return { href };
-      const reference = stableReference({ release, details }, release.view.symbol.bind(release.view));
-      return prepare(href, reference);
-    });
-  }
+  const { pkg, id, latest } = site.target(href);
+  if (!id || !pkg) return Promise.resolve({ href });
   if (
     current?.release.id.name === id.name &&
     (latest ? (current.latestUntil ?? 0) > Date.now() : current.release.id.version === id.version)
@@ -40,10 +32,11 @@ function localPage(href: string): Promise<Loaded> | undefined {
 
 async function prepare(href: string, reference: Reference, data?: PageData): Promise<Loaded> {
   const { selected } = site.target(href);
-  const { view } = reference.release;
-  const { summary } = resolveDeclaration(view, selected);
-  const symbol = summary && (await view.symbol(summary.id));
-  if (symbol?.signature.heritage?.length) await prepareAncestry(view, symbol).promise;
+  if (selected.path.length) {
+    const { routes, declarations, key } = selection(selected);
+    const signature = select({ signature: Declaration.signature }).from(declarations);
+    await query(reference.release.view, (db) => db.get(routes.innerJoin(signature, key)));
+  }
   return { href, data, reference };
 }
 

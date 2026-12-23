@@ -1,6 +1,9 @@
 import { parseSymbolChunk, type Symbol } from "@graindoc/model";
-import { stableReference, type Reference } from "@graindoc/reference/release";
+import { stableReference, type Reference, type Snapshot } from "@graindoc/reference/release";
 import { decorate } from "./client-notes.ts";
+
+// Only the serialized snapshot crosses the SSR boundary.
+export const rendered = new WeakMap<Snapshot, Promise<Reference>>();
 
 // AQL requests visible members together. Send those IDs in one SQLite lookup
 // per render pass, keeping the queue and decoded rows private to the request.

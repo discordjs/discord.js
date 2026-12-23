@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { select, symbols as s, eq } from "@graindoc/aql";
-import { query, visible } from "../src/reference/aql.ts";
+import { select, Declaration as s, eq } from "@graindoc/aql";
+import { query, selection, visible } from "../src/reference/aql.ts";
 import { declarationBatches, validateIds, withDeclarations } from "../src/reference/declarations.ts";
 
 test("metadata reads only the selected public declaration", async () => {
@@ -107,4 +107,38 @@ test("overlapping queries keep attached releases independent", async () => {
     ready.resolve();
   }
   assert.deepEqual(await first, { id: "Client" });
+});
+
+test("an export alias selects one overload without fetching sibling declarations", async () => {
+  const reads = [];
+  const symbols = [1, 2].map((overload) => ({
+    id: "send-" + overload,
+    path: ["send"],
+    kind: "function",
+    visibility: "public",
+    overload,
+  }));
+  const view = {
+    meta: { symbols },
+    lookup(path) {
+      return path[0] === "post"
+        ? symbols.map((symbol) => ({ symbol, release: "public", export: { path } }))
+        : [];
+    },
+    async symbol(id) {
+      reads.push(id);
+      return { id, documentation: { summary: id } };
+    },
+  };
+  const lookup = (name) =>
+    query(view, (db) => {
+      const { routes, declarations, key } = selection({ path: [name], overload: 2 });
+      const docs = select({ docs: s.documentation }).from(declarations);
+      return db.all(routes.innerJoin(docs, key));
+    });
+  assert.deepEqual(await lookup("missing"), []);
+  assert.deepEqual(await lookup("post"), [
+    { left: { symbolId: "send-1" }, right: { docs: { summary: "send-2" } } },
+  ]);
+  assert.deepEqual(reads, ["send-2"]);
 });

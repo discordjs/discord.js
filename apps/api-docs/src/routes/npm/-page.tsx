@@ -9,7 +9,6 @@ import { ReferenceSkeleton } from "@graindoc/reference/components/reference-skel
 import { provideRelease } from "@graindoc/reference/client/npm/release";
 import { NpmPage } from "@graindoc/reference/client/npm/page";
 import { useReexports } from "@graindoc/reference/client/preferences";
-import { resolveDeclaration } from "@graindoc/reference/lib/declarations";
 import { site } from "../../catalog";
 import { PublishRelease } from "../../components/navigation";
 import { referenceFor } from "./-browser";
@@ -34,8 +33,6 @@ function Article({ href, data, reference }: Loaded) {
   const ref = reference ?? use(referenceFor(data!.wire));
   const { release, details } = ref;
   const { selected, pkg } = site.target(href);
-  const { summary } = resolveDeclaration(release.view, selected);
-  if (summary) use(release.view.symbol(summary.id));
   const showReexports = useReexports(false);
   const publish = useContext(PublishRelease);
   const [ready, setReady] = useState(false);
@@ -73,7 +70,7 @@ export function pageHead({ loaderData }: { loaderData?: Loaded }) {
 
 export function cacheHeaders({ loaderData }: { loaderData?: Loaded }): Record<string, string> {
   const data = loaderData?.data;
-  if (!data?.found || data.cache === "BYPASS" || data.wire.fallback || data.wire.publishing)
+  if (!data?.found || data.cache === "BYPASS")
     return { "Cache-Control": "private, no-store" };
   return {
     "X-Grain-Source": data.cache,

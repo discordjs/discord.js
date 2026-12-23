@@ -63,6 +63,8 @@ const methods = await db.all(
 );
 ```
 
+A `Symbol` represents one binding within a package. Join `Export.symbolId` to `Declaration.symbolId` to find declarations by public path, including aliases. Filter by `Declaration.id` or `Declaration.overload` to request a single signature. Query exports and declarations separately when listing both for one symbol so each alias appears only once.
+
 A query can start at any declaration collection. The catalog includes pinned releases and runtime snapshots already stored for this compiler. A pinned release and an npm snapshot can share a version. Use `Package.alias` to distinguish them. To restrict a statement to a package, use a standard AQL selection such as `select(Method).from(select(Package).where(eq(Package.name, "discord.js")))`. Package metadata queries skip symbol indexes. Browser search runs against the local index and makes no requests while typing.
 
 ## Finding the right file

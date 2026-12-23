@@ -1,5 +1,5 @@
 import type { FragmentPackage } from "@graindoc/crawler";
-import { Kind, ne, on, select, symbols as s, Visibility } from "@graindoc/aql";
+import { Kind, ne, on, select, Declaration as s, Visibility } from "@graindoc/aql";
 import { query, visible } from "../reference/aql.ts";
 
 async function readIndex(view: FragmentPackage) {

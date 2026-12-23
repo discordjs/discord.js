@@ -1,10 +1,9 @@
 import { eq, Package, select } from "@graindoc/aql";
 import { inflate } from "@graindoc/reference/pack";
-import { hydrateReference, prepareIndex, type Reference, type Snapshot } from "@graindoc/reference/release";
+import { prepareIndex, type Reference, type Snapshot } from "@graindoc/reference/release";
 import { query } from "../../reference/aql";
-import { declarationBatches, withDeclarations } from "../../reference/declarations";
+import { declarationBatches, rendered, withDeclarations } from "../../reference/declarations";
 import { getDeclarations, getIndex } from "./-functions";
-import { decorate } from "../../reference/client-notes";
 
 async function openInBrowser(wire: Snapshot) {
   const { name, key, version } = wire;
@@ -32,14 +31,11 @@ async function openInBrowser(wire: Snapshot) {
 // Keep the current and previous release available for version switches.
 const recent = new Map<string, { key: string; pending: Promise<Reference> }>();
 export function referenceFor(wire: Snapshot) {
-  if (typeof window === "undefined")
-    return hydrateReference(
-      wire,
-      () => {
-        throw Error("Missing server reference");
-      },
-      decorate,
-    );
+  if (typeof window === "undefined") {
+    const pending = rendered.get(wire);
+    if (!pending) throw Error("Missing server reference");
+    return pending;
+  }
   // An exact link can reuse latest at that version. A new integrity key always wins.
   const id = wire.name + "@" + wire.version;
   const existing = recent.get(id);
