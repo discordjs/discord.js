@@ -5,6 +5,8 @@ import {
 	Routes,
 	type RESTDeleteAPIChannelResult,
 	type RESTGetAPIChannelInvitesResult,
+	type RESTGetAPIChannelMemberPermissionsQuery,
+	type RESTGetAPIChannelMemberPermissionsResult,
 	type RESTGetAPIChannelMessageReactionUsersQuery,
 	type RESTGetAPIChannelMessageReactionUsersResult,
 	type RESTGetAPIChannelMessageResult,
@@ -12,6 +14,8 @@ import {
 	type RESTGetAPIChannelMessagesResult,
 	type RESTGetAPIChannelPinsResult,
 	type RESTGetAPIChannelResult,
+	type RESTGetAPIChannelRolePermissionsQuery,
+	type RESTGetAPIChannelRolePermissionsResult,
 	type RESTGetAPIChannelThreadsArchivedQuery,
 	type RESTGetAPIChannelUsersThreadsArchivedResult,
 	type RESTGetAPIChannelWebhooksResult,
@@ -605,6 +609,48 @@ export class ChannelsAPI {
 			reason,
 			signal,
 		});
+	}
+
+	/**
+	 * Fetches the computed permissions of a guild member in a channel
+	 *
+	 * @see {@link https://discord.com/developers/docs/resources/channel#get-channel-member-permissions}
+	 * @param channelId - The id of the channel
+	 * @param userId - The id of the user to fetch the permissions of
+	 * @param query - The query options for fetching the member permissions
+	 * @param options - The options for fetching the member permissions
+	 */
+	public async getMemberPermissions(
+		channelId: Snowflake,
+		userId: Snowflake,
+		query: RESTGetAPIChannelMemberPermissionsQuery = {},
+		{ signal }: Pick<RequestData, 'signal'> = {},
+	) {
+		return this.rest.get(Routes.channelPermissionsMember(channelId, userId), {
+			query: makeURLSearchParams(query),
+			signal,
+		}) as Promise<RESTGetAPIChannelMemberPermissionsResult>;
+	}
+
+	/**
+	 * Fetches the computed permissions of a role in a channel
+	 *
+	 * @see {@link https://discord.com/developers/docs/resources/channel#get-channel-role-permissions}
+	 * @param channelId - The id of the channel
+	 * @param roleId - The id of the role to fetch the permissions of
+	 * @param query - The query options for fetching the role permissions
+	 * @param options - The options for fetching the role permissions
+	 */
+	public async getRolePermissions(
+		channelId: Snowflake,
+		roleId: Snowflake,
+		query: RESTGetAPIChannelRolePermissionsQuery = {},
+		{ signal }: Pick<RequestData, 'signal'> = {},
+	) {
+		return this.rest.get(Routes.channelPermissionsRole(channelId, roleId), {
+			query: makeURLSearchParams(query),
+			signal,
+		}) as Promise<RESTGetAPIChannelRolePermissionsResult>;
 	}
 
 	/**

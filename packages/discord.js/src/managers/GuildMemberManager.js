@@ -16,6 +16,7 @@ const { resolveImage } = require('../util/DataResolver');
 const Events = require('../util/Events');
 const { GuildMemberFlagsBitField } = require('../util/GuildMemberFlagsBitField');
 const Partials = require('../util/Partials');
+const PermissionsBitField = require('../util/PermissionsBitField');
 
 let deprecatedEmittedForEditSoleNickname = false;
 
@@ -308,6 +309,18 @@ class GuildMemberManager extends CachedManager {
    */
   fetchMe(options) {
     return this.fetch({ ...options, user: this.client.user.id });
+  }
+
+  /**
+   * Fetches the computed guild permissions of a member, combining their roles with `@everyone`.
+   * @param {UserResolvable} user The user to fetch the permissions of
+   * @returns {Promise<Readonly<PermissionsBitField>>}
+   */
+  async fetchPermissions(user) {
+    const id = this.client.users.resolveId(user);
+    if (!id) throw new DiscordjsTypeError(ErrorCodes.InvalidType, 'user', 'UserResolvable');
+    const data = await this.client.rest.get(Routes.guildPermissionsMember(this.guild.id, id));
+    return new PermissionsBitField(BigInt(data.permissions)).freeze();
   }
 
   /**
