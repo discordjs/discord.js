@@ -284,9 +284,9 @@ export class GuildAuditLogsEntry {
 
       case AuditLogEvent.MemberKick:
       case AuditLogEvent.MemberRoleUpdate: {
-        if (data.integration_type) {
+        if (data.options?.integration_type) {
           this.extra = {
-            integrationType: data.integration_type,
+            integrationType: data.options.integration_type,
           };
         }
 
