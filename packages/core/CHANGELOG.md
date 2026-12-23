@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+# [@discordjs/core@2.8.0](https://github.com/discordjs/discord.js/compare/@discordjs/core@2.7.0...@discordjs/core@2.8.0) - (2026-12-23)
+
+## Bug Fixes
+
+- **core:** Webhook delete query type, removeMember await (#11483) ([e36a802](https://github.com/discordjs/discord.js/commit/e36a8027bd5cbb9fa26d20e42a3f09565d567347))
+- **core:** DeleteMessage() doesn't support audit log (#11672) ([77b6acf](https://github.com/discordjs/discord.js/commit/77b6acf37397fe3b622d26f5e1fcc32696686973))
+
+## Features
+
+- Backporting new components (#11758) ([445e34a](https://github.com/discordjs/discord.js/commit/445e34ae9ac534183bcdafae837ba7e367fb4dfc))
+- **thread:** Add query to getting a thread member (#11692) ([f9ea169](https://github.com/discordjs/discord.js/commit/f9ea169c510e5bb1879f9d0f9e9473ae75a2706f))
+- **UsersAPI:** Add `deleteApplicationRoleConnection()` method (#11530) ([27e7da3](https://github.com/discordjs/discord.js/commit/27e7da319127dbd79848104b44502ce73073fdee))
+
 # [@discordjs/core@2.7.0](https://github.com/discordjs/discord.js/compare/@discordjs/core@2.6.0...@discordjs/core@2.7.0) - (2026-10-30)
 
 ## Bug Fixes
