@@ -82,7 +82,7 @@ jobs:
 
       - name: Install corepack (non-main ref only)
         if: ${{ inputs.ref && inputs.ref != 'main' }}
-        run: npm install --global corepack@0.37.0
+        run: npm install --global corepack@latest
 
       - name: Install action deps (non-main ref only)
         if: ${{ inputs.ref && inputs.ref != 'main' }}
