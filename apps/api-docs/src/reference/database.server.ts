@@ -1,10 +1,67 @@
 import { site } from "../catalog";
-import { DurableObject } from "cloudflare:workers";
+import { DurableObject, exports as worker } from "cloudflare:workers";
 import { buildPack } from "@graindoc/reference/extract";
 import { fetchManifest, type ReleaseManifest } from "@graindoc/reference/manifest";
 import { pinnedAsset, type Pin } from "@graindoc/reference/paths";
 import wasm from "@graindoc/reference/worker.wasm";
 import { ReleaseStore } from "./storage";
+import { createDatabase } from "./aql";
+import { inflate } from "@graindoc/reference/pack";
+import { openSelection, prepareIndex, type Reference } from "@graindoc/reference/release";
+import { withDeclarations } from "./declarations";
+
+const pins = site.pins.map((pin) => ({
+  name: pin.name,
+  version: pin.version,
+  alias: pinnedAsset(pin, __EXTRACTOR__) + ".pack",
+}));
+const names = new Set(site.catalog.map((pkg) => pkg.name));
+
+export const db = createDatabase({
+  packages: [...names],
+  async releases(name) {
+    const releases = await database(name).releases();
+    return [...(pinsByName.get(name) ?? []), ...releases];
+  },
+  async load({ name, alias }) {
+    return (await openReference(database(name), alias)).release.view;
+  },
+});
+const pinsByName = Map.groupBy(pins, (pin) => pin.name);
+
+export async function openPage(href: string) {
+  const { pkg, latest, selected } = site.requireRelease(href);
+  const started = Date.now();
+  const store = database(pkg.name);
+  const { key, index, cache } = await store.open(pkg, latest);
+  const reference = await openReference(store, key, index);
+  const { data, view, symbolId } = await openSelection(reference, selected, key);
+  data.wire.latest = latest;
+  const page = { ...data, cache, request: crypto.randomUUID(), timings: { open: Date.now() - started } };
+  return { page, view, symbolId };
+}
+
+export function readIndex({ name, alias }: { name: string; alias: string }) {
+  return database(name).index(alias);
+}
+
+function database(name: string) {
+  if (!names.has(name)) throw Error("Unknown package");
+  return worker.PackageDatabase.getByName(name);
+}
+
+// Reuse immutable navigation metadata only. Each request owns its AQL rows.
+let recent: { owner: string; key: string; index: Reference } | undefined;
+async function openReference(store: ReturnType<typeof database>, key: string, bytes?: ArrayBuffer) {
+  const owner = store.id.toString();
+  if (recent?.owner !== owner || recent.key !== key) {
+    const data = bytes ?? (await store.index(key));
+    if (!data) throw Error("Unknown release");
+    const index = await prepareIndex(await inflate(new Uint8Array(data)));
+    recent = { owner, key, index };
+  }
+  return withDeclarations(recent.index, (ids) => store.declarations(key, ids));
+}
 
 export class PackageDatabase extends DurableObject<Env> {
   private store = new ReleaseStore(this.ctx.storage.sql);
@@ -49,6 +106,16 @@ export class PackageDatabase extends DurableObject<Env> {
       }
       const index = this.ctx.storage.transactionSync(() => this.store.import(key, bytes));
       return { key, index, cache };
+    });
+  }
+
+  releases() {
+    return this.store.keys().flatMap((alias) => {
+      const [format, compiler, ...parts] = alias.split("/");
+      if (format !== "v2" || compiler !== __EXTRACTOR__) return [];
+      const coordinate = parts.slice(0, -2).join("/");
+      const separator = coordinate.lastIndexOf("@");
+      return [{ name: coordinate.slice(0, separator), version: coordinate.slice(separator + 1), alias }];
     });
   }
 

@@ -36,7 +36,7 @@ The switcher and build catalog contain only discord.js packages. Links to third-
 
 Edit `src/catalog.ts` to change the releases in the switcher. The build extracts each pin, writes a compressed package and index, and prerenders its overview. Symbol queries render separately. The browser fetches the selected index and reuses the two most recent releases. Opening a declaration calls the route’s server function with the required symbol IDs.
 
-The Worker entry re-exports the default TanStack Start handler and the SQLite-backed PackageDatabase Durable Object. The npm route serves prerendered overviews for pinned versions. Symbol queries and `latest` use SSR. Public route headers in `src/routes/npm/-page.tsx` let Workers Cache keep pinned HTML for a year within a deployment and latest HTML for five minutes with five minutes of stale revalidation. Browsers revalidate HTML on reuse.
+The Worker entry re-exports the default TanStack Start handler and the SQLite-backed PackageDatabase Durable Object. The npm route serves prerendered overviews for pinned versions. Symbol queries and `latest` use SSR. Public route headers in `src/routes/npm/-page.tsx` let Workers Cache keep pinned HTML for a year within a deployment and latest HTML for five minutes with five minutes of stale revalidation. Browsers revalidate HTML on reuse. Following [TanStack Start’s ISR guide](https://tanstack.com/start/latest/docs/framework/react/guide/isr), HTML freshness belongs to route headers. The navigation index has its own immutable GET response. The declaration POST accepts batches of IDs and does not set shared cache headers.
 
 Each Discord package has a SQLite-backed Durable Object. The first request for a release imports the navigation index and declaration rows in one transaction. Pinned releases use build assets. For `latest`, the object checks npm at runtime and keys the release by compiler, package, version, integrity and entry point. Missing releases are extracted from npm and written to SQLite. Grain packs are only used as import inputs.
 
@@ -48,7 +48,22 @@ Install the published `@graindoc/reference` package with the rest of the workspa
 
 The files in `src/routes/npm` split scoped and unscoped packages into separate routes with and without a version. Define AQL at the point of use in the server function, browser loader or search index. Share a query only when multiple callers need it. The `@graindoc/reference/tanstack-start` adapter handles loaders, streaming, hydration and version switching. Its navigation provider keeps the old article visible until the new symbol is ready. Repeated `symbol` and `condition` query keys preserve nested paths and entry-point conditions.
 
-Declare queries with `@graindoc/aql` and use `connect` from `@graindoc/crawler/aql` to execute them. The Start server function queries the selected declaration with AQL against a SQLite-backed package view. The loader returns a release locator and page metadata. Navigation and declarations load separately. Search joins public symbols to their owners once per package view so hidden and private owners do not expose members in results. Typing requires no server calls or declaration downloads.
+For a page change, start with `src/routes/npm/-page.tsx` for loading and rendering or `-functions.ts` for server data. The four route files select the URL and whether to serve a static overview. Shared UI lives in `src/components`.
+
+Server functions import one `db` from `src/reference/database.server.ts`. Pass an AQL statement directly to `db.get` for the first match or `db.all` for every match. `db.batch` returns one result per statement in input order. Each call uses its own AQL connection. When SSR already has the selected package view, the description query reuses that view to avoid a second database read.
+
+```ts
+import { eq, Method, Package, select } from "@graindoc/aql";
+import { db } from "./reference/database.server";
+
+const methods = await db.all(
+  select({ name: Method.name, owner: Package.name, version: Package.version })
+    .from(Method)
+    .where(eq(Method.name, "login")),
+);
+```
+
+A query can start at any declaration collection. The catalog includes pinned releases and runtime snapshots already stored for this compiler. A pinned release and an npm snapshot can share a version. Use `Package.alias` to distinguish them. To restrict a statement to a package, use a standard AQL selection such as `select(Method).from(select(Package).where(eq(Package.name, "discord.js")))`. Package metadata queries skip symbol indexes. Browser search runs against the local index and makes no requests while typing.
 
 ## Finding the right file
 
@@ -56,12 +71,12 @@ Declare queries with `@graindoc/aql` and use `connect` from `@graindoc/crawler/a
 | --- | --- |
 | Packages, ordering and pinned versions | `src/catalog.ts` |
 | Page layout and loader configuration | `src/routes/npm/-page.tsx` |
-| Navigation, search and layout providers | `src/shell.tsx` |
-| AQL queries and SSR | `src/routes/npm/-functions.ts`, `src/routes/npm/-client.ts` |
+| Navigation, search and layout providers | `src/components/shell.tsx` |
+| Server functions and SSR queries | `src/routes/npm/-functions.ts` |
 | SQLite import and reads | `src/reference/database.server.ts`, `src/reference/storage.ts` |
 | Inherited members and overrides | `@graindoc/reference/members` |
-| Member row markup | `src/members/member-list.tsx` |
-| Search ranking and visibility | `src/search/search-symbols.ts` |
+| Member row markup | `src/components/member-list.tsx` |
+| Search ranking and visibility | `src/components/search-symbols.ts` |
 
 Grain includes Tailwind v4. The app registers its source directory and theme in `src/style.css`. Use utilities on app components. Keep overrides for Grain's internal markup in the matching file under `src/styles/`. These rules use the components layer so utilities can override them.
 

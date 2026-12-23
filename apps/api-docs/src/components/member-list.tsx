@@ -17,7 +17,7 @@ import {
 } from "@graindoc/reference/members";
 import { KindIcon } from "@graindoc/reference/components/docs-controls";
 import { DocsLink } from "@graindoc/reference";
-import { clientNote } from "./member-summary";
+import { clientNote } from "../reference/client-notes";
 
 type MemberPreview = Pick<
   Member,

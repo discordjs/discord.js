@@ -1,17 +1,43 @@
-import { MemberList } from "./members/member-list";
+import { MemberList } from "./member-list";
 import { DocsProvider, DocsLink } from "@graindoc/reference";
 import { layoutSignature } from "@graindoc/reference/signature-layout";
 import { ReferenceOptions } from "@graindoc/reference/members";
 import { UnbrandedPackage } from "@graindoc/reference/components/package-mark";
 import { useLocation } from "@tanstack/react-router";
-import { SymbolSearch } from "./search/symbol-search";
+import { lazy, Suspense, useState, type ReactNode } from "react";
+import { SearchShortcut } from "@graindoc/reference/components/search-shortcut";
+import type { Release } from "@graindoc/reference/lib/types";
 import { useActiveRelease } from "@graindoc/reference/tanstack-start";
-import type { ReactNode } from "react";
 import { TooltipProvider } from "@graindoc/reference/ui/tooltip";
 import { LibraryProvider, SiteHeader } from "@graindoc/reference/components/library";
-import { site } from "./catalog";
-import { Bookmark, History } from "lucide-react";
+import { site } from "../catalog";
+import { Bookmark, History, Search } from "lucide-react";
 import { PackageMenu, PackageTrigger } from "./package-switcher";
+
+const SearchDialog = lazy(() => import("./search-dialog"));
+function SymbolSearch({ release }: { release?: Release }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        aria-label="Search API reference"
+        aria-keyshortcuts="Meta+K Control+K"
+        className="quick-search mr-2 ml-auto h-8 w-[clamp(190px,25vw,380px)] max-w-none rounded-[10px] border-line bg-rail shadow-none hover:border-(--input-line) compact:mr-0 compact:w-10"
+        onClick={() => setOpen(true)}
+      >
+        <Search />
+        <span>Search API reference…</span>
+        <SearchShortcut />
+      </button>
+      {open && (
+        <Suspense fallback={null}>
+          <SearchDialog {...{ release, open, setOpen }} />
+        </Suspense>
+      )}
+    </>
+  );
+}
 
 const referenceOptions = {
   MemberList,

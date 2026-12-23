@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { SavePackage, useLibrary } from "@graindoc/reference/components/library";
 import { DocsLink } from "@graindoc/reference";
 import { packageHref } from "@graindoc/reference/lib/address";
-import { isDiscordPackage } from "./catalog";
+import { isDiscordPackage } from "../catalog";
 
 export function Library({ section }: { section: "recent" | "saved" }) {
   const entries = useLibrary()[section];

@@ -10,7 +10,7 @@ export default defineConfig({
     compatibilityFlags: ["nodejs_compat", "fetch_redirect_error"],
     entrypoint,
     exports: { PackageDatabase: exports.durableObject({ storage: "sqlite" }) },
-    cache: { enabled: true },
+    cache: { enabled: true, crossVersionCache: false },
     limits: { cpuMs: 3000, subrequests: 8 },
   },
 });

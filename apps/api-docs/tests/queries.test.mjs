@@ -1,9 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { declarationBatches, validateIds } from "../src/routes/npm/-requests.ts";
 import { select, symbols as s, eq } from "@graindoc/aql";
 import { query, visible } from "../src/reference/aql.ts";
-import { withDeclarations } from "../src/reference/selection.ts";
+import { declarationBatches, validateIds, withDeclarations } from "../src/reference/declarations.ts";
 
 test("metadata reads only the selected public declaration", async () => {
   const reads = [];
@@ -92,4 +91,20 @@ test("declaration requests split long member lists and reject invalid IDs", () =
   for (const invalid of [ids, [], [""], [false]]) {
     assert.throws(() => validateIds({ ...release, ids: invalid }), /Invalid declaration IDs/);
   }
+});
+
+test("overlapping queries keep attached releases independent", async () => {
+  const ready = Promise.withResolvers();
+  const statement = select({ id: s.id }).from(s);
+  const view = (id) => ({ meta: { symbols: [{ id }] } });
+  const first = query(view("Client"), async (db) => {
+    await ready.promise;
+    return db.get(statement);
+  });
+  try {
+    assert.deepEqual(await query(view("APIUser"), (db) => db.get(statement)), { id: "APIUser" });
+  } finally {
+    ready.resolve();
+  }
+  assert.deepEqual(await first, { id: "Client" });
 });

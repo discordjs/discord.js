@@ -12,7 +12,7 @@ import {
   Radio,
 } from "lucide-react";
 import { DocsLink } from "@graindoc/reference";
-import { catalog } from "./catalog";
+import { catalog } from "../catalog";
 import type { KeyboardEvent, ToggleEvent } from "react";
 
 const icons = new Map([
