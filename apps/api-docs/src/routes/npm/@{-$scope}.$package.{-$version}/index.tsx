@@ -9,10 +9,8 @@ import { Reference } from '../../../components/reference';
 export const Route = createFileRoute('/npm/@{-$scope}/$package/{-$version}/')({
 	loaderDeps: ({ search }) => search,
 	loader: async ({ location, parentMatchPromise }) => {
-		const { href } = location;
-		const { selected, latest } = site.target(href);
-		const { loaderData: packageData } = await parentMatchPromise;
-		return { href, selected, packageData, latest: packageData ? latest : undefined };
+		const parent = await parentMatchPromise;
+		return { href: location.href, packageData: parent.loaderData };
 	},
 	headers: cacheHeaders,
 	head: pageHead,
@@ -25,9 +23,9 @@ export const Route = createFileRoute('/npm/@{-$scope}/$package/{-$version}/')({
 });
 
 function Overview() {
-	const { href, packageData, selected } = Route.useLoaderData();
+	const { href, packageData } = Route.useLoaderData();
 	if (!packageData) return <ExternalPackage href={href} />;
-	return <Reference packageData={packageData} href={href} selected={selected} />;
+	return <Reference href={href} packageData={packageData} />;
 }
 
 // Only plain HTML requests for a pinned overview can use the build artifact.

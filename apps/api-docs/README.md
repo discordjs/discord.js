@@ -32,16 +32,22 @@ done
 
 ## How a page works
 
-To follow `/npm/discord.js/latest/Client`, open `src/routes/npm/@{-$scope}.$package.{-$version}/`.
+Start in the route. Read `loader` to see what the page fetches, then the component to see what it renders. The server functions below the component contain the AQL.
 
-1. The parent in `route.tsx` calls `getPackage`. It reads package metadata, exports and public declaration summaries. Navigation and search share those summaries.
-2. The child in `$symbol.$.tsx` calls `getDeclaration` while the parent loads. The server function joins the export path to the requested declaration and returns it. The loader uses `parentMatchPromise` to include the package result without fetching it again.
-3. `SymbolArticle` reads both results with `Route.useLoaderData()` and passes them to `Reference`. A member URL such as `/npm/discord.js/14.28.1/Client/login` follows the same steps.
-4. For the package overview, `index.tsx` needs only the parent result. The home route in `src/routes/index.tsx` calls both server functions in parallel for the latest discord.js Client.
+For example, `/npm/discord.js/latest/Client` matches two routes in `src/routes/npm/@{-$scope}.$package.{-$version}/`.
 
-## What the server returns
+| File            | Server function | Result                                                                                                  |
+| --------------- | --------------- | ------------------------------------------------------------------------------------------------------- |
+| `route.tsx`     | `getPackage`    | `packageData` contains the package, exports and public declaration summaries for navigation and search. |
+| `$symbol.$.tsx` | `getArticle`    | `article` contains the selected declaration and its members.                                            |
 
-`getDeclaration` returns the article and its member summaries. The member query lives next to the list in `src/components/members/get-members.server.ts`. It selects direct members by parent ID and inherited members by target ID. Filtering the list runs locally. Linked declarations are fetched by ID when needed in `src/components/reference.tsx`.
+The two reads run in parallel. The symbol loader uses `parentMatchPromise` to reuse the package result. `SymbolArticle` reads `{ href, packageData, article }` with `Route.useLoaderData()` and passes those values to `Reference`. A member URL such as `/npm/discord.js/14.28.1/Client/login` follows the same steps.
+
+The package overview in `index.tsx` uses only the parent result. The home route in `src/routes/index.tsx` calls both server functions for the latest discord.js Client.
+
+## How the member list works
+
+The member query lives next to the list in `src/components/members/get-members.server.ts`. It selects direct members by parent ID and inherited members by target ID. Filtering the list runs locally. Linked declarations are fetched by ID when needed in `src/components/reference.tsx`.
 
 Shared functions ending in `Query` build AQL statements. The server executes them with `db.get` or `db.all`. Only shared statements belong in `src/reference/queries.ts`.
 

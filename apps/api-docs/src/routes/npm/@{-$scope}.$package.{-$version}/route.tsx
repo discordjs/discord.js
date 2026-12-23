@@ -23,12 +23,11 @@ export const Route = createFileRoute('/npm/@{-$scope}/$package/{-$version}')({
 		entry: search.entry,
 		condition: search.condition,
 	}),
-	loader: async ({ location }) => {
+	loader: ({ location }) => {
 		const href = grainHref(location.href);
 		if (!site.target(href).pkg) return null;
 		const packageHref = href.split(/[?#]/)[0];
-		const packageData = await getPackage({ data: packageHref });
-		return packageData;
+		return getPackage({ data: packageHref });
 	},
 });
 
@@ -36,8 +35,23 @@ export const getPackage = createServerFn({ method: 'GET' })
 	.validator(validateReferenceHref)
 	.handler(async ({ data: href }) => {
 		const release = releaseQuery(href);
+
+		const packageQuery = select({
+			name: Package.name,
+			version: Package.version,
+			ecosystem: Package.ecosystem,
+			metadata: Package.metadata,
+		}).from(release);
+
+		const exportsQuery = select({
+			symbolId: Export.symbolId,
+			path: Export.path,
+			entryPoint: Export.entryPoint,
+			conditions: Export.conditions,
+		}).from(select(Export).from(release));
+
 		const visible = publicDeclarationsQuery(release);
-		const summaries = select({
+		const summariesQuery = select({
 			id: Declaration.id,
 			symbolId: Declaration.symbolId,
 			name: Declaration.name,
@@ -48,30 +62,18 @@ export const getPackage = createServerFn({ method: 'GET' })
 			release: Declaration.release,
 			overload: Declaration.overload,
 		}).from(visible);
-		const owners = select({ id: Declaration.id }).from(visible);
+		const ownersQuery = select({ id: Declaration.id }).from(visible);
+
 		const [pkg, exports, declarationsWithOwners] = await Promise.all([
-			db.get(
-				select({
-					name: Package.name,
-					version: Package.version,
-					ecosystem: Package.ecosystem,
-					metadata: Package.metadata,
-				}).from(release),
-			),
-			db.all(
-				select({
-					symbolId: Export.symbolId,
-					path: Export.path,
-					entryPoint: Export.entryPoint,
-					conditions: Export.conditions,
-				}).from(select(Export).from(release)),
-			),
-			db.all(summaries.leftJoin(owners, on(Declaration.parent, Declaration.id))),
+			db.get(packageQuery),
+			db.all(exportsQuery),
+			db.all(summariesQuery.leftJoin(ownersQuery, on(Declaration.parent, Declaration.id))),
 		]);
 		if (!pkg) throw Error('Unknown package');
+
 		// Keep top-level declarations and members of visible owners.
-		const declarations = declarationsWithOwners.flatMap(({ left: declaration, right: owner }) =>
-			declaration.parent && !owner ? [] : [declaration],
-		);
+		const declarations = declarationsWithOwners
+			.filter(({ left: declaration, right: owner }) => !declaration.parent || owner)
+			.map(({ left: declaration }) => declaration);
 		return { pkg, exports, declarations } satisfies ReferenceRows;
 	});

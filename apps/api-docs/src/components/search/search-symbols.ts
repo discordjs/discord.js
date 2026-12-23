@@ -11,22 +11,18 @@ export function searchOptions(declarations: ReferenceRows['declarations']) {
 
 export type SearchSymbol = ReturnType<typeof searchOptions>[number];
 
-function rank(label: string, name: string, query: string) {
-	if (label === query) return 0;
-	if (name === query) return 1;
-	if (label.startsWith(query)) return 2;
-	return 3;
-}
-
 export function searchSymbols(symbols: readonly SearchSymbol[], input: string) {
 	const query = input.trim().toLowerCase();
-	const matches = [];
-	for (const symbol of symbols) {
-		if (!query && symbol.path.length > 1) continue;
-		const { normalized } = symbol;
-		if (!normalized.includes(query)) continue;
-		matches.push({ symbol, rank: rank(normalized, symbol.name, query) });
+
+	function rank({ normalized, name }: SearchSymbol) {
+		if (normalized === query) return 0;
+		if (name === query) return 1;
+		if (normalized.startsWith(query)) return 2;
+		return 3;
 	}
-	matches.sort((a, b) => a.rank - b.rank || a.symbol.label.length - b.symbol.label.length);
-	return matches.slice(0, 24).map(({ symbol }) => symbol);
+
+	return symbols
+		.filter((symbol) => (query ? symbol.normalized.includes(query) : symbol.path.length === 1))
+		.sort((a, b) => rank(a) - rank(b) || a.label.length - b.label.length)
+		.slice(0, 24);
 }

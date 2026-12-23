@@ -6,19 +6,20 @@ import { useId } from 'react';
 import { MemberTitle } from './member-title';
 
 interface MemberEntryProps {
-	member: Omit<Member, 'symbol'>;
+	member: Member;
 }
 
 export function MemberEntry({ member }: MemberEntryProps) {
 	const descriptionId = useId();
 	const { name, href, kind, origin, overload, summary } = member;
-	const label = overload ? `${name} (${overload})` : name;
+	const title = overload ? `${name} (${overload})` : name;
+	const label = origin ? `${title}, ${origin.label}` : title;
 	return (
 		<MemberRow
 			render={href ? <DocsLink href={href} /> : undefined}
 			className="member-layout [&[href]]:hover:bg-rail [&[href]]:focus-visible:bg-rail"
 			aria-describedby={summary ? descriptionId : undefined}
-			aria-label={href ? (origin ? `${label}, ${origin.label}` : label) : undefined}
+			aria-label={href ? label : undefined}
 		>
 			<span className="compact:hidden">
 				<KindIcon kind={kind} />

@@ -8,7 +8,7 @@ import {
 import { MemberSignature } from './member-signature';
 
 interface MemberTitleProps {
-	member: Pick<Member, 'name' | 'signature' | 'kind' | 'origin' | 'overload'>;
+	member: Member;
 }
 
 export function MemberTitle({ member }: MemberTitleProps) {

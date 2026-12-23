@@ -12,7 +12,7 @@ function Bookmarks() {
 	return (
 		<ReleaseList
 			title="Bookmarks"
-			entries={saved.filter(({ name }) => isDiscordPackage(name))}
+			releases={saved.filter(({ name }) => isDiscordPackage(name))}
 			empty="Bookmark a release to see it here."
 		/>
 	);

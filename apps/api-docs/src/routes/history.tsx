@@ -8,5 +8,5 @@ export const Route = createFileRoute('/history')({
 
 function History() {
 	const { recent } = useLibrary();
-	return <ReleaseList title="History" entries={recent} empty="Recently viewed releases will appear here." />;
+	return <ReleaseList title="History" releases={recent} empty="Recently viewed releases will appear here." />;
 }

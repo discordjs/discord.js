@@ -2,18 +2,14 @@ import { createFileRoute } from '@tanstack/react-router';
 import { site } from '../catalog';
 import { Reference } from '../components/reference';
 import { cacheHeaders, pageHead } from './npm/-http';
-import { getDeclaration } from './npm/@{-$scope}.$package.{-$version}/$symbol.$';
+import { getArticle } from './npm/@{-$scope}.$package.{-$version}/$symbol.$';
 import { getPackage } from './npm/@{-$scope}.$package.{-$version}/route';
 
 export const Route = createFileRoute('/')({
 	loader: async () => {
 		const href = site.homeReference;
-		const { selected, latest } = site.requireRelease(href);
-		const [packageData, { declaration, members }] = await Promise.all([
-			getPackage({ data: href }),
-			getDeclaration({ data: href }),
-		]);
-		return { href, latest, packageData, selected: { ...selected, id: declaration.id }, declaration, members };
+		const [packageData, article] = await Promise.all([getPackage({ data: href }), getArticle({ data: href })]);
+		return { href, packageData, article };
 	},
 	headers: cacheHeaders,
 	head: pageHead,
@@ -21,8 +17,6 @@ export const Route = createFileRoute('/')({
 });
 
 function Home() {
-	const { href, packageData, selected, declaration, members } = Route.useLoaderData();
-	return (
-		<Reference packageData={packageData} href={href} selected={selected} declaration={declaration} members={members} />
-	);
+	const { href, packageData, article } = Route.useLoaderData();
+	return <Reference href={href} packageData={packageData} article={article} />;
 }
