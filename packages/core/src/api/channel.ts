@@ -3,6 +3,8 @@ import {
 	Routes,
 	type RESTDeleteAPIChannelResult,
 	type RESTGetAPIChannelInvitesResult,
+	type RESTGetAPIChannelMemberPermissionsQuery,
+	type RESTGetAPIChannelMemberPermissionsResult,
 	type RESTGetAPIChannelMessageReactionUsersQuery,
 	type RESTGetAPIChannelMessageReactionUsersResult,
 	type RESTGetAPIChannelMessageResult,
@@ -11,6 +13,8 @@ import {
 	type RESTGetAPIChannelMessagesQuery,
 	type RESTGetAPIChannelMessagesResult,
 	type RESTGetAPIChannelResult,
+	type RESTGetAPIChannelRolePermissionsQuery,
+	type RESTGetAPIChannelRolePermissionsResult,
 	type RESTGetAPIChannelThreadsArchivedQuery,
 	type RESTGetAPIChannelUsersThreadsArchivedResult,
 	type RESTGetAPIChannelWebhooksResult,
@@ -629,6 +633,48 @@ export class ChannelsAPI {
 		options: RequestOptionsWithReason = {},
 	) {
 		await this.rest.delete(Routes.channelPermission(channelId, overwriteId), options);
+	}
+
+	/**
+	 * Fetches the computed permissions of a guild member in a channel
+	 *
+	 * @see {@link https://discord.com/developers/docs/resources/channel#get-channel-member-permissions}
+	 * @param channelId - The id of the channel
+	 * @param userId - The id of the user to fetch the permissions of
+	 * @param query - The query options for fetching the member permissions
+	 * @param options - The options for fetching the member permissions
+	 */
+	public async getMemberPermissions(
+		channelId: Snowflake,
+		userId: Snowflake,
+		query: RESTGetAPIChannelMemberPermissionsQuery = {},
+		options: RequestOptions = {},
+	) {
+		return this.rest.get(Routes.channelPermissionsMember(channelId, userId), {
+			...options,
+			query: makeURLSearchParams(query),
+		}) as Promise<RESTGetAPIChannelMemberPermissionsResult>;
+	}
+
+	/**
+	 * Fetches the computed permissions of a role in a channel
+	 *
+	 * @see {@link https://discord.com/developers/docs/resources/channel#get-channel-role-permissions}
+	 * @param channelId - The id of the channel
+	 * @param roleId - The id of the role to fetch the permissions of
+	 * @param query - The query options for fetching the role permissions
+	 * @param options - The options for fetching the role permissions
+	 */
+	public async getRolePermissions(
+		channelId: Snowflake,
+		roleId: Snowflake,
+		query: RESTGetAPIChannelRolePermissionsQuery = {},
+		options: RequestOptions = {},
+	) {
+		return this.rest.get(Routes.channelPermissionsRole(channelId, roleId), {
+			...options,
+			query: makeURLSearchParams(query),
+		}) as Promise<RESTGetAPIChannelRolePermissionsResult>;
 	}
 
 	/**

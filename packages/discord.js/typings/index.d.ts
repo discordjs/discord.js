@@ -4747,6 +4747,8 @@ export class GuildChannelManager extends CachedManager<Snowflake, GuildBasedChan
   public fetchWebhooks(
     channel: GuildChannelResolvable,
   ): Promise<Collection<Snowflake, Webhook<WebhookType.ChannelFollower | WebhookType.Incoming>>>;
+  public fetchMemberPermissions(options: FetchChannelMemberPermissionsOptions): Promise<Readonly<PermissionsBitField>>;
+  public fetchRolePermissions(options: FetchChannelRolePermissionsOptions): Promise<Readonly<PermissionsBitField>>;
   public setPosition(
     channel: GuildChannelResolvable,
     position: number,
@@ -4829,6 +4831,7 @@ export class GuildMemberManager extends CachedManager<Snowflake, GuildMember, Us
   ): Promise<GuildMember>;
   public fetch(options?: FetchMembersOptions): Promise<Collection<Snowflake, GuildMember>>;
   public fetchMe(options?: BaseFetchOptions): Promise<GuildMember>;
+  public fetchPermissions(user: UserResolvable): Promise<Readonly<PermissionsBitField>>;
   public kick(user: UserResolvable, reason?: string): Promise<void>;
   public list(options?: GuildListMembersOptions): Promise<Collection<Snowflake, GuildMember>>;
   public prune(options: GuildPruneMembersOptions & { count: false; dry?: false }): Promise<null>;
@@ -5077,6 +5080,7 @@ export class RoleManager extends CachedManager<Snowflake, Role, RoleResolvable> 
   public fetch(id: Snowflake, options?: BaseFetchOptions): Promise<Role>;
   public fetch(id?: undefined, options?: BaseFetchOptions): Promise<Collection<Snowflake, Role>>;
   public fetchMemberCounts(): Promise<Collection<Snowflake, number>>;
+  public fetchPermissions(role: RoleResolvable): Promise<Readonly<PermissionsBitField>>;
   public create(options?: RoleCreateOptions): Promise<Role>;
   public edit(role: RoleResolvable, options: RoleEditOptions): Promise<Role>;
   public delete(role: RoleResolvable, reason?: string): Promise<void>;
@@ -6277,6 +6281,18 @@ export interface FetchBansOptions {
 
 export interface FetchChannelOptions extends BaseFetchOptions {
   allowUnknownGuild?: boolean;
+}
+
+export interface FetchChannelMemberPermissionsOptions {
+  channel: GuildChannelResolvable;
+  implicit?: boolean;
+  user: UserResolvable;
+}
+
+export interface FetchChannelRolePermissionsOptions {
+  channel: GuildChannelResolvable;
+  implicit?: boolean;
+  role: RoleResolvable;
 }
 
 export interface FetchedThreads {
