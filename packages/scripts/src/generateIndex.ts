@@ -127,6 +127,10 @@ export function visitNodes(item: ApiItem, tag: string) {
 
 		members.push(...visitNodes(member, tag));
 
+		if (member.kind === ApiItemKind.EntryPoint) {
+			continue;
+		}
+
 		members.push({
 			id: idx++,
 			name: (inherited && member.parent
@@ -181,7 +185,9 @@ export async function generateAllIndices({
 			const data = await fetchPackageVersionDocs(pkg, version);
 			const model = new ApiModel();
 			model.addMember(ApiPackage.loadFromJson(data));
-			const members = visitNodes(model.tryGetPackageByName(pkg)!.entryPoints[0]!, version);
+			const members = model
+				.tryGetPackageByName(pkg)!
+				.entryPoints.flatMap((entryPoint) => visitNodes(entryPoint, version));
 
 			const sanitizePackageName = pkg.replaceAll('.', '-');
 			const sanitizeVersion = version.replaceAll('.', '-');

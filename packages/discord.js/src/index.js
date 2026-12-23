@@ -22,6 +22,8 @@ export { ChannelFlagsBitField } from './util/ChannelFlagsBitField.js';
 export { Collection } from '@discordjs/collection';
 export { Colors } from './util/Colors.js';
 export * as Constants from './util/Constants.js';
+export { EmbedFlagsBitField } from './util/EmbedFlagsBitField.js';
+export { EmbedMediaFlagsBitField } from './util/EmbedMediaFlagsBitField.js';
 export { Events } from './util/Events.js';
 export { flatten } from './util/Flatten.js';
 export { GuildMemberFlagsBitField } from './util/GuildMemberFlagsBitField.js';
@@ -40,6 +42,7 @@ export { Status } from './util/Status.js';
 export { Sweepers } from './util/Sweepers.js';
 export { SystemChannelFlagsBitField } from './util/SystemChannelFlagsBitField.js';
 export { ThreadMemberFlagsBitField } from './util/ThreadMemberFlagsBitField.js';
+export { UnfurledMediaItemFlagsBitField } from './util/UnfurledMediaItemFlagsBitField.js';
 export { UserFlagsBitField } from './util/UserFlagsBitField.js';
 export {
   cleanCodeBlockContent,
@@ -132,6 +135,7 @@ export { ChatInputCommandInteraction } from './structures/ChatInputCommandIntera
 export { ClientApplication } from './structures/ClientApplication.js';
 export { ClientPresence } from './structures/ClientPresence.js';
 export { ClientUser } from './structures/ClientUser.js';
+export { ClipApplication } from './structures/ClipApplication.js';
 export { CollapsibleComponent } from './structures/CollapsibleComponent.js';
 export { CollapsibleItem } from './structures/CollapsibleItem.js';
 export { Collector } from './structures/interfaces/Collector.js';
