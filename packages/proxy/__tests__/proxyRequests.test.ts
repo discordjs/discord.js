@@ -82,3 +82,35 @@ test('failed request', async () => {
 	expect(res.statusCode).toEqual(404);
 	expect(res.body).toStrictEqual({ code: 404, message: 'Not Found' });
 });
+
+test('rate limited request that the ratelimit headers do not account for', async () => {
+	const rejectingApi = new REST({ offset: 0, rejectOnRateLimit: true }).setAgent(mockAgent);
+
+	mockPool
+		.intercept({
+			path: '/api/v10/simpleGet',
+			method: 'GET',
+		})
+		.reply(() => ({
+			data: { message: 'You are being rate limited.', retry_after: 1_800, global: false },
+			statusCode: 429,
+			responseOptions: {
+				...responseOptions,
+				headers: {
+					...responseOptions.headers,
+					'retry-after': '1800',
+					'x-ratelimit-limit': '5',
+					'x-ratelimit-remaining': '4',
+					'x-ratelimit-reset-after': '1',
+					'x-ratelimit-scope': 'shared',
+				},
+			},
+		}));
+
+	const res = await supertest(createServer(proxyRequests(rejectingApi))).get('/api/v10/simpleGet');
+	const headers = res.headers as Record<string, string>;
+
+	expect(res.statusCode).toEqual(429);
+	expect(headers['retry-after']).toEqual('1800');
+	expect(headers['x-ratelimit-scope']).toEqual('shared');
+});
