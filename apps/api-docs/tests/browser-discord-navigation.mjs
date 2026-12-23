@@ -77,12 +77,11 @@ try {
     await page.locator(".navigation-progress").waitFor({ state: "hidden" });
     if (supersede) assert.equal(new URL(page.url()).searchParams.get("symbol"), expected);
     else assert.equal(new URL(page.url()).pathname, "/npm/discord-api-types");
-    page.off("request", countPageReads);
     const endpoint = new URL(first.url()).pathname;
     assert.equal(
       requests.filter((url) => new URL(url).pathname === endpoint).length,
       1,
-      "reuse the staged page",
+      "the loader and view share one index request",
     );
     const gap = await page.evaluate(() => window.firstGap);
     if (gap) console.log(gap);
@@ -93,9 +92,12 @@ try {
       }),
       0,
     );
+    const indexRequests = requests.length;
     await page.goBack();
     await title.filter({ hasText: "Client" }).waitFor();
     assert.equal(page.url(), origin + "/");
+    page.off("request", countPageReads);
+    assert.equal(requests.length, indexRequests, "Back reuses the original package index");
     console.log("Client →", expected, "→ Back, no empty frames");
   }
   await page.goto(origin + "/open?package=discord.js&version=14.28.1&symbol=Client&symbol=login");

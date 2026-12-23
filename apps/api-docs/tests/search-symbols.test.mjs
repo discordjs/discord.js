@@ -32,9 +32,7 @@ test("empty search lists public top-level declarations and excludes type paramet
       assert.fail("search read a declaration");
     },
   };
-  const index = searchIndex(view);
-  assert.equal(index, searchIndex(view));
-  const symbols = await index;
+  const symbols = await searchIndex(view);
   assert.deepEqual(
     searchSymbols(symbols, "").map((match) => match.label),
     ["Client"],

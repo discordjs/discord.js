@@ -15,7 +15,7 @@ const heading = async (name) => {
     (name) => document.querySelector(".declaration-heading h2")?.textContent?.replace(/\(\)$/, "") === name,
     name,
   );
-  console.log(name, page.url(), await page.locator("footer").first().getAttribute("data-cache"));
+  console.log(name, page.url(), await page.locator("footer").first().getAttribute("data-render"));
 };
 try {
   const packs = [];

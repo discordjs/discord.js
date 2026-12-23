@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 import { createServerOnlyFn } from "@tanstack/react-start";
-import { ClientOnly, Link } from "@tanstack/react-router";
-import { use, useContext, useEffect, useState } from "react";
+import { ClientOnly, Link, useHydrated } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { preload } from "react-dom";
 import { pinnedAsset } from "@graindoc/reference/paths";
 import { ReferencePage } from "@graindoc/reference/layout";
@@ -10,53 +10,60 @@ import { provideRelease } from "@graindoc/reference/client/npm/release";
 import { NpmPage } from "@graindoc/reference/client/npm/page";
 import { useReexports } from "@graindoc/reference/client/preferences";
 import { site } from "../../catalog";
-import { PublishRelease } from "../../components/navigation";
-import { referenceFor } from "./-browser";
-import { setCurrent, type Loaded } from "./-preload";
+import { type QueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { query, declarationMetadata } from "../../reference/aql";
+import { releaseQuery } from "./-release";
 
-export function Page(page: Loaded) {
+export async function loader({
+  location,
+  context,
+}: {
+  location: { pathname: string; href: string };
+  context: { queryClient: QueryClient };
+}) {
+  const href = location.pathname === "/" ? site.homeReference : location.href;
+  const { pkg, selected, latest } = site.target(href);
+  if (!pkg) return { href };
+
+  const { key, reference } = await context.queryClient.fetchQuery({
+    ...releaseQuery(href),
+    staleTime: latest ? 300_000 : Infinity,
+  });
+  if (!selected.path.length) return { href, key, latest, found: true };
+
+  const row = await query(reference.release.view, (db) => db.get(declarationMetadata(selected)));
+  const description = row?.right.docs.summary.trim().replace(/\s+/g, " ").slice(0, 200);
+  return { href, key, latest, found: !!row, description };
+}
+
+type Loaded = Awaited<ReturnType<typeof loader>>;
+
+export function Page({ page }: { page: Loaded }) {
   const { id, selected } = site.target(page.href);
   if (!id) throw Error("Unresolved reference");
-  if (!page.data && !page.reference)
+  if (!page.key)
     return (
       <ClientOnly fallback={<ReferenceSkeleton id={id} selected={selected} />}>
         <NpmPage href={page.href} />
       </ClientOnly>
     );
-  const wire = page.data?.wire;
-  if (typeof window === "undefined" && wire?.key.startsWith("/pinned/"))
-    preload(wire.key.replace(/\.pack$/, ".index"), { as: "fetch", crossOrigin: "anonymous" });
-  return <Article {...page} />;
+  if (import.meta.env.SSR && page.key.startsWith("/pinned/"))
+    preload(page.key.replace(/\.pack$/, ".index"), { as: "fetch", crossOrigin: "anonymous" });
+  return <Article href={page.href} renderedKey={page.key} />;
 }
 
-function Article({ href, data, reference }: Loaded) {
-  const ref = reference ?? use(referenceFor(data!.wire));
-  const { release, details } = ref;
-  const { selected, pkg } = site.target(href);
+function Article({ href, renderedKey }: { href: string; renderedKey: string }) {
+  const { data } = useSuspenseQuery(releaseQuery(href, renderedKey));
+  const { release, details } = data.reference;
+  const { selected } = site.target(href);
   const showReexports = useReexports(false);
-  const publish = useContext(PublishRelease);
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    publish(release);
-    const clear = provideRelease(ref);
-    const reset = pkg && setCurrent(ref);
-    setReady(true);
-    return () => {
-      publish(undefined);
-      clear();
-      reset?.();
-    };
-  }, [ref, publish, release, pkg]);
+  const ready = useHydrated();
+  useEffect(() => provideRelease(data.reference), [data.reference]);
+
   return (
     <>
       <ReferencePage {...{ release, details, selected, showReexports }} />
-      <footer
-        hidden
-        data-ready={ready}
-        data-cache={data?.cache ?? "LOCAL"}
-        data-render={data?.request}
-        data-timing={data && JSON.stringify(data.timings)}
-      />
+      <footer hidden data-render={release.id.version} data-ready={ready} />
     </>
   );
 }
@@ -64,17 +71,14 @@ function Article({ href, data, reference }: Loaded) {
 export function pageHead({ loaderData }: { loaderData?: Loaded }) {
   const { id, selected } = site.target(loaderData?.href ?? "/");
   const title = [selected.path.join("."), id?.name, "API Reference"].filter(Boolean).join(" · ");
-  const description = loaderData?.data?.description;
+  const description = loaderData?.description;
   return { meta: description ? [{ title }, { name: "description", content: description }] : [{ title }] };
 }
 
-export function cacheHeaders({ loaderData }: { loaderData?: Loaded }): Record<string, string> {
-  const data = loaderData?.data;
-  if (!data?.found || data.cache === "BYPASS")
-    return { "Cache-Control": "private, no-store" };
+export function cacheHeaders({ loaderData: data }: { loaderData?: Loaded }): Record<string, string> {
+  if (!data?.found) return { "Cache-Control": "private, no-store" };
   return {
-    "X-Grain-Source": data.cache,
-    "Cache-Control": data.wire.latest
+    "Cache-Control": data.latest
       ? "public, max-age=0, s-maxage=300, stale-while-revalidate=300"
       : "public, max-age=0, s-maxage=31536000",
   };

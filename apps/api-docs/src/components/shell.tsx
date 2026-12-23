@@ -6,8 +6,6 @@ import { UnbrandedPackage } from "@graindoc/reference/components/package-mark";
 import { useLocation } from "@tanstack/react-router";
 import { lazy, Suspense, useState, type ReactNode } from "react";
 import { SearchShortcut } from "@graindoc/reference/components/search-shortcut";
-import type { Release } from "@graindoc/reference/lib/types";
-import { useActiveRelease } from "./navigation";
 import { TooltipProvider } from "@graindoc/reference/ui/tooltip";
 import { LibraryProvider, SiteHeader } from "@graindoc/reference/components/library";
 import { site } from "../catalog";
@@ -15,7 +13,7 @@ import { Bookmark, History, Search } from "lucide-react";
 import { PackageMenu, PackageTrigger } from "./package-switcher";
 
 const SearchDialog = lazy(() => import("./search-dialog"));
-function SymbolSearch({ release }: { release?: Release }) {
+function SymbolSearch({ href }: { href: string }) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -32,7 +30,7 @@ function SymbolSearch({ release }: { release?: Release }) {
       </button>
       {open && (
         <Suspense fallback={null}>
-          <SearchDialog {...{ release, open, setOpen }} />
+          <SearchDialog {...{ href, open, setOpen }} />
         </Suspense>
       )}
     </>
@@ -75,8 +73,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const location = useLocation();
   const href = location.pathname === "/" ? site.homeReference : location.href;
   const pathname = href.split("?")[0];
-  const { id } = site.target(href);
-  const release = useActiveRelease(id?.name);
+  const { id, pkg } = site.target(href);
   return (
     <TooltipProvider delay={350}>
       <UnbrandedPackage value={id?.name}>
@@ -87,7 +84,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <SiteHeader
             pathname={pathname}
             showReexports={false}
-            search={id ? <SymbolSearch release={release} /> : null}
+            search={pkg ? <SymbolSearch href={href} /> : null}
             brand={
               <span>
                 discord<span className="text-brand">.js</span>

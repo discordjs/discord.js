@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { select, Declaration as s, eq } from "@graindoc/aql";
-import { query, selection, visible } from "../src/reference/aql.ts";
+import { query, declarationMetadata, visible } from "../src/reference/aql.ts";
 import { declarationBatches, validateIds, withDeclarations } from "../src/reference/declarations.ts";
 
 test("metadata reads only the selected public declaration", async () => {
@@ -130,12 +130,7 @@ test("an export alias selects one overload without fetching sibling declarations
       return { id, documentation: { summary: id } };
     },
   };
-  const lookup = (name) =>
-    query(view, (db) => {
-      const { routes, declarations, key } = selection({ path: [name], overload: 2 });
-      const docs = select({ docs: s.documentation }).from(declarations);
-      return db.all(routes.innerJoin(docs, key));
-    });
+  const lookup = (name) => query(view, (db) => db.all(declarationMetadata({ path: [name], overload: 2 })));
   assert.deepEqual(await lookup("missing"), []);
   assert.deepEqual(await lookup("post"), [
     { left: { symbolId: "send-1" }, right: { docs: { summary: "send-2" } } },

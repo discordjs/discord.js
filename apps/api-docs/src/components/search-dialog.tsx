@@ -1,4 +1,5 @@
-import { use, useState } from "react";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import {
   Command,
@@ -11,25 +12,31 @@ import { Dialog, DialogContent, DialogTitle } from "@graindoc/reference/ui/dialo
 import { KindIcon } from "@graindoc/reference/components/docs-controls";
 
 import { packageHref } from "@graindoc/reference/lib/address";
-import type { Release } from "@graindoc/reference/lib/types";
+import { releaseQuery } from "../routes/npm/-release";
 
 import { searchIndex, searchSymbols, type SearchSymbol } from "./search-symbols";
 
 export default function SearchDialog({
-  release,
+  href,
   open,
   setOpen,
 }: {
-  release?: Release;
+  href: string;
   open: boolean;
   setOpen: (open: boolean) => void;
 }) {
   const [input, setInput] = useState("");
   const navigate = useNavigate();
-  const results = open && release ? searchSymbols(use(searchIndex(release.view)), input) : [];
+  const { data } = useSuspenseQuery(releaseQuery(href));
+  const { release } = data.reference;
+  const { data: symbols } = useSuspenseQuery({
+    queryKey: ["search", data.key],
+    queryFn: () => searchIndex(release.view),
+    staleTime: Infinity,
+  });
+  const results = searchSymbols(symbols, input);
 
   function select({ id, path }: SearchSymbol) {
-    if (!release) return;
     const href = packageHref(release.id, { id, path, entryPoint: release.view.entryPoints()[0] });
     setOpen(false);
     void navigate({ href });
@@ -51,26 +58,24 @@ export default function SearchDialog({
             placeholder="Search classes, methods, events…"
           />
           <CommandList className="max-h-[55dvh]">
-            {release && (
-              <CommandGroup heading={release.id.name}>
-                {results.map(({ symbol, label }) => (
-                  <CommandItem
-                    className="min-h-8.5 cursor-pointer px-3 wrap-anywhere data-[selected=true]:bg-tint data-[selected=true]:text-brand [&>svg:last-child]:hidden"
-                    key={symbol.id}
-                    value={symbol.id}
-                    onSelect={() => select(symbol)}
-                  >
-                    <KindIcon kind={symbol.kind} />
-                    <span>{label}</span>
-                    <small className="ml-auto whitespace-nowrap text-muted-foreground">
-                      {symbol.kind}
-                      {symbol.overload ? " " + symbol.overload : ""}
-                    </small>
-                  </CommandItem>
-                ))}
-                {!results.length && <p>No matching declarations</p>}
-              </CommandGroup>
-            )}
+            <CommandGroup heading={release.id.name}>
+              {results.map(({ symbol, label }) => (
+                <CommandItem
+                  className="min-h-8.5 cursor-pointer px-3 wrap-anywhere data-[selected=true]:bg-tint data-[selected=true]:text-brand [&>svg:last-child]:hidden"
+                  key={symbol.id}
+                  value={symbol.id}
+                  onSelect={() => select(symbol)}
+                >
+                  <KindIcon kind={symbol.kind} />
+                  <span>{label}</span>
+                  <small className="ml-auto whitespace-nowrap text-muted-foreground">
+                    {symbol.kind}
+                    {symbol.overload ? " " + symbol.overload : ""}
+                  </small>
+                </CommandItem>
+              ))}
+              {!results.length && <p>No matching declarations</p>}
+            </CommandGroup>
           </CommandList>
         </Command>
       </DialogContent>

@@ -7,8 +7,8 @@ import wasm from "@graindoc/reference/worker.wasm";
 import { ReleaseStore } from "./storage";
 import { createDatabase } from "@graindoc/crawler/aql";
 import { inflate } from "@graindoc/reference/pack";
-import { prepareIndex, type Reference } from "@graindoc/reference/release";
-import { rendered, withDeclarations } from "./declarations";
+import { prepareIndex } from "@graindoc/reference/release";
+import { withDeclarations } from "./declarations";
 
 const pins = site.pins.map((pin) => ({
   name: pin.name,
@@ -26,44 +26,18 @@ export const db = createDatabase({
     return [...(pinsByName.get(name) ?? []), ...releases];
   },
   async load({ name, alias }) {
-    return (await openReference(database(name), alias)).release.view;
+    const store = database(name);
+    const bytes = await store.index(alias);
+    if (!bytes) throw Error("Unknown release");
+    const index = await prepareIndex(await inflate(new Uint8Array(bytes)));
+    return withDeclarations(index, (ids) => store.declarations(alias, ids)).release.view;
   },
 });
 const pinsByName = Map.groupBy(pins, (pin) => pin.name);
 
-export async function openPage(href: string) {
-  const { pkg, latest, selected } = site.requireRelease(href);
-  const started = Date.now();
-  const store = database(pkg.name);
-  const { key, index, cache } = await store.open(pkg, latest);
-  const reference = await openReference(store, key, index);
-  const { id, view } = reference.release;
-  const wire = { name: id.name, version: id.version, key, latest };
-  rendered.set(wire, Promise.resolve(reference));
-  const page = { wire, cache, request: crypto.randomUUID(), timings: { open: Date.now() - started } };
-  return { page, view, selected };
-}
-
-export function readIndex({ name, alias }: { name: string; alias: string }) {
-  return database(name).index(alias);
-}
-
-function database(name: string) {
+export function database(name: string) {
   if (!names.has(name)) throw Error("Unknown package");
   return worker.PackageDatabase.getByName(name);
-}
-
-// Reuse immutable navigation metadata only. Each request owns its AQL rows.
-let recent: { owner: string; key: string; index: Reference } | undefined;
-async function openReference(store: ReturnType<typeof database>, key: string, bytes?: ArrayBuffer) {
-  const owner = store.id.toString();
-  if (recent?.owner !== owner || recent.key !== key) {
-    const data = bytes ?? (await store.index(key));
-    if (!data) throw Error("Unknown release");
-    const index = await prepareIndex(await inflate(new Uint8Array(data)));
-    recent = { owner, key, index };
-  }
-  return withDeclarations(recent.index, (ids) => store.declarations(key, ids));
 }
 
 export class PackageDatabase extends DurableObject<Env> {
@@ -90,25 +64,23 @@ export class PackageDatabase extends DurableObject<Env> {
         ].join("/") + ".pack"
       : pinnedAsset(pkg, __EXTRACTOR__) + ".pack";
     const index = this.store.index(key);
-    if (index) return { key, index, cache: "SQLITE" };
+    if (index) return { key, index };
 
     // Only a trusted route can import a release. Concurrent cold opens share the first commit.
     return this.ctx.blockConcurrencyWhile(async () => {
       const existing = this.store.index(key);
-      if (existing) return { key, index: existing, cache: "SQLITE" };
+      if (existing) return { key, index: existing };
       let bytes: Uint8Array<ArrayBuffer>;
-      let cache: string;
+
       if (!manifest && !import.meta.env.DEV) {
         const asset = await this.env.ASSETS.fetch(new URL(key, "https://docs.invalid"));
         if (!asset.ok) throw Error("Missing pinned release");
         bytes = new Uint8Array(await asset.arrayBuffer());
-        cache = "STATIC";
       } else {
         bytes = await buildPack(wasm, pkg, manifest);
-        cache = "MISS";
       }
       const index = this.ctx.storage.transactionSync(() => this.store.import(key, bytes));
-      return { key, index, cache };
+      return { key, index };
     });
   }
 

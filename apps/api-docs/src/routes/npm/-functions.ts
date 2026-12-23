@@ -1,37 +1,26 @@
-import { eq, Package, select, Declaration as s } from "@graindoc/aql";
-import { query, selection } from "../../reference/aql";
+import { eq, Package, select, Declaration } from "@graindoc/aql";
 import { createServerFn } from "@tanstack/react-start";
 import { validateReferenceHref } from "@graindoc/reference/catalog";
-import { db, readIndex, openPage } from "../../reference/database.server";
+import { site } from "../../catalog";
+import { database, db } from "../../reference/database.server";
 import { validateIds, validateRelease } from "../../reference/declarations";
 
-export const getPage = createServerFn({ method: "GET" })
-  .validator(validateReferenceHref)
-  .handler(async ({ data: href }) => {
-    const { page, view, selected } = await openPage(href);
-    const { routes, declarations, key } = selection(selected);
-    const metadata = select({ docs: s.documentation }).from(declarations);
-    const row = selected.path.length
-      ? await query(view, (db) => db.get(routes.innerJoin(metadata, key)))
-      : undefined;
-    const description = row?.right.docs.summary.trim().replace(/\s+/g, " ").slice(0, 200);
-    return { href, data: { ...page, found: !selected.path.length || !!row, description } };
-  });
-
-function release(name: string, key: string) {
-  return select(Package).where(eq(Package.name, name), eq(Package.alias, key));
-}
-
+// A hydrated page must read the exact snapshot used to render its HTML.
 export const getIndex = createServerFn({ method: "GET" })
-  .validator(validateRelease)
-  .handler(async ({ data: { name, key } }) => {
-    const pkg = await db.get(release(name, key));
-    const index = pkg && (await readIndex(pkg));
-    if (!index) throw Error("Unknown release");
-    return new Response(index, {
+  .validator(({ href, key }: { href: string; key?: string }) => {
+    const { pkg, latest } = site.requireRelease(validateReferenceHref(href));
+    if (key !== undefined) validateRelease({ name: pkg.name, key });
+    return { pkg, latest, key };
+  })
+  .handler(async ({ data: { pkg, latest, key } }) => {
+    const store = database(pkg.name);
+    const release = key ? { key, index: await store.index(key) } : await store.open(pkg, latest);
+    if (!release.index) throw Error("Unknown release");
+    return new Response(release.index, {
       headers: {
         "Content-Type": "application/octet-stream",
-        "Cache-Control": "public,max-age=31536000,immutable",
+        "X-Release-Key": release.key,
+        "Cache-Control": key ? "public,max-age=31536000,immutable" : "no-store",
       },
     });
   });
@@ -39,11 +28,12 @@ export const getIndex = createServerFn({ method: "GET" })
 export const getDeclarations = createServerFn({ method: "POST" })
   .validator(validateIds)
   .handler(async ({ data: { name, key, ids } }) => {
-    const declarations = select(s).from(release(name, key));
-    const rows = await db.batch(ids.map((id) => declarations.where(eq(s.id, id))));
+    const pkg = select(Package).where(eq(Package.name, name), eq(Package.alias, key));
+    const declarations = select(Declaration).from(pkg);
+    const rows = await db.batch(ids.map((id) => declarations.where(eq(Declaration.id, id))));
     return rows.map((row) => {
       if (!row) throw Error("Unknown declaration");
-      const { package: pkg, symbolId, ...declaration } = row;
+      const { package: owner, symbolId, ...declaration } = row;
       return JSON.stringify(declaration);
     });
   });
