@@ -1125,6 +1125,7 @@ export class Embed {
   public get provider(): APIEmbedProvider | null;
   public get video(): EmbedAssetData | null;
   public get audio(): EmbedAudioData | null;
+  public get components(): ContainerComponent[];
   public get length(): number;
   public equals(other: Embed | APIEmbed): boolean;
   public toJSON(): APIEmbed;
