@@ -1,3 +1,4 @@
+import { connect } from "@graindoc/crawler/aql";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { searchIndex, searchSymbols } from "../src/components/search-symbols.ts";
@@ -9,7 +10,9 @@ function declaration(label, options = {}) {
 
 test("search ranks exact paths, member names, prefixes and substrings in order", async () => {
   const rows = ["BaseClient", "ClientOptions", "Guild.client", "Client"].map((name) => declaration(name));
-  const symbols = await searchIndex({ meta: { symbols: rows } });
+  const db = connect();
+  db.attach({ meta: { symbols: rows } });
+  const symbols = await searchIndex(db);
   assert.deepEqual(
     searchSymbols(symbols, " CLIENT ").map((match) => match.label),
     ["Client", "Guild.client", "ClientOptions", "BaseClient"],
@@ -32,7 +35,9 @@ test("empty search lists public top-level declarations and excludes type paramet
       assert.fail("search read a declaration");
     },
   };
-  const symbols = await searchIndex(view);
+  const db = connect();
+  db.attach(view);
+  const symbols = await searchIndex(db);
   assert.deepEqual(
     searchSymbols(symbols, "").map((match) => match.label),
     ["Client"],

@@ -1,3 +1,4 @@
+import { layoutSignature } from "@graindoc/reference/signature-layout";
 import { grainHref, resourceUri } from "../reference/uri";
 import { DocsProvider } from "@graindoc/reference";
 import { site } from "../catalog";
@@ -48,6 +49,7 @@ export function Navigation({ children }: { children: ReactNode }) {
   return (
     <PendingTarget.Provider value={waiting}>
       <DocsProvider
+        layoutSignature={layoutSignature}
         Link={InternalLink}
         navigate={(href, options) =>
           router.navigate({

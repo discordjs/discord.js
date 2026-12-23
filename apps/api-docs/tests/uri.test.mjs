@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { grainHref, resourceUri } from "../src/reference/uri.ts";
+import { grainHref, resourceUri, parseSearch, stringifySearch } from "../src/reference/uri.ts";
 import { site } from "../src/catalog.ts";
 
 test("symbol links have stable paths for latest, pinned and scoped packages", () => {
@@ -24,4 +24,11 @@ test("path segments retain their escaping, qualifiers and fragment", () => {
   assert.deepEqual(site.target(grainHref(uri)), site.target(href));
   assert.equal(resourceUri("/bookmarks"), "/bookmarks");
   assert.equal(resourceUri("/npm/discord.js/14.28.1?q=Client"), "/npm/discord.js/14.28.1?q=Client");
+});
+
+test("Router preserves repeated values and string IDs", () => {
+  const query = "?symbol=Client&symbol=123&condition=node&condition=import&id=001";
+  const params = parseSearch(query);
+  assert.deepEqual(params, { symbol: ["Client", "123"], condition: ["node", "import"], id: "001" });
+  assert.equal(stringifySearch(params), query);
 });

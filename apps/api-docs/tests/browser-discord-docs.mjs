@@ -157,11 +157,27 @@ try {
   assert.equal(await page.locator("html").getAttribute("data-theme"), "dark");
   await link("History").click();
   await page.getByRole("heading", { name: "History", exact: true }).waitFor();
-  await page.locator(".open-docs").filter({ hasText: "discord.js" }).first().waitFor();
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: /^discord\.js / })
+    .first()
+    .waitFor();
   await page.keyboard.press("Control+k");
   await page.locator('input[aria-label="Filter releases"]:focus').waitFor();
   assert.equal(new URL(page.url()).pathname, "/history");
   assert.equal(await page.locator('a[href^="/explore"]').count(), 0);
+  await page
+    .getByRole("button", { name: /^Bookmark discord\.js@/ })
+    .first()
+    .click();
+  await link("Bookmarks").click();
+  await page.getByRole("heading", { name: "Bookmarks", exact: true }).waitFor();
+  const releases = page.getByRole("searchbox", { name: "Filter releases" });
+  await releases.fill("unrelated");
+  await page.getByText("No matching releases.").waitFor();
+  await releases.fill("");
+  await page.getByRole("button", { name: /^Remove bookmark for discord\.js@/ }).click();
+  await page.getByText("Bookmark a release to see it here.").waitFor();
   await page.setViewportSize({ width: 390, height: 844 });
   await header.locator(".wordmark").click();
   await heading("Client");

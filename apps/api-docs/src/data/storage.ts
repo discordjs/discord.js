@@ -17,8 +17,8 @@ export class ReleaseStore {
     CREATE UNIQUE INDEX IF NOT EXISTS block_order ON symbols(release, block, position)`);
   }
 
-  keys(){
-    return this.sql.exec<{key:string}>("SELECT key FROM releases ORDER BY id").toArray().map(row=>row.key);
+  has(key: string) {
+    return this.sql.exec("SELECT 1 FROM releases WHERE key=?", key).toArray().length > 0;
   }
 
   index(key: string) {

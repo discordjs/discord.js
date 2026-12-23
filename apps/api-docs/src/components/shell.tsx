@@ -1,7 +1,6 @@
 import { grainHref } from "../reference/uri";
 import { MemberList } from "./member-list";
-import { DocsProvider, DocsLink } from "@graindoc/reference";
-import { layoutSignature } from "@graindoc/reference/signature-layout";
+import { DocsLink } from "@graindoc/reference";
 import { ReferenceOptions } from "@graindoc/reference/members";
 import { UnbrandedPackage } from "@graindoc/reference/components/package-mark";
 import { useLocation } from "@tanstack/react-router";
@@ -31,7 +30,7 @@ function SymbolSearch({ href }: { href: string }) {
       </button>
       {open && (
         <Suspense fallback={null}>
-          <SearchDialog {...{ href, open, setOpen }} />
+          <SearchDialog href={href} setOpen={setOpen} />
         </Suspense>
       )}
     </>
@@ -94,9 +93,7 @@ export function Shell({ children }: { children: ReactNode }) {
             primary={<PackageTrigger name={id?.name} />}
             navigation={<LibraryLinks pathname={pathname} />}
           />
-          <ReferenceOptions value={referenceOptions}>
-            <DocsProvider layoutSignature={layoutSignature}>{children}</DocsProvider>
-          </ReferenceOptions>
+          <ReferenceOptions value={referenceOptions}>{children}</ReferenceOptions>
           <PackageMenu current={id?.name} />
         </LibraryProvider>
       </UnbrandedPackage>

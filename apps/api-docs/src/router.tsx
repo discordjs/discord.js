@@ -1,24 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { createRouter } from "@tanstack/react-router";
+import { createRouter, Link } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
-
-const referenceSearch = {
-  parseSearch: (search: string) => {
-    const params = new URLSearchParams(search);
-    return Object.fromEntries(
-      [...new Set(params.keys())].map((k) => [
-        k,
-        params.getAll(k).length === 1 ? params.get(k) : params.getAll(k),
-      ]),
-    );
-  },
-  stringifySearch: (search: Record<string, unknown>) => {
-    const params = new URLSearchParams();
-    for (const [k, v] of Object.entries(search))
-      for (const part of Array.isArray(v) ? v : [v]) if (part != null) params.append(k, String(part));
-    return params.size ? "?" + params : "";
-  },
-};
+import { parseSearch, stringifySearch } from "./reference/uri";
 
 export function getRouter() {
   const queryClient = new QueryClient();
@@ -31,9 +14,21 @@ export function getRouter() {
     scrollRestoration: true,
     defaultPreload: false,
     defaultViewTransition: true,
-    ...referenceSearch,
+    parseSearch,
+    stringifySearch,
+    defaultErrorComponent: ReferenceError,
   });
 }
+
+function ReferenceError() {
+  return (
+    <main className="mx-auto my-[10vh] max-w-xl p-8">
+      <h1 className="mb-4 text-2xl font-[650]">Couldn’t open this reference</h1>
+      <button onClick={() => location.reload()}>Retry</button> · <Link to="/">API home</Link>
+    </main>
+  );
+}
+
 declare module "@tanstack/react-router" {
   interface Register {
     router: ReturnType<typeof getRouter>;

@@ -13,26 +13,24 @@ import { Dialog, DialogContent, DialogTitle } from "@graindoc/reference/ui/dialo
 import { KindIcon } from "@graindoc/reference/components/docs-controls";
 
 import { packageHref } from "@graindoc/reference/lib/address";
-import { releaseQuery } from "../routes/npm/-release";
+import { packageQuery } from "../data/packages";
 
 import { searchIndex, searchSymbols, type SearchSymbol } from "./search-symbols";
 
 export default function SearchDialog({
   href,
-  open,
   setOpen,
 }: {
   href: string;
-  open: boolean;
   setOpen: (open: boolean) => void;
 }) {
   const [input, setInput] = useState("");
   const navigate = useNavigate();
-  const { data } = useSuspenseQuery(releaseQuery(href));
+  const { data } = useSuspenseQuery(packageQuery(href));
   const { release } = data.reference;
   const { data: symbols } = useSuspenseQuery({
-    queryKey: ["search", data.key],
-    queryFn: () => searchIndex(release.view),
+    queryKey: ["search", data.snapshot],
+    queryFn: () => searchIndex(data.db),
     staleTime: Infinity,
   });
   const results = searchSymbols(symbols, input);
@@ -44,7 +42,7 @@ export default function SearchDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open onOpenChange={setOpen}>
       <DialogContent
         showCloseButton={false}
         className="top-[13dvh] max-w-[min(600px,100vw-24px)] -translate-x-1/2 translate-y-0 transform-none p-1.5 sm:max-w-[min(600px,100vw-24px)]"

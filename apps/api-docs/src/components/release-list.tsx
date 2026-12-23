@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { SavePackage, useLibrary } from "@graindoc/reference/components/library";
+import { SavePackage } from "@graindoc/reference/components/library";
+import type { PackageItem } from "@graindoc/reference/lib/types";
 import { DocsLink } from "@graindoc/reference";
 import { packageHref } from "@graindoc/reference/lib/address";
 import { isDiscordPackage } from "../catalog";
 
-export function Library({ section }: { section: "recent" | "saved" }) {
-  const entries = useLibrary()[section];
+type Props = { title: string; entries: PackageItem[]; empty: string };
+
+export function ReleaseList({ title, entries, empty }: Props) {
   const [query, setQuery] = useState("");
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -22,14 +24,12 @@ export function Library({ section }: { section: "recent" | "saved" }) {
     return () => document.removeEventListener("keydown", focus, true);
   }, []);
   const filter = query.trim().toLowerCase();
-  const items = entries.filter(
-    ({ name, version }) =>
-      (section === "recent" || isDiscordPackage(name)) &&
-      (name + "@" + version).toLowerCase().includes(filter),
+  const items = entries.filter(({ name, version }) =>
+    (name + "@" + version).toLowerCase().includes(filter),
   );
   return (
     <main id="main" className="mx-auto my-12 max-w-2xl px-4 text-sm">
-      <h1 className="text-xl">{section === "recent" ? "History" : "Bookmarks"}</h1>
+      <h1 className="text-xl">{title}</h1>
       <input
         className="my-4 w-full rounded-(--radius) border border-border px-3 py-2"
         ref={input}
@@ -42,22 +42,17 @@ export function Library({ section }: { section: "recent" | "saved" }) {
       <ul>
         {items.map((item) => (
           <li className="flex items-center border-b border-border" key={packageHref(item)}>
-            <DocsLink className="open-docs min-w-0 flex-1 py-3 wrap-anywhere" href={packageHref(item)}>
+            <DocsLink
+              className="min-w-0 flex-1 py-3 wrap-anywhere text-ink no-underline hover:text-brand"
+              href={packageHref(item)}
+            >
               {item.name} <code className="ml-1.5 text-muted-foreground">{item.version}</code>
             </DocsLink>
             {isDiscordPackage(item.name) && <SavePackage item={item} />}
           </li>
         ))}
       </ul>
-      {!items.length && (
-        <p role="status">
-          {query
-            ? "No matching releases."
-            : section === "saved"
-              ? "Bookmark a release to see it here."
-              : "Recently viewed releases will appear here."}
-        </p>
-      )}
+      {!items.length && <p role="status">{query ? "No matching releases." : empty}</p>}
     </main>
   );
 }

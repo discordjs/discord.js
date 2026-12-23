@@ -1,14 +1,14 @@
-import type { FragmentPackage } from "@graindoc/crawler";
+import type { Connection } from "@graindoc/crawler/aql";
 import { Kind, ne, on, select, Declaration as s, Visibility } from "@graindoc/aql";
-import { query, visible } from "../reference/aql.ts";
+import { visible } from "../data/aql.ts";
 
-export async function searchIndex(view: FragmentPackage) {
+export async function searchIndex(db: Connection) {
   const searchable = select({ id: s.id, path: s.path, name: s.name, kind: s.kind, overload: s.overload })
     .from(s)
     .where(...visible, ne(s.kind, Kind.TypeParameter));
 
   const owners = select({ hidden: s.hidden, visibility: s.visibility }).from(s);
-  const rows = await query(view, (db) => db.all(searchable.leftJoin(owners, on(s.parent, s.id))));
+  const rows = await db.all(searchable.leftJoin(owners, on(s.parent, s.id)));
   return rows.flatMap(({ left: { id, path, kind, overload, name }, right: owner }) => {
     if (!path.length || (owner && (owner.hidden || owner.visibility !== Visibility.Public))) return [];
     const label = path.join(".");

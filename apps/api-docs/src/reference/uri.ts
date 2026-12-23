@@ -24,3 +24,24 @@ export function grainHref(uri: string) {
   for (const part of path) url.searchParams.append("symbol", decodeURIComponent(part));
   return parts.join("/") + url.search + url.hash;
 }
+
+// Repeated conditions and symbols are ordered, and numeric names are strings.
+export function parseSearch(search: string) {
+  const params = new URLSearchParams(search);
+  return Object.fromEntries(
+    [...new Set(params.keys())].map((key) => {
+      const values = params.getAll(key);
+      return [key, values.length === 1 ? values[0] : values];
+    }),
+  );
+}
+
+export function stringifySearch(search: Record<string, unknown>) {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(search)) {
+    for (const part of Array.isArray(value) ? value : [value]) {
+      if (part != null) params.append(key, String(part));
+    }
+  }
+  return params.size ? "?" + params : "";
+}

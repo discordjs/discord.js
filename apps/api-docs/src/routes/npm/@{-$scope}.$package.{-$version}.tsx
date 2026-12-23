@@ -1,11 +1,12 @@
+import { env } from "cloudflare:workers";
+import { pinnedAsset } from "@graindoc/reference/paths";
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { ReferenceBody } from "@graindoc/reference/layout";
 import { site } from "../../catalog";
 import { resourceUri } from "../../reference/uri";
 import { resolveRelease } from "../open";
-import { releaseQuery } from "./-release";
-import { ExternalPackage, PackageLayout, ReferenceError } from "./-layout";
-import { cacheHeaders, pageHead, serveOverview } from "./-http";
+import { packageQuery } from "../../data/packages";
+import { ExternalPackage, Reference } from "../../components/reference";
+import { cacheHeaders, pageHead } from "./-http";
 
 export const Route = createFileRoute("/npm/@{-$scope}/$package/{-$version}")({
   ssr: ({ location }) => !!site.target(location.href).pkg,
@@ -18,22 +19,38 @@ export const Route = createFileRoute("/npm/@{-$scope}/$package/{-$version}")({
   loader: async ({ context, location: { href } }) => {
     const { pkg, latest, selected } = site.target(href);
     if (!pkg) return { href };
-    const { key } = await context.queryClient.fetchQuery(releaseQuery(href));
-    return { href, key, selected, latest, found: true };
+    const { snapshot } = await context.queryClient.fetchQuery(packageQuery(href));
+    return { href, snapshot, selected, latest };
   },
-  server: { handlers: { GET: async ({ request, next }) => (await serveOverview(request)) ?? next() } },
   headers: cacheHeaders,
   head: pageHead,
-  errorComponent: ReferenceError,
   component: Overview,
+  server: {
+    handlers: {
+      GET: async ({ request, next }) => {
+        const url = new URL(request.url);
+        if (import.meta.env.DEV || url.search || !request.headers.get("Accept")?.includes("text/html"))
+          return next();
+        if (
+          ["Authorization", "Cookie", "Range", "X-TSR-ServerFn", "Upgrade"].some((h) =>
+            request.headers.has(h),
+          )
+        )
+          return next();
+        const pin = site.pinnedPackage(url.pathname);
+        if (!pin) return next();
+        const asset = await env.ASSETS.fetch(new URL(pinnedAsset(pin, __EXTRACTOR__) + ".html", url));
+        if (!asset.ok) return next();
+        const headers = new Headers(asset.headers);
+        headers.set("X-Grain-HTML", "STATIC");
+        return new Response(asset.body, { headers });
+      },
+    },
+  },
 });
 
 function Overview() {
-  const { href, key, selected } = Route.useLoaderData();
-  if (!key) return <ExternalPackage href={href} />;
-  return (
-    <PackageLayout href={href} releaseKey={key} selected={selected}>
-      <ReferenceBody />
-    </PackageLayout>
-  );
+  const data = Route.useLoaderData();
+  if (!data.snapshot) return <ExternalPackage href={data.href} />;
+  return <Reference {...data} />;
 }

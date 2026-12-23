@@ -5,38 +5,9 @@ import { fetchManifest, type ReleaseManifest } from "@graindoc/reference/manifes
 import { pinnedAsset, type Pin } from "@graindoc/reference/paths";
 import wasm from "@graindoc/reference/worker.wasm";
 import { ReleaseStore } from "./storage";
-import { createDatabase } from "@graindoc/crawler/aql";
-import { inflate } from "@graindoc/reference/pack";
-import { prepareIndex } from "@graindoc/reference/release";
-import { withDeclarations } from "./declarations";
-
-const pins = site.pins.map((pin) => ({
-  name: pin.name,
-  version: pin.version,
-  alias: pinnedAsset(pin, __EXTRACTOR__) + ".pack",
-}));
-const names = new Set(site.catalog.map((pkg) => pkg.name));
-
-export const db = createDatabase({
-  packages: [...names],
-  ecosystem: "npm",
-  language: "typescript",
-  async releases(name) {
-    const releases = await database(name).releases();
-    return [...(pinsByName.get(name) ?? []), ...releases];
-  },
-  async load({ name, alias }) {
-    const store = database(name);
-    const bytes = await store.index(alias);
-    if (!bytes) throw Error("Unknown release");
-    const index = await prepareIndex(await inflate(new Uint8Array(bytes)));
-    return withDeclarations(index, (ids) => store.declarations(alias, ids)).release.view;
-  },
-});
-const pinsByName = Map.groupBy(pins, (pin) => pin.name);
 
 export function database(name: string) {
-  if (!names.has(name)) throw Error("Unknown package");
+  if (!site.catalog.some((pkg) => pkg.name === name)) throw Error("Unknown package");
   return worker.PackageDatabase.getByName(name);
 }
 
@@ -84,17 +55,9 @@ export class PackageDatabase extends DurableObject<Env> {
     });
   }
 
-  releases() {
-    return this.store.keys().flatMap((alias) => {
-      const [format, compiler, ...parts] = alias.split("/");
-      if (format !== "v2" || compiler !== __EXTRACTOR__) return [];
-      const coordinate = parts.slice(0, -2).join("/");
-      const separator = coordinate.lastIndexOf("@");
-      return [{ name: coordinate.slice(0, separator), version: coordinate.slice(separator + 1), alias }];
-    });
-  }
-
-  declarations(key: string, ids: string[]) {
+  async declarations(key: string, ids: string[]) {
+    // A browser can open a static index before SQLite has imported its release.
+    if (key.startsWith("/pinned/") && !this.store.has(key)) await this.index(key);
     return this.store.declarations(key, ids);
   }
 
