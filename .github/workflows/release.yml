@@ -80,15 +80,18 @@ jobs:
         with:
           path: 'main'
 
+      - name: Install corepack (non-main ref only)
+        if: ${{ inputs.ref && inputs.ref != 'main' }}
+        run: npm install --global corepack@latest
+
       - name: Install action deps (non-main ref only)
         if: ${{ inputs.ref && inputs.ref != 'main' }}
         shell: bash
         working-directory: ./main
         env:
           COREPACK_ENABLE_STRICT: 0
-        run: |
-          pnpm self-update 12
-          pnpm install --filter @discordjs/actions --frozen-lockfile --prefer-offline --loglevel error
+          COREPACK_ENABLE_DOWNLOAD_PROMPT: 0
+        run: corepack pnpm install --filter @discordjs/actions --frozen-lockfile --prefer-offline --loglevel error
 
       - name: Release packages (non-main ref)
         if: ${{ inputs.ref && inputs.ref != 'main' }}
