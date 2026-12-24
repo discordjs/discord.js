@@ -62,7 +62,7 @@
 
 /**
  * @external APIChannelSelectComponent
- * @see {@link https://discord-api-types.dev/api/discord-api-types-v10#APIChannelSelectComponent}
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIChannelSelectComponent}
  */
 
 /**
@@ -152,7 +152,7 @@
 
 /**
  * @external APIInteractionDataResolvedChannel
- * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIInteractionDataResolvedChannel}
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10#APIInteractionDataResolvedChannel}
  */
 
 /**
@@ -212,7 +212,7 @@
 
 /**
  * @external APIMessageInteractionMetadata
- * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIMessageInteractionMetadata}
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10#APIMessageInteractionMetadata}
  */
 
 /**
