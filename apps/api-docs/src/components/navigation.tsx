@@ -1,8 +1,8 @@
 import { DocsProvider } from '@graindoc/reference';
 import { PendingTarget } from '@graindoc/reference/components/docs-link';
 import { layoutSignature } from '@graindoc/reference/signature-layout';
-import { useRouter } from '@tanstack/react-router';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useBlocker, useRouter } from '@tanstack/react-router';
+import { useRef, useState, type ReactNode } from 'react';
 import { site } from '../catalog';
 import { grainHref, resourceUri } from '../reference/uri';
 import { InternalLink } from './internal-link';
@@ -13,7 +13,30 @@ interface NavigationProps {
 
 export function Navigation({ children }: NavigationProps) {
 	const router = useRouter();
-	const waiting = usePendingNavigation();
+	const [waiting, setWaiting] = useState<string>();
+	const latest = useRef(0);
+
+	// Keep the current URL and article visible until the destination is ready.
+	useBlocker({
+		enableBeforeUnload: false,
+		async shouldBlockFn({ current, next, action }) {
+			const navigation = ++latest.current;
+			const href = next.pathname + router.options.stringifySearch(next.search);
+			const currentHref = current.pathname + router.options.stringifySearch(current.search);
+			const isLink = action === 'PUSH' || action === 'REPLACE';
+			if (!isLink || href === currentHref || !site.target(grainHref(href)).pkg) {
+				setWaiting(undefined);
+				return false;
+			}
+
+			setWaiting(href);
+			await router.preloadRoute({ to: next.pathname, search: next.search });
+			// Only the most recent click can change the page.
+			if (navigation !== latest.current) return true;
+			setWaiting(undefined);
+			return false;
+		},
+	});
 
 	return (
 		<PendingTarget.Provider value={waiting}>
@@ -38,33 +61,4 @@ export function Navigation({ children }: NavigationProps) {
 			)}
 		</PendingTarget.Provider>
 	);
-}
-
-// Keep the current URL and article visible while Router loads an internal docs link.
-function usePendingNavigation() {
-	const router = useRouter();
-	const [waiting, setWaiting] = useState<string>();
-	useEffect(() => {
-		let latestNavigation = 0;
-		return router.history.block({
-			enableBeforeUnload: false,
-			async blockerFn({ action, nextLocation: next, currentLocation: current }) {
-				const navigation = ++latestNavigation;
-				const isLink = ['PUSH', 'REPLACE'].includes(action);
-				const samePage = next.pathname === current.pathname && next.search === current.search;
-				if (!isLink || samePage || !site.target(grainHref(next.href)).pkg) {
-					setWaiting(undefined);
-					return false;
-				}
-
-				setWaiting(next.href);
-				await router.preloadRoute({ to: next.pathname, search: router.options.parseSearch(next.search) });
-				// A later click wins even if this preload finishes first.
-				if (navigation !== latestNavigation) return true;
-				setWaiting(undefined);
-				return false;
-			},
-		});
-	}, [router]);
-	return waiting;
 }

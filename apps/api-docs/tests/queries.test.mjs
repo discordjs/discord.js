@@ -2,7 +2,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Declaration, select } from '@graindoc/aql';
 import { connect } from '@graindoc/crawler/aql';
-import { publicDeclarationsQuery, releaseQuery, validateDeclarationId } from '../src/reference/queries.ts';
+import {
+	publicDeclarationsQuery,
+	releaseQuery,
+	validateDeclarationId,
+	validateRelease,
+} from '../src/reference/queries.ts';
 
 function declaration(id) {
 	return {
@@ -38,7 +43,10 @@ test('public declarations are scoped to the requested package URI without readin
 	}
 	attach('/npm/discord.js/latest', 'Latest');
 	attach('/npm/discord.js/14.28.1', 'Pinned');
-	const names = (href) => db.all(select({ name: Declaration.name }).from(publicDeclarationsQuery(releaseQuery(href))));
+	function names(href) {
+		const release = releaseQuery(validateRelease(href));
+		return db.all(select({ name: Declaration.name }).from(publicDeclarationsQuery(release)));
+	}
 	assert.deepEqual(await names('/npm/discord.js'), [{ name: 'Latest' }]);
 	assert.deepEqual(await names('/npm/discord.js/14.28.1'), [{ name: 'Pinned' }]);
 });
@@ -49,4 +57,12 @@ test('linked declarations require a single valid ID', () => {
 	for (const id of [[], '', null, 'x'.repeat(2049)]) {
 		assert.throws(() => validateDeclarationId({ href, id }), /Invalid declaration ID/);
 	}
+});
+
+test('only server-backed releases can reach the package and article queries', () => {
+	assert.equal(validateRelease('/npm/discord.js/latest?symbol=Client').latest, true);
+	assert.equal(validateRelease('/npm/@discordjs/rest/2.6.3').pkg.name, '@discordjs/rest');
+	assert.throws(() => validateRelease('/npm/discord.js/0.0.1'));
+	assert.throws(() => validateRelease('/npm/discord.js/latest?entry=./other'));
+	assert.throws(() => validateRelease('/npm/unlisted/latest'));
 });

@@ -1,7 +1,19 @@
+import { LibraryProvider } from '@graindoc/reference/components/library';
+import { ReferenceOptions } from '@graindoc/reference/members';
+import { TooltipProvider } from '@graindoc/reference/ui/tooltip';
 import { createRootRoute, HeadContent, Scripts, Outlet } from '@tanstack/react-router';
+import { MemberList } from '../components/members/member-list';
 import { Navigation } from '../components/navigation';
-import { Shell } from '../components/shell';
 import css from '../style.css?url';
+
+const referenceOptions = {
+	MemberList,
+	distinguishSources: true,
+	showKind: true,
+	filterEvents: true,
+	foldDependencies: true,
+};
+
 export const Route = createRootRoute({
 	head: () => ({
 		meta: [
@@ -28,9 +40,13 @@ export const Route = createRootRoute({
 			</head>
 			<body>
 				<Navigation>
-					<Shell>
-						<Outlet />
-					</Shell>
+					<TooltipProvider delay={350}>
+						<LibraryProvider>
+							<ReferenceOptions value={referenceOptions}>
+								<Outlet />
+							</ReferenceOptions>
+						</LibraryProvider>
+					</TooltipProvider>
 				</Navigation>
 				<Scripts />
 			</body>

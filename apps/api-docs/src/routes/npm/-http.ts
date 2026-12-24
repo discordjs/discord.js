@@ -1,19 +1,14 @@
 import { site } from '../../catalog';
-import type { ReferenceProps } from '../../components/reference';
 
-interface PageContext {
-	loaderData?: Pick<ReferenceProps, 'href' | 'article'>;
-}
-
-export function pageHead({ loaderData }: PageContext) {
-	const { id, selected } = site.target(loaderData?.href ?? '/');
+export function pageHead(href: string, summary?: string) {
+	const { id, selected } = site.target(href);
 	const title = [selected.path.join('.'), id?.name, 'API Reference'].filter(Boolean).join(' · ');
-	const description = loaderData?.article?.declaration.documentation.summary.trim().replace(/\s+/g, ' ').slice(0, 200);
+	const description = summary?.trim().replace(/\s+/g, ' ').slice(0, 200);
 	return { meta: description ? [{ title }, { name: 'description', content: description }] : [{ title }] };
 }
 
-export function cacheHeaders({ loaderData }: PageContext): Record<string, string> {
-	const target = loaderData && site.target(loaderData.href);
+export function cacheHeaders(href?: string) {
+	const target = href ? site.target(href) : undefined;
 	if (!target?.pkg) return { 'Cache-Control': 'private, no-store' };
 	return {
 		'Cache-Control': target.latest

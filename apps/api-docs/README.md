@@ -32,18 +32,18 @@ done
 
 ## How a page works
 
-Start in the route. Read `loader` to see what the page fetches, then the component to see what it renders. The server functions below the component contain the AQL.
+Start in the route. Read `loader` to see what the page fetches, then the component to see what it renders. The home page and npm routes share two server functions. Each one runs its AQL directly against the database.
 
 For example, `/npm/discord.js/latest/Client` matches two routes in `src/routes/npm/@{-$scope}.$package.{-$version}/`.
 
-| File            | Server function | Result                                                                                                  |
-| --------------- | --------------- | ------------------------------------------------------------------------------------------------------- |
-| `route.tsx`     | `getPackage`    | `packageData` contains the package, exports and public declaration summaries for navigation and search. |
-| `$symbol.$.tsx` | `getArticle`    | `article` contains the selected declaration and its members.                                            |
+| File            | Server function                                    | Result                                                                                                  |
+| --------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `route.tsx`     | [`getPackage`](src/reference/package.functions.ts) | `packageData` contains the package, exports and public declaration summaries for navigation and search. |
+| `$symbol.$.tsx` | [`getArticle`](src/reference/article.functions.ts) | `article` contains the selected declaration and its members.                                            |
 
-The package and article loaders run in parallel. In `SymbolArticle`, `PackageRoute.useLoaderData()` reads the package and `Route.useLoaderData()` reads the article and URL. Both results go directly to `Reference`. The same route handles members such as `/npm/discord.js/14.28.1/Client/login`.
+The package layout reads its loader result and renders the header and `<Outlet />`. The overview uses that same package directly. It has no loader. The symbol route runs `getArticle` in parallel with the package loader. In `SymbolArticle`, `PackageRoute.useLoaderData()` reads the package and `Route.useLoaderData()` reads the article.
 
-The package overview in `index.tsx` uses only the parent result. The home route in `src/routes/index.tsx` calls both server functions for the latest discord.js Client.
+The home page loads the latest discord.js Client using the same two server functions. Bookmarks and history render a header without package search.
 
 ## How the member list works
 

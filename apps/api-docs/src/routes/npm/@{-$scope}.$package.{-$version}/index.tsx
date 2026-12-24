@@ -8,10 +8,8 @@ import { Reference } from '../../../components/reference';
 import { Route as PackageRoute } from './route';
 
 export const Route = createFileRoute('/npm/@{-$scope}/$package/{-$version}/')({
-	loaderDeps: ({ search }) => search,
-	loader: ({ context: { href } }) => ({ href }),
-	headers: cacheHeaders,
-	head: pageHead,
+	headers: ({ match }) => cacheHeaders(match.context.href),
+	head: ({ match }) => pageHead(match.context.href),
 	component: Overview,
 	server: {
 		handlers: {
@@ -21,8 +19,8 @@ export const Route = createFileRoute('/npm/@{-$scope}/$package/{-$version}/')({
 });
 
 function Overview() {
-	const { packageData } = PackageRoute.useLoaderData();
-	const { href } = Route.useLoaderData();
+	const { href } = Route.useRouteContext();
+	const packageData = PackageRoute.useLoaderData();
 	if (!packageData) return <ExternalPackage href={href} />;
 	return <Reference href={href} packageData={packageData} />;
 }

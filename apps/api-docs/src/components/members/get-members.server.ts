@@ -25,22 +25,26 @@ export async function getMembers(release: PackageQuery, owner: ApiSymbol) {
 	const directQuery = membersQuery.where(eq(Declaration.parent, owner.id));
 	const inheritedQuery = membersQuery.where(inArray(Declaration.id, inheritedIds));
 
-	// An override replaces its inherited entry. Match only the methods declared on both classes.
-	const methodNamesQuery = select({ name: Declaration.name })
-		.from(visible)
-		.where(eq(Declaration.parent, owner.id), eq(Declaration.kind, Kind.Method));
-	const baseMethodsQuery = base && membersQuery.where(eq(Declaration.parent, base), eq(Declaration.kind, Kind.Method));
-
 	const [direct, inherited, overrides] = await Promise.all([
 		db.all(directQuery),
 		inheritedIds.length ? db.all(inheritedQuery) : [],
-		baseMethodsQuery ? db.all(methodNamesQuery.innerJoin(baseMethodsQuery, on(Declaration.name))) : [],
+		base ? getOverrides() : [],
 	]);
 
-	const members = [...direct, ...inherited, ...overrides.map(({ right }) => right)];
+	const members = [...direct, ...inherited, ...overrides];
 	return members.map(({ signature, documentation, ...member }) => ({
 		...member,
 		signature: { text: signature.text, heritage: signature.heritage },
 		documentation: { summary: memberSummary(documentation.summary || documentation.markdown), markdown: '' },
 	}));
+
+	// Overrides replace inherited entries. Read the matching methods from the base class.
+	async function getOverrides() {
+		const ownMethods = select({ name: Declaration.name })
+			.from(visible)
+			.where(eq(Declaration.parent, owner.id), eq(Declaration.kind, Kind.Method));
+		const baseMethods = membersQuery.where(eq(Declaration.parent, base), eq(Declaration.kind, Kind.Method));
+		const matches = await db.all(ownMethods.innerJoin(baseMethods, on(Declaration.name)));
+		return matches.map(({ right }) => right);
+	}
 }

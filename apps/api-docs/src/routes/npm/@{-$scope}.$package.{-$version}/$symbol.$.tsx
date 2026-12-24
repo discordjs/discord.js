@@ -1,57 +1,27 @@
-import { Declaration, Export, Release, eq, on, select } from '@graindoc/aql';
-import { validateReferenceHref } from '@graindoc/reference/catalog';
-import { createFileRoute, notFound } from '@tanstack/react-router';
-import { createServerFn } from '@tanstack/react-start';
+import { createFileRoute } from '@tanstack/react-router';
 import { cacheHeaders, pageHead } from '../-http';
-import { site } from '../../../catalog';
 import { ExternalPackage } from '../../../components/external-package';
-import { getMembers } from '../../../components/members/get-members.server';
 import { Reference } from '../../../components/reference';
-import { db } from '../../../db.server';
-import { toDeclaration } from '../../../reference/client-notes';
-import { publicDeclarationsQuery, releaseQuery } from '../../../reference/queries';
+import { getArticle } from '../../../reference/article.functions';
 import { Route as PackageRoute } from './route';
 
 export const Route = createFileRoute('/npm/@{-$scope}/$package/{-$version}/$symbol/$')({
 	// Without a version, the final segment belongs to the package overview.
 	params: { parse: (params) => ('version' in params && params.version ? params : false) },
 	loaderDeps: ({ search }) => search,
-	loader: async ({ context: { href, packageHref } }) => {
-		const article = packageHref ? await getArticle({ data: href }) : undefined;
-		return { href, article };
+	loader: ({ context }) => {
+		if (!context.packageHref) return;
+		return getArticle({ data: context.href });
 	},
-	headers: cacheHeaders,
-	head: pageHead,
+	headers: ({ match, loaderData }) => cacheHeaders(loaderData && match.context.href),
+	head: ({ match, loaderData }) => pageHead(match.context.href, loaderData?.declaration.documentation.summary),
 	component: SymbolArticle,
 });
 
 function SymbolArticle() {
-	const { packageData } = PackageRoute.useLoaderData();
-	const { href, article } = Route.useLoaderData();
+	const { href } = Route.useRouteContext();
+	const packageData = PackageRoute.useLoaderData();
+	const article = Route.useLoaderData();
 	if (!packageData) return <ExternalPackage href={href} />;
 	return <Reference href={href} packageData={packageData} article={article} />;
 }
-
-export const getArticle = createServerFn({ method: 'POST', strict: { output: false } })
-	.validator(validateReferenceHref)
-	.handler(async ({ data: href }) => {
-		const release = releaseQuery(href);
-		const { entryPoint, path, id, kind, overload } = site.requireRelease(href).selected;
-
-		// An export path identifies a symbol. A symbol can have multiple declarations.
-		const exportQuery = select({ symbolId: Export.symbolId })
-			.from(select(Export).from(release))
-			.where(eq(Export.entryPoint, entryPoint?.path ?? '.'), eq(Export.path, path), eq(Export.release, Release.Public));
-
-		let declarations = publicDeclarationsQuery(release);
-		if (kind) declarations = declarations.where(eq(Declaration.kind, kind));
-		if (overload) declarations = declarations.where(eq(Declaration.overload, overload));
-		if (id) declarations = declarations.where(eq(Declaration.id, id));
-
-		const match = await db.get(exportQuery.innerJoin(declarations, on(Export.symbolId, Declaration.symbolId)));
-		if (!match) throw notFound();
-
-		const declaration = toDeclaration(match.right);
-		const members = await getMembers(release, declaration);
-		return { declaration, members };
-	});
