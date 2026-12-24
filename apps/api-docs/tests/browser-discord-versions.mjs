@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { pinRoute } from '@graindoc/reference/catalog';
+import { pinRoute } from '@graindoc/server/catalog';
 import { chromium } from 'playwright';
 import { pins } from '../src/catalog.ts';
 
@@ -38,6 +38,12 @@ try {
 	const scoped = await check.request.get(origin + '/npm/@discordjs/rest/2.6.3/REST', { headers });
 	assert.equal(scoped.status(), 200);
 	assert.match(await scoped.text(), /<title>REST · @discordjs\/rest/);
+	for (const name of ['discord.js', '@discordjs/rest']) {
+		const url = origin + '/npm/' + name + '?kind=class';
+		const response = await check.request.get(url, { headers, maxRedirects: 0 });
+		assert.equal(response.status(), 200, name);
+		assert.ok((await response.text()).includes('<title>' + name + ' · API Reference</title>'), name);
+	}
 	const legacy = await check.request.get(origin + '/npm/discord.js/14.28.1?symbol=Client&symbol=login', {
 		headers,
 	});

@@ -1,5 +1,5 @@
-import { createReferenceCatalog } from '@graindoc/reference/catalog';
-import type { Pin as ReferencePin } from '@graindoc/reference/paths';
+import { createReferenceCatalog } from '@graindoc/server/catalog';
+import type { Pin as ReferencePin } from '@graindoc/server/paths';
 
 export type Pin = ReferencePin & { path: string };
 

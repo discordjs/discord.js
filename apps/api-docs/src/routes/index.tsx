@@ -1,9 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { getArticle } from '../article.functions';
 import { site } from '../catalog';
-import { Header } from '../components/header';
-import { Reference } from '../components/reference';
-import { getArticle } from '../reference/article.functions';
-import { getPackage } from '../reference/package.functions';
+import { getPackage } from '../package.functions';
+import { Header } from '../ui/header';
+import { Reference } from '../ui/reference';
 import { cacheHeaders, pageHead } from './npm/-http';
 
 const href = site.homeReference;
@@ -22,7 +22,7 @@ function Home() {
 	const { packageData, article } = Route.useLoaderData();
 	return (
 		<>
-			<Header packageData={packageData} pathname={href.split('?')[0]} />
+			<Header packageData={packageData} />
 			<Reference href={href} packageData={packageData} article={article} />
 		</>
 	);

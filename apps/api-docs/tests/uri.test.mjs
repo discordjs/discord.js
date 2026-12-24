@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { site } from '../src/catalog.ts';
-import { grainHref, resourceUri, parseSearch, stringifySearch } from '../src/reference/uri.ts';
+import { grainHref, resourceUri, parseSearch, stringifySearch } from '../src/uri.ts';
 
 test('symbol links have stable paths for latest, pinned and scoped packages', () => {
 	for (const [href, uri] of [

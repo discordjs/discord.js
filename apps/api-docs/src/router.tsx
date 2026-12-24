@@ -1,7 +1,7 @@
 import { createRouter } from '@tanstack/react-router';
-import { ReferenceError } from './components/reference-error';
-import { parseSearch, stringifySearch } from './reference/uri';
 import { routeTree } from './routeTree.gen';
+import { ReferenceError } from './ui/reference-error';
+import { parseSearch, stringifySearch } from './uri';
 
 export function getRouter() {
 	return createRouter({

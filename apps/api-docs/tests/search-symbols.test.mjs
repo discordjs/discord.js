@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { searchOptions, searchSymbols } from '../src/components/search/search-symbols.ts';
+import { searchOptions, searchSymbols } from '../src/ui/search/search-symbols.ts';
 
 function declaration(label, options = {}) {
 	const path = label.split('.');

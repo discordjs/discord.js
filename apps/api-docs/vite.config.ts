@@ -1,5 +1,5 @@
 import { cloudflare } from '@cloudflare/vite-plugin';
-import { compiler, referencePages, referencePins } from '@graindoc/reference/build';
+import { referencePages, referencePins } from '@graindoc/server/build';
 import tailwind from '@tailwindcss/vite';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import react from '@vitejs/plugin-react';
@@ -7,10 +7,8 @@ import { defineConfig } from 'vite';
 import { pins } from './src/catalog.ts';
 
 export default defineConfig({
+	resolve: { tsconfigPaths: true },
 	worker: { format: 'es' },
-	define: {
-		__EXTRACTOR__: JSON.stringify(compiler),
-	},
 	plugins: [
 		referencePins(pins, { emitIndex: false }),
 		cloudflare({ viteEnvironment: { name: 'ssr' } }),

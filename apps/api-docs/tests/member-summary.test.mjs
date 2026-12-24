@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { clientNote, toDeclaration } from '../src/reference/client-notes.ts';
+import { clientNote, toDeclaration } from '../src/client-notes.ts';
 
 test('editorial notes are scoped to the exact package release and owner', () => {
 	assert.ok(clientNote('discord.js', '14.28.1', ['Client', 'emit']));

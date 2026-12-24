@@ -1,5 +1,4 @@
-import { connectDatabase } from '@graindoc/reference/sqlite';
-import { exports as worker } from 'cloudflare:workers';
+import { openDatabase } from '@graindoc/server/worker';
 import { site } from './catalog';
 
-export const db = connectDatabase(site, (name) => worker.PackageDatabase.getByName(name));
+export const db = openDatabase(site);

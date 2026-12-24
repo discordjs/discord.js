@@ -1,15 +1,16 @@
 {
-  "compilerOptions": {
-    "target": "ES2023",
-    "lib": ["ESNext", "DOM", "DOM.Iterable"],
-    "module": "ESNext",
-    "moduleResolution": "bundler",
-    "jsx": "react-jsx",
-    "strict": true,
-    "noEmit": true,
-    "skipLibCheck": true,
-    "allowImportingTsExtensions": true,
-    "types": ["vite/client", "node"]
-  },
-  "include": [".cloudflare/types/index.d.ts", "src", "*.ts"]
+	"compilerOptions": {
+		"paths": { "~/*": ["./src/*"] },
+		"target": "ES2023",
+		"lib": ["ESNext", "DOM", "DOM.Iterable"],
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"jsx": "react-jsx",
+		"strict": true,
+		"noEmit": true,
+		"skipLibCheck": true,
+		"allowImportingTsExtensions": true,
+		"types": ["vite/client", "node"]
+	},
+	"include": [".cloudflare/types/index.d.ts", "src", "*.ts"]
 }

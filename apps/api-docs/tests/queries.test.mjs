@@ -2,12 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Declaration, select } from '@graindoc/aql';
 import { connect } from '@graindoc/crawler/aql';
-import {
-	publicDeclarationsQuery,
-	releaseQuery,
-	validateDeclarationId,
-	validateRelease,
-} from '../src/reference/queries.ts';
+import { publicDeclarationsQuery, releaseQuery, validateDeclarationId, validateRelease } from '../src/queries.ts';
 
 function declaration(id) {
 	return {
