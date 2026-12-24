@@ -1,8 +1,9 @@
-'use strict';
-
-const { AttachmentFlags } = require('discord-api-types/v10');
-const { AttachmentFlagsBitField } = require('../util/AttachmentFlagsBitField.js');
-const { flatten } = require('../util/Util.js');
+import { Collection } from '@discordjs/collection';
+import { AttachmentFlags } from 'discord-api-types/v10';
+import { AttachmentFlagsBitField } from '../util/AttachmentFlagsBitField.js';
+import { flatten } from '../util/Flatten.js';
+import { Base } from './Base.js';
+import { ClipApplication } from './ClipApplication.js';
 
 /**
  * @typedef {Object} AttachmentPayload
@@ -16,9 +17,13 @@ const { flatten } = require('../util/Util.js');
 
 /**
  * Represents an attachment
+ *
+ * @extends {Base}
  */
-class Attachment {
-  constructor(data) {
+export class Attachment extends Base {
+  constructor(client, data) {
+    super(client);
+
     this.attachment = data.url;
     /**
      * The name of this attachment
@@ -162,6 +167,89 @@ class Attachment {
     } else {
       this.title ??= null;
     }
+
+    if ('placeholder' in data) {
+      /**
+       * The thumbhash placeholder for this attachment (if image or video)
+       *
+       * @type {?string}
+       */
+      this.placeholder = data.placeholder;
+    } else {
+      this.placeholder ??= null;
+    }
+
+    if ('placeholder_version' in data) {
+      /**
+       * The version of the placeholder (if image or video)
+       *
+       * @type {?number}
+       */
+      this.placeholderVersion = data.placeholder_version;
+    } else {
+      this.placeholderVersion ??= null;
+    }
+
+    if ('clip_participants' in data) {
+      /**
+       * For clips, the ids of the users who were in the stream
+       *
+       * @type {?Snowflake[]}
+       */
+      this.clipParticipantIds = data.clip_participants.map(rawUser => this.client.users._add(rawUser).id);
+    } else {
+      this.clipParticipantIds ??= null;
+    }
+
+    if ('clip_created_at' in data) {
+      /**
+       * For clips, the timestamp the clip was created at
+       *
+       * @type {?number}
+       */
+      this.clipCreatedTimestamp = Date.parse(data.clip_created_at);
+    } else {
+      this.clipCreatedTimestamp ??= null;
+    }
+
+    if ('application' in data) {
+      /**
+       * For clips, the application in the stream, if recognized
+       *
+       * @type {?ClipApplication}
+       */
+      this.application = data.application && new ClipApplication(this.client, data.application);
+    } else {
+      this.application ??= null;
+    }
+  }
+
+  /**
+   * For clips, the time the clip was created at
+   *
+   * @type {?Date}
+   * @readonly
+   */
+  get clipCreatedAt() {
+    return this.clipCreatedTimestamp && new Date(this.clipCreatedTimestamp);
+  }
+
+  /**
+   * For clips, the cached users who were in the stream
+   *
+   * @type {?Collection<Snowflake, User>}
+   * @readonly
+   */
+  get clipParticipants() {
+    if (!this.clipParticipantIds) return null;
+
+    const participants = new Collection();
+    for (const id of this.clipParticipantIds) {
+      const user = this.client.users.cache.get(id);
+      if (user) participants.set(id, user);
+    }
+
+    return participants;
   }
 
   /**
@@ -178,5 +266,3 @@ class Attachment {
     return flatten(this);
   }
 }
-
-exports.Attachment = Attachment;

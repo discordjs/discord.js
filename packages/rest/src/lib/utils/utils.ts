@@ -1,18 +1,18 @@
 import type { Buffer } from 'node:buffer';
 import type { RESTPatchAPIChannelJSONBody, Snowflake } from 'discord-api-types/v10';
-import type { REST } from '../REST.js';
 import { RateLimitError } from '../errors/RateLimitError.js';
+import type { REST } from '../REST.js';
 import { RequestMethod } from './types.js';
 import type {
 	GetRateLimitOffsetFunction,
 	GetRetryBackoffFunction,
 	GetTimeoutFunction,
+	HandlerRequestData,
 	RateLimitData,
 	ResponseLike,
 } from './types.js';
 
 function serializeSearchParam(value: unknown): string | null {
-	// eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
 	switch (typeof value) {
 		case 'string':
 			return value;
@@ -26,7 +26,6 @@ function serializeSearchParam(value: unknown): string | null {
 				return Number.isNaN(value.getTime()) ? null : value.toISOString();
 			}
 
-			// eslint-disable-next-line @typescript-eslint/no-base-to-string
 			if (typeof value.toString === 'function' && value.toString !== Object.prototype.toString) return value.toString();
 			return null;
 		default:
@@ -150,15 +149,13 @@ export function shouldRetry(error: Error | NodeJS.ErrnoException) {
  *
  * @internal
  */
-export async function onRateLimit(manager: REST, rateLimitData: RateLimitData) {
-	const { options } = manager;
-	if (!options.rejectOnRateLimit) return;
+export async function onRateLimit(manager: REST, rateLimitData: RateLimitData, requestData: HandlerRequestData) {
+	// Explicit false opts out of `REST` level `rejectOnRateLimit`, only `undefined` falls back.
+	const policy = requestData.rejectOnRateLimit ?? manager.options.rejectOnRateLimit;
 
-	const shouldThrow =
-		typeof options.rejectOnRateLimit === 'function'
-			? await options.rejectOnRateLimit(rateLimitData)
-			: options.rejectOnRateLimit.some((route) => rateLimitData.route.startsWith(route.toLowerCase()));
-	if (shouldThrow) {
+	if (!policy) return;
+
+	if (policy === true || (await policy(rateLimitData))) {
 		throw new RateLimitError(rateLimitData);
 	}
 }

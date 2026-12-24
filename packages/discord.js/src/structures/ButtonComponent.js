@@ -1,13 +1,11 @@
-'use strict';
-
-const { Component } = require('./Component.js');
+import { Component } from './Component.js';
 
 /**
  * Represents a button component
  *
  * @extends {Component}
  */
-class ButtonComponent extends Component {
+export class ButtonComponent extends Component {
   /**
    * The style of this button
    *
@@ -67,6 +65,14 @@ class ButtonComponent extends Component {
   get url() {
     return this.data.url ?? null;
   }
-}
 
-exports.ButtonComponent = ButtonComponent;
+  /**
+   * The id of the SKU of this button (only defined on premium buttons)
+   *
+   * @type {?Snowflake}
+   * @readonly
+   */
+  get skuId() {
+    return this.data.sku_id ?? null;
+  }
+}

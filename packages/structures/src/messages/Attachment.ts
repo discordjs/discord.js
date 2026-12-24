@@ -1,21 +1,53 @@
 import type { APIAttachment, AttachmentFlags } from 'discord-api-types/v10';
-import { Structure } from '../Structure.js';
 import { AttachmentFlagsBitField } from '../bitfields/AttachmentFlagsBitField.js';
-import { kData } from '../utils/symbols.js';
+import { Structure } from '../Structure.js';
+import { dateToDiscordISOTimestamp } from '../utils/optimization.js';
+import { kClipCreatedTimestamp, kData } from '../utils/symbols.js';
 import { isFieldSet } from '../utils/type-guards.js';
 import type { Partialize } from '../utils/types.js';
 
-export class Attachment<Omitted extends keyof APIAttachment | '' = ''> extends Structure<APIAttachment, Omitted> {
+/**
+ * Represents an attachment on Discord.
+ *
+ * @typeParam Omitted - Specify the properties that will not be stored in the raw data field as a union, implement via `DataTemplate`
+ * @remarks has substructure `Application` which needs to be instantiated and stored by an extending class using it
+ * @remarks intentionally does not export `clipParticipants` so that extending classes can resolve `Snowflake[]` to `User[]`
+ */
+export class Attachment<Omitted extends keyof APIAttachment | '' = 'clip_created_at'> extends Structure<
+	APIAttachment,
+	Omitted
+> {
 	/**
 	 * The template used for removing data from the raw data stored for each Attachment.
 	 */
-	public static override readonly DataTemplate: Partial<APIAttachment> = {};
+	public static override readonly DataTemplate: Partial<APIAttachment> = {
+		set clip_created_at(_: string) {},
+	};
+
+	/**
+	 * Optimized storage of {@link discord-api-types/v10#(APIAttachment:interface).clip_created_at}
+	 *
+	 * @internal
+	 */
+	protected [kClipCreatedTimestamp]: number | null = null;
 
 	/**
 	 * @param data - The raw data received from the API for the connection
 	 */
 	public constructor(data: Partialize<APIAttachment, Omitted>) {
 		super(data);
+		this.optimizeData(data);
+	}
+
+	/**
+	 * {@inheritDoc Structure.optimizeData}
+	 *
+	 * @internal
+	 */
+	protected override optimizeData(data: Partial<APIAttachment>) {
+		if (data.clip_created_at) {
+			this[kClipCreatedTimestamp] = Date.parse(data.clip_created_at);
+		}
 	}
 
 	/**
@@ -40,7 +72,7 @@ export class Attachment<Omitted extends keyof APIAttachment | '' = ''> extends S
 	}
 
 	/**
-	 * The description for the file
+	 * The description (alt text) for the file
 	 */
 	public get description() {
 		return this[kData].description;
@@ -75,17 +107,31 @@ export class Attachment<Omitted extends keyof APIAttachment | '' = ''> extends S
 	}
 
 	/**
-	 * The height of the file (if image)
+	 * The height of the file (if image or video)
 	 */
 	public get height() {
 		return this[kData].height;
 	}
 
 	/**
-	 * The width of the file (if image)
+	 * The width of the file (if image or video)
 	 */
 	public get width() {
 		return this[kData].width;
+	}
+
+	/**
+	 * ThumbHash placeholder (if image or video)
+	 */
+	public get placeholder() {
+		return this[kData].placeholder;
+	}
+
+	/**
+	 * Version of the placeholder (if image or video)
+	 */
+	public get placeholderVersion() {
+		return this[kData].placeholder_version;
 	}
 
 	/**
@@ -96,7 +142,7 @@ export class Attachment<Omitted extends keyof APIAttachment | '' = ''> extends S
 	}
 
 	/**
-	 * The duration of the audio file
+	 * The duration of the audio file (currently for voice messages)
 	 */
 	public get durationSecs() {
 		return this[kData].duration_secs;
@@ -116,5 +162,32 @@ export class Attachment<Omitted extends keyof APIAttachment | '' = ''> extends S
 		return isFieldSet(this[kData], 'flags', 'number')
 			? new AttachmentFlagsBitField(this[kData].flags as AttachmentFlags)
 			: null;
+	}
+
+	/**
+	 * For clips, the timestamp the clip was created at
+	 */
+	public get clipCreatedTimestamp() {
+		return this[kClipCreatedTimestamp];
+	}
+
+	/**
+	 * For clips, the time the clip was created at
+	 */
+	public get clipCreatedDate() {
+		const clipCreatedTimestamp = this.clipCreatedTimestamp;
+		return clipCreatedTimestamp ? new Date(clipCreatedTimestamp) : null;
+	}
+
+	/**
+	 * {@inheritDoc Structure.toJSON}
+	 */
+	public override toJSON() {
+		const clone = super.toJSON();
+		if (this[kClipCreatedTimestamp]) {
+			clone.clip_created_at = dateToDiscordISOTimestamp(new Date(this[kClipCreatedTimestamp]));
+		}
+
+		return clone;
 	}
 }

@@ -1,27 +1,75 @@
-import { ButtonStyle, ComponentType } from 'discord-api-types/v10';
-import { describe, expect, test } from 'vitest';
-import { PrimaryButtonBuilder } from '../../../src/components/button/CustomIdButton';
-import { SectionBuilder } from '../../../src/components/v2/Section';
-import { TextDisplayBuilder } from '../../../src/components/v2/TextDisplay';
-import { ThumbnailBuilder } from '../../../src/components/v2/Thumbnail';
+import { ButtonStyle, ComponentType, MenuActionItemStyle } from 'discord-api-types/v10';
+import { describe, expect, test, vi } from 'vitest';
+import {
+	DangerButtonBuilder,
+	PrimaryButtonBuilder,
+	SecondaryButtonBuilder,
+	SuccessButtonBuilder,
+} from '../../../src/components/button/CustomIdButton.js';
+import { LinkButtonBuilder } from '../../../src/components/button/LinkButton.js';
+import { PremiumButtonBuilder } from '../../../src/components/button/PremiumButton.js';
+import { OverflowMenuBuilder } from '../../../src/components/overflowMenu/OverflowMenu.js';
+import { SectionBuilder } from '../../../src/components/v2/Section.js';
+import { TextDisplayBuilder } from '../../../src/components/v2/TextDisplay.js';
+import { ThumbnailBuilder } from '../../../src/components/v2/Thumbnail.js';
 
 describe('Section', () => {
 	describe('Validation', () => {
+		test('GIVEN a section accessory THEN serializes it without nested validation', () => {
+			const thumbnail = new ThumbnailBuilder().setURL('https://example.com/image.png');
+			const toJSON = vi.spyOn(thumbnail, 'toJSON');
+			const section = new SectionBuilder()
+				.addTextDisplayComponents(new TextDisplayBuilder().setContent('Hello world'))
+				.setThumbnailAccessory(thumbnail);
+
+			section.toJSON();
+
+			expect(toJSON).toHaveBeenCalledWith(false);
+		});
+
+		test('GIVEN an invalid thumbnail accessory THEN the section rejects it', () => {
+			const section = new SectionBuilder()
+				.addTextDisplayComponents(new TextDisplayBuilder().setContent('Hello world'))
+				.setThumbnailAccessory(new ThumbnailBuilder());
+
+			expect(() => section.toJSON()).toThrow();
+		});
+
+		test('GIVEN an invalid button accessory THEN the section rejects it', () => {
+			const section = new SectionBuilder()
+				.addTextDisplayComponents(new TextDisplayBuilder().setContent('Hello world'))
+				.setPrimaryButtonAccessory(new PrimaryButtonBuilder().setCustomId('click_me'));
+
+			expect(() => section.toJSON()).toThrow();
+		});
+
+		test('GIVEN an invalid overflow menu accessory THEN the section rejects it', () => {
+			const section = new SectionBuilder()
+				.addTextDisplayComponents(new TextDisplayBuilder().setContent('Hello world'))
+				.setOverflowMenuAccessory(
+					new OverflowMenuBuilder().addGroups((group) =>
+						group.addDefaultMenuActionItemComponents((item) => item.setCustomId('click_me')),
+					),
+				);
+
+			expect(() => section.toJSON()).toThrow();
+		});
+
 		test('GIVEN empty section builder THEN throws error on toJSON', () => {
 			const section = new SectionBuilder();
-			expect(() => section.toJSON()).toThrowError();
+			expect(() => section.toJSON()).toThrow();
 		});
 
 		test('GIVEN section with text components but no accessory THEN throws error on toJSON', () => {
 			const section = new SectionBuilder().addTextDisplayComponents(new TextDisplayBuilder().setContent('Hello world'));
-			expect(() => section.toJSON()).toThrowError();
+			expect(() => section.toJSON()).toThrow();
 		});
 
 		test('GIVEN section with accessory but no text components THEN throws error on toJSON', () => {
 			const section = new SectionBuilder().setThumbnailAccessory(
 				new ThumbnailBuilder().setURL('https://example.com/image.png'),
 			);
-			expect(() => section.toJSON()).toThrowError();
+			expect(() => section.toJSON()).toThrow();
 		});
 	});
 
@@ -123,6 +171,90 @@ describe('Section', () => {
 			});
 		});
 
+		test('GIVEN section with secondary button accessory THEN returns valid toJSON data', () => {
+			const section = new SectionBuilder()
+				.addTextDisplayComponents(new TextDisplayBuilder().setContent('Hello world'))
+				.setSecondaryButtonAccessory(new SecondaryButtonBuilder().setCustomId('click_me').setLabel('Click me'));
+
+			expect(section.toJSON()).toEqual({
+				type: ComponentType.Section,
+				components: [{ type: ComponentType.TextDisplay, content: 'Hello world' }],
+				accessory: {
+					type: ComponentType.Button,
+					style: 2,
+					custom_id: 'click_me',
+					label: 'Click me',
+				},
+			});
+		});
+
+		test('GIVEN section with success button accessory THEN returns valid toJSON data', () => {
+			const section = new SectionBuilder()
+				.addTextDisplayComponents(new TextDisplayBuilder().setContent('Hello world'))
+				.setSuccessButtonAccessory(new SuccessButtonBuilder().setCustomId('click_me').setLabel('Click me'));
+
+			expect(section.toJSON()).toEqual({
+				type: ComponentType.Section,
+				components: [{ type: ComponentType.TextDisplay, content: 'Hello world' }],
+				accessory: {
+					type: ComponentType.Button,
+					style: 3,
+					custom_id: 'click_me',
+					label: 'Click me',
+				},
+			});
+		});
+
+		test('GIVEN section with danger button accessory THEN returns valid toJSON data', () => {
+			const section = new SectionBuilder()
+				.addTextDisplayComponents(new TextDisplayBuilder().setContent('Hello world'))
+				.setDangerButtonAccessory(new DangerButtonBuilder().setCustomId('click_me').setLabel('Click me'));
+
+			expect(section.toJSON()).toEqual({
+				type: ComponentType.Section,
+				components: [{ type: ComponentType.TextDisplay, content: 'Hello world' }],
+				accessory: {
+					type: ComponentType.Button,
+					style: 4,
+					custom_id: 'click_me',
+					label: 'Click me',
+				},
+			});
+		});
+
+		test('GIVEN section with link button accessory THEN returns valid toJSON data', () => {
+			const section = new SectionBuilder()
+				.addTextDisplayComponents(new TextDisplayBuilder().setContent('Hello world'))
+				.setLinkButtonAccessory(new LinkButtonBuilder().setURL('https://discord.js.org').setLabel('Click me'));
+
+			expect(section.toJSON()).toEqual({
+				type: ComponentType.Section,
+				components: [{ type: ComponentType.TextDisplay, content: 'Hello world' }],
+				accessory: {
+					type: ComponentType.Button,
+					style: 5,
+					url: 'https://discord.js.org',
+					label: 'Click me',
+				},
+			});
+		});
+
+		test('GIVEN section with premium button accessory THEN returns valid toJSON data', () => {
+			const section = new SectionBuilder()
+				.addTextDisplayComponents(new TextDisplayBuilder().setContent('Hello world'))
+				.setPremiumButtonAccessory(new PremiumButtonBuilder().setSKUId('123'));
+
+			expect(section.toJSON()).toEqual({
+				type: ComponentType.Section,
+				components: [{ type: ComponentType.TextDisplay, content: 'Hello world' }],
+				accessory: {
+					type: ComponentType.Button,
+					style: 6,
+					sku_id: '123',
+				},
+			});
+		});
+
 		test('GIVEN section with primary button accessory JSON THEN returns valid toJSON data', () => {
 			const section = new SectionBuilder()
 				.addTextDisplayComponents(new TextDisplayBuilder().setContent('Hello world'))
@@ -141,6 +273,36 @@ describe('Section', () => {
 					style: 1,
 					custom_id: 'click_me',
 					label: 'Click me',
+				},
+			});
+		});
+
+		test('GIVEN section with overflow menu accessory THEN returns valid toJSON data', () => {
+			const section = new SectionBuilder()
+				.addTextDisplayComponents(new TextDisplayBuilder().setContent('Hello world'))
+				.setOverflowMenuAccessory(
+					new OverflowMenuBuilder().addGroups((group) =>
+						group.addDefaultMenuActionItemComponents((item) => item.setCustomId('click_me').setLabel('Click me')),
+					),
+				);
+
+			expect(section.toJSON()).toEqual({
+				type: ComponentType.Section,
+				components: [{ type: ComponentType.TextDisplay, content: 'Hello world' }],
+				accessory: {
+					type: ComponentType.OverflowMenu,
+					groups: [
+						{
+							components: [
+								{
+									type: ComponentType.MenuActionItem,
+									style: MenuActionItemStyle.Default,
+									custom_id: 'click_me',
+									label: 'Click me',
+								},
+							],
+						},
+					],
 				},
 			});
 		});

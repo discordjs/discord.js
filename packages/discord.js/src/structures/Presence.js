@@ -1,10 +1,8 @@
 /* eslint-disable no-use-before-define */
-'use strict';
-
-const { ActivityFlagsBitField } = require('../util/ActivityFlagsBitField.js');
-const { flatten } = require('../util/Util.js');
-const { Base } = require('./Base.js');
-const { Emoji } = require('./Emoji.js');
+import { ActivityFlagsBitField } from '../util/ActivityFlagsBitField.js';
+import { flatten } from '../util/Flatten.js';
+import { Base } from './Base.js';
+import { Emoji } from './Emoji.js';
 
 /**
  * Activity sent in a message.
@@ -38,7 +36,7 @@ const { Emoji } = require('./Emoji.js');
  *
  * @extends {Base}
  */
-class Presence extends Base {
+export class Presence extends Base {
   constructor(client, data = {}) {
     super(client);
 
@@ -108,6 +106,7 @@ class Presence extends Base {
        * @property {?ClientPresenceStatus} web The current presence in the web application
        * @property {?ClientPresenceStatus} mobile The current presence in the mobile application
        * @property {?ClientPresenceStatus} desktop The current presence in the desktop application
+       * @property {?ClientPresenceStatus} vr The current presence in the virtual reality application
        */
 
       /**
@@ -143,6 +142,7 @@ class Presence extends Base {
         this.clientStatus?.web === presence.clientStatus?.web &&
         this.clientStatus?.mobile === presence.clientStatus?.mobile &&
         this.clientStatus?.desktop === presence.clientStatus?.desktop &&
+        this.clientStatus?.vr === presence.clientStatus?.vr &&
         this.activities.length === presence.activities.length &&
         this.activities.every((activity, index) => activity.equals(presence.activities[index])))
     );
@@ -156,7 +156,7 @@ class Presence extends Base {
 /**
  * Represents an activity that is part of a user's presence.
  */
-class Activity {
+export class Activity {
   constructor(presence, data) {
     /**
      * The presence of the Activity
@@ -196,11 +196,32 @@ class Activity {
     this.details = data.details ?? null;
 
     /**
+     * The URL that is linked when clicking on the details text
+     *
+     * @type {?string}
+     */
+    this.detailsURL = data.details_url ?? null;
+
+    /**
      * State of the activity
      *
      * @type {?string}
      */
     this.state = data.state ?? null;
+
+    /**
+     * The URL that is linked when clicking on the state text
+     *
+     * @type {?string}
+     */
+    this.stateURL = data.state_url ?? null;
+
+    /**
+     * Which field is displayed in the user's status text in the member list
+     *
+     * @type {?StatusDisplayType}
+     */
+    this.statusDisplayType = data.status_display_type ?? null;
 
     /**
      * The id of the application associated with this activity
@@ -295,17 +316,26 @@ class Activity {
    * @returns {boolean}
    */
   equals(activity) {
-    return (
-      this === activity ||
-      (activity &&
-        this.name === activity.name &&
-        this.type === activity.type &&
-        this.url === activity.url &&
-        this.state === activity.state &&
-        this.details === activity.details &&
-        this.emoji?.id === activity.emoji?.id &&
-        this.emoji?.name === activity.emoji?.name)
-    );
+    if (this === activity) return true;
+
+    if (
+      !activity ||
+      this.name !== activity.name ||
+      this.type !== activity.type ||
+      this.url !== activity.url ||
+      this.state !== activity.state ||
+      this.details !== activity.details ||
+      this.statusDisplayType !== activity.statusDisplayType ||
+      this.detailsURL !== activity.detailsURL ||
+      this.stateURL !== activity.stateURL ||
+      this.emoji?.id !== activity.emoji?.id ||
+      this.emoji?.name !== activity.emoji?.name
+    ) {
+      return false;
+    }
+
+    if (!this.assets || !activity.assets) return this.assets === activity.assets;
+    return this.assets.equals(activity.assets);
   }
 
   /**
@@ -335,7 +365,7 @@ class Activity {
 /**
  * Assets for a rich presence
  */
-class RichPresenceAssets {
+export class RichPresenceAssets {
   constructor(activity, assets) {
     /**
      * The activity of the RichPresenceAssets
@@ -373,6 +403,68 @@ class RichPresenceAssets {
      * @type {?Snowflake}
      */
     this.smallImage = assets.small_image ?? null;
+
+    /**
+     * The URL that is opened when clicking on the large image
+     *
+     * @type {?string}
+     */
+    this.largeURL = assets.large_url ?? null;
+
+    /**
+     * The URL that is opened when clicking on the small image
+     *
+     * @type {?string}
+     */
+    this.smallURL = assets.small_url ?? null;
+
+    /**
+     * The invite cover image asset's id, displayed as a banner on a game invite
+     *
+     * @type {?string}
+     */
+    this.inviteCoverImage = assets.invite_cover_image ?? null;
+  }
+
+  /**
+   * Whether these assets are equal to other assets.
+   *
+   * @param {RichPresenceAssets} assets The assets to compare with
+   * @returns {boolean}
+   */
+  equals(assets) {
+    return (
+      this === assets ||
+      (assets &&
+        this.largeText === assets.largeText &&
+        this.smallText === assets.smallText &&
+        this.largeImage === assets.largeImage &&
+        this.smallImage === assets.smallImage &&
+        this.largeURL === assets.largeURL &&
+        this.smallURL === assets.smallURL &&
+        this.inviteCoverImage === assets.inviteCoverImage)
+    );
+  }
+
+  /**
+   * Gets the URL of the invite cover image asset
+   *
+   * @param {ImageURLOptions} [options={}] Options for the image URL
+   * @returns {?string}
+   */
+  inviteCoverImageURL(options = {}) {
+    if (!this.inviteCoverImage) return null;
+    if (this.inviteCoverImage.includes(':')) {
+      const [platform, id] = this.inviteCoverImage.split(':');
+      switch (platform) {
+        case 'mp':
+          return `https://media.discordapp.net/${id}`;
+        default:
+          return null;
+      }
+    }
+
+    return this.activity.presence.client.rest.cdn.appAsset(this.activity.applicationId, this.inviteCoverImage, options);
   }
 
   /**
@@ -423,7 +515,3 @@ class RichPresenceAssets {
     return this.activity.presence.client.rest.cdn.appAsset(this.activity.applicationId, this.largeImage, options);
   }
 }
-
-exports.Presence = Presence;
-exports.Activity = Activity;
-exports.RichPresenceAssets = RichPresenceAssets;
