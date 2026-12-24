@@ -42,6 +42,7 @@ export { Status } from './util/Status.js';
 export { Sweepers } from './util/Sweepers.js';
 export { SystemChannelFlagsBitField } from './util/SystemChannelFlagsBitField.js';
 export { ThreadMemberFlagsBitField } from './util/ThreadMemberFlagsBitField.js';
+export { UnfurledMediaItemContentScanMetadataFlagsBitField } from './util/UnfurledMediaItemContentScanMetadataFlagsBitField.js';
 export { UnfurledMediaItemFlagsBitField } from './util/UnfurledMediaItemFlagsBitField.js';
 export { UserFlagsBitField } from './util/UserFlagsBitField.js';
 export {

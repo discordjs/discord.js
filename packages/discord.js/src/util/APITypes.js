@@ -740,6 +740,11 @@
  */
 
 /**
+ * @external UnfurledMediaItemContentScanMetadataFlags
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/UnfurledMediaItemContentScanMetadataFlags}
+ */
+
+/**
  * @external UserFlags
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/UserFlags}
  */
