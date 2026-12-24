@@ -926,6 +926,11 @@ export class Client extends AsyncEventEmitter {
  */
 
 /**
+ * @external AsyncEventEmitter
+ * @see {@link https://github.com/vladfrangu/async_event_emitter}
+ */
+
+/**
  * @external Collection
  * @see {@link https://discord.js.org/docs/packages/collection/stable/Collection:Class}
  */

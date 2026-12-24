@@ -422,3 +422,13 @@ export class TextBasedChannel {
     }
   }
 }
+
+/**
+ * @external ActionRowBuilder
+ * @see {@link https://discord.js.org/docs/packages/builders/stable/ActionRowBuilder:Class}
+ */
+
+/**
+ * @external EmbedBuilder
+ * @see {@link https://discord.js.org/docs/packages/builders/stable/EmbedBuilder:Class}
+ */

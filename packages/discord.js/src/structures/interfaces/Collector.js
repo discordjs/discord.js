@@ -370,3 +370,8 @@ export class Collector extends AsyncEventEmitter {
   // eslint-disable-next-line no-unused-vars
   dispose(...args) {}
 }
+
+/**
+ * @external Timeout
+ * @see {@link https://nodejs.org/api/timers.html#class-timeout}
+ */
