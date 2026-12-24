@@ -67,6 +67,39 @@ export class ClientApplication extends Application {
      */
     this.tags = data.tags ?? [];
 
+    if ('redirect_uris' in data) {
+      /**
+       * The redirect URIs for this application
+       *
+       * @type {?string[]}
+       */
+      this.redirectURIs = data.redirect_uris;
+    } else {
+      this.redirectURIs ??= null;
+    }
+
+    if ('slug' in data) {
+      /**
+       * If this application is a game sold on Discord, the URL slug that links to the store page
+       *
+       * @type {?string}
+       */
+      this.slug = data.slug;
+    } else {
+      this.slug ??= null;
+    }
+
+    if ('primary_sku_id' in data) {
+      /**
+       * If this application is a game sold on Discord, the id of the “Game SKU” that is created, if exists
+       *
+       * @type {?Snowflake}
+       */
+      this.primarySKUId = data.primary_sku_id;
+    } else {
+      this.primarySKUId ??= null;
+    }
+
     if ('install_params' in data) {
       /**
        * Settings for this application's default in-app authorization
