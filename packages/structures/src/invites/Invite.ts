@@ -1,7 +1,9 @@
-import { type APIInvite, type APIExtendedInvite, RouteBases } from 'discord-api-types/v10';
+import { type APIInvite, type APIExtendedInvite, type InviteFlags, RouteBases } from 'discord-api-types/v10';
+import { InviteFlagsBitField } from '../bitfields/InviteFlagsBitField.js';
 import { Structure } from '../Structure.js';
 import { dateToDiscordISOTimestamp } from '../utils/optimization.js';
 import { kData, kExpiresTimestamp, kCreatedTimestamp } from '../utils/symbols.js';
+import { isFieldSet } from '../utils/type-guards.js';
 import type { Partialize } from '../utils/types.js';
 
 export interface APIActualInvite extends APIInvite, Partial<Omit<APIExtendedInvite, keyof APIInvite>> {}
@@ -125,6 +127,17 @@ export class Invite<Omitted extends keyof APIActualInvite | '' = 'created_at' | 
 	public get expiresDate() {
 		const expiresTimestamp = this.expiresTimestamp;
 		return expiresTimestamp ? new Date(expiresTimestamp) : null;
+	}
+
+	/**
+	 * The flags of this invite as a bit field
+	 *
+	 * @see {@link https://docs.discord.com/developers/resources/invite#invite-object-guild-invite-flags}
+	 */
+	public get flags() {
+		return isFieldSet(this[kData], 'flags', 'number')
+			? new InviteFlagsBitField(this[kData].flags as InviteFlags)
+			: null;
 	}
 
 	/**
