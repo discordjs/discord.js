@@ -202,17 +202,19 @@ export class MessageManager extends CachedManager {
    */
 
   /**
-   * Data used to reference an attachment.
+   * Data used to reference an existing attachment, and optionally update it.
    *
    * @typedef {Object} MessageEditAttachmentData
    * @property {Snowflake} id The id of the attachment
+   * @property {string} [description] The new description of the attachment
+   * @property {boolean} [spoiler] Whether the attachment should be marked as a spoiler
    */
 
   /**
    * Options that can be passed to edit a message.
    *
    * @typedef {BaseMessageOptions} MessageEditOptions
-   * @property {Array<Attachment|MessageEditAttachmentData>} [attachments] An array of attachments to keep.
+   * @property {Array<Attachment|JSONEncodable<RESTAPIAttachment>|MessageEditAttachmentData>} [attachments] An array of attachments to keep.
    * All attachments will be kept if omitted
    * @property {MessageFlags} [flags] Which flags to set for the message
    * <info>Only the {@link MessageFlags.SuppressEmbeds} flag can be modified.</info>

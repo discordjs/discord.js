@@ -665,6 +665,11 @@
  */
 
 /**
+ * @external RESTAPIAttachment
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/RESTAPIAttachment}
+ */
+
+/**
  * @external RESTGetAPIGuildThreadsResult
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10#RESTGetAPIGuildThreadsResult}
  */

@@ -13,6 +13,7 @@ import { ClipApplication } from './ClipApplication.js';
  * @property {title} [title] The title of the attachment
  * @property {string} [waveform] The base64 encoded byte array representing a sampled waveform (from voice message attachments)
  * @property {number} [duration] The duration of the attachment in seconds (from voice message attachments)
+ * @property {boolean} [spoiler] Whether the attachment should be marked as a spoiler
  */
 
 /**

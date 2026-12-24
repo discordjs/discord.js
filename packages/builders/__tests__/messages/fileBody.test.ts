@@ -54,6 +54,20 @@ test('AttachmentBuilder preserves zero-byte string files', () => {
 	]);
 });
 
+test('AttachmentBuilder serializes the spoiler status', () => {
+	expect(new AttachmentBuilder().setId(0).setSpoiler().toJSON()).toStrictEqual({ id: 0, is_spoiler: true });
+	// An explicit `false` removes the spoiler from an existing attachment, so it must be kept
+	expect(new AttachmentBuilder().setId('1234567890123456789').setSpoiler(false).toJSON()).toStrictEqual({
+		id: '1234567890123456789',
+		is_spoiler: false,
+	});
+});
+
+test('AttachmentBuilder rejects a non-boolean spoiler status', () => {
+	// @ts-expect-error: Invalid type
+	expect(() => new AttachmentBuilder({ id: 0, is_spoiler: 'true' }).toJSON()).toThrow();
+});
+
 test('MessageBuilder.toFileBody returns JSON body and files', () => {
 	const msg = new MessageBuilder().setContent('here is a file').addAttachments(
 		new AttachmentBuilder()
