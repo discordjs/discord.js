@@ -1161,7 +1161,10 @@ export class ClientApplication extends Application {
   public eventWebhooksURL: string | null;
   public eventWebhooksStatus: ApplicationWebhookEventStatus | null;
   public eventWebhooksTypes: ApplicationWebhookEventType[] | null;
+  public primarySKUId: Snowflake | null;
+  public redirectURIs: string[] | null;
   public roleConnectionsVerificationURL: string | null;
+  public slug: string | null;
   public edit(options: ClientApplicationEditOptions): Promise<ClientApplication>;
   public fetch(): Promise<ClientApplication>;
   public fetchActivityInstance(instanceId: string): Promise<ActivityInstance>;
