@@ -1,13 +1,14 @@
 import type { FragmentExport } from '@graindoc/crawler';
 import type { Symbol } from '@graindoc/model';
 import { Tag } from 'lucide-react';
-import { Suspense, ViewTransition } from 'react';
+import { Suspense } from 'react';
 import { DocsLink } from './docs-link';
 import { SymbolName, Source, Signature, Documentation, DocumentContent } from './docs/index';
 import { signatureDocs } from './docs/lib/signature-docs';
 import { kindInfo } from './lib/exports';
 import type { ReferenceProps, RouteHref } from './lib/types';
 import { EventsTable } from './member-tables';
+import { memberTransition } from './members/member-transition';
 import { SignatureTables } from './signature-tables';
 import { TypeAncestry } from './type-ancestry';
 import { TypeViews } from './type-views';
@@ -31,13 +32,11 @@ export function Declaration({
 		? { ...docs.documentation, content: content.filter((node) => !meta.includes(node)), markdown: '' }
 		: docs.documentation;
 	return (
-		<article>
+		<article style={memberTransition(symbol.id)}>
 			<div className="declaration-heading">
-				<ViewTransition name="grain-title" default="none" share="grain-shared">
-					<h2>
-						<SymbolName value={symbol} callable />
-					</h2>
-				</ViewTransition>
+				<h2>
+					<SymbolName value={symbol} callable />
+				</h2>
 				<span className="declaration-kind">{kindInfo(symbol.kind).label}</span>
 
 				{meta.length > 0 && (

@@ -1767,6 +1767,31 @@
 	width: 2px;
 	background: var(--accent-foreground);
 }
+@media (prefers-reduced-motion: no-preference) {
+	.member-signature strong,
+	.declaration-heading h2 {
+		view-transition-name: var(--member-name, none);
+		view-transition-class: member;
+	}
+	.member-description,
+	.declaration-heading + .prose > p:first-child,
+	.declaration-heading + p.prose {
+		view-transition-name: var(--member-description, none);
+		view-transition-class: member;
+	}
+}
+::view-transition-group(*.member),
+::view-transition-old(*.member),
+::view-transition-new(*.member) {
+	animation-duration: 240ms;
+	animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+::view-transition-old(*.member):only-child {
+	display: none;
+}
+::view-transition-new(*.member):only-child {
+	animation: none;
+}
 ::view-transition-group(*.grain-shared),
 ::view-transition-old(*.grain-shared),
 ::view-transition-new(*.grain-shared) {

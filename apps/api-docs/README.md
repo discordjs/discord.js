@@ -25,7 +25,7 @@ With the preview running, use another terminal in this directory for the browser
 
 ```sh
 pnpm exec playwright install chromium
-for suite in docs events navigation versions preload; do
+for suite in docs events navigation versions preload transitions; do
   node "tests/browser-discord-$suite.mjs" http://localhost:3278 || exit 1
 done
 ```
