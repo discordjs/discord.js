@@ -3451,6 +3451,20 @@ declare const sku: SKU;
   expect(ApplicationFlagsBitField.resolve('GatewayPresenceLimited')).type.toBe<bigint>();
   expect(ApplicationFlagsBitField.resolve(1n << 40n)).type.toBe<bigint>();
 
+  const applicationFlag = ApplicationFlags.GatewayPresenceLimited;
+  expect(ApplicationFlagsBitField).type.toBeConstructableWith(applicationFlag);
+  expect(ApplicationFlagsBitField).type.toBeConstructableWith([applicationFlag, 1n, 'Embedded']);
+  expect(application.flags.any).type.toBeCallableWith(applicationFlag);
+  expect(application.flags.equals).type.toBeCallableWith(applicationFlag);
+  expect(application.flags.has).type.toBeCallableWith(applicationFlag);
+  expect(application.flags.missing).type.toBeCallableWith(applicationFlag);
+  expect(application.flags.add(applicationFlag).has).type.toBeCallableWith(applicationFlag);
+  expect(application.flags.remove(applicationFlag).has).type.toBeCallableWith(applicationFlag);
+  expect(application.flags.freeze().has).type.toBeCallableWith(applicationFlag);
+  expect(application.flags.add(applicationFlag).bitfield).type.toBe<bigint>();
+  expect(application.flags.has).type.not.toBeCallableWith(MessageFlags.Ephemeral);
+  expect(new PermissionsBitField().has).type.not.toBeCallableWith(applicationFlag);
+
   await application.edit({ flags: ApplicationFlags.GatewayPresenceLimited });
   await application.edit({ flags: ['GatewayPresenceLimited', ApplicationFlags.GatewayGuildMembersLimited] });
 

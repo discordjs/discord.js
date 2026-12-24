@@ -30,6 +30,7 @@ export class ApplicationFlagsBitField extends BitField {
    * @returns {bigint}
    */
   static resolve(bit) {
+    // TODO: Remove this override, and the third type argument in the typings, once `ApplicationFlags` is bigint-based.
     if (typeof bit === 'number' && Number.isSafeInteger(bit) && bit >= 0) return BigInt(bit);
 
     if (typeof bit === 'string') {

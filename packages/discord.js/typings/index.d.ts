@@ -542,7 +542,7 @@ export class ApplicationRoleConnectionMetadata {
 
 export type ApplicationResolvable = Activity | Application | Snowflake;
 
-export class ApplicationFlagsBitField extends BitField<ApplicationFlagsString, bigint> {
+export class ApplicationFlagsBitField extends BitField<ApplicationFlagsString, bigint, ApplicationFlags | bigint> {
   public static Flags: typeof ApplicationFlags;
   public static resolve(bit?: ApplicationFlagsResolvable): bigint;
 }
@@ -725,16 +725,20 @@ export class BaseGuildVoiceChannel extends GuildChannel {
 
 export type EnumLike<Enum, Value> = Record<keyof Enum, Value>;
 
-export class BitField<Flags extends string, Type extends bigint | number = number> {
-  public constructor(bits?: BitFieldResolvable<Flags, Type>);
+export class BitField<
+  Flags extends string,
+  Type extends bigint | number = number,
+  Input extends bigint | number = Type,
+> {
+  public constructor(bits?: BitFieldResolvable<Flags, Input>);
   public bitfield: Type;
-  public add(...bits: BitFieldResolvable<Flags, Type>[]): BitField<Flags, Type>;
-  public any(bit: BitFieldResolvable<Flags, Type>): boolean;
-  public equals(bit: BitFieldResolvable<Flags, Type>): boolean;
-  public freeze(): Readonly<BitField<Flags, Type>>;
-  public has(bit: BitFieldResolvable<Flags, Type>): boolean;
-  public missing(bits: BitFieldResolvable<Flags, Type>, ...hasParams: readonly unknown[]): Flags[];
-  public remove(...bits: BitFieldResolvable<Flags, Type>[]): BitField<Flags, Type>;
+  public add(...bits: BitFieldResolvable<Flags, Input>[]): BitField<Flags, Type, Input>;
+  public any(bit: BitFieldResolvable<Flags, Input>): boolean;
+  public equals(bit: BitFieldResolvable<Flags, Input>): boolean;
+  public freeze(): Readonly<BitField<Flags, Type, Input>>;
+  public has(bit: BitFieldResolvable<Flags, Input>): boolean;
+  public missing(bits: BitFieldResolvable<Flags, Input>, ...hasParams: readonly unknown[]): Flags[];
+  public remove(...bits: BitFieldResolvable<Flags, Input>[]): BitField<Flags, Type, Input>;
   public serialize(...hasParams: readonly unknown[]): Record<Flags, boolean>;
   public toArray(...hasParams: readonly unknown[]): Flags[];
   public toJSON(): Type extends number ? number : string;
