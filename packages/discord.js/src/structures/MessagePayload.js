@@ -338,3 +338,18 @@ export class MessagePayload {
  * @external RawFile
  * @see {@link https://discord.js.org/docs/packages/rest/stable/RawFile:Interface}
  */
+
+/**
+ * @external RawFileEncodable
+ * @see {@link https://discord.js.org/docs/packages/util/main/RawFileEncodable:Interface}
+ */
+
+/**
+ * @external JSONEncodable
+ * @see {@link https://discord.js.org/docs/packages/util/stable/JSONEncodable:Interface}
+ */
+
+/**
+ * @external FileBodyEncodable
+ * @see {@link https://discord.js.org/docs/packages/util/main/FileBodyEncodable:Interface}
+ */

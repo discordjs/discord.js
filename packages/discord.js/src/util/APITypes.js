@@ -31,6 +31,11 @@
  */
 
 /**
+ * @external APIApplicationCommandInteractionData
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10#APIApplicationCommandInteractionData}
+ */
+
+/**
  * @external APIApplicationCommandOption
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10#APIApplicationCommandOption}
  */
@@ -57,7 +62,7 @@
 
 /**
  * @external APIChannelSelectComponent
- * @see {@link https://discord-api-types.dev/api/discord-api-types-v10#APIChannelSelectComponent}
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIChannelSelectComponent}
  */
 
 /**
@@ -68,6 +73,11 @@
 /**
  * @external APICollapsibleItem
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APICollapsibleItem}
+ */
+
+/**
+ * @external APICollectibles
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APICollectibles}
  */
 
 /**
@@ -142,7 +152,7 @@
 
 /**
  * @external APIInteractionDataResolvedChannel
- * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIInteractionDataResolvedChannel}
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10#APIInteractionDataResolvedChannel}
  */
 
 /**
@@ -153,6 +163,11 @@
 /**
  * @external APIInteractionGuildMember
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIInteractionGuildMember}
+ */
+
+/**
+ * @external APILabelComponent
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APILabelComponent}
  */
 
 /**
@@ -197,7 +212,7 @@
 
 /**
  * @external APIMessageInteractionMetadata
- * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIMessageInteractionMetadata}
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10#APIMessageInteractionMetadata}
  */
 
 /**
@@ -268,6 +283,11 @@
 /**
  * @external APISectionComponent
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APISectionComponent}
+ */
+
+/**
+ * @external APISoundboardSound
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APISoundboardSound}
  */
 
 /**
@@ -396,6 +416,16 @@
  */
 
 /**
+ * @external EmbedFlags
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/EmbedFlags}
+ */
+
+/**
+ * @external EmbedMediaFlags
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/EmbedMediaFlags}
+ */
+
+/**
  * @external EntitlementType
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/EntitlementType}
  */
@@ -442,6 +472,11 @@
 /**
  * @external GatewayPresenceUpdateData
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/GatewayPresenceUpdateData}
+ */
+
+/**
+ * @external GatewayRequestChannelInfoField
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/GatewayRequestChannelInfoField}
  */
 
 /**
@@ -670,8 +705,18 @@
  */
 
 /**
+ * @external RESTGetAPIInviteTargetUsersJobStatusResult
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/RESTGetAPIInviteTargetUsersJobStatusResult}
+ */
+
+/**
  * @external RESTJSONErrorCodes
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/RESTJSONErrorCodes}
+ */
+
+/**
+ * @external SeparatorSpacingSize
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/SeparatorSpacingSize}
  */
 
 /**
@@ -710,6 +755,11 @@
  */
 
 /**
+ * @external SubscriptionStatus
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/SubscriptionStatus}
+ */
+
+/**
  * @external TeamMemberMembershipState
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/TeamMemberMembershipState}
  */
@@ -737,6 +787,11 @@
 /**
  * @external ThumbnailSize
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/ThumbnailSize}
+ */
+
+/**
+ * @external UnfurledMediaItemFlags
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/UnfurledMediaItemFlags}
  */
 
 /**

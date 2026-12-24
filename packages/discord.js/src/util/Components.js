@@ -247,7 +247,7 @@ import { UserSelectMenuComponent } from '../structures/UserSelectMenuComponent.j
 
 /**
  * @typedef {BaseComponentData} SectionComponentData
- * @property {Components[]} components The components in this section
+ * @property {TextDisplayComponentData[]} components The components in this section
  * @property {ButtonComponentData|OverflowMenuComponentData|ThumbnailComponentData} accessory
  * The accessory shown next to this section
  */

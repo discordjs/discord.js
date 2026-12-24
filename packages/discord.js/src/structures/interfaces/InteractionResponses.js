@@ -379,3 +379,8 @@ export class InteractionResponses {
     }
   }
 }
+
+/**
+ * @external ModalBuilder
+ * @see {@link https://discord.js.org/docs/packages/builders/stable/ModalBuilder:Class}
+ */
