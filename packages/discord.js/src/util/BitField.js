@@ -175,7 +175,7 @@ export class BitField {
    * @param {BitFieldResolvable} [bit] bit(s) to resolve
    * @returns {number|bigint}
    */
-  static resolve(bit) {
+  static resolve(bit = this.DefaultBit) {
     const { DefaultBit } = this;
     if (typeof DefaultBit === typeof bit && bit >= DefaultBit) return bit;
     if (bit instanceof BitField) return bit.bitfield;
