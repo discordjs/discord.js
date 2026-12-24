@@ -1,10 +1,11 @@
 import { useNavigate } from '@tanstack/react-router';
 import { Search } from 'lucide-react';
-import { lazy, Suspense, useState } from 'react';
+import { lazy, useState } from 'react';
 import type { PackageData } from '../../package.functions';
 import { resourceUri } from '../../uri';
 import { packageHref } from '../lib/address';
 import { Dialog, DialogContent, DialogTitle } from '../primitives/dialog';
+import { Reveal } from '../primitives/reveal';
 import { SearchShortcut } from '../search-shortcut';
 import { searchOptions, type SearchSymbol } from './search-symbols';
 
@@ -43,7 +44,7 @@ export function SymbolSearch({ packageData }: SymbolSearchProps) {
 						className="top-[13dvh] max-w-[min(600px,100vw-24px)] -translate-x-1/2 translate-y-0 transform-none p-1.5 sm:max-w-[min(600px,100vw-24px)]"
 					>
 						<DialogTitle className="visually-hidden">Search API reference</DialogTitle>
-						<Suspense
+						<Reveal
 							fallback={
 								<p role="status" className="p-4 text-sm">
 									Loading search…
@@ -51,7 +52,7 @@ export function SymbolSearch({ packageData }: SymbolSearchProps) {
 							}
 						>
 							<SearchDialog name={pkg.name} symbols={searchOptions(declarations)} selectAction={select} />
-						</Suspense>
+						</Reveal>
 					</DialogContent>
 				</Dialog>
 			)}

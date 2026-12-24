@@ -1,8 +1,9 @@
 import type { Event } from '@graindoc/model';
 import { Search } from 'lucide-react';
-import { lazy, memo, Suspense, useState } from 'react';
+import { lazy, memo, useState } from 'react';
 import { DocSection } from './docs/index';
 import type { ReferenceProps } from './lib/types';
+import { Reveal } from './primitives/reveal';
 
 // The symbol already has the event data. Split the table renderer so the
 // declaration, section anchor and filter can hydrate independently of the rows.
@@ -28,7 +29,7 @@ export const EventsTable = memo(function EventsTable({ events, view, hrefFor }: 
 	) : undefined;
 	return (
 		<DocSection id="events" title="Events" tools={tools} count={visible.length}>
-			<Suspense
+			<Reveal
 				fallback={
 					<div role="status" aria-busy="true" className="events-pending">
 						Loading events…
@@ -36,7 +37,7 @@ export const EventsTable = memo(function EventsTable({ events, view, hrefFor }: 
 				}
 			>
 				<EventRows events={visible} view={view} hrefFor={hrefFor} />
-			</Suspense>
+			</Reveal>
 			{!visible.length && (
 				<p role="status" className="event-empty">
 					No matching events.

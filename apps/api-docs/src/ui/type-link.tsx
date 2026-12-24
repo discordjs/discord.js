@@ -1,11 +1,12 @@
 import { PreviewCard } from '@base-ui/react/preview-card';
 import { ArrowUpRight, Box } from 'lucide-react';
-import { Fragment, Suspense, createContext, useTransition, use, useContext, useState } from 'react';
+import { Fragment, createContext, useTransition, use, useContext, useState } from 'react';
 import { DocsLink } from './docs-link';
 import { KindIcon, KindTooltips } from './kind-icon';
 import { docsRegistry } from './lib/address';
 import { previewRequest } from './lib/declarations';
 import type { PreviewData, PreviewInline, Token } from './lib/types';
+import { Reveal } from './primitives/reveal';
 import { ScrollList } from './scroll-list';
 
 const Preview = createContext<ReturnType<typeof PreviewCard.createHandle<string>> | null>(null);
@@ -118,9 +119,9 @@ function PreviewBody({ href }: PreviewProps) {
 	const [first] = useState(() => previewPage(href, 0));
 	return (
 		<div aria-live="polite">
-			<Suspense fallback={<p role="status">Loading definition…</p>}>
+			<Reveal fallback={<p role="status">Loading definition…</p>}>
 				<PreviewContent href={href} first={first} />
-			</Suspense>
+			</Reveal>
 		</div>
 	);
 }

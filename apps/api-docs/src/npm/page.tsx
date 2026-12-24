@@ -1,8 +1,9 @@
 import type { PackageId } from '@graindoc/model';
-import { Suspense, use, useLayoutEffect, ViewTransition } from 'react';
+import { use, useLayoutEffect } from 'react';
 import { resolveDeclaration } from '../ui/lib/declarations';
 import type { Selection } from '../ui/lib/types';
 import { PackageHeading } from '../ui/package-tools';
+import { Reveal } from '../ui/primitives/reveal';
 import { ReferencePage } from '../ui/reference-page';
 import { ReferenceSkeleton } from '../ui/reference-skeleton';
 import { useReexports } from './preferences';
@@ -18,11 +19,9 @@ export function NpmPage({ href }: { href?: string }) {
 	}, [pathname, search]);
 	if (!id) return <ReferenceSkeleton />;
 	return (
-		<Suspense key={pathname} fallback={<ReferenceSkeleton id={id} selected={selected} />}>
-			<ViewTransition default="none" enter="grain-reveal">
-				<PackageView id={id} selected={selected} />
-			</ViewTransition>
-		</Suspense>
+		<Reveal key={pathname} fallback={<ReferenceSkeleton id={id} selected={selected} />}>
+			<PackageView id={id} selected={selected} />
+		</Reveal>
 	);
 }
 function PackageView({ id, selected }: { id: PackageId; selected: Selection }) {

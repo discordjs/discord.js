@@ -1768,38 +1768,24 @@
 	background: var(--accent-foreground);
 }
 @media (prefers-reduced-motion: no-preference) {
-	.reference-content {
+	/* Suspense reveals should only animate the boundary that resolved. */
+	:root:is(:active-view-transition-type(forward), :active-view-transition-type(back)) .reference-content {
 		view-transition-name: article;
 	}
-	.member-signature strong,
-	.declaration-heading h2 {
-		view-transition-name: var(--member-name, none);
-		view-transition-class: member;
+	@supports not selector(:active-view-transition-type(forward)) {
+		.reference-content {
+			view-transition-name: article;
+		}
 	}
-	.member-description,
-	.declaration-heading + .prose > p:first-child,
-	.declaration-heading + p.prose {
-		view-transition-name: var(--member-description, none);
-		view-transition-class: member;
-	}
-}
-::view-transition-group(*.member),
-::view-transition-old(*.member),
-::view-transition-new(*.member) {
-	animation-duration: 240ms;
-	animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
 }
 /* Use the destination layout immediately, even when the two articles differ in height. */
 ::view-transition-group(article) {
 	animation: none;
 }
-::view-transition-old(article),
-::view-transition-old(*.member):only-child {
+::view-transition-old(article) {
 	display: none;
 }
-/* Unpaired names and descriptions travel with the incoming article. */
-::view-transition-new(article),
-::view-transition-new(*.member):only-child {
+::view-transition-new(article) {
 	animation:
 		article-in 240ms cubic-bezier(0.2, 0, 0, 1) both,
 		article-fade 220ms ease-in-out both;
@@ -1819,6 +1805,12 @@
 	from {
 		transform: translateX(var(--article-offset, 40px));
 	}
+}
+::view-transition-old(*.fallback-out) {
+	animation: article-fade 100ms ease-out reverse both;
+}
+::view-transition-new(*.content-in) {
+	animation: article-fade 180ms ease-out both;
 }
 ::view-transition-group(*.grain-shared),
 ::view-transition-old(*.grain-shared),

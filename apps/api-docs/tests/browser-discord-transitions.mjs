@@ -13,18 +13,14 @@ try {
 		const name = login.locator('strong');
 		const description = login.locator('.member-description');
 		await login.scrollIntoViewIfNeeded();
-		const names = await login.evaluate((row) =>
-			['strong', '.member-description'].map(
-				(selector) => getComputedStyle(row.querySelector(selector)).viewTransitionName,
-			),
-		);
-		assert.equal(new Set(names).size, 2);
-		assert.ok(!names.includes('none'));
+		for (const element of [name, description]) {
+			await element.waitFor();
+			assert.equal(await element.evaluate((node) => getComputedStyle(node).viewTransitionName), 'none');
+		}
 
-		// Both snapshots must animate together, including on history navigation.
 		async function checkTransition(direction) {
 			await page.waitForFunction(
-				({ expected, direction }) => {
+				(direction) => {
 					const active = document.getAnimations();
 					const article = active.filter(
 						(animation) => animation.effect.pseudoElement === '::view-transition-new(article)',
@@ -35,27 +31,49 @@ try {
 					const frames = fade.effect.getKeyframes();
 					if (Number(frames[0].opacity) !== 0 || Number(frames.at(-1).opacity) !== 1) return false;
 					const start = new DOMMatrix(slide.effect.getKeyframes()[0].transform);
-					if (Math.sign(start.m41) !== direction) return false;
-					const animations = active.map((animation) => animation.effect.pseudoElement);
-					return expected.every((key) =>
-						['group', 'old', 'new'].every((part) => animations.includes(`::view-transition-${part}(${key})`)),
-					);
+					return Math.sign(start.m41) === direction;
 				},
-				{ expected: names, direction },
+				direction,
 				{ timeout: 5000 },
 			);
 		}
 		await login.click();
 		await checkTransition(1);
 		await heading.waitFor();
+		for (const element of [heading, page.locator('.declaration-heading + .prose p').first()]) {
+			assert.equal(await element.evaluate((node) => getComputedStyle(node).viewTransitionName), 'none');
+		}
 		await page.goBack();
 		await checkTransition(-1);
+		const search = Promise.withResolvers();
+		await page.route('**/assets/search-dialog-*.js', async (route) => {
+			await search.promise;
+			await route.continue();
+		});
+		await page.getByRole('button', { name: 'Search API reference' }).click();
+		await page.getByText('Loading search…').waitFor();
+		search.resolve();
+		await page.waitForFunction(
+			() => {
+				const animations = document.getAnimations();
+				if (animations.some((animation) => animation.animationName === 'article-in')) return false;
+				const fades = animations.filter((animation) => animation.animationName === 'article-fade');
+				return (
+					fades.some((animation) => animation.effect.pseudoElement?.startsWith('::view-transition-old(')) &&
+					fades.some((animation) => animation.effect.pseudoElement?.startsWith('::view-transition-new('))
+				);
+			},
+			undefined,
+			{ timeout: 5000 },
+		);
+		await page.getByPlaceholder('Search classes, methods, events…').waitFor();
+		await page.keyboard.press('Escape');
 		await page.emulateMedia({ reducedMotion: 'reduce' });
 		for (const element of [name, description, page.locator('.reference-content')]) {
 			assert.equal(await element.evaluate((node) => getComputedStyle(node).viewTransitionName), 'none');
 		}
 		await page.close();
-		console.log(width, 'member transitions, history and reduced motion passed');
+		console.log(width, 'article slide and fade, history and reduced motion passed');
 	}
 } finally {
 	await browser.close();

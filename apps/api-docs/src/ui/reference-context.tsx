@@ -1,12 +1,12 @@
 import type { FragmentPackage } from '@graindoc/crawler';
 import type { Symbol } from '@graindoc/model';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
-import { Suspense } from 'react';
 import { DocsLink } from './docs-link';
 import { Identifier } from './docs/index';
 import { KindIcon } from './kind-icon';
 import { packageHref } from './lib/address';
 import type { Dependency, HrefFor } from './lib/types';
+import { Reveal } from './primitives/reveal';
 import { ReferenceTypesSkeleton } from './reference-skeleton';
 import { TypeLink } from './type-link';
 
@@ -27,9 +27,9 @@ export function ReferenceContext({
 	return (
 		<>
 			{declaration ? (
-				<Suspense fallback={<ReferenceTypesSkeleton />}>
+				<Reveal fallback={<ReferenceTypesSkeleton />}>
 					<ReferencedTypes view={view} declaration={declaration} hrefFor={hrefFor} />
-				</Suspense>
+				</Reveal>
 			) : null}
 			{showReexports && <DependencyList title="Re-exports from" dependencies={groups.reexports} />}
 			<DependencyList

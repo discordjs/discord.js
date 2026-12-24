@@ -1,7 +1,6 @@
 import type { FragmentExport } from '@graindoc/crawler';
 import type { Symbol as ApiSymbol } from '@graindoc/model';
 import { useRouter } from '@tanstack/react-router';
-import { Suspense } from 'react';
 import { AdjacentExports } from './adjacent-exports';
 import { Breadcrumbs } from './breadcrumbs';
 import { CopyAction } from './copy-action';
@@ -17,6 +16,7 @@ import { MobileExports } from './mobile-exports';
 import { OnThisPage } from './on-this-page';
 import { PackageOverview } from './package-overview';
 import { PackageHeading, PackageLinks, PackageActions } from './package-tools';
+import { Reveal } from './primitives/reveal';
 import { ReferenceContext } from './reference-context';
 import { DeclarationSkeleton } from './reference-skeleton';
 import { SymbolRail } from './symbol-rail';
@@ -132,7 +132,7 @@ export function ReferencePage({ declaration, release, showReexports, selected, d
 								<p className="summary">Basic TypeScript view. Some type links and inherited members are unavailable.</p>
 							)}
 							{declaration ? (
-								<Suspense fallback={<DeclarationSkeleton />}>
+								<Reveal fallback={<DeclarationSkeleton />}>
 									<DeclarationContent
 										key={declaration.id}
 										declaration={declaration}
@@ -143,7 +143,7 @@ export function ReferencePage({ declaration, release, showReexports, selected, d
 										variants={variants}
 									/>
 									<AdjacentExports items={items} />
-								</Suspense>
+								</Reveal>
 							) : (
 								<PackageOverview
 									id={id}

@@ -1,14 +1,13 @@
 import type { FragmentExport } from '@graindoc/crawler';
 import type { Symbol } from '@graindoc/model';
 import { Tag } from 'lucide-react';
-import { Suspense } from 'react';
 import { DocsLink } from './docs-link';
 import { SymbolName, Source, Signature, Documentation, DocumentContent } from './docs/index';
 import { signatureDocs } from './docs/lib/signature-docs';
 import { kindInfo } from './lib/exports';
 import type { ReferenceProps, RouteHref } from './lib/types';
 import { EventsTable } from './member-tables';
-import { memberTransition } from './members/member-transition';
+import { Reveal } from './primitives/reveal';
 import { SignatureTables } from './signature-tables';
 import { TypeAncestry } from './type-ancestry';
 import { TypeViews } from './type-views';
@@ -32,7 +31,7 @@ export function Declaration({
 		? { ...docs.documentation, content: content.filter((node) => !meta.includes(node)), markdown: '' }
 		: docs.documentation;
 	return (
-		<article style={memberTransition(symbol.id)}>
+		<article>
 			<div className="declaration-heading">
 				<h2>
 					<SymbolName value={symbol} callable />
@@ -95,7 +94,7 @@ export function Declaration({
 				<Signature value={signature} />
 			</TypeViews>
 			<SignatureTables signature={signature} docs={docs} view={view} hrefFor={hrefFor} />
-			<Suspense
+			<Reveal
 				fallback={
 					<p role="status" className="summary">
 						Loading type ancestry…
@@ -103,7 +102,7 @@ export function Declaration({
 				}
 			>
 				<TypeAncestry symbol={symbol} view={view} hrefFor={hrefFor} />
-			</Suspense>
+			</Reveal>
 			<EventsTable events={symbol.events} view={view} hrefFor={hrefFor} />
 			<DocumentContent content={docs.details} hrefFor={hrefFor} className="prose doc-details" />
 		</article>

@@ -1,11 +1,11 @@
 import type { FragmentExport } from '@graindoc/crawler';
 import type { Symbol as ApiSymbol } from '@graindoc/model';
-import { Suspense } from 'react';
 import { Declaration } from './declaration';
 import { DeclarationList } from './declaration-list';
 import { DocSection } from './docs/index';
 import type { ReferenceProps, RouteHref } from './lib/types';
 import { MemberList } from './members/member-list';
+import { Reveal } from './primitives/reveal';
 
 interface DeclarationContentProps extends ReferenceProps {
 	declaration: ApiSymbol;
@@ -24,9 +24,9 @@ export function DeclarationContent({ declaration, members, view, hrefFor, href, 
 		<>
 			<Declaration {...{ symbol, view, hrefFor, variants, href }} />
 			{(members.length > 0 || !!symbol.inherited_members?.length) && (
-				<Suspense fallback={compact}>
+				<Reveal fallback={compact}>
 					<MemberList entries={members} owner={symbol} view={view} href={href} hrefFor={hrefFor} />
-				</Suspense>
+				</Reveal>
 			)}
 		</>
 	);

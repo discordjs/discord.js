@@ -4,7 +4,6 @@ import { DocsLink } from '../docs-link';
 import { KindIcon } from '../kind-icon';
 import type { Member } from './member-data';
 import { MemberTitle } from './member-title';
-import { memberTransition } from './member-transition';
 
 interface MemberEntryProps {
 	member: Member;
@@ -35,7 +34,6 @@ export function MemberEntry({ member }: MemberEntryProps) {
 	return (
 		<DocsLink
 			preload="viewport"
-			style={member.symbol && memberTransition(member.symbol.id)}
 			href={href}
 			aria-label={label}
 			aria-describedby={summary ? descriptionId : undefined}
