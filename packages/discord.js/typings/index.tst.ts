@@ -41,6 +41,7 @@ import {
   ApplicationCommandOptionType,
   ApplicationCommandPermissionType,
   ApplicationCommandType,
+  ApplicationFlags,
   ApplicationIntegrationType,
   AuditLogEvent,
   ButtonStyle,
@@ -238,6 +239,7 @@ import type {
   MessageComponentInteractionComponent,
 } from './index.js';
 import {
+  ApplicationFlagsBitField,
   Client,
   Collection,
   Events,
@@ -3443,6 +3445,29 @@ declare const application: ClientApplication;
 declare const entitlement: Entitlement;
 declare const sku: SKU;
 {
+  expect(application.flags.bitfield).type.toBe<bigint>();
+  expect(application.flags.toJSON()).type.toBe<string>();
+  expect(ApplicationFlagsBitField.resolve(ApplicationFlags.GatewayPresenceLimited)).type.toBe<bigint>();
+  expect(ApplicationFlagsBitField.resolve('GatewayPresenceLimited')).type.toBe<bigint>();
+  expect(ApplicationFlagsBitField.resolve(1n << 40n)).type.toBe<bigint>();
+
+  const applicationFlag = ApplicationFlags.GatewayPresenceLimited;
+  expect(ApplicationFlagsBitField).type.toBeConstructableWith(applicationFlag);
+  expect(ApplicationFlagsBitField).type.toBeConstructableWith([applicationFlag, 1n, 'Embedded']);
+  expect(application.flags.any).type.toBeCallableWith(applicationFlag);
+  expect(application.flags.equals).type.toBeCallableWith(applicationFlag);
+  expect(application.flags.has).type.toBeCallableWith(applicationFlag);
+  expect(application.flags.missing).type.toBeCallableWith(applicationFlag);
+  expect(application.flags.add(applicationFlag).has).type.toBeCallableWith(applicationFlag);
+  expect(application.flags.remove(applicationFlag).has).type.toBeCallableWith(applicationFlag);
+  expect(application.flags.freeze().has).type.toBeCallableWith(applicationFlag);
+  expect(application.flags.add(applicationFlag).bitfield).type.toBe<bigint>();
+  expect(application.flags.has).type.not.toBeCallableWith(MessageFlags.Ephemeral);
+  expect(new PermissionsBitField().has).type.not.toBeCallableWith(applicationFlag);
+
+  await application.edit({ flags: ApplicationFlags.GatewayPresenceLimited });
+  await application.edit({ flags: ['GatewayPresenceLimited', ApplicationFlags.GatewayGuildMembersLimited] });
+
   expect(await application.fetchSKUs()).type.toBe<Collection<Snowflake, SKU>>();
   expect(await application.entitlements.fetch()).type.toBe<Collection<Snowflake, Entitlement>>();
 
