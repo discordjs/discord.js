@@ -1,6 +1,8 @@
 export * from './ActionRowComponent.js';
 export * from './ButtonComponent.js';
 export * from './ChannelSelectMenuComponent.js';
+export * from './CheckboxComponent.js';
+export * from './CheckboxGroupComponent.js';
 export * from './CollapsibleComponent.js';
 export * from './CollapsibleItem.js';
 export * from './Component.js';
@@ -17,6 +19,7 @@ export * from './MenuActionItemComponent.js';
 export * from './OverflowMenuComponent.js';
 export * from './LabeledButtonComponent.js';
 export * from './PremiumButtonComponent.js';
+export * from './RadioGroupComponent.js';
 export * from './RoleSelectMenuComponent.js';
 export * from './SectionComponent.js';
 export * from './SelectMenuComponent.js';
@@ -27,9 +30,11 @@ export * from './TextInputComponent.js';
 export * from './ThumbnailComponent.js';
 export * from './UserSelectMenuComponent.js';
 
+export * from './CheckboxGroupOption.js';
 export * from './ComponentEmoji.js';
 export * from './MediaGalleryItem.js';
 export * from './OverflowMenuGroup.js';
+export * from './RadioGroupOption.js';
 export * from './SelectMenuDefaultValue.js';
 export * from './StringSelectMenuOption.js';
 export * from './UnfurledMediaItem.js';
