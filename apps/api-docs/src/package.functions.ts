@@ -1,6 +1,6 @@
 import { Declaration, Export, Package, on, select } from '@graindoc/aql';
 import { createServerFn } from '@tanstack/react-start';
-import { db } from './db.server';
+import { cacheRelease, db } from './db.server';
 import { publicDeclarationsQuery, releaseQuery, validateRelease } from './queries';
 
 export const getPackage = createServerFn({ method: 'GET' })
@@ -49,6 +49,7 @@ export const getPackage = createServerFn({ method: 'GET' })
 		const declarations = declarationsWithOwners
 			.filter(({ left: declaration, right: owner }) => !declaration.parent || owner)
 			.map(({ left: declaration }) => declaration);
+		cacheRelease(target.latest);
 		return { pkg, exports, declarations };
 	});
 

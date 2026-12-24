@@ -18,7 +18,7 @@ export function AdjacentExports({ items }: AdjacentExportsProps) {
 	return (
 		<nav className="adjacent-exports" aria-label={kindInfo(current.kind).plural}>
 			{previous && (
-				<DocsLink rel="prev" href={previous.href}>
+				<DocsLink preload="viewport" rel="prev" href={previous.href}>
 					<span>
 						<ArrowLeft /> Previous
 					</span>
@@ -26,7 +26,7 @@ export function AdjacentExports({ items }: AdjacentExportsProps) {
 				</DocsLink>
 			)}
 			{next && (
-				<DocsLink rel="next" href={next.href}>
+				<DocsLink preload="viewport" rel="next" href={next.href}>
 					<span>
 						Next <ArrowRight />
 					</span>

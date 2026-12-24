@@ -39,7 +39,13 @@ function Group({
 			</summary>
 			<ScrollList label={label} items={items} activeIndex={activeIndex}>
 				{({ label, href, active }) => (
-					<DocsLink href={href} className="nav-item" aria-current={active} title={label}>
+					<DocsLink
+						preload={active ? false : 'viewport'}
+						href={href}
+						className="nav-item"
+						aria-current={active}
+						title={label}
+					>
 						{active && !mobile && (
 							<ViewTransition name="grain-selection" default="none" share="grain-shared">
 								<i aria-hidden="true" className="active-marker" />

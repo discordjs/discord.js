@@ -33,6 +33,7 @@ export function MemberEntry({ member }: MemberEntryProps) {
 	if (!href) return <div className="member-row member-layout">{content}</div>;
 	return (
 		<DocsLink
+			preload="viewport"
 			href={href}
 			aria-label={label}
 			aria-describedby={summary ? descriptionId : undefined}

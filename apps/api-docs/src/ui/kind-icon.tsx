@@ -70,6 +70,7 @@ export function DeclarationLink({ kind, href, children }: { kind?: string; href?
 		<DocsLink
 			href={href}
 			className="declaration-link"
+			preload="viewport"
 			onFocus={(event) => {
 				if (event.currentTarget.matches(':focus-visible')) handle?.open(id);
 			}}

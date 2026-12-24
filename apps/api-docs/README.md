@@ -25,7 +25,7 @@ With the preview running, use another terminal in this directory for the browser
 
 ```sh
 pnpm exec playwright install chromium
-for suite in docs events navigation versions; do
+for suite in docs events navigation versions preload; do
   node "tests/browser-discord-$suite.mjs" http://localhost:3278 || exit 1
 done
 ```
@@ -63,7 +63,7 @@ Shared functions ending in `Query` build AQL statements. The server executes the
 
 - `src/db.server.ts` exports the shared AQL connection. The Worker entry point re-exports `PackageDatabase`. The first query opens a SQLite Durable Object for that package. Grain handles storage, release imports and extraction. The app needs no Rust toolchain.
 - `src/catalog.ts` lists available packages and versions. The build extracts pinned releases and prerenders their overviews. Latest resolves at runtime. Add an exact version to `pins` to keep its links server-rendered. Unpinned versions and third-party links resolve in the browser.
-- `src/routes/npm/-http.ts` sets HTML cache headers. Shared caches can keep pinned pages for a year and latest pages for five minutes with another five minutes of stale revalidation. Missing pages use no-store. TanStack Router reuses loaded matches for five minutes.
+- `src/routes/npm/-http.ts` defines the cache lifetime for HTML and successful public GET server functions. Shared caches can keep pinned pages for a year and latest pages for five minutes with another five minutes of stale revalidation. Missing pages use no-store. TanStack Router reuses loaded matches for five minutes. TanStack preloads visible symbols, members and adjacent articles after 350 ms. Package switches use intent preloading. Data Saver disables both. Each package uses a single data URL across all its symbols.
 - `src/uri.ts` translates Grain links into resource paths while preserving repeated entry conditions and symbol segments.
 - `src/ui/members/member-entry.tsx` renders each member. `src/ui/search/search-symbols.ts` ranks local search results. The bookmarks and history routes read from the browser with `useLibrary()` and pass releases to `src/ui/library/release-list.tsx`.
 

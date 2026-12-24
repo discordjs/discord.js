@@ -1,7 +1,8 @@
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
+import { getRouterInstance } from '@tanstack/react-start';
 import { site } from '~/catalog';
 import { resolveRelease } from '~/npm/resolve';
-import { getPackage } from '~/package.functions';
+import { getPackage, type PackageData } from '~/package.functions';
 import { Header } from '~/ui/header';
 import { grainHref, resourceUri } from '~/uri';
 
@@ -24,9 +25,17 @@ export const Route = createFileRoute('/npm/@{-$scope}/$package/{-$version}')({
 		entry: search.entry,
 		condition: search.condition,
 	}),
-	loader: ({ context }) => {
+	loader: async ({ context }): Promise<PackageData | null> => {
 		if (context.isExternal) return null;
-		return getPackage({ data: context.href });
+		const packageUri = context.href.split(/[?#]/)[0];
+		// The homepage already loaded this exact release for the Client article.
+		// Reuse it on the first symbol click, but never substitute it for latest.
+		if (!import.meta.env.SSR) {
+			const router = await getRouterInstance();
+			const home = router.state.matches.find((match) => match.routeId === '/')?.loaderData?.packageData;
+			if (home && packageUri === '/npm/' + home.pkg.name + '/' + home.pkg.version) return home;
+		}
+		return getPackage({ data: packageUri });
 	},
 	component: PackageLayout,
 });

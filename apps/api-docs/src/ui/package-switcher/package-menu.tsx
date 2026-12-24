@@ -31,7 +31,13 @@ export function PackageMenu({ current, packages, libraryLinks }: PackageMenuProp
 		>
 			<div>
 				{packages.map(({ name, href }) => (
-					<DocsLink className={menuLink} key={name} href={href} aria-current={current === name ? 'true' : undefined}>
+					<DocsLink
+						preload="intent"
+						className={menuLink}
+						key={name}
+						href={href}
+						aria-current={current === name ? 'true' : undefined}
+					>
 						<PackageIcon name={name} />
 						<span>{name}</span>
 						{current === name && <Check aria-hidden="true" size={15} />}

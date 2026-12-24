@@ -8,6 +8,8 @@ page.on('pageerror', (e) => {
 	errors.push(e.message);
 	console.log(e.message.slice(0, 180));
 });
+// Isolate requests caused by the action under test from speculative preloads.
+await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true } }));
 page.setDefaultTimeout(9000);
 const link = (name) => page.getByRole('link', { name, exact: true }).first();
 const heading = async (name) => {
@@ -125,20 +127,19 @@ try {
 	await page.keyboard.press('Enter');
 	await heading('login');
 	// Home follows latest. Search links to the resolved, pinned version.
-	const packageReads = calls.filter((req) => req.method() === 'GET');
-	assert.equal(packageReads.length, 1);
-	assert.ok(packageReads[0].url().includes(version));
+	const isPackageRead = (req) => !req.url().includes('symbol') && !req.url().includes('href');
+	const packageReads = calls.filter(isPackageRead);
+	assert.equal(packageReads.length, 0, 'Home already provided this package for the first symbol click');
 	assert.equal(new URL(page.url()).pathname, `/npm/discord.js/${version}/Client/login`);
 	await page.goBack();
 	await heading('Client');
 	await page.locator('.desktop-export-rail input[name=q]').fill('Guild');
 	await page.locator('.desktop-export-rail').getByRole('link', { name: 'Guild', exact: true }).click();
 	await heading('Guild');
-	assert.ok(calls.some((req) => req.method() === 'POST' && req.postData().includes('Guild')));
-	assert.deepEqual(
-		calls.filter((req) => req.method() === 'GET'),
-		packageReads,
-	);
+	const guild = calls.find((req) => req.url().includes('Guild'));
+	assert.equal(guild?.method(), 'GET');
+	assert.match((await guild.response()).headers()['cache-control'], /s-maxage=31536000/);
+	assert.deepEqual(calls.filter(isPackageRead), packageReads);
 	assert.equal(await header.getByRole('link', { name: /^API (Types|Reference)$/ }).count(), 0);
 	await header.getByRole('button', { name: /Switch package/ }).click();
 	await page.locator('#package-menu a[href="/npm/discord-api-types"]').click();

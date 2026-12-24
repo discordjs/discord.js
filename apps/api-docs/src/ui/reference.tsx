@@ -21,7 +21,10 @@ export function Reference({ href, packageData, article }: ReferenceProps) {
 	const selection = { ...selected, id: article?.declaration.id ?? selected.id };
 	const members = new Map(article?.members.map((member) => [member.id, member]));
 	if (article) members.set(article.declaration.id, article.declaration);
-	const reference = createRelease(packageData, members, (id) => getLinkedDeclaration({ data: { href, id } }));
+	const packageUri = href.split(/[?#]/)[0];
+	const reference = createRelease(packageData, members, (id) =>
+		getLinkedDeclaration({ data: { href: packageUri, id } }),
+	);
 	const { release, details } = reference;
 	const showReexports = useReexports(false);
 	const hydrated = useHydrated();

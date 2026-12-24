@@ -2,11 +2,11 @@ import { Declaration, Export, Release, eq, on, select } from '@graindoc/aql';
 import { notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 import { toDeclaration } from './client-notes';
-import { db } from './db.server';
+import { cacheRelease, db } from './db.server';
 import { getMembers } from './members.server';
 import { publicDeclarationsQuery, releaseQuery, validateRelease, validateDeclarationId } from './queries';
 
-export const getArticle = createServerFn({ method: 'POST', strict: { output: false } })
+export const getArticle = createServerFn({ method: 'GET', strict: { output: false } })
 	.validator(validateRelease)
 	.handler(async ({ data: target }) => {
 		const release = releaseQuery(target);
@@ -27,15 +27,19 @@ export const getArticle = createServerFn({ method: 'POST', strict: { output: fal
 
 		const declaration = toDeclaration(match.right);
 		const members = await getMembers(release, declaration);
+		cacheRelease(target.latest);
 		return { declaration, members };
 	});
 
 // Grain documentation attributes are JSON, but the model types them as unknown.
-export const getLinkedDeclaration = createServerFn({ method: 'POST', strict: { output: false } })
+export const getLinkedDeclaration = createServerFn({ method: 'GET', strict: { output: false } })
 	.validator(validateDeclarationId)
 	.handler(async ({ data: { href, id } }) => {
-		const release = releaseQuery(validateRelease(href));
+		const target = validateRelease(href);
+		const release = releaseQuery(target);
 		const declarations = publicDeclarationsQuery(release);
 		const match = await db.get(declarations.where(eq(Declaration.id, id)));
-		return match && toDeclaration(match);
+		if (!match) return;
+		cacheRelease(target.latest);
+		return toDeclaration(match);
 	});

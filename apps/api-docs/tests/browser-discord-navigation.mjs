@@ -5,6 +5,8 @@ const origin = new URL(process.argv[2]).origin;
 const browser = await chromium.launch();
 try {
 	const page = await browser.newPage();
+	// Isolate requests caused by the action under test from speculative preloads.
+	await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true } }));
 	page.setDefaultTimeout(12000);
 	const errors = [];
 	page.on('pageerror', (error) => errors.push(error.message));

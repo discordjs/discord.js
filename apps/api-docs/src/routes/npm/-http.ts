@@ -10,9 +10,11 @@ export function pageHead(href: string, summary?: string) {
 export function cacheHeaders(href?: string) {
 	const target = href ? site.target(href) : undefined;
 	if (!target?.pkg) return { 'Cache-Control': 'private, no-store' };
-	return {
-		'Cache-Control': target.latest
-			? 'public, max-age=0, s-maxage=300, stale-while-revalidate=300'
-			: 'public, max-age=0, s-maxage=31536000',
-	};
+	return { 'Cache-Control': releaseCacheControl(target.latest) };
+}
+
+export function releaseCacheControl(latest: boolean) {
+	return latest
+		? 'public, max-age=0, s-maxage=300, stale-while-revalidate=300'
+		: 'public, max-age=0, s-maxage=31536000';
 }
