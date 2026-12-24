@@ -3,6 +3,7 @@ export * from './ButtonComponent.js';
 export * from './ChannelSelectMenuComponent.js';
 export * from './CollapsibleComponent.js';
 export * from './CollapsibleItem.js';
+export * from './ColorPickerComponent.js';
 export * from './Component.js';
 export * from './ContainerComponent.js';
 export * from './FileComponent.js';
