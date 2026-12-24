@@ -10,7 +10,12 @@ export function getRouter() {
 		routeTree,
 		scrollRestoration: true,
 		defaultPreload: false,
-		defaultViewTransition: true,
+		defaultViewTransition: {
+			types: ({ fromLocation, toLocation, pathChanged }) => {
+				if (!fromLocation || !pathChanged || matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+				return toLocation.state.__TSR_index < fromLocation.state.__TSR_index ? ['back'] : ['forward'];
+			},
+		},
 		parseSearch,
 		stringifySearch,
 		defaultErrorComponent: ReferenceError,

@@ -1768,6 +1768,9 @@
 	background: var(--accent-foreground);
 }
 @media (prefers-reduced-motion: no-preference) {
+	.reference-content {
+		view-transition-name: article;
+	}
 	.member-signature strong,
 	.declaration-heading h2 {
 		view-transition-name: var(--member-name, none);
@@ -1786,11 +1789,27 @@
 	animation-duration: 240ms;
 	animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
 }
+/* Use the destination layout immediately, even when the two articles differ in height. */
+::view-transition-group(article) {
+	animation: none;
+}
+::view-transition-old(article),
 ::view-transition-old(*.member):only-child {
 	display: none;
 }
+/* Unpaired names and descriptions travel with the incoming article. */
+::view-transition-new(article),
 ::view-transition-new(*.member):only-child {
-	animation: none;
+	animation: article-in 240ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+:root:active-view-transition-type(back) {
+	--article-offset: -40px;
+}
+@keyframes article-in {
+	from {
+		opacity: 0;
+		transform: translateX(var(--article-offset, 40px));
+	}
 }
 ::view-transition-group(*.grain-shared),
 ::view-transition-old(*.grain-shared),

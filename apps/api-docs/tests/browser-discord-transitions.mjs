@@ -22,25 +22,34 @@ try {
 		assert.ok(!names.includes('none'));
 
 		// Both snapshots must animate together, including on history navigation.
-		async function checkTransition() {
+		async function checkTransition(direction) {
 			await page.waitForFunction(
-				(expected) => {
-					const animations = document.getAnimations().map((animation) => animation.effect.pseudoElement);
+				({ expected, direction }) => {
+					const active = document.getAnimations();
+					const slide = active.find(
+						(animation) =>
+							animation.effect.pseudoElement === '::view-transition-new(article)' &&
+							animation.animationName === 'article-in',
+					);
+					if (!slide) return false;
+					const start = new DOMMatrix(slide.effect.getKeyframes()[0].transform);
+					if (Math.sign(start.m41) !== direction) return false;
+					const animations = active.map((animation) => animation.effect.pseudoElement);
 					return expected.every((key) =>
 						['group', 'old', 'new'].every((part) => animations.includes(`::view-transition-${part}(${key})`)),
 					);
 				},
-				names,
+				{ expected: names, direction },
 				{ timeout: 5000 },
 			);
 		}
 		await login.click();
-		await checkTransition();
+		await checkTransition(1);
 		await heading.waitFor();
 		await page.goBack();
-		await checkTransition();
+		await checkTransition(-1);
 		await page.emulateMedia({ reducedMotion: 'reduce' });
-		for (const element of [name, description]) {
+		for (const element of [name, description, page.locator('.reference-content')]) {
 			assert.equal(await element.evaluate((node) => getComputedStyle(node).viewTransitionName), 'none');
 		}
 		await page.close();
