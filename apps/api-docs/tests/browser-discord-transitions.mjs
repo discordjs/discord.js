@@ -26,12 +26,14 @@ try {
 			await page.waitForFunction(
 				({ expected, direction }) => {
 					const active = document.getAnimations();
-					const slide = active.find(
-						(animation) =>
-							animation.effect.pseudoElement === '::view-transition-new(article)' &&
-							animation.animationName === 'article-in',
+					const article = active.filter(
+						(animation) => animation.effect.pseudoElement === '::view-transition-new(article)',
 					);
-					if (!slide) return false;
+					const slide = article.find((animation) => animation.animationName === 'article-in');
+					const fade = article.find((animation) => animation.animationName === 'article-fade');
+					if (!slide || !fade) return false;
+					const frames = fade.effect.getKeyframes();
+					if (Number(frames[0].opacity) !== 0 || Number(frames.at(-1).opacity) !== 1) return false;
 					const start = new DOMMatrix(slide.effect.getKeyframes()[0].transform);
 					if (Math.sign(start.m41) !== direction) return false;
 					const animations = active.map((animation) => animation.effect.pseudoElement);
