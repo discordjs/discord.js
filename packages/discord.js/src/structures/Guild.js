@@ -37,6 +37,7 @@ import { GuildPreview } from './GuildPreview.js';
 import { GuildTemplate } from './GuildTemplate.js';
 import { Integration } from './Integration.js';
 import { Message } from './Message.js';
+import { VoiceRegion } from './VoiceRegion.js';
 import { Webhook } from './Webhook.js';
 import { WelcomeScreen } from './WelcomeScreen.js';
 
@@ -770,6 +771,24 @@ export class Guild extends AnonymousGuild {
     this.vanityURLUses = data.uses;
 
     return data;
+  }
+
+  /**
+   * Fetches the available voice regions for the guild.
+   * Unlike {@link Client#fetchVoiceRegions}, this includes VIP regions when the guild is VIP-enabled.
+   *
+   * @returns {Promise<Collection<string, VoiceRegion>>}
+   * @example
+   * // Fetch voice regions, including any VIP regions
+   * guild.fetchVoiceRegions()
+   *   .then(regions => console.log(`Available regions are: ${regions.map(region => region.name).join(', ')}`))
+   *   .catch(console.error);
+   */
+  async fetchVoiceRegions() {
+    const apiRegions = await this.client.rest.get(Routes.guildVoiceRegions(this.id));
+    const regions = new Collection();
+    for (const region of apiRegions) regions.set(region.id, new VoiceRegion(region));
+    return regions;
   }
 
   /**
