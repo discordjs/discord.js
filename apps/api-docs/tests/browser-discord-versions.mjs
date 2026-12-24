@@ -14,17 +14,19 @@ try {
 	for (const pin of pins) {
 		const route = pinRoute(pin);
 		const response = await check.request.get(origin + route, { headers });
-		assert.equal(response.headers()['x-grain-html'], 'STATIC', route);
+		assert.equal(response.status(), 200, route);
+		assert.equal(response.headers()['cache-control'], 'public, max-age=0', route);
+		assert.match(response.headers()['cdn-cache-control'], /max-age=31536000, stale-while-revalidate=86400/, route);
 		const html = await response.text();
 		assert.ok(html.includes('overview-heading') && html.includes(route), route);
 		assert.doesNotMatch(html, /<link [^>]*href="\/pinned\/[^"]+\.index"/);
 		assert.doesNotMatch(html, /<link [^>]*href="[^"]+\.pack"/);
 	}
 	const symbol = await check.request.get(origin + '/npm/discord.js/14.27.0/Client', { headers });
-	assert.notEqual(symbol.headers()['x-grain-html'], 'STATIC');
-	assert.match(symbol.headers()['cache-control'], /s-maxage=31536000/);
+	assert.equal(symbol.status(), 200);
+	assert.match(symbol.headers()['cdn-cache-control'], /max-age=31536000, stale-while-revalidate=86400/);
 	const latest = await check.request.get(origin + '/npm/discord.js/latest/Client', { headers });
-	assert.match(latest.headers()['cache-control'], /s-maxage=300,/);
+	assert.match(latest.headers()['cdn-cache-control'], /max-age=300, stale-while-revalidate=300/);
 	const missing = await check.request.get(origin + '/npm/discord.js/latest/NotARealClass', { headers });
 	assert.equal(missing.status(), 404);
 	assert.match(missing.headers()['cache-control'], /no-store/);
@@ -34,6 +36,7 @@ try {
 	const login = await check.request.get(origin + '/npm/discord.js/14.28.1/Client/login', {
 		headers,
 	});
+	assert.match(login.headers()['cdn-cache-control'], /max-age=31536000, stale-while-revalidate=86400/);
 	assert.match(await login.text(), /<meta name="description" content="Logs the client in/);
 	const scoped = await check.request.get(origin + '/npm/@discordjs/rest/2.6.3/REST', { headers });
 	assert.equal(scoped.status(), 200);
@@ -56,7 +59,7 @@ try {
 	assert.equal(mismatched.status(), 404);
 	assert.match(mismatched.headers()['cache-control'], /no-store/);
 	await check.close();
-	console.log(pins.length, 'static overviews and declaration paths verified');
+	console.log(pins.length, 'ISR overviews and declaration paths verified');
 	const samples = [[], [], []];
 	for (let i = 0; i < runs; i++) {
 		const page = await browser.newPage();
@@ -71,7 +74,7 @@ try {
 		page.on('requestfailed', (r) => console.warn(r.failure()?.errorText, new URL(r.url()).pathname));
 		page.on('pageerror', (e) => errors.push(e.message));
 		const response = await page.goto(origin + '/');
-		assert.notEqual(response.headers()['x-grain-html'], 'STATIC');
+		assert.equal(response.status(), 200);
 		await page.waitForSelector('footer[data-ready=true]', { state: 'attached' });
 		// Finish loading Client members before counting requests made by the version switch.
 		await page.waitForLoadState('networkidle');

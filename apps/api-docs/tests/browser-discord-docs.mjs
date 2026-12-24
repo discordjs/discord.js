@@ -138,7 +138,10 @@ try {
 	await heading('Guild');
 	const guild = calls.find((req) => req.url().includes('Guild'));
 	assert.equal(guild?.method(), 'GET');
-	assert.match((await guild.response()).headers()['cache-control'], /s-maxage=31536000/);
+	assert.match(
+		(await guild.response()).headers()['cdn-cache-control'],
+		/max-age=31536000, stale-while-revalidate=86400/,
+	);
 	assert.deepEqual(calls.filter(isPackageRead), packageReads);
 	assert.equal(await header.getByRole('link', { name: /^API (Types|Reference)$/ }).count(), 0);
 	await header.getByRole('button', { name: /Switch package/ }).click();

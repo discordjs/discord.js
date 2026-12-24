@@ -1,5 +1,5 @@
 import { cloudflare } from '@cloudflare/vite-plugin';
-import { referencePages, referencePins } from '@graindoc/server/build';
+import { referencePins } from '@graindoc/server/build';
 import tailwind from '@tailwindcss/vite';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import react from '@vitejs/plugin-react';
@@ -12,7 +12,7 @@ export default defineConfig({
 	plugins: [
 		referencePins(pins, { emitIndex: false }),
 		cloudflare({ viteEnvironment: { name: 'ssr' } }),
-		tanstackStart(referencePages(pins)),
+		tanstackStart(),
 		react({ compiler: true }),
 		tailwind(),
 	],
