@@ -29,6 +29,7 @@ export const attachmentPredicate = z.object({
 		.max(2 ** 31 - 1)
 		.optional(),
 	filename: z.string().max(1_024).optional(),
+	is_spoiler: z.boolean().optional(),
 	title: z.string().max(1_024).optional(),
 	waveform: z.string().max(400).optional(),
 });

@@ -198,6 +198,7 @@ export class MessagePayload {
             title: file.title,
             waveform: file.waveform,
             duration_secs: file.duration,
+            is_spoiler: file.spoiler,
           },
     );
 
@@ -206,7 +207,15 @@ export class MessagePayload {
       attachments ??= [];
       attachments.push(
         // Note how we don't check for file body encodable, since we aren't expecting file data here
-        ...this.options.attachments.map(attachment => (isJSONEncodable(attachment) ? attachment.toJSON() : attachment)),
+        ...this.options.attachments.map(attachment =>
+          isJSONEncodable(attachment)
+            ? attachment.toJSON()
+            : {
+                id: attachment.id,
+                description: attachment.description,
+                is_spoiler: attachment.spoiler,
+              },
+        ),
       );
     }
 

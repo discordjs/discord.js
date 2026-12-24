@@ -5,6 +5,7 @@ import {
   type ButtonBuilder,
   type ModalBuilder,
   ActionRowBuilder,
+  AttachmentBuilder,
   ChannelSelectMenuBuilder,
   createComponentBuilder,
   EmbedBuilder,
@@ -3684,6 +3685,17 @@ await textChannel.send({
     },
   ],
   flags: MessageFlags.IsVoiceMessage,
+});
+
+await textChannel.send({ files: [{ attachment: 'https://example.com/image.png', spoiler: true }] });
+
+await message.edit({
+  attachments: [
+    message.attachments.first()!,
+    { id: snowflake, description: 'test', spoiler: true },
+    { id: snowflake, spoiler: false },
+    new AttachmentBuilder().setId(snowflake).setSpoiler(false),
+  ],
 });
 
 declare const authorizingIntegrationOwners: AuthorizingIntegrationOwners;
