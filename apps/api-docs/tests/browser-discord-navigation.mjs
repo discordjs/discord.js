@@ -103,6 +103,26 @@ try {
 	assert.equal(url.pathname, '/npm/discord.js/14.28.1/Client/login');
 	assert.equal(url.searchParams.has('symbol'), false);
 	assert.deepEqual(errors, []);
+
+	// A stale tab can request a removed server function after a deployment.
+	// Intercept only this browser's requests. A full page load still reaches SSR.
+	await page.goto(origin + '/');
+	await ready();
+	let checks = 0;
+	await page.route('**/assets/*.js', (route) => {
+		if (route.request().method() !== 'HEAD') return route.continue();
+		checks++;
+		return route.fulfill({ status: 404 });
+	});
+	await page.route('**/_serverFn/**', (route) =>
+		route.fulfill({ status: 404, contentType: 'text/plain', body: 'Server function not found' }),
+	);
+	await page.getByRole('button', { name: /Switch package/ }).click();
+	await api.click();
+	await page.locator('.overview-heading').filter({ hasText: 'discord-api-types' }).waitFor();
+	assert.equal(checks, 1);
+	assert.equal(new URL(page.url()).pathname, '/npm/discord-api-types');
+	console.log('Stale tab recovered on the requested package');
 } finally {
 	await browser.close();
 }
