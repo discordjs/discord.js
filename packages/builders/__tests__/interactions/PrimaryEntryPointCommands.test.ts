@@ -79,6 +79,19 @@ describe('Primary Entry Point Commands', () => {
 		expect(() => getNamedBuilder().setDescription(description).toJSON()).toThrow();
 	});
 
+	test.each(['', ' ', 'a'.repeat(33)])('GIVEN invalid name localization %j THEN throws error', (localizedName) => {
+		expect(() => getNamedBuilder().setNameLocalization(Locale.German, localizedName).toJSON()).toThrow();
+	});
+
+	test.each(['', 'a'.repeat(101)])(
+		'GIVEN invalid description localization %j THEN throws error',
+		(localizedDescription) => {
+			expect(() =>
+				getNamedBuilder().setDescriptionLocalization(Locale.German, localizedDescription).toJSON(),
+			).toThrow();
+		},
+	);
+
 	test('GIVEN no description THEN returns valid data', () => {
 		expect(getBuilder().setName('launch').toJSON()).toEqual({
 			type: ApplicationCommandType.PrimaryEntryPoint,

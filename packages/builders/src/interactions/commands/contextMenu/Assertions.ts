@@ -1,6 +1,6 @@
 import { ApplicationCommandType, ApplicationIntegrationType, InteractionContextType } from 'discord-api-types/v10';
 import { z } from 'zod';
-import { localeMapPredicate, memberPermissionsPredicate } from '../../../Assertions.js';
+import { createLocaleMapPredicate, memberPermissionsPredicate } from '../../../Assertions.js';
 
 const namePredicate = z
 	.string()
@@ -17,7 +17,7 @@ const baseContextMenuCommandPredicate = z.object({
 	contexts: contextsPredicate.optional(),
 	default_member_permissions: memberPermissionsPredicate.nullish(),
 	name: namePredicate,
-	name_localizations: localeMapPredicate.nullish(),
+	name_localizations: createLocaleMapPredicate(namePredicate).nullish(),
 	integration_types: integrationTypesPredicate.optional(),
 	nsfw: z.boolean().optional(),
 });
