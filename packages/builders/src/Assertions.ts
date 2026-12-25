@@ -12,9 +12,17 @@ export const fileUploadTypesPredicate = z
 
 export const memberPermissionsPredicate = z.coerce.bigint();
 
-export const localeMapPredicate = z.strictObject(
-	Object.fromEntries(Object.values(Locale).map((loc) => [loc, z.string().optional()])) as Record<
-		Locale,
-		z.ZodOptional<z.ZodString>
-	>,
-);
+/**
+ * Creates a predicate for a localization dictionary, whose values follow the same restrictions as the localized field.
+ *
+ * @param valuePredicate - The predicate of the localized field
+ * @internal
+ */
+export function createLocaleMapPredicate(valuePredicate: z.ZodString) {
+	return z.strictObject(
+		Object.fromEntries(Object.values(Locale).map((loc) => [loc, valuePredicate.optional()])) as Record<
+			Locale,
+			z.ZodOptional<z.ZodString>
+		>,
+	);
+}

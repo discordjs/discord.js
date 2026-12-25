@@ -5,7 +5,7 @@ import {
 	ApplicationCommandType,
 } from 'discord-api-types/v10';
 import { z } from 'zod';
-import { fileUploadTypesPredicate, localeMapPredicate, memberPermissionsPredicate } from '../../../Assertions.js';
+import { createLocaleMapPredicate, fileUploadTypesPredicate, memberPermissionsPredicate } from '../../../Assertions.js';
 import { ApplicationCommandOptionAllowedChannelTypes } from './mixins/ApplicationCommandOptionChannelTypesMixin.js';
 
 const namePredicate = z
@@ -18,9 +18,9 @@ const descriptionPredicate = z.string().min(1).max(100);
 
 const sharedNameAndDescriptionPredicate = z.object({
 	name: namePredicate,
-	name_localizations: localeMapPredicate.nullish(),
+	name_localizations: createLocaleMapPredicate(namePredicate).nullish(),
 	description: descriptionPredicate,
-	description_localizations: localeMapPredicate.nullish(),
+	description_localizations: createLocaleMapPredicate(descriptionPredicate).nullish(),
 });
 
 const numericMixinNumberOptionPredicate = z.object({
@@ -46,7 +46,7 @@ const choiceValueStringPredicate = z.string().min(1).max(100);
 const choiceValueNumberPredicate = z.number();
 const choiceBasePredicate = z.object({
 	name: choiceValueStringPredicate,
-	name_localizations: localeMapPredicate.nullish(),
+	name_localizations: createLocaleMapPredicate(choiceValueStringPredicate).nullish(),
 });
 const choiceStringPredicate = z.object({
 	...choiceBasePredicate.shape,
