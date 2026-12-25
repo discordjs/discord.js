@@ -16,18 +16,20 @@ export function createRelease(
 	const { name, version, ecosystem } = pkg;
 	const metadata: NpmMetadata | undefined = pkg.metadata;
 	const id = { name, version, ecosystem };
-	const bindings = Map.groupBy(declarations, (row) => row.symbolId);
 	const meta = {
 		id,
 		language: 'typescript',
 		chunks: ['chunks/0000000000000000-0.json'],
-		symbols: declarations.map((row) => ({ ...row, chunk: 0 })),
-		exports: exports.flatMap(({ path, symbolId, entryPoint, conditions }) =>
-			(bindings.get(symbolId) ?? []).map((row) => ({
-				path,
-				entry_point: { path: entryPoint, conditions },
-				target: { absolute: true, target: row.id, kind: row.kind, path: row.path, overload: row.overload },
-			})),
+		symbols: declarations.map((row) => ({ ...row, symbolId: row.symbolId ?? row.id, visibility: 'public', chunk: 0 })),
+		exports: exports.flatMap(({ entryPoint, conditions, targets }) =>
+			targets.map(({ index, alias }) => {
+				const row = declarations[index];
+				return {
+					path: alias ?? row.path,
+					entry_point: { path: entryPoint, conditions },
+					target: { absolute: true, target: row.id, kind: row.kind, path: row.path, overload: row.overload },
+				};
+			}),
 		),
 		extensions: {
 			registry: {
