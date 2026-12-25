@@ -3,6 +3,8 @@ import { validateReferenceHref } from '@graindoc/server/catalog';
 import type { Pin } from '@graindoc/server/paths';
 import { site } from './catalog.ts';
 
+export const previewPageSize = 48;
+
 export function validateRelease(href: string) {
 	return site.requireRelease(validateReferenceHref(href));
 }
@@ -18,7 +20,16 @@ export function publicDeclarationsQuery(release: PackageQuery) {
 		.where(eq(Declaration.visibility, Visibility.Public), ne(Declaration.hidden, true));
 }
 
+function validateId(id: string) {
+	if (typeof id !== 'string' || !id || id.length > 2_048) throw new Error('Invalid declaration ID');
+	return id;
+}
+
 export function validateDeclarationId({ href, id }: { href: string; id: string }) {
-	if (typeof id !== 'string' || !id || id.length > 2048) throw Error('Invalid declaration ID');
-	return { href: validateReferenceHref(href), id };
+	return { href: validateReferenceHref(href), id: validateId(id) };
+}
+
+export function validatePreview({ href, ids }: { href: string; ids: string[] }) {
+	if (!Array.isArray(ids) || !ids.length || ids.length > previewPageSize) throw new Error('Invalid preview size');
+	return { href: validateReferenceHref(href), ids: ids.map(validateId) };
 }

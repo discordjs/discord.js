@@ -2,7 +2,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Declaration, select } from '@graindoc/aql';
 import { connect } from '@graindoc/crawler/aql';
-import { publicDeclarationsQuery, releaseQuery, validateDeclarationId, validateRelease } from '../src/queries.ts';
+import {
+	publicDeclarationsQuery,
+	releaseQuery,
+	validateDeclarationId,
+	validatePreview,
+	validateRelease,
+} from '../src/queries.ts';
 
 function declaration(id) {
 	return {
@@ -17,9 +23,9 @@ function declaration(id) {
 	};
 }
 
-test('public declarations are scoped to the requested package URI without reading bodies', async (t) => {
+test('public declarations are scoped to the requested package URI without reading bodies', async (context) => {
 	const db = connect();
-	t.after(() => db.close());
+	context.after(() => db.close());
 	function attach(uri, name) {
 		const symbols = [
 			declaration(name),
@@ -49,8 +55,17 @@ test('public declarations are scoped to the requested package URI without readin
 test('linked declarations require a single valid ID', () => {
 	const href = '/npm/discord.js/14.28.1';
 	assert.deepEqual(validateDeclarationId({ href, id: 'Client' }), { href, id: 'Client' });
-	for (const id of [[], '', null, 'x'.repeat(2049)]) {
+	for (const id of [[], '', null, 'x'.repeat(2_049)]) {
 		assert.throws(() => validateDeclarationId({ href, id }), /Invalid declaration ID/);
+	}
+});
+
+test('preview requests accept one bounded page of declaration IDs', () => {
+	const href = '/npm/discord.js/14.28.1';
+	const ids = Array.from({ length: 48 }, (_, index) => String(index));
+	assert.deepEqual(validatePreview({ href, ids }), { href, ids });
+	for (const invalid of [undefined, 'Client', [], [...ids, 'extra'], ['ok', ''], [null]]) {
+		assert.throws(() => validatePreview({ href, ids: invalid }));
 	}
 });
 

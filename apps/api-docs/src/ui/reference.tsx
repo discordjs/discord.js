@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { getLinkedDeclaration } from '../article.functions';
+import { serverReader } from '../article.functions';
 import { site } from '../catalog';
 import { useReexports } from '../npm/preferences';
 import { browserReader } from '../npm/release';
@@ -20,9 +20,7 @@ export function Reference({ href, packageData, article }: ReferenceProps) {
 	const selection = { ...selected, id: article?.declaration.id ?? selected.id };
 	const packageUri = href.split(/[?#]/)[0];
 	const { release, details } = useMemo(() => {
-		const reader = packageData.stored
-			? browserReader(packageData.stored)
-			: { symbol: (id: string) => getLinkedDeclaration({ data: { href: packageUri, id } }) };
+		const reader = packageData.stored ? browserReader(packageData.stored) : serverReader(packageUri);
 		return createRelease(packageData, article, reader);
 	}, [packageData, article, packageUri]);
 	const showReexports = useReexports(false);

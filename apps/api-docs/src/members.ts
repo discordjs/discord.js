@@ -5,6 +5,21 @@ import type { Symbol as ApiSymbol } from '@graindoc/model';
 import { publicDeclarationsQuery } from './queries.ts';
 import { memberSummary } from './ui/members/member-summary.ts';
 
+// The UI orders fields before methods. Preserve that order, including missing
+// slots, whether the release is in the catalog or in the browser.
+export async function getPreviewRows(db: Database, release: PackageQuery, ids: string[]) {
+	const query = select({
+		id: Declaration.id,
+		name: Declaration.name,
+		kind: Declaration.kind,
+		signature: Declaration.signature,
+		source: Declaration.source,
+	}).from(publicDeclarationsQuery(release));
+	const rows = await db.all(query.where(inArray(Declaration.id, ids)));
+	const byId = new Map(rows.map(({ signature, ...row }) => [row.id, { ...row, signature: { text: signature.text } }]));
+	return ids.map((id) => byId.get(id));
+}
+
 export async function getMembers(db: Database, release: PackageQuery, owner: ApiSymbol) {
 	const visible = publicDeclarationsQuery(release);
 	const membersQuery = select({

@@ -115,6 +115,16 @@ try {
 	await signature.getByRole('link', { name: 'Snowflake', exact: true }).first().waitFor();
 	assert.equal(await link.count(), 0);
 	assert.deepEqual(archives, ['/discord-api-types/-/discord-api-types-0.38.63.tgz']);
+	// The same type on the catalog path needs one owner request and one member page.
+	await page.goto(origin + '/npm/discord-api-types/latest/RESTPutAPIApplicationCommandsResult?entry=.%2Fv10');
+	await page.waitForSelector('footer[data-ready="true"]', { state: 'attached' });
+	const calls = [];
+	page.on('request', (request) => {
+		if (request.url().includes('/_serverFn/')) calls.push(request.method());
+	});
+	await link.hover();
+	await page.locator('.type-preview').getByText('application_id', { exact: true }).first().waitFor();
+	assert.deepEqual(calls, ['GET', 'POST']);
 	assert.deepEqual(errors, []);
 } finally {
 	await browser.close();

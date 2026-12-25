@@ -2,7 +2,8 @@ import { notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 import { readArticle, readDeclaration } from './article-query';
 import { cacheRelease, db } from './db.server';
-import { releaseQuery, validateRelease, validateDeclarationId } from './queries';
+import { getPreviewRows } from './members';
+import { releaseQuery, validateRelease, validateDeclarationId, validatePreview } from './queries';
 
 export const getArticle = createServerFn({ method: 'GET', strict: { output: false } })
 	.validator(validateRelease)
@@ -15,7 +16,7 @@ export const getArticle = createServerFn({ method: 'GET', strict: { output: fals
 	});
 
 // Grain documentation attributes are JSON, but the model types them as unknown.
-export const getLinkedDeclaration = createServerFn({ method: 'GET', strict: { output: false } })
+const getLinkedDeclaration = createServerFn({ method: 'GET', strict: { output: false } })
 	.validator(validateDeclarationId)
 	.handler(async ({ data: { href, id } }) => {
 		const target = validateRelease(href);
@@ -23,3 +24,15 @@ export const getLinkedDeclaration = createServerFn({ method: 'GET', strict: { ou
 		if (declaration) cacheRelease(target.latest);
 		return declaration;
 	});
+
+// A page of long declaration IDs can exceed the URL length limit.
+const getPreview = createServerFn({ method: 'POST' })
+	.validator(validatePreview)
+	.handler(({ data: { href, ids } }) => getPreviewRows(db, releaseQuery(validateRelease(href)), ids));
+
+export function serverReader(href: string) {
+	return {
+		symbol: (id: string) => getLinkedDeclaration({ data: { href, id } }),
+		previewRows: (ids: string[]) => getPreview({ data: { href, ids } }),
+	};
+}

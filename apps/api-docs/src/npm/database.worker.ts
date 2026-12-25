@@ -1,4 +1,4 @@
-import { Declaration, Package, inArray, select } from '@graindoc/aql';
+import { Package, select } from '@graindoc/aql';
 import { sqlite, type BrowserDatabase } from '@graindoc/client/browser';
 import type { PackageId } from '@graindoc/model';
 import type { TypeView } from '@graindoc/model/typescript';
@@ -7,8 +7,8 @@ import { expose } from 'comlink';
 import initSqlJs from 'sql.js';
 import wasm from 'sql.js/dist/sql-wasm.wasm?url';
 import { readArticle, readDeclaration } from '../article-query';
+import { getPreviewRows } from '../members';
 import { readPackage } from '../package-query';
-import { publicDeclarationsQuery } from '../queries';
 import type { Selection } from '../ui/lib/types';
 import { resolvedEntry, type Source, type StoredSource, spec, storageKey } from './stored';
 import { storedTypeView } from './type-view';
@@ -91,20 +91,7 @@ const api = {
 		return withFile(source.file, (db) => readDeclaration(db, release, id));
 	},
 	previewRows(source: StoredSource, ids: string[]) {
-		return withFile(source.file, async (db) => {
-			const query = select({
-				id: Declaration.id,
-				name: Declaration.name,
-				kind: Declaration.kind,
-				signature: Declaration.signature,
-				source: Declaration.source,
-			}).from(publicDeclarationsQuery(release));
-			const rows = await db.all(query.where(inArray(Declaration.id, ids)));
-			const byId = new Map(
-				rows.map(({ signature, ...row }) => [row.id, { ...row, signature: { text: signature.text } }]),
-			);
-			return ids.map((id) => byId.get(id));
-		});
+		return withFile(source.file, (db) => getPreviewRows(db, release, ids));
 	},
 	typeView(source: StoredSource, id: string, mode: TypeView, depth: number) {
 		return withFile(source.file, (db) => storedTypeView(db, source.request.id, id, mode, depth));
