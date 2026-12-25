@@ -10,4 +10,7 @@ export const fileUploadPredicate = z.object({
 	max_values: z.int().min(1).max(10).optional(),
 	file_types: fileUploadTypesPredicate.optional(),
 	required: z.boolean().optional(),
-});
+}).refine(
+	(data) => data.min_values === undefined || data.max_values === undefined || data.min_values <= data.max_values,
+	{ error: 'The maximum amount of files must be greater than or equal to the minimum amount of files', path: ['min_values'] },
+);

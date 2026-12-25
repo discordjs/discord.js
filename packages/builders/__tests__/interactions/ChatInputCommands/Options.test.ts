@@ -173,6 +173,10 @@ describe('Application Command toJSON() results', () => {
 		});
 	});
 
+	test('GIVEN a string option with min length greater than max length THEN calling toJSON should throw', () => {
+		expect(() => getStringOption().setMinLength(10).setMaxLength(1).toJSON()).toThrow();
+	});
+
 	test('GIVEN a string option THEN calling toJSON should return a valid JSON', () => {
 		expect(getStringOption().setMinLength(1).setMaxLength(10).toJSON()).toEqual<APIApplicationCommandStringOption>({
 			name: 'owo',

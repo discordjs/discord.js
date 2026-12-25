@@ -46,6 +46,10 @@ describe('File Upload Components', () => {
 		}).toThrow();
 
 		expect(() => {
+			fileUploadComponent().setCustomId('a').setMinValues(5).setMaxValues(2).toJSON();
+		}).toThrow();
+
+		expect(() => {
 			fileUploadComponent()
 				.setCustomId('a')
 				.setFileTypes(Array.from({ length: 11 }, () => '.txt' as const))

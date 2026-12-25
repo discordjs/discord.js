@@ -122,6 +122,10 @@ export const integerOptionPredicate = z
 		...numericMixinIntegerOptionPredicate.shape,
 		type: z.literal(ApplicationCommandOptionType.Integer),
 	})
+	.refine(
+		(data) => data.min_value === undefined || data.max_value === undefined || data.min_value <= data.max_value,
+		{ error: 'The maximum value must be greater than or equal to the minimum value', path: ['min_value'] },
+	)
 	.and(autocompleteOrNumberChoicesMixinOptionPredicate);
 
 export const numberOptionPredicate = z
@@ -130,6 +134,10 @@ export const numberOptionPredicate = z
 		...numericMixinNumberOptionPredicate.shape,
 		type: z.literal(ApplicationCommandOptionType.Number),
 	})
+	.refine(
+		(data) => data.min_value === undefined || data.max_value === undefined || data.min_value <= data.max_value,
+		{ error: 'The maximum value must be greater than or equal to the minimum value', path: ['min_value'] },
+	)
 	.and(autocompleteOrNumberChoicesMixinOptionPredicate);
 
 export const stringOptionPredicate = z
@@ -139,6 +147,10 @@ export const stringOptionPredicate = z
 		min_length: z.number().min(0).max(6_000).optional(),
 		type: z.literal(ApplicationCommandOptionType.String),
 	})
+	.refine(
+		(data) => data.min_length === undefined || data.max_length === undefined || data.min_length <= data.max_length,
+		{ error: 'The maximum length must be greater than or equal to the minimum length', path: ['min_length'] },
+	)
 	.and(autocompleteOrStringChoicesMixinOptionPredicate);
 
 const basicOptionPredicates = [

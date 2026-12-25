@@ -84,7 +84,10 @@ export const selectMenuChannelPredicate = selectMenuBasePredicate.extend({
 		.array()
 		.max(25)
 		.optional(),
-});
+}).refine(
+	(data) => data.min_values === undefined || data.max_values === undefined || data.min_values <= data.max_values,
+	{ error: 'The maximum amount of values must be greater than or equal to the minimum amount of values', path: ['min_values'] },
+);
 
 export const selectMenuMentionablePredicate = selectMenuBasePredicate.extend({
 	type: z.literal(ComponentType.MentionableSelect),
@@ -96,7 +99,10 @@ export const selectMenuMentionablePredicate = selectMenuBasePredicate.extend({
 		.array()
 		.max(25)
 		.optional(),
-});
+}).refine(
+	(data) => data.min_values === undefined || data.max_values === undefined || data.min_values <= data.max_values,
+	{ error: 'The maximum amount of values must be greater than or equal to the minimum amount of values', path: ['min_values'] },
+);
 
 export const selectMenuRolePredicate = selectMenuBasePredicate.extend({
 	type: z.literal(ComponentType.RoleSelect),
@@ -105,7 +111,10 @@ export const selectMenuRolePredicate = selectMenuBasePredicate.extend({
 		.array()
 		.max(25)
 		.optional(),
-});
+}).refine(
+	(data) => data.min_values === undefined || data.max_values === undefined || data.min_values <= data.max_values,
+	{ error: 'The maximum amount of values must be greater than or equal to the minimum amount of values', path: ['min_values'] },
+);
 
 export const selectMenuStringOptionPredicate = z.object({
 	label: z.string().min(1).max(100),
@@ -162,7 +171,10 @@ export const selectMenuUserPredicate = selectMenuBasePredicate.extend({
 		.array()
 		.max(25)
 		.optional(),
-});
+}).refine(
+	(data) => data.min_values === undefined || data.max_values === undefined || data.min_values <= data.max_values,
+	{ error: 'The maximum amount of values must be greater than or equal to the minimum amount of values', path: ['min_values'] },
+);
 
 const menuActionItemPredicateBase = z.strictObject({
 	id: idPredicate,
