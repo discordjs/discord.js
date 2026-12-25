@@ -447,6 +447,12 @@ describe('ChatInput Commands', () => {
 				});
 			});
 
+			test('GIVEN a choice with null name localizations THEN keeps them', () => {
+				const choice = { name: 'Fancy Pants', name_localizations: null, value: 'fp_1' };
+
+				expect(getStringOption().addChoices(choice).toJSON()).toMatchObject({ choices: [choice] });
+			});
+
 			test('GIVEN valid description localizations THEN does not throw error', () => {
 				expect(() => getNamedBuilder().setDescriptionLocalization(Locale.EnglishUS, 'foobar').toJSON()).not.toThrow();
 				expect(() =>

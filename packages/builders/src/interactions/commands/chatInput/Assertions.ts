@@ -18,9 +18,9 @@ const descriptionPredicate = z.string().min(1).max(100);
 
 const sharedNameAndDescriptionPredicate = z.object({
 	name: namePredicate,
-	name_localizations: localeMapPredicate.optional(),
+	name_localizations: localeMapPredicate.nullish(),
 	description: descriptionPredicate,
-	description_localizations: localeMapPredicate.optional(),
+	description_localizations: localeMapPredicate.nullish(),
 });
 
 const numericMixinNumberOptionPredicate = z.object({
@@ -46,7 +46,7 @@ const choiceValueStringPredicate = z.string().min(1).max(100);
 const choiceValueNumberPredicate = z.number();
 const choiceBasePredicate = z.object({
 	name: choiceValueStringPredicate,
-	name_localizations: localeMapPredicate.optional(),
+	name_localizations: localeMapPredicate.nullish(),
 });
 const choiceStringPredicate = z.object({
 	...choiceBasePredicate.shape,
@@ -187,7 +187,7 @@ export const chatInputCommandSubcommandGroupPredicate = z.object({
 export const chatInputCommandPredicate = z.object({
 	...sharedNameAndDescriptionPredicate.shape,
 	contexts: z.array(z.enum(InteractionContextType)).optional(),
-	default_member_permissions: memberPermissionsPredicate.optional(),
+	default_member_permissions: memberPermissionsPredicate.nullish(),
 	integration_types: z.array(z.enum(ApplicationIntegrationType)).optional(),
 	nsfw: z.boolean().optional(),
 	options: z
