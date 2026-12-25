@@ -52,7 +52,7 @@ test('navigation preserves public aliases, conditions, overload order and unexpo
 		.map((route) => route.path);
 	const data = await readPackage(db, select(Package));
 	for (const copy of [structuredClone(data), JSON.parse(JSON.stringify(data))]) {
-		const { view } = createRelease(copy, undefined, () => assert.fail('unexpected body read')).release;
+		const { view } = createRelease(copy, undefined, { symbol: () => assert.fail('unexpected body read') }).release;
 		const ids = (path, entryPoint) => view.lookup(path, { entryPoint }).map((item) => item.symbol.id);
 		assert.deepEqual(ids(['Client', 'on'], esm), ['on1', 'on2']);
 		assert.deepEqual(ids(['Client.on'], esm), ['owner']);

@@ -19,7 +19,7 @@ export const Route = createFileRoute('/npm/@{-$scope}/$package/{-$version}')({
 		if (!id) return resolveRelease(href);
 
 		// Only catalog packages are available in the server database.
-		return { href, name: id.name, source: pkg ? undefined : { id, entryPoint: selected.entryPoint } };
+		return { href, selected, name: id.name, source: pkg ? undefined : { id, entryPoint: selected.entryPoint } };
 	},
 	// A different symbol uses the same package. Alternate entry points can require the browser reader.
 	loaderDeps: ({ search }: { search: Record<string, unknown> }) => ({

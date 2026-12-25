@@ -1,10 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { Package, select } from '@graindoc/aql';
 import { createSession } from '@graindoc/client/session';
 import { sqlite } from '@graindoc/client/sqlite';
 import { createPackageView } from '@graindoc/crawler';
-import { findDeclaration, resolvedEntry, storageKey, storedSource } from '../src/npm/stored.ts';
+import { connect } from '@graindoc/crawler/aql';
+import { findDeclaration, readArticle } from '../src/article-query.ts';
+import { resolvedEntry, storageKey } from '../src/npm/stored.ts';
+import { readPackage } from '../src/package-query.ts';
 import { chooseDeclaration } from '../src/selection.ts';
+import { createRelease } from '../src/ui/release.ts';
 import { layoutSignature } from '../src/ui/signature-layout.ts';
 
 const pkg = { ecosystem: 'npm', name: '@demo/typed', version: '1.0.0' };
@@ -31,22 +36,49 @@ function method(id, overload) {
 test('stored article queries keep separate bindings, overloads, entry conditions and missing paths', async (context) => {
 	const db = await sqlite(':memory:');
 	context.after(() => db.close());
-	const symbols = [method('other'), method('first', 1), method('second', 2)];
-	const exports = symbols.map(({ id }) => ({ path, entry_point: entry, target: { target: id } }));
+	const symbols = [
+		method('other'),
+		method('first', 1),
+		method('second', 2),
+		{ ...method('internal'), release: 'internal', path: ['Internal'] },
+	];
+	const exports = [
+		...symbols.map(({ id, path }) => ({ path, entry_point: entry, target: { target: id } })),
+		{ path: ['export=', 'alias'], entry_point: entry, target: { target: 'other' } },
+		{ path: ['alias'], entry_point: { path: entry.path, conditions: ['require'] }, target: { target: 'first' } },
+	];
 	await db.save({ format_version: 1, packages: [{ id: pkg, language: 'typescript', symbols, exports }] });
 	const session = createSession(db);
-	const source = { id: pkg, entryPoint: entry };
-	const find = (options = {}) => findDeclaration(db, source, { path, ...options });
-	assert.equal(await find(), undefined);
-	assert.equal(await find({ id: 'other' }), 'other');
-	assert.equal(await find({ overload: 2 }), 'second');
-	assert.equal(await find({ id: 'stale', overload: 1 }), undefined);
-	assert.equal(await find({ id: 'first', overload: 2 }), undefined);
-	assert.equal(await find({ path: ['Missing'], id: 'first' }), undefined);
-	assert.equal(
-		await findDeclaration(db, { ...source, entryPoint: { ...entry, conditions: ['require'] } }, { path, id: 'other' }),
-		undefined,
-	);
+	const release = select(Package);
+	const server = connect();
+	context.after(() => server.close());
+	const data = await readPackage(db, release);
+	const byId = async (id) => symbols.find((row) => row.id === id);
+	server.attach(createRelease(data, undefined, { symbol: byId }).release.view, 'pinned');
+
+	// Run the same URL choices against stored SQLite and the crawler's server adapter.
+	const cases = [
+		[{}, null],
+		[{ id: 'other' }, 'other'],
+		[{ overload: 2 }, 'second'],
+		[{ id: 'stale', overload: 1 }, undefined],
+		[{ id: 'first', overload: 2 }, undefined],
+		[{ path: ['Missing'], id: 'first' }, undefined],
+		[{ path: ['Internal'] }, undefined],
+		[{ path: ['alias'] }, 'other'],
+		[{ path: ['alias'], entryPoint: { ...entry, conditions: ['require'] } }, 'first'],
+		[{ entryPoint: { ...entry, conditions: [] } }, undefined],
+		[{ entryPoint: { ...entry, conditions: ['require'] }, id: 'other' }, undefined],
+	];
+	for (const reader of [db, server]) {
+		for (const [options, expected] of cases) {
+			const selected = { path, entryPoint: entry, ...options };
+			assert.equal(await findDeclaration(reader, release, selected), expected, JSON.stringify(selected));
+		}
+		const article = await readArticle(reader, release, { path, entryPoint: entry, overload: 2 });
+		assert.equal(article.declaration.id, 'second');
+		assert.deepEqual(article.declaration.signature.excerpt_references, [link]);
+	}
 
 	const query = db
 		.package('@demo/typed@1.0.0', entry)
@@ -99,16 +131,4 @@ test('use the saved entry for omitted conditions and preserve explicit restricti
 	assert.deepEqual(resolvedEntry({ path: './v10' }, saved), { path: './v10', conditions: ['import'] });
 	assert.deepEqual(resolvedEntry({ path: './v10', conditions: [] }, saved), { path: './v10', conditions: [] });
 	assert.deepEqual(resolvedEntry({ path: './missing' }, saved), { path: './missing' });
-});
-
-test('a tab keeps its original revision when a fresh import upgrades the same ID', () => {
-	const source = { id: pkg, entryPoint: { path: './v10' } };
-	const data = { pkg: { metadata: { simplified: true } }, exports: [{ entryPoint: './v10', conditions: ['import'] }] };
-	const original = storedSource(source, data);
-	data.pkg.metadata.simplified = false;
-	const upgraded = storedSource(source, data);
-	assert.equal(original.file, 'basic:' + storageKey(source));
-	assert.equal(upgraded.file, storageKey(source));
-	assert.deepEqual(original.entryPoint, upgraded.entryPoint);
-	assert.notEqual(storedSource({ id: pkg, entryPoint: entry }, data).file, upgraded.file);
 });

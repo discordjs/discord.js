@@ -30,36 +30,10 @@ export async function readPackage(db: Database, release: PackageQuery) {
 		overload: Declaration.overload,
 	}).from(visible);
 
-	const [pkg, routes, rows] = await Promise.all([db.get(packageQuery), db.all(exportsQuery), db.all(summariesQuery)]);
+	const [pkg, exports, rows] = await Promise.all([db.get(packageQuery), db.all(exportsQuery), db.all(summariesQuery)]);
 	if (!pkg) throw new Error('Unknown package');
 
 	const visibleIds = new Set(rows.map((row) => row.id));
-	const declarations = rows
-		.filter((row) => !row.parent || visibleIds.has(row.parent))
-		.map(({ id, symbolId, ...row }) => ({ id, ...row, symbolId: symbolId === id ? undefined : symbolId }));
-
-	// Keep declaration and export order independent. An alias may name the same
-	// binding more than once, and one binding can contain several overloads.
-	const bindings = Map.groupBy(declarations.keys(), (index) => {
-		const row = declarations[index];
-		return row.symbolId ?? row.id;
-	});
-	const exports: { entryPoint: string; conditions: string[]; targets: { index: number; alias?: string[] }[] }[] = [];
-	for (const { entryPoint, conditions, symbolId, path } of routes) {
-		// Group only consecutive entries so the preferred alias stays first.
-		let group = exports.at(-1);
-		if (!group || group.entryPoint !== entryPoint || !samePath(group.conditions, conditions)) {
-			group = { entryPoint, conditions, targets: [] };
-			exports.push(group);
-		}
-		for (const index of bindings.get(symbolId) ?? []) {
-			const alias = samePath(declarations[index].path, path) ? undefined : path;
-			group.targets.push({ index, alias });
-		}
-	}
+	const declarations = rows.filter((row) => !row.parent || visibleIds.has(row.parent));
 	return { pkg, exports, declarations };
-}
-
-function samePath(left: string[], right: string[]) {
-	return left.length === right.length && left.every((part, position) => part === right[position]);
 }

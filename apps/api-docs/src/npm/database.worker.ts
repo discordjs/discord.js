@@ -1,4 +1,4 @@
-import { Declaration, Package, eq, inArray, select } from '@graindoc/aql';
+import { Declaration, Package, inArray, select } from '@graindoc/aql';
 import { sqlite, type BrowserDatabase } from '@graindoc/client/browser';
 import type { PackageId } from '@graindoc/model';
 import type { TypeView } from '@graindoc/model/typescript';
@@ -6,12 +6,11 @@ import type { NpmMetadata } from '@graindoc/npm';
 import { expose } from 'comlink';
 import initSqlJs from 'sql.js';
 import wasm from 'sql.js/dist/sql-wasm.wasm?url';
-import { toDeclaration } from '../client-notes';
-import { getMembers } from '../members';
+import { readArticle, readDeclaration } from '../article-query';
 import { readPackage } from '../package-query';
 import { publicDeclarationsQuery } from '../queries';
 import type { Selection } from '../ui/lib/types';
-import { findDeclaration, type Source, type StoredSource, spec, storageKey } from './stored';
+import { resolvedEntry, type Source, type StoredSource, spec, storageKey } from './stored';
 import { storedTypeView } from './type-view';
 
 const release = select(Package);
@@ -39,31 +38,43 @@ async function withFile<Result>(name: string, run: (db: BrowserDatabase) => Prom
 
 const exists = select({ name: Package.name }).from(release);
 
-// Complete and simplified models have the same npm identity. Never replace
-// one in place. A failed upgrade leaves the previous offline copy readable.
-function importRelease(source: Source, mode: 'open' | 'retry' = 'open') {
-	const key = storageKey(source);
-	const prepare = () =>
-		withFile(key, async (db) => {
-			if (await db.get(exists)) return readPackage(db, release);
-			return withFile('basic:' + key, async (basic) => {
-				const cached = await basic.get(exists);
-				if (cached && mode === 'open') return readPackage(basic, release);
-				const { extract } = await import('@graindoc/npm');
-				const model = await extract(spec(source), source.entryPoint);
-				const metadata = model.packages[0].extensions?.['grain.npm'] as NpmMetadata | undefined;
-				const target = metadata?.simplified ? basic : db;
-				if (target === db || !cached) await target.save(model);
-				return readPackage(target, release);
-			});
-		});
-	return navigator.locks ? navigator.locks.request('import:' + key, prepare) : prepare();
+async function navigation(source: Source, file: string) {
+	return withFile(file, async (db) => {
+		if (!(await db.get(exists))) return;
+		return readNavigation(db, source, file);
+	});
 }
 
-async function declaration(db: BrowserDatabase, id: string) {
-	const visible = publicDeclarationsQuery(release);
-	const row = await db.get(visible.where(eq(Declaration.id, id)));
-	return row && toDeclaration(row);
+async function readNavigation(db: BrowserDatabase, source: Source, file: string) {
+	const data = await readPackage(db, release);
+	const entryPoint = resolvedEntry(source.entryPoint, data.exports[0]);
+	return { ...data, stored: { file, request: source, entryPoint } };
+}
+
+// A retry can promote a basic import. Never overwrite a file that an open
+// page may still be using, even if extraction falls back to basic again.
+async function storedRelease(source: Source, retry = false) {
+	const key = storageKey(source);
+	const complete = await navigation(source, key);
+	if (complete || retry) return complete;
+	return navigation(source, 'basic:' + key);
+}
+
+function importRelease(source: Source, mode: 'open' | 'retry' = 'open') {
+	const key = storageKey(source);
+	async function prepare() {
+		const saved = await storedRelease(source, mode === 'retry');
+		if (saved) return saved;
+		const { extract } = await import('@graindoc/npm');
+		const model = await extract(spec(source), source.entryPoint);
+		const metadata = model.packages[0].extensions?.['grain.npm'] as NpmMetadata | undefined;
+		const file = metadata?.simplified ? 'basic:' + key : key;
+		return withFile(file, async (db) => {
+			if (!(await db.get(exists))) await db.save(model);
+			return readNavigation(db, source, file);
+		});
+	}
+	return navigator.locks ? navigator.locks.request('import:' + key, prepare) : prepare();
 }
 
 const api = {
@@ -72,25 +83,12 @@ const api = {
 		return createNpmDatabase([id]).get(release);
 	},
 	importRelease,
-	navigation(source: Source) {
-		const key = storageKey(source);
-		return withFile(key, async (db) =>
-			(await db.get(exists))
-				? readPackage(db, release)
-				: withFile('basic:' + key, (basic) => readPackage(basic, release)),
-		);
-	},
+	navigation: storedRelease,
 	article(source: StoredSource, selected: Selection) {
-		return withFile(source.file, async (db) => {
-			const id = await findDeclaration(db, source, selected);
-			if (!id) return;
-			const owner = await declaration(db, id);
-			if (!owner) return;
-			return { declaration: owner, members: await getMembers(db, release, owner) };
-		});
+		return withFile(source.file, (db) => readArticle(db, release, { ...selected, entryPoint: source.entryPoint }));
 	},
 	symbol(source: StoredSource, id: string) {
-		return withFile(source.file, (db) => declaration(db, id));
+		return withFile(source.file, (db) => readDeclaration(db, release, id));
 	},
 	previewRows(source: StoredSource, ids: string[]) {
 		return withFile(source.file, async (db) => {
@@ -109,7 +107,7 @@ const api = {
 		});
 	},
 	typeView(source: StoredSource, id: string, mode: TypeView, depth: number) {
-		return withFile(source.file, (db) => storedTypeView(db, source.id, id, mode, depth));
+		return withFile(source.file, (db) => storedTypeView(db, source.request.id, id, mode, depth));
 	},
 };
 

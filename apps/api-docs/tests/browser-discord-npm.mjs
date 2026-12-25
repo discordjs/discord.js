@@ -4,7 +4,8 @@ import { chromium } from 'playwright';
 const origin = new URL(process.argv[2]).origin;
 const browser = await chromium.launch();
 try {
-	const page = await browser.newPage();
+	const context = await browser.newContext();
+	const page = await context.newPage();
 	const errors = [];
 	const archives = [];
 	page.on('pageerror', (error) => errors.push(error.message));
@@ -66,6 +67,10 @@ try {
 	await page.reload();
 	await page.locator('.member-item').filter({ hasText: 'login' }).first().waitFor();
 	await retry.waitFor();
+	// Keep another tab on the basic revision while this tab upgrades.
+	const original = await context.newPage();
+	await original.goto(page.url());
+	await original.getByRole('button', { name: 'Retry full import' }).waitFor();
 	await page.unroute(registry);
 	await page.unroute(compiler);
 
@@ -74,6 +79,15 @@ try {
 	await page.locator('.member-item').filter({ hasText: 'login' }).first().waitFor();
 	assert.equal(await retry.count(), 0);
 	offline.length = 0;
+	await original.route(registry, blockRegistry);
+	await original.locator('.member-item').getByRole('link', { name: 'login', exact: true }).first().click();
+	await original
+		.locator('.declaration-heading h2')
+		.filter({ hasText: /^login\(\)$/ })
+		.waitFor();
+	await original.getByRole('button', { name: 'Retry full import' }).waitFor();
+	assert.deepEqual(offline, []);
+	await original.close();
 	await page.route(registry, blockRegistry);
 	await page.goto(origin + '/npm/discord.js/14.26.0/Client/fetchGuildPreview');
 	const upgraded = page.locator('.signature code').first();

@@ -8,28 +8,29 @@ import type { Article, PackageView, Release } from './lib/types';
 
 export const CurrentRelease = createContext<{ release: Release; entryPoint?: EntryPoint } | null>(null);
 
+export type ReleaseReader = Pick<PackageView, 'symbol' | 'previewRows'> & Pick<Release, 'typeView' | 'retryImport'>;
+
 export function createRelease(
 	{ pkg, exports, declarations }: PackageData,
 	article: Article | undefined,
-	fetchDeclaration: PackageView['symbol'],
+	{ symbol, previewRows, typeView, retryImport }: ReleaseReader,
 ) {
 	const { name, version, ecosystem } = pkg;
 	const metadata: NpmMetadata | undefined = pkg.metadata;
 	const id = { name, version, ecosystem };
+	// An export names a binding. Keep each alias in source order and expand its overloads here.
+	const bindings = Map.groupBy(declarations, (row) => row.symbolId);
 	const meta = {
 		id,
 		language: 'typescript',
 		chunks: ['chunks/0000000000000000-0.json'],
-		symbols: declarations.map((row) => ({ ...row, symbolId: row.symbolId ?? row.id, visibility: 'public', chunk: 0 })),
-		exports: exports.flatMap(({ entryPoint, conditions, targets }) =>
-			targets.map(({ index, alias }) => {
-				const row = declarations[index];
-				return {
-					path: alias ?? row.path,
-					entry_point: { path: entryPoint, conditions },
-					target: { absolute: true, target: row.id, kind: row.kind, path: row.path, overload: row.overload },
-				};
-			}),
+		symbols: declarations.map((row) => ({ ...row, visibility: 'public', chunk: 0 })),
+		exports: exports.flatMap(({ path, entryPoint, conditions, symbolId }) =>
+			(bindings.get(symbolId) ?? []).map((row) => ({
+				path,
+				entry_point: { path: entryPoint, conditions },
+				target: { absolute: true, target: row.id, kind: row.kind, path: row.path, overload: row.overload },
+			})),
 		),
 		extensions: {
 			registry: {
@@ -44,11 +45,12 @@ export function createRelease(
 	// declarations, and previews can fetch a missing declaration by ID.
 	const view: PackageView = {
 		...createPackageView(meta, () => (article ? [article.declaration] : [])),
+		previewRows,
 		memberSummaries: new Map(article?.members.map((member) => [member.id, member])),
 		async symbol(id) {
-			return article?.declaration.id === id ? article.declaration : fetchDeclaration(id);
+			return article?.declaration.id === id ? article.declaration : symbol(id);
 		},
 	};
 	const dependencies = npmDependencies(id, info.dependencies);
-	return { release: { id, view, graph: { dependencies } }, details: info.details };
+	return { release: { id, view, graph: { dependencies }, typeView, retryImport }, details: info.details };
 }

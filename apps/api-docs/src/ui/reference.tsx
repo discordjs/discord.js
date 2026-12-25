@@ -2,8 +2,7 @@ import { useMemo } from 'react';
 import { getLinkedDeclaration } from '../article.functions';
 import { site } from '../catalog';
 import { useReexports } from '../npm/preferences';
-import { browserRelease } from '../npm/release';
-import type { Source } from '../npm/stored';
+import { browserReader } from '../npm/release';
 import type { PackageData } from '../package.functions';
 import type { Article } from './lib/types';
 import { UnbrandedPackage } from './package-mark';
@@ -12,19 +11,20 @@ import { createRelease } from './release';
 
 interface ReferenceProps {
 	packageData: PackageData;
-	source?: Source;
 	href: string;
 	article?: Article;
 }
 
-export function Reference({ href, packageData, article, source }: ReferenceProps) {
+export function Reference({ href, packageData, article }: ReferenceProps) {
 	const { selected } = site.target(href);
 	const selection = { ...selected, id: article?.declaration.id ?? selected.id };
 	const packageUri = href.split(/[?#]/)[0];
 	const { release, details } = useMemo(() => {
-		if (source) return browserRelease(source, packageData, article);
-		return createRelease(packageData, article, (id) => getLinkedDeclaration({ data: { href: packageUri, id } }));
-	}, [source, packageData, article, packageUri]);
+		const reader = packageData.stored
+			? browserReader(packageData.stored)
+			: { symbol: (id: string) => getLinkedDeclaration({ data: { href: packageUri, id } }) };
+		return createRelease(packageData, article, reader);
+	}, [packageData, article, packageUri]);
 	const showReexports = useReexports(false);
 
 	return (
