@@ -15,9 +15,9 @@ const integrationTypesPredicate = z.array(z.enum(ApplicationIntegrationType));
 
 const baseContextMenuCommandPredicate = z.object({
 	contexts: contextsPredicate.optional(),
-	default_member_permissions: memberPermissionsPredicate.optional(),
+	default_member_permissions: memberPermissionsPredicate.nullish(),
 	name: namePredicate,
-	name_localizations: localeMapPredicate.optional(),
+	name_localizations: localeMapPredicate.nullish(),
 	integration_types: integrationTypesPredicate.optional(),
 	nsfw: z.boolean().optional(),
 });
