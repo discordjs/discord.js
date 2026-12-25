@@ -1,55 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Declaration, select } from '@graindoc/aql';
-import { connect } from '@graindoc/crawler/aql';
-import {
-	publicDeclarationsQuery,
-	releaseQuery,
-	validateDeclarationId,
-	validatePreview,
-	validateRelease,
-} from '../src/queries.ts';
+import { catalogId, validateDeclarationId, validatePreview, validateRelease } from '../src/queries.ts';
 
-function declaration(id) {
-	return {
-		id,
-		name: id,
-		path: [id],
-		kind: 'class',
-		visibility: 'public',
-		release: 'public',
-		signature: { text: '' },
-		documentation: { summary: id, markdown: '' },
-	};
-}
-
-test('public declarations are scoped to the requested package URI without reading bodies', async (context) => {
-	const db = connect();
-	context.after(() => db.close());
-	function attach(uri, name) {
-		const symbols = [
-			declaration(name),
-			{ ...declaration('Secret'), hidden: true },
-			{ ...declaration('Internal'), visibility: 'private' },
-		];
-		db.attach(
-			{
-				meta: { id: { name: 'discord.js', version: '14.28.1' }, symbols },
-				symbol() {
-					assert.fail('Unexpected declaration body read');
-				},
-			},
-			uri,
-		);
-	}
-	attach('/npm/discord.js/latest', 'Latest');
-	attach('/npm/discord.js/14.28.1', 'Pinned');
-	function names(href) {
-		const release = releaseQuery(validateRelease(href));
-		return db.all(select({ name: Declaration.name }).from(publicDeclarationsQuery(release)));
-	}
-	assert.deepEqual(await names('/npm/discord.js'), [{ name: 'Latest' }]);
-	assert.deepEqual(await names('/npm/discord.js/14.28.1'), [{ name: 'Pinned' }]);
+test('catalog queries keep the latest alias separate from pinned versions', () => {
+	assert.equal(catalogId(validateRelease('/npm/discord.js')).version, 'latest');
+	assert.deepEqual(catalogId(validateRelease('/npm/discord.js/14.28.1')), {
+		ecosystem: 'npm',
+		name: 'discord.js',
+		version: '14.28.1',
+	});
 });
 
 test('linked declarations require a single valid ID', () => {

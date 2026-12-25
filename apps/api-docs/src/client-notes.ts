@@ -1,9 +1,9 @@
-import type { SymbolRow } from '@graindoc/aql';
+import type { Symbol as ApiSymbol } from '@graindoc/model';
 
-// Strip the database's package column and fill in the introduction only for undocumented Client releases.
-export function toDeclaration({ package: pkg, ...declaration }: SymbolRow) {
+// Fill in the introduction only for undocumented Client releases.
+export function toDeclaration(pkg: string, declaration: ApiSymbol) {
 	const { name, kind, documentation } = declaration;
-	if (pkg.name !== 'discord.js' || kind !== 'class' || name !== 'Client') return declaration;
+	if (pkg !== 'discord.js' || kind !== 'class' || name !== 'Client') return declaration;
 	if (documentation.summary || documentation.markdown) return declaration;
 
 	const summary =

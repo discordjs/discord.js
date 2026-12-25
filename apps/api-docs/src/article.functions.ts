@@ -3,12 +3,12 @@ import { createServerFn } from '@tanstack/react-start';
 import { readArticle, readDeclaration } from './article-query';
 import { cacheRelease, db } from './db.server';
 import { getPreviewRows } from './members';
-import { releaseQuery, validateRelease, validateDeclarationId, validatePreview } from './queries';
+import { catalogRelease, validateRelease, validateDeclarationId, validatePreview } from './queries';
 
 export const getArticle = createServerFn({ method: 'GET', strict: { output: false } })
 	.validator(validateRelease)
 	.handler(async ({ data: target }) => {
-		const article = await readArticle(db, releaseQuery(target), target.selected);
+		const article = await readArticle(catalogRelease(db, target), target.selected);
 		if (article === undefined) throw notFound();
 		if (article === null) return;
 		cacheRelease(target.latest);
@@ -20,7 +20,7 @@ const getLinkedDeclaration = createServerFn({ method: 'GET', strict: { output: f
 	.validator(validateDeclarationId)
 	.handler(async ({ data: { href, id } }) => {
 		const target = validateRelease(href);
-		const declaration = await readDeclaration(db, releaseQuery(target), id);
+		const declaration = await readDeclaration(catalogRelease(db, target), id);
 		if (declaration) cacheRelease(target.latest);
 		return declaration;
 	});
@@ -28,7 +28,7 @@ const getLinkedDeclaration = createServerFn({ method: 'GET', strict: { output: f
 // A page of long declaration IDs can exceed the URL length limit.
 const getPreview = createServerFn({ method: 'POST' })
 	.validator(validatePreview)
-	.handler(({ data: { href, ids } }) => getPreviewRows(db, releaseQuery(validateRelease(href)), ids));
+	.handler(({ data: { href, ids } }) => getPreviewRows(catalogRelease(db, validateRelease(href)), ids));
 
 export function serverReader(href: string) {
 	return {

@@ -34,7 +34,7 @@ done
 
 For packages outside the server catalog, the app starts a module worker on demand. A tag lookup resolves the exact public URL first. On the first visit to an exact release and entry, [the worker](src/npm/database.worker.ts) calls Grain’s `extract()` and saves the portable model to SQLite. The browser stores the SQLite file in IndexedDB. A later visit to that exact URL can read the saved release without contacting npm. Clearing site data removes the saved files.
 
-- The server and worker share [the AQL navigation query](src/package-query.ts). The worker reads article bindings and overloads through [a typed export selection](src/npm/stored.ts). TanStack Router owns the loader results. Both sources use [the same selection rules](src/selection.ts) and render the same Reference component. Only one binding can default to its first overload. A stale ID never selects an unrelated declaration.
+- The server and worker share [navigation](src/package-query.ts), [article lookup](src/article-query.ts) and [member queries](src/members.ts). TanStack Router owns the results. Both sources use [the same selection rules](src/selection.ts). Only one binding can default to its first overload. A stale ID never selects an unrelated declaration.
 - The app renders links and inline documentation. Grain resolves UTF-8 reference spans against the corresponding signature. Expansion uses the transformed view’s references. Local type views run in the worker with a bounded set of linked declarations. Server snapshots use the TypeScript resolver. Previewing a link or expanding a stored type never starts a new npm import. If browser extraction falls back to simplified types the page warns that some links and inherited members are missing. Retrying a full import uses a fresh worker. A failed retry leaves the offline copy intact.
 - Keep Vite’s ES worker format enabled for dynamic compiler imports. The production build includes the matching sql.js WASM asset.
 
@@ -51,7 +51,7 @@ For example, `/npm/discord.js/latest/Client` matches two routes in `src/routes/n
 | `route.tsx`     | [`getPackage`](src/package.functions.ts) | `packageData` contains the package, exports and public declaration summaries for navigation and search. |
 | `$symbol/$.tsx` | [`getArticle`](src/article.functions.ts) | `article` contains the selected declaration and its members.                                            |
 
-The package layout reads its loader result and renders the header and `<Outlet />`. The overview reuses it directly, except for an ID-only link to a stored declaration. The symbol route runs `getArticle` in parallel with the server package loader. For an unpinned release it waits for the browser import before asking for the article. In `SymbolArticle`, `PackageRoute.useLoaderData()` reads the package and `Route.useLoaderData()` reads the article.
+The package layout renders the header and `<Outlet />`. The overview and symbol routes share `-reference.tsx`. Its loader skips the article on a plain overview and supports ID-only links. Catalog articles load in parallel with navigation. Browser articles wait for the worker to open a saved revision. The worker keeps that revision for subsequent reads even if another tab upgrades a simplified import.
 
 The home page loads the latest discord.js Client using the same two server functions. Bookmarks and history render a header without package search.
 
@@ -61,11 +61,11 @@ Pages own navigation and data access. Leaf components receive values, links and 
 
 Start work in an Action or loader and read the resulting promise with `use()` under a Suspense boundary. Give each boundary a useful fallback. For example, the signature stays readable while syntax highlighting loads, and a transition keeps the current signature visible during type expansion.
 
-## How the member list works
+## Which declarations are visible
 
-The member query lives in `src/members.ts`. It selects direct members by parent ID and inherited members by target ID. An AQL join matches methods on the base class by name so the browser can show override badges without fetching each method. Filtering the list runs locally. The header passes the active page’s package summaries to search. Linked declarations are fetched by ID when needed in `src/ui/reference.tsx`.
+[Article lookup](src/article-query.ts) uses `api.exports.where({ path })` with Grain’s public release default. An internal alias does not create a public URL. A public type can still refer to a declaration marked `internal`. [The application policy](src/queries.ts) sets `minimumRelease` to `internal` for linked declarations, member summaries, previews and type expansion. Grain continues to exclude hidden and private declarations. Navigation keeps each export’s release so the UI can distinguish aliases. The server validates the requested package and entry, and the browser uses the actual saved entry. URL parameters cannot change the release policy.
 
-Shared functions ending in `Query` build AQL statements. The server and worker execute them with `db.get` or `db.all`. Only shared statements belong in `src/queries.ts`.
+[Member queries](src/members.ts) select direct members by parent and inherited members by ID. To show override badges, the app follows the base chain and matches methods by name. A preview page uses one ordered ID query on either reader. Change its selection in `getPreviewRows` and render the new field in [preview-members.ts](src/ui/lib/preview-members.ts). The TypeScript row type follows the selection.
 
 ## Where to make changes
 

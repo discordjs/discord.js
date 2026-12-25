@@ -18,10 +18,10 @@ autoInstallPeers: false
 
 minimumReleaseAgeExclude:
   - '@graindoc/aql@0.3.0'
-  - '@graindoc/server@0.3.0'
+  - '@graindoc/server@0.4.0'
   - '@graindoc/crawler@1.3.0'
-  - '@graindoc/client@0.3.0'
-  - '@graindoc/npm@0.2.1'
+  - '@graindoc/client@0.6.0'
+  - '@graindoc/npm@0.4.0'
   - '@graindoc/wasm@0.3.0'
   - discord-api-types@0.38.63
 

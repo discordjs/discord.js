@@ -1,32 +1,40 @@
-import { Declaration, Package, inArray, select } from '@graindoc/aql';
-import type { Reader } from '@graindoc/client/database';
-import type { PackageId, Symbol } from '@graindoc/model';
+import type { Symbol } from '@graindoc/model';
 import type { TypeView } from '@graindoc/model/typescript';
-import { publicDeclarationsQuery } from '../queries';
+import { minimumRelease, type ReleaseQuery } from '../queries.ts';
 
-// Load only the linked declarations needed by the display transform. Keep the stored model unchanged.
-export async function storedTypeView(db: Reader, pkg: PackageId, id: string, mode: TypeView, depth: number) {
-	const visible = publicDeclarationsQuery(select(Package));
+const maxDeclarations = 2_048;
+
+function checkSize(count: number) {
+	if (count > maxDeclarations) throw new Error('Type view exceeds 2,048 declarations');
+}
+
+function linkedIds(symbol: Symbol) {
+	return symbol.signature.excerpt_references?.flatMap(({ reference }) => reference.target ?? []) ?? [];
+}
+
+// Load the local type graph one level at a time. Ask for one extra row so
+// oversized types fail explicitly instead of showing a truncated expansion.
+export async function storedTypeView({ db, api, id: pkg }: ReleaseQuery, id: string, mode: TypeView, depth: number) {
 	const symbols = new Map<string, Symbol>();
 	let ids = [id];
 	let parents: string[] = [];
 	for (let level = 0; level <= 8 && (ids.length || parents.length); level++) {
-		const limit = 2_049 - symbols.size;
-		const reads = [];
-		if (ids.length) reads.push(db.all(visible.where(inArray(Declaration.id, ids)).limit(limit)));
-		if (parents.length) reads.push(db.all(visible.where(inArray(Declaration.parent, parents)).limit(limit)));
-		const next = new Set<string>();
-		parents = [];
-		for (const { symbolId, package: source, ...row } of (await Promise.all(reads)).flat()) {
-			if (symbols.has(row.id)) continue;
-			if (symbols.size >= 2_048) throw new Error('Type view exceeds 2,048 declarations');
+		const limit = maxDeclarations + 1 - symbols.size;
+		checkSize(symbols.size + ids.length);
+		const [targets, children] = await Promise.all([
+			ids.length ? db.all(api.declarations.where({ ids, minimumRelease }).select()) : [],
+			parents.length ? db.all(api.declarations.where({ parent: parents, minimumRelease, limit }).select()) : [],
+		]);
+		checkSize(symbols.size + children.length);
+		const added: Symbol[] = [];
+		for (const row of [...targets, ...children]) {
+			if (!row || symbols.has(row.id)) continue;
 			symbols.set(row.id, row);
-			if (row.kind === 'interface') parents.push(row.id);
-			for (const { reference } of row.signature.excerpt_references ?? []) {
-				if (reference.target) next.add(reference.target);
-			}
+			added.push(row);
 		}
-		ids = [...next].filter((key) => !symbols.has(key));
+		checkSize(symbols.size);
+		parents = added.filter((row) => row.kind === 'interface').map((row) => row.id);
+		ids = [...new Set(added.flatMap(linkedIds))].filter((key) => !symbols.has(key));
 	}
 	const { typeView } = await import('@graindoc/wasm');
 	const model = { id: pkg, language: 'typescript', symbols: [...symbols.values()], exports: [] };

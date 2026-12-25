@@ -1,4 +1,3 @@
-import { Package, select } from '@graindoc/aql';
 import { sqlite, type BrowserDatabase } from '@graindoc/client/browser';
 import type { PackageId } from '@graindoc/model';
 import type { TypeView } from '@graindoc/model/typescript';
@@ -9,11 +8,11 @@ import wasm from 'sql.js/dist/sql-wasm.wasm?url';
 import { readArticle, readDeclaration } from '../article-query';
 import { getPreviewRows } from '../members';
 import { readPackage } from '../package-query';
+import { releaseQuery, spec, type ReleaseQuery } from '../queries';
 import type { Selection } from '../ui/lib/types';
-import { resolvedEntry, type Source, type StoredSource, spec, storageKey } from './stored';
+import { resolvedEntry, type Source, type StoredSource, storageKey } from './stored';
 import { storedTypeView } from './type-view';
 
-const release = select(Package);
 let engine: ReturnType<typeof initSqlJs> | undefined;
 async function sqlEngine() {
 	try {
@@ -36,18 +35,17 @@ async function withFile<Result>(name: string, run: (db: BrowserDatabase) => Prom
 	}
 }
 
-const exists = select({ name: Package.name }).from(release);
-
-async function navigation(source: Source, file: string) {
-	return withFile(file, async (db) => {
-		if (!(await db.get(exists))) return;
-		return readNavigation(db, source, file);
-	});
+function withRelease<Result>(
+	{ file, request, entryPoint }: StoredSource,
+	read: (release: ReleaseQuery) => Promise<Result>,
+) {
+	return withFile(file, (db) => read(releaseQuery(db, request.id, entryPoint)));
 }
 
 async function readNavigation(db: BrowserDatabase, source: Source, file: string) {
-	const data = await readPackage(db, release);
-	const entryPoint = resolvedEntry(source.entryPoint, data.exports[0]);
+	const data = await readPackage(db, source.id);
+	if (!data) return;
+	const entryPoint = resolvedEntry(source.entryPoint, data.entries);
 	return { ...data, stored: { file, request: source, entryPoint } };
 }
 
@@ -55,9 +53,10 @@ async function readNavigation(db: BrowserDatabase, source: Source, file: string)
 // page may still be using, even if extraction falls back to basic again.
 async function storedRelease(source: Source, retry = false) {
 	const key = storageKey(source);
-	const complete = await navigation(source, key);
+	const open = (file: string) => withFile(file, (db) => readNavigation(db, source, file));
+	const complete = await open(key);
 	if (complete || retry) return complete;
-	return navigation(source, 'basic:' + key);
+	return open('basic:' + key);
 }
 
 function importRelease(source: Source, mode: 'open' | 'retry' = 'open') {
@@ -66,12 +65,16 @@ function importRelease(source: Source, mode: 'open' | 'retry' = 'open') {
 		const saved = await storedRelease(source, mode === 'retry');
 		if (saved) return saved;
 		const { extract } = await import('@graindoc/npm');
-		const model = await extract(spec(source), source.entryPoint);
+		const model = await extract(spec(source.id), source.entryPoint);
 		const metadata = model.packages[0].extensions?.['grain.npm'] as NpmMetadata | undefined;
 		const file = metadata?.simplified ? 'basic:' + key : key;
 		return withFile(file, async (db) => {
-			if (!(await db.get(exists))) await db.save(model);
-			return readNavigation(db, source, file);
+			const existing = await readNavigation(db, source, file);
+			if (existing) return existing;
+			await db.save(model);
+			const result = await readNavigation(db, source, file);
+			if (!result) throw new Error('The imported package could not be read.');
+			return result;
 		});
 	}
 	return navigator.locks ? navigator.locks.request('import:' + key, prepare) : prepare();
@@ -79,22 +82,22 @@ function importRelease(source: Source, mode: 'open' | 'retry' = 'open') {
 
 const api = {
 	async resolve(id: PackageId) {
-		const { createNpmDatabase } = await import('@graindoc/npm');
-		return createNpmDatabase([id]).get(release);
+		const { resolveNpmRelease } = await import('@graindoc/npm');
+		return resolveNpmRelease(id);
 	},
 	importRelease,
 	navigation: storedRelease,
 	article(source: StoredSource, selected: Selection) {
-		return withFile(source.file, (db) => readArticle(db, release, { ...selected, entryPoint: source.entryPoint }));
+		return withRelease(source, (release) => readArticle(release, selected));
 	},
 	symbol(source: StoredSource, id: string) {
-		return withFile(source.file, (db) => readDeclaration(db, release, id));
+		return withRelease(source, (release) => readDeclaration(release, id));
 	},
 	previewRows(source: StoredSource, ids: string[]) {
-		return withFile(source.file, (db) => getPreviewRows(db, release, ids));
+		return withRelease(source, (release) => getPreviewRows(release, ids));
 	},
 	typeView(source: StoredSource, id: string, mode: TypeView, depth: number) {
-		return withFile(source.file, (db) => storedTypeView(db, source.request.id, id, mode, depth));
+		return withRelease(source, (release) => storedTypeView(release, id, mode, depth));
 	},
 };
 

@@ -9,15 +9,12 @@ export function storageKey({ id, entryPoint }: Source) {
 	return JSON.stringify([id.ecosystem, id.name, id.version, entryPoint?.path, entryPoint?.conditions?.toSorted()]);
 }
 
-export function spec({ id }: Source) {
-	return `npm:${id.name}@${id.version}` as const;
-}
-
-// One npm import resolves a single entry. Use what was extracted for an
-// unspecified entry, while preserving explicit constraints from the URL.
-export function resolvedEntry(requested: EntryPoint | undefined, saved?: { entryPoint: string; conditions: string[] }) {
-	if (!saved || requested?.conditions || (requested && requested.path !== saved.entryPoint)) return requested;
-	return { path: saved.entryPoint, conditions: saved.conditions };
+// Default only when the saved model identifies one exact entry. Advertised
+// entry points may include variants that were never imported.
+export function resolvedEntry(requested: EntryPoint | undefined, entries: EntryPoint[]) {
+	const [saved] = entries;
+	if (entries.length !== 1 || requested?.conditions || (requested && requested.path !== saved.path)) return requested;
+	return saved;
 }
 
 // The worker pins each page to the file it opened. Retrying uses the

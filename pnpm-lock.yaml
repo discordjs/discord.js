@@ -251,12 +251,9 @@ importers:
       '@fontsource-variable/jetbrains-mono':
         specifier: 5.3.1
         version: 5.3.1
-      '@graindoc/aql':
-        specifier: 0.3.0
-        version: 0.3.0
       '@graindoc/client':
-        specifier: 0.3.0
-        version: 0.3.0
+        specifier: 0.6.0
+        version: 0.6.0
       '@graindoc/crawler':
         specifier: 1.3.0
         version: 1.3.0
@@ -264,11 +261,11 @@ importers:
         specifier: 0.2.1
         version: 0.2.1
       '@graindoc/npm':
-        specifier: 0.2.1
-        version: 0.2.1
+        specifier: 0.4.0
+        version: 0.4.0
       '@graindoc/server':
-        specifier: 0.3.0
-        version: 0.3.0
+        specifier: 0.4.0
+        version: 0.4.0
       '@graindoc/wasm':
         specifier: 0.3.0
         version: 0.3.0
@@ -3378,8 +3375,8 @@ packages:
   '@graindoc/aql@0.3.0':
     resolution: {integrity: sha512-4b8OyYKh/G2l7wVHDLjWa7FYGkoj0Ph8uHw2K2pmf7IZs+KiLNeG3f647PA9wleydeyj7AX/3l9jolFXLkzOZg==}
 
-  '@graindoc/client@0.3.0':
-    resolution: {integrity: sha512-CkA9Fb2MC4003j/2P8k/UMge4e0dzvF4iMF0JsFPPmztXAzj2WUKPQQAPywK6zIQ53A1i7MM8byhnSbyPkLo4Q==}
+  '@graindoc/client@0.6.0':
+    resolution: {integrity: sha512-5zDfmIS3Fxh+qOe+vGqGNZ56ysppFs8SuUOZKltEYWQ6rYLWxzZxLCBLWVPrr7e6qXxphg/vDv8yjVd++TsJ+w==}
     hasBin: true
 
   '@graindoc/crawler@1.3.0':
@@ -3388,11 +3385,11 @@ packages:
   '@graindoc/model@0.2.1':
     resolution: {integrity: sha512-tPzK6iqrJnBG8GOKd6bR74o20jIDrtJY+em23FbexYXpd87FTN8xIq+4F1XRvwhOpDuEOvXrZ7qEd5rOhZki4A==}
 
-  '@graindoc/npm@0.2.1':
-    resolution: {integrity: sha512-UQ9l5CgBc2QC45nTEJXMbP7s/LqdpL1m9DEu5ysTc+cABIL1qmEQy6BqftICBI0CJWmTyYSYN24q4SPAIWy/CA==}
+  '@graindoc/npm@0.4.0':
+    resolution: {integrity: sha512-3xv7jLaz+f8nFq5J7opvEygKI2UWJ7srg424nLns2ulKjY2wzXhdSaNVCFA2Up+meoQ2f8VgNh0WqI6j+3H7uQ==}
 
-  '@graindoc/server@0.3.0':
-    resolution: {integrity: sha512-TAs/Qj594YhvtV5a8p6EAHurnmwloSF3tF2kMKlub9poQLLOe8mKshPBIBqkXa4jB0tCTnhHoxOlAze8qeNEFQ==}
+  '@graindoc/server@0.4.0':
+    resolution: {integrity: sha512-+r4ayAE7LzQNXbTzNunSpvQfr11BVEGadA1IbF55jDwe/+PD9LQKeC3wOVCpgoonHn/hlyFgqLmAiVSCmXR+wA==}
 
   '@graindoc/wasm@0.3.0':
     resolution: {integrity: sha512-ZQ6bfJPpmQMQ4snpTeWkzcTguz3AX1DavXBjQzxgkNXdfVtwI1UgF+PXK6Ns2/L6HSxSIP+o5YzHz1KlC3qzFw==}
@@ -15891,7 +15888,7 @@ snapshots:
     dependencies:
       '@graindoc/model': 0.2.1
 
-  '@graindoc/client@0.3.0':
+  '@graindoc/client@0.6.0':
     dependencies:
       '@graindoc/crawler': 1.3.0
       '@graindoc/model': 0.2.1
@@ -15903,7 +15900,7 @@ snapshots:
 
   '@graindoc/model@0.2.1': {}
 
-  '@graindoc/npm@0.2.1':
+  '@graindoc/npm@0.4.0':
     dependencies:
       '@graindoc/aql': 0.3.0
       '@graindoc/crawler': 1.3.0
@@ -15912,8 +15909,9 @@ snapshots:
       semver: 7.7.4
       typescript: 5.9.3
 
-  '@graindoc/server@0.3.0':
+  '@graindoc/server@0.4.0':
     dependencies:
+      '@graindoc/client': 0.6.0
       '@graindoc/crawler': 1.3.0
       '@graindoc/model': 0.2.1
 

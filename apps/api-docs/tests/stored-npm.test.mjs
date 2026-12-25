@@ -1,13 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Package, select } from '@graindoc/aql';
-import { createSession } from '@graindoc/client/session';
 import { sqlite } from '@graindoc/client/sqlite';
-import { createPackageView } from '@graindoc/crawler';
-import { connect } from '@graindoc/crawler/aql';
 import { findDeclaration, readArticle } from '../src/article-query.ts';
 import { resolvedEntry, storageKey } from '../src/npm/stored.ts';
 import { readPackage } from '../src/package-query.ts';
+import { releaseQuery } from '../src/queries.ts';
 import { chooseDeclaration } from '../src/selection.ts';
 import { createRelease } from '../src/ui/release.ts';
 import { layoutSignature } from '../src/ui/signature-layout.ts';
@@ -49,15 +46,6 @@ test('stored article queries keep separate bindings, overloads, entry conditions
 		{ path: ['alias'], entry_point: { path: entry.path, conditions: ['require'] }, target: { target: 'first' } },
 	];
 	await db.save({ format_version: 1, packages: [{ id: pkg, language: 'typescript', symbols, exports }] });
-	const session = createSession(db);
-	const release = select(Package);
-	const server = connect();
-	context.after(() => server.close());
-	const data = await readPackage(db, release);
-	const byId = async (id) => symbols.find((row) => row.id === id);
-	server.attach(createRelease(data, undefined, { symbol: byId }).release.view, 'pinned');
-
-	// Run the same URL choices against stored SQLite and the crawler's server adapter.
 	const cases = [
 		[{}, null],
 		[{ path: [], id: 'second' }, 'second'],
@@ -73,32 +61,17 @@ test('stored article queries keep separate bindings, overloads, entry conditions
 		[{ entryPoint: { ...entry, conditions: [] } }, undefined],
 		[{ entryPoint: { ...entry, conditions: ['require'] }, id: 'other' }, undefined],
 	];
-	for (const reader of [db, server]) {
-		for (const [options, expected] of cases) {
-			const selected = { path, entryPoint: entry, ...options };
-			assert.equal(await findDeclaration(reader, release, selected), expected, JSON.stringify(selected));
-		}
-		const article = await readArticle(reader, release, { path, entryPoint: entry, overload: 2 });
-		assert.equal(article.declaration.id, 'second');
-		assert.deepEqual(article.declaration.signature.excerpt_references, [link]);
+	for (const [options, expected] of cases) {
+		const selected = { path, entryPoint: entry, ...options };
+		const release = releaseQuery(db, pkg, selected.entryPoint);
+		assert.equal(await findDeclaration(release, selected), expected, JSON.stringify(selected));
 	}
-
-	const query = db
-		.package('@demo/typed@1.0.0', entry)
-		.exports.where({ path })
-		.select({
-			declarations: { id: true, signature: { text: true, excerpt_references: true }, documentation: { content: true } },
-		});
-	await session.preload(query);
-	const rows = session.read(query);
-	assert.deepEqual(
-		rows.map((row) => row.declarations.length),
-		[1, 2],
-	);
-	const { signature, documentation } = rows[1].declarations[0];
+	const article = await readArticle(releaseQuery(db, pkg, entry), { path, entryPoint: entry, overload: 2 });
+	assert.equal(article.declaration.id, 'second');
+	const { signature, documentation } = article.declaration;
 	assert.deepEqual(documentation.content[0].reference, link.reference);
 	assert.deepEqual(signature.excerpt_references, [link]);
-	const view = createPackageView({ id: pkg, language: 'typescript', symbols: [], exports: [], chunks: [] }, () => []);
+	const { view } = createRelease(await readPackage(db, pkg), article, {}).release;
 	const expression = layoutSignature(signature.text, view.resolveSignature(signature));
 	assert.deepEqual(
 		expression.parts.filter((part) => part.targets.length).map((part) => part.text),
@@ -129,7 +102,9 @@ test('distinguish stale selectors, alternate bindings and a single overload grou
 });
 
 test('use the saved entry for omitted conditions and preserve explicit restrictions', () => {
-	const saved = { entryPoint: './v10', conditions: ['import'] };
+	const saved = [{ path: './v10', conditions: ['import'] }];
+	assert.equal(resolvedEntry(undefined, []), undefined);
+	assert.equal(resolvedEntry(undefined, [...saved, { path: '.' }]), undefined);
 	assert.deepEqual(resolvedEntry(undefined, saved), { path: './v10', conditions: ['import'] });
 	assert.deepEqual(resolvedEntry({ path: './v10' }, saved), { path: './v10', conditions: ['import'] });
 	assert.deepEqual(resolvedEntry({ path: './v10', conditions: [] }, saved), { path: './v10', conditions: [] });

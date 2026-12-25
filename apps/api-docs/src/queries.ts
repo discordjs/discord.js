@@ -1,6 +1,6 @@
-import { Declaration, Package, Visibility, eq, ne, select, type PackageQuery } from '@graindoc/aql';
+import type { Reader } from '@graindoc/client/database';
+import type { EntryPoint, PackageId } from '@graindoc/model';
 import { validateReferenceHref } from '@graindoc/server/catalog';
-import type { Pin } from '@graindoc/server/paths';
 import { site } from './catalog.ts';
 
 export const previewPageSize = 48;
@@ -9,15 +9,28 @@ export function validateRelease(href: string) {
 	return site.requireRelease(validateReferenceHref(href));
 }
 
-export function releaseQuery({ pkg, latest }: { pkg: Pin; latest: boolean }) {
-	const uri = `/npm/${pkg.name}/${latest ? 'latest' : pkg.version}`;
-	return select(Package).where(eq(Package.alias, uri));
+// Keep public URL lookup at Grain's default. Linked declarations and member
+// previews can include internal releases, but never private or hidden symbols.
+export const minimumRelease = 'internal';
+
+export function spec(id: PackageId) {
+	return `${id.name}@${id.version}`;
 }
 
-export function publicDeclarationsQuery(release: PackageQuery) {
-	return select(Declaration)
-		.from(release)
-		.where(eq(Declaration.visibility, Visibility.Public), ne(Declaration.hidden, true));
+export function releaseQuery(db: Reader, id: PackageId, entryPoint?: EntryPoint) {
+	const api = db.package(spec(id), entryPoint ?? { allEntries: true });
+	return { db, api, id };
+}
+export type ReleaseQuery = ReturnType<typeof releaseQuery>;
+
+type CatalogTarget = ReturnType<typeof validateRelease>;
+
+export function catalogId({ pkg, latest }: CatalogTarget): PackageId {
+	return { ecosystem: 'npm', name: pkg.name, version: latest ? 'latest' : pkg.version };
+}
+
+export function catalogRelease(db: Reader, target: CatalogTarget) {
+	return releaseQuery(db, catalogId(target), target.selected.entryPoint ?? { path: target.pkg.entry });
 }
 
 function validateId(id: string) {

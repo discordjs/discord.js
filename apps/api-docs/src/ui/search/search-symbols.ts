@@ -1,9 +1,8 @@
-import { Kind } from '@graindoc/aql';
 import type { PackageData } from '../../package.functions';
 
 export function searchOptions(declarations: PackageData['declarations']) {
 	return declarations
-		.filter(({ path, kind }) => path.length > 0 && kind !== Kind.TypeParameter)
+		.filter(({ path, kind }) => path.length > 0 && kind !== 'type-parameter')
 		.map(({ id, path, kind, overload, name }) => {
 			const label = path.join('.');
 			return { id, path, kind, overload, label, normalized: label.toLowerCase(), name: name.toLowerCase() };
