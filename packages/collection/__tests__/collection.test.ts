@@ -728,6 +728,16 @@ describe('random() tests', () => {
 		const random = coll.random(5);
 		expect(random.length).toEqual(coll.size);
 	});
+
+	test('returns empty array if the amount is negative', () => {
+		expect(coll.random(-1)).toStrictEqual([]);
+		expect(coll.random(-100)).toStrictEqual([]);
+	});
+
+	test('truncates a fractional amount', () => {
+		expect(coll.random(1.9)).toHaveLength(1);
+		expect(coll.random(-0.5)).toStrictEqual([]);
+	});
 });
 
 describe('randomKey() tests', () => {
@@ -747,6 +757,16 @@ describe('randomKey() tests', () => {
 
 	test('returns n keys if the amount option is used', () => {
 		expect(coll.randomKey(2)).toHaveLength(2);
+	});
+
+	test('returns empty array if the amount is negative', () => {
+		expect(coll.randomKey(-1)).toStrictEqual([]);
+		expect(coll.randomKey(-100)).toStrictEqual([]);
+	});
+
+	test('truncates a fractional amount', () => {
+		expect(coll.randomKey(1.9)).toHaveLength(1);
+		expect(coll.randomKey(-0.5)).toStrictEqual([]);
 	});
 });
 
