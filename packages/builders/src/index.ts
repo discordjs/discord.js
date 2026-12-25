@@ -74,6 +74,9 @@ export * from './interactions/commands/contextMenu/ContextMenuCommand.js';
 export * from './interactions/commands/contextMenu/MessageCommand.js';
 export * from './interactions/commands/contextMenu/UserCommand.js';
 
+export * from './interactions/commands/primaryEntryPoint/Assertions.js';
+export * from './interactions/commands/primaryEntryPoint/PrimaryEntryPointCommand.js';
+
 export * from './interactions/commands/Command.js';
 export * from './interactions/commands/SharedName.js';
 export * from './interactions/commands/SharedNameAndDescription.js';
