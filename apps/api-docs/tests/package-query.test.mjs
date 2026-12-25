@@ -38,8 +38,13 @@ test('navigation preserves public aliases, conditions, overload order and unexpo
 		extra,
 		{ ...owner, id: 'hidden', hidden: true },
 		{ ...extra, id: 'hidden-child', parent: 'hidden' },
+		{ ...extra, id: 'hidden-leaf', parent: 'hidden-child' },
+		{ ...owner, id: 'private', visibility: 'private', path: ['private'] },
+		{ ...owner, id: 'inner', parent: 'private', path: ['private', 'Inner'] },
 	];
 	const routes = [
+		{ path: ['Restricted'], release: 'internal', target: { target: 'owner' }, entry_point: esm },
+		{ path: ['Public'], target: { target: 'inner' }, entry_point: esm },
 		{ path: ['Renamed'], target: { target: 'owner' }, entry_point: esm },
 		{ path: ['Legacy'], target: { target: 'owner' }, entry_point: cjs },
 		{ path: owner.path, target: { target: 'owner' }, entry_point: esm },
@@ -48,12 +53,15 @@ test('navigation preserves public aliases, conditions, overload order and unexpo
 	];
 	await db.save({ format_version: 1, packages: [{ id, language: 'typescript', symbols, exports: routes }] });
 	const expected = (await db.all(select(Export).from(select(Package))))
-		.filter((route) => route.symbolId === owner.id)
+		.filter((route) => route.symbolId === owner.id && route.release === 'public')
 		.map((route) => route.path);
 	const data = await readPackage(db, select(Package));
 	for (const copy of [structuredClone(data), JSON.parse(JSON.stringify(data))]) {
 		const { view } = createRelease(copy, undefined, { symbol: () => assert.fail('unexpected body read') }).release;
 		const ids = (path, entryPoint) => view.lookup(path, { entryPoint }).map((item) => item.symbol.id);
+		assert.deepEqual(ids(['Restricted'], esm), []);
+		assert.deepEqual(ids(['Public'], esm), ['inner']);
+		assert.equal(view.summary('hidden-leaf'), undefined);
 		assert.deepEqual(ids(['Client', 'on'], esm), ['on1', 'on2']);
 		assert.deepEqual(ids(['Client.on'], esm), ['owner']);
 		assert.deepEqual(ids(['Legacy'], esm), []);

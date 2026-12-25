@@ -25,9 +25,10 @@ export function createRelease(
 		language: 'typescript',
 		chunks: ['chunks/0000000000000000-0.json'],
 		symbols: declarations.map((row) => ({ ...row, visibility: 'public', chunk: 0 })),
-		exports: exports.flatMap(({ path, entryPoint, conditions, symbolId }) =>
+		exports: exports.flatMap(({ path, entryPoint, conditions, symbolId, release }) =>
 			(bindings.get(symbolId) ?? []).map((row) => ({
 				path,
+				release,
 				entry_point: { path: entryPoint, conditions },
 				target: { absolute: true, target: row.id, kind: row.kind, path: row.path, overload: row.overload },
 			})),

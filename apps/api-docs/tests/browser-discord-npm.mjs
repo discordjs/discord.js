@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import { catalog } from '../src/catalog.ts';
 
 const origin = new URL(process.argv[2]).origin;
 const browser = await chromium.launch();
@@ -116,7 +117,12 @@ try {
 	assert.equal(await link.count(), 0);
 	assert.deepEqual(archives, ['/discord-api-types/-/discord-api-types-0.38.63.tgz']);
 	// The same type on the catalog path needs one owner request and one member page.
-	await page.goto(origin + '/npm/discord-api-types/latest/RESTPutAPIApplicationCommandsResult?entry=.%2Fv10');
+	// Exclude speculative sidebar preloads from the request count.
+	await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true } }));
+	const pin = catalog.find((item) => item.name === 'discord-api-types');
+	await page.goto(
+		origin + '/npm/discord-api-types/' + pin.version + '/RESTPutAPIApplicationCommandsResult?entry=.%2Fv10',
+	);
 	await page.waitForSelector('footer[data-ready="true"]', { state: 'attached' });
 	const calls = [];
 	page.on('request', (request) => {
@@ -125,6 +131,17 @@ try {
 	await link.hover();
 	await page.locator('.type-preview').getByText('application_id', { exact: true }).first().waitFor();
 	assert.deepEqual(calls, ['GET', 'POST']);
+
+	// A declaration without an export path is addressed by its ID alone.
+	const byId = new URL(await link.getAttribute('href'), origin);
+	assert.ok(byId.searchParams.has('id'));
+	assert.ok(byId.pathname.includes('/' + pin.version + '/'));
+	byId.pathname = byId.pathname.slice(0, byId.pathname.lastIndexOf('/'));
+	await page.goto(byId.href);
+	await page
+		.locator('.declaration-heading h2')
+		.filter({ hasText: /^APIApplicationCommand$/ })
+		.waitFor();
 	assert.deepEqual(errors, []);
 } finally {
 	await browser.close();

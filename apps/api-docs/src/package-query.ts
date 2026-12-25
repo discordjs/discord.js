@@ -16,6 +16,7 @@ export async function readPackage(db: Database, release: PackageQuery) {
 		path: Export.path,
 		entryPoint: Export.entryPoint,
 		conditions: Export.conditions,
+		release: Export.release,
 	}).from(select(Export).from(release));
 
 	const visible = publicDeclarationsQuery(release);
@@ -33,7 +34,18 @@ export async function readPackage(db: Database, release: PackageQuery) {
 	const [pkg, exports, rows] = await Promise.all([db.get(packageQuery), db.all(exportsQuery), db.all(summariesQuery)]);
 	if (!pkg) throw new Error('Unknown package');
 
-	const visibleIds = new Set(rows.map((row) => row.id));
-	const declarations = rows.filter((row) => !row.parent || visibleIds.has(row.parent));
+	// An exported binding can be public through a private module. Otherwise
+	// keep a child only if its entire owner chain is present.
+	const exported = new Set(exports.filter((row) => row.release === 'public').map((row) => row.symbolId));
+	const children = Map.groupBy(rows, (row) => row.parent);
+	const pending = rows.filter((row) => !row.parent || exported.has(row.symbolId));
+	const reachable = new Set<string>();
+	while (pending.length) {
+		const { id } = pending.pop()!;
+		if (reachable.has(id)) continue;
+		reachable.add(id);
+		for (const child of children.get(id) ?? []) pending.push(child);
+	}
+	const declarations = rows.filter((row) => reachable.has(row.id));
 	return { pkg, exports, declarations };
 }

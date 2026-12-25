@@ -43,6 +43,7 @@ test('stored article queries keep separate bindings, overloads, entry conditions
 		{ ...method('internal'), release: 'internal', path: ['Internal'] },
 	];
 	const exports = [
+		{ path: ['Restricted'], release: 'internal', entry_point: entry, target: { target: 'other' } },
 		...symbols.map(({ id, path }) => ({ path, entry_point: entry, target: { target: id } })),
 		{ path: ['export=', 'alias'], entry_point: entry, target: { target: 'other' } },
 		{ path: ['alias'], entry_point: { path: entry.path, conditions: ['require'] }, target: { target: 'first' } },
@@ -59,6 +60,8 @@ test('stored article queries keep separate bindings, overloads, entry conditions
 	// Run the same URL choices against stored SQLite and the crawler's server adapter.
 	const cases = [
 		[{}, null],
+		[{ path: [], id: 'second' }, 'second'],
+		[{ path: ['Restricted'] }, undefined],
 		[{ id: 'other' }, 'other'],
 		[{ overload: 2 }, 'second'],
 		[{ id: 'stale', overload: 1 }, undefined],

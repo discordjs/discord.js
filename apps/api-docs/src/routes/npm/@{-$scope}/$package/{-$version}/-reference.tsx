@@ -13,8 +13,8 @@ interface Loader {
 
 export async function loadArticle({ context, parentMatchPromise }: Loader) {
 	const { href, selected, source } = context;
-	if (!source) return selected.path.length ? getArticle({ data: href }) : undefined;
 	if (!selected.path.length && !selected.id) return;
+	if (!source) return getArticle({ data: href });
 
 	// Server queries can run in parallel. Browser articles need the exact
 	// revision the package loader opened, including a possible first import.
