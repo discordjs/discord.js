@@ -466,6 +466,30 @@ export abstract class Application extends Base {
   public toString(): string | null;
 }
 
+export abstract class DetailedApplication extends Application {
+  protected constructor(client: Client<true>, data: unknown);
+  public botPublic: boolean | null;
+  public botRequireCodeGrant: boolean | null;
+  public bot: User | null;
+  public guildId: Snowflake | null;
+  public get guild(): Guild | null;
+  public flags: Readonly<ApplicationFlagsBitField>;
+  public approximateGuildCount: number | null;
+  public approximateUserInstallCount: number | null;
+  public approximateUserAuthorizationCount: number | null;
+  public tags: string[];
+  public installParams: ClientApplicationInstallParams | null;
+  public integrationTypesConfig: IntegrationTypesConfiguration | null;
+  public customInstallURL: string | null;
+  public owner: Team | User | null;
+  public get partial(): boolean;
+  public interactionsEndpointURL: string | null;
+  public eventWebhooksURL: string | null;
+  public eventWebhooksStatus: ApplicationWebhookEventStatus | null;
+  public eventWebhooksTypes: ApplicationWebhookEventType[] | null;
+  public roleConnectionsVerificationURL: string | null;
+}
+
 export class ApplicationCommand<PermissionsFetchType = {}> extends Base {
   private constructor(client: Client<true>, data: APIApplicationCommand, guild?: Guild, guildId?: Snowflake);
   public applicationId: Snowflake;
@@ -1136,32 +1160,12 @@ export interface StickerPackFetchOptions {
   packId?: Snowflake;
 }
 
-export class ClientApplication extends Application {
+export class ClientApplication extends DetailedApplication {
   private constructor(client: Client<true>, data: unknown);
-  public botPublic: boolean | null;
-  public botRequireCodeGrant: boolean | null;
-  public bot: User | null;
   public commands: ApplicationCommandManager;
   public emojis: ApplicationEmojiManager;
   public entitlements: EntitlementManager;
   public subscriptions: SubscriptionManager;
-  public guildId: Snowflake | null;
-  public get guild(): Guild | null;
-  public flags: Readonly<ApplicationFlagsBitField>;
-  public approximateGuildCount: number | null;
-  public approximateUserInstallCount: number | null;
-  public approximateUserAuthorizationCount: number | null;
-  public tags: string[];
-  public installParams: ClientApplicationInstallParams | null;
-  public integrationTypesConfig: IntegrationTypesConfiguration | null;
-  public customInstallURL: string | null;
-  public owner: Team | User | null;
-  public get partial(): boolean;
-  public interactionsEndpointURL: string | null;
-  public eventWebhooksURL: string | null;
-  public eventWebhooksStatus: ApplicationWebhookEventStatus | null;
-  public eventWebhooksTypes: ApplicationWebhookEventType[] | null;
-  public roleConnectionsVerificationURL: string | null;
   public edit(options: ClientApplicationEditOptions): Promise<ClientApplication>;
   public fetch(): Promise<ClientApplication>;
   public fetchActivityInstance(instanceId: string): Promise<ActivityInstance>;
@@ -1172,30 +1176,10 @@ export class ClientApplication extends Application {
   ): Promise<ApplicationRoleConnectionMetadata[]>;
 }
 
-export class ClipApplication extends Application {
+export class ClipApplication extends DetailedApplication {
   private constructor(client: Client<true>, data: unknown);
-  public botPublic: boolean | null;
-  public botRequireCodeGrant: boolean | null;
-  public bot: User | null;
-  public guildId: Snowflake | null;
-  public get guild(): Guild | null;
-  public flags: Readonly<ApplicationFlagsBitField>;
-  public approximateGuildCount: number | null;
-  public approximateUserInstallCount: number | null;
-  public approximateUserAuthorizationCount: number | null;
-  public tags: string[];
-  public installParams: ClipApplicationInstallParams | null;
-  public integrationTypesConfig: IntegrationTypesConfiguration | null;
-  public customInstallURL: string | null;
-  public owner: Team | User | null;
-  public get partial(): boolean;
-  public interactionsEndpointURL: string | null;
-  public eventWebhooksURL: string | null;
-  public eventWebhooksStatus: ApplicationWebhookEventStatus | null;
-  public eventWebhooksTypes: ApplicationWebhookEventType[] | null;
   public primarySKUId: Snowflake | null;
   public redirectURIs: string[];
-  public roleConnectionsVerificationURL: string | null;
   public slug: string | null;
 }
 

@@ -144,6 +144,7 @@ export { CommandInteractionOptionResolver } from './structures/CommandInteractio
 export { Component } from './structures/Component.js';
 export { ContainerComponent } from './structures/ContainerComponent.js';
 export { ContextMenuCommandInteraction } from './structures/ContextMenuCommandInteraction.js';
+export { DetailedApplication } from './structures/interfaces/DetailedApplication.js';
 export { DirectoryChannel } from './structures/DirectoryChannel.js';
 export { DMChannel } from './structures/DMChannel.js';
 export { Embed } from './structures/Embed.js';
