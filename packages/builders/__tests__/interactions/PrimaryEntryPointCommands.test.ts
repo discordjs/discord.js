@@ -49,6 +49,17 @@ describe('Primary Entry Point Commands', () => {
 		expect(data).toEqual(fullCommand);
 	});
 
+	test('GIVEN API data with null fields THEN keeps them', () => {
+		const data = {
+			...fullCommand,
+			name_localizations: null,
+			description_localizations: null,
+			default_member_permissions: null,
+		};
+
+		expect(new PrimaryEntryPointCommandBuilder(data).toJSON()).toEqual(data);
+	});
+
 	test.each(['Launch', 'Play now', 'どうも', 'a'.repeat(32)])(
 		'GIVEN valid name %j THEN does not throw error',
 		(name) => {
