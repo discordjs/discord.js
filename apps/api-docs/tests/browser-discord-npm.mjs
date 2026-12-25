@@ -26,13 +26,15 @@ try {
 	assert.deepEqual(archives, ['/@discordjs/collection/-/collection-2.1.1.tgz']);
 	assert.equal(new URL(page.url()).pathname, '/npm/@discordjs/collection/2.1.1/Collection');
 	assert.equal(page.workers().length, 1);
-	// A full navigation throws away the first worker and Suspense session.
+	// A full navigation throws away the first worker and route data.
 	// The next article must reopen the saved SQLite image without touching npm.
+	const registry = 'https://registry.npmjs.org/**';
 	const offline = [];
-	await page.route('https://registry.npmjs.org/**', (route) => {
+	const blockRegistry = (route) => {
 		offline.push(route.request().url());
 		return route.abort();
-	});
+	};
+	await page.route(registry, blockRegistry);
 	await page.goto(origin + '/npm/@discordjs/collection/2.1.1/Collection/mapValues?overload=2');
 	const selected = page.locator('nav[aria-label=Overloads] [aria-current=page]');
 	await selected.waitFor();
@@ -42,10 +44,11 @@ try {
 	await page.goto(origin + '/npm/@discordjs/collection/2.1.1/Collection/NotAnExport');
 	await page.getByText('No public declarations found here.').waitFor();
 	assert.deepEqual(offline, []);
-	await page.unroute('https://registry.npmjs.org/**');
+	await page.unroute(registry);
 
-	// This unpinned release exercises the TypeScript fallback in Chromium.
-	// Reading members must reuse the result even if the WASI compiler trapped.
+	// Force a simplified import without relying on a particular compiler bug.
+	const compiler = /grain.*\.wasm(?:$|\?)/;
+	await page.route(compiler, (route) => route.abort());
 	archives.length = 0;
 	await page.goto(origin + '/npm/discord.js/14.26.0/Client');
 	await page
@@ -56,14 +59,28 @@ try {
 	assert.deepEqual(archives, ['/discord.js/-/discord.js-14.26.0.tgz']);
 
 	const retry = page.getByRole('button', { name: 'Retry full import' });
-	if (await retry.isVisible()) {
-		await page.route('https://registry.npmjs.org/**', (route) => route.abort());
-		await retry.click();
-		await page.getByRole('button', { name: 'Import failed. Retry' }).waitFor();
-		await page.reload();
-		await page.locator('.member-item').filter({ hasText: 'login' }).first().waitFor();
-		await page.unroute('https://registry.npmjs.org/**');
-	}
+	await retry.waitFor();
+	await page.route(registry, blockRegistry);
+	await retry.click();
+	await page.getByRole('button', { name: 'Import failed. Retry' }).waitFor();
+	await page.reload();
+	await page.locator('.member-item').filter({ hasText: 'login' }).first().waitFor();
+	await retry.waitFor();
+	await page.unroute(registry);
+	await page.unroute(compiler);
+
+	// A successful upgrade should keep the linked declaration available offline.
+	await Promise.all([page.waitForEvent('domcontentloaded'), retry.click()]);
+	await page.locator('.member-item').filter({ hasText: 'login' }).first().waitFor();
+	assert.equal(await retry.count(), 0);
+	offline.length = 0;
+	await page.route(registry, blockRegistry);
+	await page.goto(origin + '/npm/discord.js/14.26.0/Client/fetchGuildPreview');
+	const upgraded = page.locator('.signature code').first();
+	await upgraded.getByRole('link', { name: 'GuildResolvable', exact: true }).first().waitFor();
+	await upgraded.getByRole('link', { name: 'GuildPreview', exact: true }).first().waitFor();
+	assert.deepEqual(offline, []);
+	await page.unroute(registry);
 
 	archives.length = 0;
 	await page.goto(origin + '/npm/discord-api-types/0.38.63/RESTPutAPIApplicationCommandsResult?entry=.%2Fv10');

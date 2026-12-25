@@ -39,4 +39,16 @@ export function isDiscordPackage(name: string) {
 }
 
 export const pins = [...catalog, { ...discord, version: '14.28.1' }, { ...discord, version: '14.27.0' }];
-export const site = createReferenceCatalog({ catalog, pins, home: discord });
+const reference = createReferenceCatalog({ catalog, pins, home: discord });
+
+// The catalog parses an omitted URL condition as []. AQL treats [] as an
+// explicit request for an unconditional entry, so leave it unset at this boundary.
+export const site = {
+	...reference,
+	target(href: string) {
+		const result = reference.target(href);
+		const point = result.selected.entryPoint;
+		if (point?.conditions?.length === 0) result.selected.entryPoint = { path: point.path };
+		return result;
+	},
+};

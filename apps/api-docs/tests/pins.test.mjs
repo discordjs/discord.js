@@ -3,6 +3,7 @@ import test from 'node:test';
 import { pinRoute } from '@graindoc/server/catalog';
 import { pinnedAsset } from '@graindoc/server/paths';
 import { site, pins } from '../src/catalog.ts';
+
 const { latestPackage, target } = site;
 
 test('build inputs are unique exact releases and never alias latest', () => {
@@ -28,7 +29,7 @@ test('unversioned and latest stay dynamic and unknown pins remain client-side', 
 });
 
 test('only Discord packages are extracted at build time', () => {
-	for (const { name } of pins) assert.match(name, /^(discord\.js|discord-api-types|@discordjs\/[a-z-]+)$/);
+	for (const { name } of pins) assert.match(name, /^(?:discord\.js|discord-api-types|@discordjs\/[a-z-]+)$/);
 });
 
 test('nested declarations and entry conditions keep their URL order', () => {
@@ -37,4 +38,9 @@ test('nested declarations and entry conditions keep their URL order', () => {
 	);
 	assert.deepEqual(selected.path, ['Client', 'login']);
 	assert.deepEqual(selected.entryPoint.conditions, ['import', 'types']);
+});
+
+test('an entry URL with no conditions allows npm to resolve the default variant', () => {
+	const { selected } = target('/npm/discord-api-types/0.38.63?entry=.%2Fv10');
+	assert.deepEqual(selected.entryPoint, { path: './v10' });
 });
