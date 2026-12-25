@@ -14,7 +14,7 @@ export function ExternalPackage({ href }: ExternalPackageProps) {
 	return (
 		<ClientOnly fallback={<ReferenceSkeleton id={id} selected={selected} />}>
 			<UnbrandedPackage value={id.name}>
-				<NpmPage href={href} />
+				<NpmPage key={id.name + '@' + id.version} id={id} selected={selected} />
 			</UnbrandedPackage>
 		</ClientOnly>
 	);

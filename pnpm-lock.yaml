@@ -260,12 +260,12 @@ importers:
       '@graindoc/model':
         specifier: 0.2.1
         version: 0.2.1
+      '@graindoc/npm':
+        specifier: 0.1.0
+        version: 0.1.0
       '@graindoc/server':
         specifier: 0.3.0
         version: 0.3.0
-      '@graindoc/wasm':
-        specifier: 0.1.0
-        version: 0.1.0
       '@shikijs/langs':
         specifier: 4.6.1
         version: 4.6.1
@@ -299,9 +299,6 @@ importers:
       react-dom:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
-      semver:
-        specifier: 7.7.4
-        version: 7.7.4
       shadcn:
         specifier: 4.24.1
         version: 4.24.1(supports-color@10.2.2)
@@ -330,9 +327,6 @@ importers:
       '@types/react-dom':
         specifier: 19.3.0
         version: 19.3.0(@types/react@19.3.0)
-      '@types/semver':
-        specifier: 7.8.0
-        version: 7.8.0
       '@vitejs/plugin-react':
         specifier: 6.4.0
         version: 6.4.0(babel-plugin-react-compiler@1.0.0)(oxc-transform-react@0.164.0)(vite@8.4.5(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.21.0)(yaml@2.9.1))
@@ -3374,6 +3368,9 @@ packages:
 
   '@graindoc/model@0.2.1':
     resolution: {integrity: sha512-tPzK6iqrJnBG8GOKd6bR74o20jIDrtJY+em23FbexYXpd87FTN8xIq+4F1XRvwhOpDuEOvXrZ7qEd5rOhZki4A==}
+
+  '@graindoc/npm@0.1.0':
+    resolution: {integrity: sha512-R5g/vpDFlAJ0/cBtFsOdLXHGw+uGcWhCg7r8sr9UPgufr7DyYNKtqeZvG6eVKhVtYYaflEAgziSPbNccG38cIg==}
 
   '@graindoc/server@0.3.0':
     resolution: {integrity: sha512-TAs/Qj594YhvtV5a8p6EAHurnmwloSF3tF2kMKlub9poQLLOe8mKshPBIBqkXa4jB0tCTnhHoxOlAze8qeNEFQ==}
@@ -15869,6 +15866,15 @@ snapshots:
       '@graindoc/model': 0.2.1
 
   '@graindoc/model@0.2.1': {}
+
+  '@graindoc/npm@0.1.0':
+    dependencies:
+      '@graindoc/aql': 0.3.0
+      '@graindoc/crawler': 1.3.0
+      '@graindoc/model': 0.2.1
+      '@graindoc/wasm': 0.1.0
+      semver: 7.7.4
+      typescript: 5.9.3
 
   '@graindoc/server@0.3.0':
     dependencies:

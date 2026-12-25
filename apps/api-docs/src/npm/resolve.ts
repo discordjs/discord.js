@@ -1,8 +1,9 @@
+import { Package, select } from '@graindoc/aql';
 import { redirect } from '@tanstack/react-router';
 import { address, exactVersion, fromSegments, packageHref } from '../ui/lib/address';
-import { releaseFor } from '../ui/lib/release-resolution';
 import { specifier } from '../ui/lib/search';
 import { resourceUri } from '../uri';
+import { npm } from './release';
 
 // Resolve old /open links and npm tags without a redirect service.
 async function resolveLocation({ pathname, searchParams: params }: URL) {
@@ -18,7 +19,9 @@ async function resolveLocation({ pathname, searchParams: params }: URL) {
 	if (!requested) return '/?invalid=1';
 	if (!open && exactVersion(requested.version)) return;
 	try {
-		const id = await releaseFor(requested);
+		const db = npm.database([requested]);
+		const id = await db.get(select(Package));
+		if (!id) return '/?invalid=1';
 		const query = new URLSearchParams(params);
 		for (const key of ['registry', 'package', 'version']) query.delete(key);
 		return packageHref(id) + (query.size ? '?' + query : '');

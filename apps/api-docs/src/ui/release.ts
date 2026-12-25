@@ -1,14 +1,16 @@
 import { createPackageView } from '@graindoc/crawler';
 import type { Symbol as ApiSymbol } from '@graindoc/model';
+import type { NpmMetadata } from '@graindoc/npm';
+import { npmDependencies } from '@graindoc/npm/address';
 import type { PackageData } from '../package.functions';
-import { address, exactVersion } from './lib/address';
 import type { PackageView } from './lib/types';
 export function createRelease(
 	{ pkg, exports, declarations }: PackageData,
 	loaded: ReadonlyMap<string, ApiSymbol>,
 	fetchDeclaration: PackageView['symbol'],
 ) {
-	const { name, version, ecosystem, metadata } = pkg;
+	const { name, version, ecosystem } = pkg;
+	const metadata: NpmMetadata | undefined = pkg.metadata;
 	const id = { name, version, ecosystem };
 	const bindings = Map.groupBy(declarations, (row) => row.symbolId);
 	const meta = {
@@ -23,7 +25,13 @@ export function createRelease(
 				target: { absolute: true, target: row.id, kind: row.kind, path: row.path, overload: row.overload },
 			})),
 		),
-		extensions: { registry: { entry_points: metadata?.points ?? [{ path: '.' }] } },
+		extensions: {
+			registry: {
+				entry_points: metadata?.points ?? [{ path: '.' }],
+				declarations: metadata?.declarations,
+				simplified: metadata?.simplified,
+			},
+		},
 	};
 	const info = metadata ?? { dependencies: {}, details: {} };
 	// Only summaries are needed for navigation. An article supplies its own
@@ -35,9 +43,6 @@ export function createRelease(
 			return loaded.get(id) ?? fetchDeclaration(id);
 		},
 	};
-	const dependencies = Object.entries(info.dependencies).flatMap(([alias, range]) => {
-		const to = address(alias, exactVersion(range) ? range : 'latest');
-		return to ? [{ from: id, alias, to }] : [];
-	});
+	const dependencies = npmDependencies(id, info.dependencies);
 	return { release: { id, view, graph: { dependencies } }, details: info.details };
 }

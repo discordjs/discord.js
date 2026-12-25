@@ -25,10 +25,12 @@ With the preview running, use another terminal in this directory for the browser
 
 ```sh
 pnpm exec playwright install chromium
-for suite in docs events navigation versions preload transitions; do
+for suite in docs events navigation versions preload transitions npm; do
   node "tests/browser-discord-$suite.mjs" http://localhost:3278 || exit 1
 done
 ```
+
+For packages outside the server catalog, `src/npm/release.ts` starts the `@graindoc/npm` worker on demand. The server and worker run the same AQL queries in `src/package-query.ts` for navigation. Grain resolves releases, verifies and reads tarballs, and returns query results to the page. Hover cards and type expansions share the same package view. Keep Vite’s ES worker format enabled for dynamic compiler imports.
 
 ## How a page works
 

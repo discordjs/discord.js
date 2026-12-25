@@ -79,11 +79,11 @@ try {
 		// Finish loading Client members before counting requests made by the version switch.
 		await page.waitForLoadState('networkidle');
 		const network = [];
+		page.on('worker', (worker) => network.push(worker.url()));
 		page.on('request', (r) => {
 			const { pathname, hostname } = new URL(r.url());
 			if (
 				pathname.startsWith('/_serverFn/') ||
-				pathname.includes('extract.worker') ||
 				pathname.endsWith('.wasm') ||
 				hostname === 'registry.npmjs.org' ||
 				pathname.startsWith('/packs/') ||

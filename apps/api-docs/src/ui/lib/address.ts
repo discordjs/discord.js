@@ -1,4 +1,5 @@
-import type { EntryPoint, PackageId } from '@graindoc/model';
+import type { EntryPoint } from '@graindoc/model';
+import { exactVersion, npmAddress as address, validEntry } from '@graindoc/npm/address';
 import type { Query, PackageKey, Selection } from './types';
 export type Registry = 'npm';
 export function registryOf(key: unknown) {
@@ -7,30 +8,7 @@ export function registryOf(key: unknown) {
 export function docsRegistry(path: string) {
 	return path.startsWith('/npm/') ? 'npm' : undefined;
 }
-const npmName = /^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/i;
-const npmTag = /^[a-z][a-z0-9._-]{0,63}$/i;
-const npmVersion =
-	/^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-[a-z0-9-]+(?:\.[a-z0-9-]+)*)?(?:\+[a-z0-9-]+(?:\.[a-z0-9-]+)*)?$/i;
-
-export const exactVersion = (value: unknown, registry = 'npm'): value is string =>
-	typeof value === 'string' && value.length <= 128 && npmVersion.test(value);
-export const validEntry = (value: unknown): value is string =>
-	value === '.' ||
-	(typeof value === 'string' &&
-		value.length <= 256 &&
-		value.startsWith('./') &&
-		value
-			.slice(2)
-			.split('/')
-			.every((part) => /^[a-z0-9_~-][a-z0-9._~-]*$/i.test(part) && part !== 'node_modules'));
-
-export function address(name: unknown, version: unknown, ecosystem: string = 'npm'): PackageId | undefined {
-	if (typeof name !== 'string' || name.length > 214) return;
-	if (ecosystem !== 'npm') return;
-	return npmName.test(name) && (exactVersion(version) || (typeof version === 'string' && npmTag.test(version)))
-		? { ecosystem: 'npm', name, version }
-		: undefined;
-}
+export { address, exactVersion };
 
 export function fromSegments(parts: string[], registry: string = 'npm') {
 	if (!parts?.length) return undefined;
