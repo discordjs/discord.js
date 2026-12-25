@@ -8,16 +8,20 @@ import { memberSummary } from './member-summary';
 
 type MemberSource = Pick<MemberListProps, 'owner' | 'view'>;
 
+function readMember(view: MemberListProps['view'], id: string) {
+	return view.memberSummaries?.get(id) ?? readDeclaration(view, id);
+}
+
 function useBaseMethods({ owner, view }: MemberSource, entries: readonly MemberEntry[]) {
 	const methods = new Map<string, string>();
 	const names = new Set(entries.flatMap((item) => (item.symbol && canOverride(item.symbol) ? [item.symbol.name] : [])));
 	if (!names.size) return methods;
 	const root = symbolTree(view).get(owner.id);
 	if (!root) return methods;
-	for (const parent of root.bases((node) => (node.id === owner.id ? owner : readDeclaration(view, node.id)))) {
+	for (const parent of root.bases((node) => (node.id === owner.id ? owner : readMember(view, node.id)))) {
 		const candidates = parent.children.filter(({ summary }) => canOverride(summary) && names.has(summary.name));
 		for (const child of candidates) {
-			const method = readDeclaration(view, child.id);
+			const method = readMember(view, child.id);
 			if (method && !methods.has(methodKey(method))) methods.set(methodKey(method), parent.name);
 		}
 	}
@@ -50,7 +54,7 @@ export function useMembers(props: MemberListProps, filter: string) {
 	const methods = useBaseMethods(props, visible);
 	const members = [];
 	for (const entry of visible) {
-		const symbol = entry.symbol && readDeclaration(view, entry.symbol.id);
+		const symbol = entry.symbol && readMember(view, entry.symbol.id);
 		const signature = entry.inherited?.signature ?? symbol?.signature;
 		const summary = symbol && memberSummary(symbol.documentation.summary || symbol.documentation.markdown);
 		members.push({

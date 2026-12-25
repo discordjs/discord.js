@@ -8,9 +8,8 @@ import type { PreviewData, Release, Selection } from './types';
 export async function preview(release: Release, selected: Selection, offset: number) {
 	const { id } = release;
 	const { view } = release;
-	const { summary, matches, entryPoint } = resolveDeclaration(view, selected);
-	const selectedSymbol = summary ?? matches[0]?.symbol;
-	const symbol = selectedSymbol && (await view.symbol(selectedSymbol.id));
+	const { summary, entryPoint } = resolveDeclaration(view, selected);
+	const symbol = summary && (await view.symbol(summary.id));
 	if (!symbol) return null;
 	const source = symbol.signature.text;
 	const excerpt = source.length > 900 ? source.slice(0, 896) + ' …' : source;

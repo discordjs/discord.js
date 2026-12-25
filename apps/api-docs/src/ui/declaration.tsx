@@ -40,8 +40,8 @@ export function Declaration({
 
 				{meta.length > 0 && (
 					<div className="source-meta">
-						{meta.map((node, i) => (
-							<div key={i}>
+						{meta.map((node, index) => (
+							<div key={index}>
 								<Tag aria-hidden="true" />
 								{node.attributes?.role === 'version' ? 'Version' : 'Since'}{' '}
 								<DocumentContent content={node.children} hrefFor={hrefFor} className="source-note" />
@@ -53,7 +53,8 @@ export function Declaration({
 			<Documentation value={main} />
 			<TypeViews
 				key={symbol.id}
-				href={
+				symbol={symbol}
+				enabled={
 					view.meta.language === 'typescript' &&
 					[
 						'type-alias',
@@ -65,10 +66,7 @@ export function Declaration({
 						'index-signature',
 						'call-signature',
 					].includes(symbol.kind)
-						? (hrefFor({ target: symbol.id }) ?? '')
-						: ''
 				}
-				text={signature.text}
 				source={symbol.source && <Source value={symbol.source} />}
 				tools={
 					<>

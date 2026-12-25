@@ -1,6 +1,7 @@
+import type { Symbol as ApiSymbol } from '@graindoc/model';
 import { use, useState, Suspense, type ReactNode } from 'react';
-import { DocSection } from './docs/index';
-import { CopyCode } from './docs/index';
+import { DocSection, CopyCode } from './docs/index';
+import { CurrentRelease } from './release';
 import { TypeControls } from './type-controls';
 
 type Display = { text: string; code: ReactNode; canExpand: boolean };
@@ -16,8 +17,8 @@ type ViewState = {
 const original: ViewState = { level: 0, cache: {}, ceiling: 6, simplified: false, notice: '' };
 
 interface TypeViewsProps {
-	href: string;
-	text: string;
+	enabled: boolean;
+	symbol: ApiSymbol;
 	children: ReactNode;
 	tools: ReactNode;
 	source?: ReactNode;
@@ -31,7 +32,9 @@ export function TypeViews(props: TypeViewsProps) {
 	);
 }
 
-function SignatureView({ href, text, children, tools, source }: TypeViewsProps) {
+function SignatureView({ enabled, symbol, children, tools, source }: TypeViewsProps) {
+	const current = use(CurrentRelease);
+	const { text } = symbol.signature;
 	const [request, setRequest] = useState<Promise<ViewState>>();
 	const state = request ? use(request) : original;
 	const { level, ceiling, simplified, notice } = state;
@@ -42,8 +45,8 @@ function SignatureView({ href, text, children, tools, source }: TypeViewsProps) 
 		if (!next || cache[next]) return { ...previous, level: next, notice: '' };
 		try {
 			const { loadSignature } = await import('./load-signature');
-			const view = await loadSignature(href, next);
-			if (!view) throw new Error();
+			const view = current && (await loadSignature(current.release, symbol, current.entryPoint, next));
+			if (!view) throw new Error('Type view unavailable');
 			if (view.limited || view.text === (cache[level]?.text ?? text)) {
 				return {
 					...previous,
@@ -69,7 +72,7 @@ function SignatureView({ href, text, children, tools, source }: TypeViewsProps) 
 			title="Signature"
 			tools={
 				<>
-					{href && (
+					{enabled && current && (
 						<TypeControls
 							level={level}
 							ceiling={ceiling}
@@ -85,7 +88,7 @@ function SignatureView({ href, text, children, tools, source }: TypeViewsProps) 
 				</>
 			}
 		>
-			{href && (
+			{enabled && current && (
 				<span className={notice ? 'type-notice' : 'visually-hidden'} role="status">
 					{notice ||
 						(level === 0 ? 'Original signature' : level < 0 ? 'Simplified signature' : 'Expanded to level ' + level)}

@@ -1,7 +1,6 @@
-import type { FragmentPackage } from '@graindoc/crawler';
 import type { EntryPoint, Symbol, SymbolSummary } from '@graindoc/model';
 import { highlightedParts } from '../docs/lib/highlighting';
-import type { HrefFor, PreviewMember } from './types';
+import type { HrefFor, PreviewMember, PackageView, PreviewRow } from './types';
 
 const containers = new Set(['class', 'interface', 'struct', 'union', 'trait', 'enum', 'enum-member', 'namespace']);
 const fields = new Set(['property', 'field', 'struct-field', 'enum-member', 'associated-type', 'associated-constant']);
@@ -11,7 +10,7 @@ const pageSize = 48;
 // Resolve only one page of declarations per hover. Large namespaces can span
 // hundreds of chunks, and implementation lists belong on the full type page.
 export async function previewMembers(
-	view: FragmentPackage,
+	view: PackageView,
 	owner: Symbol,
 	entryPoint: EntryPoint | undefined,
 	hrefFor: HrefFor,
@@ -26,7 +25,9 @@ export async function previewMembers(
 		}
 	}
 	const ordered = [...entries.values()].sort((a, b) => Number(fields.has(b.kind)) - Number(fields.has(a.kind)));
-	const rows = await Promise.all(ordered.slice(offset, offset + pageSize).map((item) => view.symbol(item.id)));
+	const ids = ordered.slice(offset, offset + pageSize).map((item) => item.id);
+	if (!ids.length) return { members: [], memberCount: entries.size };
+	const rows = view.previewRows ? await view.previewRows(ids) : await Promise.all(ids.map((id) => view.symbol(id)));
 	if (owner.kind === 'enum' && entries.size <= pageSize)
 		rows.sort((a, b) => (a?.source?.start[0] ?? 0) - (b?.source?.start[0] ?? 0));
 	const members: PreviewMember[] = await Promise.all(
@@ -38,13 +39,13 @@ export async function previewMembers(
 	return { members, memberCount: entries.size };
 }
 
-async function member(row: Symbol, language: string, hrefFor: HrefFor): Promise<PreviewMember> {
+async function member(row: PreviewRow, language: string, hrefFor: HrefFor): Promise<PreviewMember> {
 	const source = row.signature.text || row.name;
 	const line =
 		source
 			.slice(0, 400)
 			.trim()
-			.replace(/\s*\n\s*/g, ' ') + (source.length > 400 ? '…' : '');
+			.replaceAll(/\s*\n\s*/g, ' ') + (source.length > 400 ? '…' : '');
 	const tail = line.slice(row.name.length);
 	const named = line.startsWith(row.name) && /^(?:\??:|\s*=|\(|$)/.test(tail);
 	const [part] = await highlightedParts(named ? tail : line, language);

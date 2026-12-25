@@ -1,5 +1,6 @@
 import type { FragmentPackage } from '@graindoc/crawler';
 import type { EntryPoint } from '@graindoc/model';
+import { chooseDeclaration } from '../../selection';
 import { docsRegistry, fromSegments, exactVersion, selection } from './address';
 import type { Selection, Query } from './types';
 
@@ -18,24 +19,21 @@ export function resolveDeclaration(view: FragmentPackage, selected: Selection) {
 		? [...advertised, ...available.filter((point) => !advertised.some((other) => other.path === point.path))]
 		: available;
 	const entryPoint =
-		selected.entryPoint ?? (available.some((p) => p.path === '.' && !p.conditions?.length) ? undefined : available[0]);
+		selected.entryPoint ??
+		(available.some((point) => point.path === '.' && !point.conditions?.length) ? undefined : available[0]);
 	const { path, kind, overload } = selected;
 	const candidates = lookupPath(view, path, entryPoint);
-	const exact = candidates.filter(
+	const matches = candidates.filter(
 		(item) => (!kind || item.symbol?.kind === kind) && (!overload || item.symbol?.overload === overload),
 	);
-	const matches = exact.length ? exact : candidates;
-	// A collision in a sibling module can qualify an ID in the full build.
-	// A stale ID must never override the explicit entry and path in the URL.
-	const byId = selected.id ? view.summary(selected.id) : undefined;
-	const summary =
-		(byId && (!selected.entryPoint || !candidates.length || candidates.some((item) => item.symbol?.id === byId.id))
-			? byId
-			: undefined) ??
-		(matches.length === 1 ||
-		(matches.length && matches.every((item) => item.symbol?.overload && item.symbol.kind === matches[0].symbol?.kind))
-			? matches[0].symbol
-			: undefined);
+	const chosen =
+		selected.id && !path.length
+			? view.summary(selected.id)
+			: chooseDeclaration(
+					matches.flatMap((item) => item.symbol ?? []),
+					selected,
+				);
+	const summary = chosen ?? undefined;
 	const activePath =
 		candidates[0]?.export.path ??
 		(path.length ? path : summary ? (view.exportsOf(summary.id, { entryPoint })[0]?.export.path ?? []) : []);
@@ -43,7 +41,7 @@ export function resolveDeclaration(view: FragmentPackage, selected: Selection) {
 }
 
 export function previewRequest(href: string | null) {
-	if (!href || href.length > 8192 || !href.startsWith('/') || href.startsWith('//') || href.includes('\\')) return;
+	if (!href || href.length > 8_192 || !href.startsWith('/') || href.startsWith('//') || href.includes('\\')) return;
 	const registry = docsRegistry(href);
 	if (!registry) return;
 	const url = new URL(href, 'https://grain.local');

@@ -1,12 +1,16 @@
 import { createPackageView } from '@graindoc/crawler';
-import type { Symbol as ApiSymbol } from '@graindoc/model';
+import type { EntryPoint } from '@graindoc/model';
 import type { NpmMetadata } from '@graindoc/npm';
 import { npmDependencies } from '@graindoc/npm/address';
+import { createContext } from 'react';
 import type { PackageData } from '../package.functions';
-import type { PackageView } from './lib/types';
+import type { Article, PackageView, Release } from './lib/types';
+
+export const CurrentRelease = createContext<{ release: Release; entryPoint?: EntryPoint } | null>(null);
+
 export function createRelease(
 	{ pkg, exports, declarations }: PackageData,
-	loaded: ReadonlyMap<string, ApiSymbol>,
+	article: Article | undefined,
 	fetchDeclaration: PackageView['symbol'],
 ) {
 	const { name, version, ecosystem } = pkg;
@@ -37,10 +41,10 @@ export function createRelease(
 	// Only summaries are needed for navigation. An article supplies its own
 	// declarations, and previews can fetch a missing declaration by ID.
 	const view: PackageView = {
-		...createPackageView(meta, () => Array.from(loaded.values())),
-		loaded,
+		...createPackageView(meta, () => (article ? [article.declaration] : [])),
+		memberSummaries: new Map(article?.members.map((member) => [member.id, member])),
 		async symbol(id) {
-			return loaded.get(id) ?? fetchDeclaration(id);
+			return article?.declaration.id === id ? article.declaration : fetchDeclaration(id);
 		},
 	};
 	const dependencies = npmDependencies(id, info.dependencies);

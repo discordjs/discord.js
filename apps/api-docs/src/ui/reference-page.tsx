@@ -1,6 +1,7 @@
 import type { FragmentExport } from '@graindoc/crawler';
 import type { Symbol as ApiSymbol } from '@graindoc/model';
-import { useRouter } from '@tanstack/react-router';
+import { useHydrated, useRouter } from '@tanstack/react-router';
+import { useActionState } from 'react';
 import { AdjacentExports } from './adjacent-exports';
 import { Breadcrumbs } from './breadcrumbs';
 import { CopyAction } from './copy-action';
@@ -21,6 +22,30 @@ import { ReferenceContext } from './reference-context';
 import { DeclarationSkeleton } from './reference-skeleton';
 import { SymbolRail } from './symbol-rail';
 import { TypePreviews } from './type-link';
+
+// The article can hydrate after the surrounding layout. Announce readiness
+// from its own boundary so the filter controls are interactive.
+function Ready({ version }: { version: string }) {
+	const hydrated = useHydrated();
+	return <footer hidden data-render={version} data-ready={hydrated} />;
+}
+
+function BasicTypes({ retry }: { retry?: Release['retryImport'] }) {
+	const [label, refresh, pending] = useActionState(async () => {
+		try {
+			await retry?.();
+		} catch {
+			return 'Import failed. Retry';
+		}
+		return 'Full types unavailable. Retry';
+	}, 'Retry full import');
+	return (
+		<form action={refresh} className="summary" role="status">
+			Basic TypeScript view. Some type links and inherited members are unavailable.{' '}
+			{retry && <button disabled={pending}>{pending ? 'Importing…' : label}</button>}
+		</form>
+	);
+}
 
 export interface ReferencePageProps {
 	declaration?: ApiSymbol;
@@ -99,7 +124,7 @@ export function ReferencePage({ declaration, release, showReexports, selected, d
 	return (
 		<main id="main" className="reference">
 			<DocsProvider view={view} hrefFor={hrefFor} language={view.meta.language}>
-				<TypePreviews key={overview}>
+				<TypePreviews key={overview} current={{ release, entryPoint }}>
 					<div className="reference-grid">
 						<div className="package-sidebar">
 							<PackageHeading id={id} details={details} points={entryPoints} entryPoint={entryPoint}>
@@ -128,9 +153,7 @@ export function ReferencePage({ declaration, release, showReexports, selected, d
 								/>
 								{search ? <DocsLink href={overview}>Clear search</DocsLink> : <CopyAction label="Copy link" />}
 							</div>
-							{registry?.simplified && (
-								<p className="summary">Basic TypeScript view. Some type links and inherited members are unavailable.</p>
-							)}
+							{registry?.simplified && <BasicTypes retry={release.retryImport} />}
 							{declaration ? (
 								<Reveal fallback={<DeclarationSkeleton />}>
 									<DeclarationContent
@@ -143,6 +166,7 @@ export function ReferencePage({ declaration, release, showReexports, selected, d
 										variants={variants}
 									/>
 									<AdjacentExports items={items} />
+									<Ready version={id.version} />
 								</Reveal>
 							) : (
 								<PackageOverview
@@ -160,6 +184,7 @@ export function ReferencePage({ declaration, release, showReexports, selected, d
 									hideReexports={hasReexports && !showReexports}
 								/>
 							)}
+							{!declaration && <Ready version={id.version} />}
 						</div>
 						<aside aria-label="Reference context" className="reference-context">
 							<OnThisPage />

@@ -1,11 +1,11 @@
 import { Declaration, Kind, eq, inArray, on, select, type PackageQuery } from '@graindoc/aql';
 import { baseClass } from '@graindoc/crawler';
+import type { Database } from '@graindoc/crawler/aql';
 import type { Symbol as ApiSymbol } from '@graindoc/model';
-import { db } from './db.server';
-import { publicDeclarationsQuery } from './queries';
-import { memberSummary } from './ui/members/member-summary';
+import { publicDeclarationsQuery } from './queries.ts';
+import { memberSummary } from './ui/members/member-summary.ts';
 
-export async function getMembers(release: PackageQuery, owner: ApiSymbol) {
+export async function getMembers(db: Database, release: PackageQuery, owner: ApiSymbol) {
 	const visible = publicDeclarationsQuery(release);
 	const membersQuery = select({
 		id: Declaration.id,

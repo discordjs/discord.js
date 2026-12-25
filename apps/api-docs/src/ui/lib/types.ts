@@ -1,5 +1,7 @@
 import type { FragmentPackage, FragmentExport } from '@graindoc/crawler';
-import type { PackageId, Reference, SymbolSummary } from '@graindoc/model';
+import type { PackageId, Reference, SymbolSummary, Symbol as ApiSymbol } from '@graindoc/model';
+import type { typeView } from '@graindoc/wasm';
+import type { getMembers } from '../../members';
 import type { selection } from './address';
 
 export type Query = Record<string, string | string[] | undefined>;
@@ -24,10 +26,19 @@ export interface Dependency {
 	to: PackageId;
 	alias: string;
 }
+export type MemberSummary = Awaited<ReturnType<typeof getMembers>>[number];
+export interface Article {
+	declaration: ApiSymbol;
+	members: MemberSummary[];
+}
+export type PreviewRow = Pick<ApiSymbol, 'id' | 'name' | 'kind' | 'source'> & { signature: { text: string } };
 export interface PackageView extends FragmentPackage {
-	loaded?: ReadonlyMap<string, import('@graindoc/model').Symbol>;
+	memberSummaries?: ReadonlyMap<string, MemberSummary>;
+	previewRows?(ids: string[]): Promise<(PreviewRow | undefined)[]>;
 }
 export interface Release {
+	retryImport?(): Promise<void>;
+	typeView?(id: string, mode: 'expand' | 'simplify', depth: number): ReturnType<typeof typeView>;
 	view: PackageView;
 	graph: { dependencies?: Dependency[] };
 	id: PackageId;

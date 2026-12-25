@@ -1,41 +1,50 @@
 import { PreviewCard } from '@base-ui/react/preview-card';
 import { ArrowUpRight, Box } from 'lucide-react';
-import { Fragment, createContext, useTransition, use, useContext, useState } from 'react';
+import { Fragment, createContext, useTransition, use, useContext, useState, type ContextType } from 'react';
 import { DocsLink } from './docs-link';
 import { KindIcon, KindTooltips } from './kind-icon';
 import { docsRegistry } from './lib/address';
 import { previewRequest } from './lib/declarations';
 import type { PreviewData, PreviewInline, Token } from './lib/types';
 import { Reveal } from './primitives/reveal';
+import { CurrentRelease } from './release';
 import { ScrollList } from './scroll-list';
 
 const Preview = createContext<ReturnType<typeof PreviewCard.createHandle<string>> | null>(null);
 
-export function TypePreviews({ children }: { children: React.ReactNode }) {
+export function TypePreviews({
+	children,
+	current,
+}: {
+	children: React.ReactNode;
+	current: ContextType<typeof CurrentRelease>;
+}) {
 	const [handle] = useState(() => PreviewCard.createHandle<string>());
 	return (
-		<Preview.Provider value={handle}>
-			<KindTooltips>
-				{children}
-				<PreviewCard.Root handle={handle}>
-					{({ payload }) => (
-						<PreviewCard.Portal>
-							<PreviewCard.Positioner
-								side="top"
-								align="start"
-								sideOffset={9}
-								collisionPadding={14}
-								className="type-positioner"
-							>
-								<PreviewCard.Popup className="type-preview">
-									{payload && <PreviewBody key={payload} href={payload} />}
-								</PreviewCard.Popup>
-							</PreviewCard.Positioner>
-						</PreviewCard.Portal>
-					)}
-				</PreviewCard.Root>
-			</KindTooltips>
-		</Preview.Provider>
+		<CurrentRelease value={current}>
+			<Preview.Provider value={handle}>
+				<KindTooltips>
+					{children}
+					<PreviewCard.Root handle={handle}>
+						{({ payload }) => (
+							<PreviewCard.Portal>
+								<PreviewCard.Positioner
+									side="top"
+									align="start"
+									sideOffset={9}
+									collisionPadding={14}
+									className="type-positioner"
+								>
+									<PreviewCard.Popup className="type-preview">
+										{payload && <PreviewBody key={payload} href={payload} />}
+									</PreviewCard.Popup>
+								</PreviewCard.Positioner>
+							</PreviewCard.Portal>
+						)}
+					</PreviewCard.Root>
+				</KindTooltips>
+			</Preview.Provider>
+		</CurrentRelease>
 	);
 }
 
@@ -83,9 +92,9 @@ function PreviewSummary({ runs }: { runs: PreviewInline[] }) {
 }
 
 function Tokens({ tokens }: { tokens: Token[] }) {
-	return tokens.map((token, i) => (
+	return tokens.map((token, index) => (
 		<span
-			key={i}
+			key={index}
 			style={{
 				color: token.color,
 				fontStyle: token.fontStyle ? 'italic' : undefined,
@@ -96,13 +105,17 @@ function Tokens({ tokens }: { tokens: Token[] }) {
 	));
 }
 
-async function previewPage(href: string, offset: number): Promise<PreviewData | null> {
+async function previewPage(
+	current: ContextType<typeof CurrentRelease>,
+	href: string,
+	offset: number,
+): Promise<PreviewData | null> {
 	try {
 		if (href.startsWith('/npm/')) {
 			const target = previewRequest(href);
 			if (!target) return null;
 			const { preview, openRelease } = await import('./lib/preview-browser');
-			const release = await openRelease(target.id, target.selected.entryPoint);
+			const release = await openRelease(target.id, target.selected.entryPoint, current);
 			return await preview(release, target.selected, offset);
 		}
 		return null;
@@ -116,7 +129,8 @@ interface PreviewProps {
 }
 
 function PreviewBody({ href }: PreviewProps) {
-	const [first] = useState(() => previewPage(href, 0));
+	const current = use(CurrentRelease);
+	const [first] = useState(() => previewPage(current, href, 0));
 	return (
 		<div aria-live="polite">
 			<Reveal fallback={<p role="status">Loading definition…</p>}>
@@ -154,6 +168,7 @@ interface PreviewDetailsProps extends PreviewProps {
 	initial: PreviewData;
 }
 function PreviewDetails({ href, initial }: PreviewDetailsProps) {
+	const current = use(CurrentRelease);
 	const [appending, startTransition] = useTransition();
 	const [pages, setPages] = useState<Promise<PreviewData | null>[]>([]);
 	const members = [...initial.members];
@@ -169,12 +184,12 @@ function PreviewDetails({ href, initial }: PreviewDetailsProps) {
 	const data = { ...initial, members };
 	function loadMore() {
 		if (appending) return;
-		const next = previewPage(href, members.length);
+		const next = previewPage(current, href, members.length);
 		startTransition(() => setPages([...(failed ? pages.slice(0, -1) : pages), next]));
 	}
 	const label =
 		data.kind === 'enum'
-			? data.members.some((member) => member.tokens.some((t) => t.text.trim() === '='))
+			? data.members.some((member) => member.tokens.some((token) => token.text.trim() === '='))
 				? 'Values'
 				: 'Variants'
 			: data.members.every((member) => ['field', 'struct-field', 'property'].includes(member.kind))
@@ -213,7 +228,7 @@ function PreviewDetails({ href, initial }: PreviewDetailsProps) {
 						{(member) => (
 							<DocsLink
 								href={member.href}
-								title={(member.named ? member.name : '') + member.tokens.map((t) => t.text).join('')}
+								title={(member.named ? member.name : '') + member.tokens.map((token) => token.text).join('')}
 							>
 								{data.kind !== 'enum' && <KindIcon kind={member.kind} />}
 								<code>

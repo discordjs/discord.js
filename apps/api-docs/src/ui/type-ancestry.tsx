@@ -20,7 +20,7 @@ function ancestry(view: ReferenceProps['view'], symbol: Symbol) {
 			const id = baseReference(edge)?.target;
 			if (!id || depth >= 3 || expanded.has(id) || expanded.size >= 16) return { edge };
 			expanded.add(id);
-			const parent = readDeclaration(view, id);
+			const parent = view.memberSummaries?.get(id) ?? readDeclaration(view, id);
 			const next = parent?.signature.heritage?.filter((item) => {
 				const target = baseReference(item)?.target;
 				return !target || !expanded.has(target);

@@ -1,18 +1,16 @@
-import { openRelease } from '../npm/release';
+import type { EntryPoint, Symbol as ApiSymbol } from '@graindoc/model';
 import { CodeBlock } from './docs/index';
-import { previewRequest, resolveDeclaration } from './lib/declarations';
 import { packageLinks } from './lib/links';
+import type { Release } from './lib/types';
 import { displaySignature } from './lib/typescript-view';
 
-export async function loadSignature(href: string, level: number) {
-	if (typeof href !== 'string' || !Number.isInteger(level) || !level || level < -1 || level > 6) return;
-	const target = previewRequest(href);
-	if (!target || target.id.ecosystem !== 'npm') return;
-	const release = await openRelease(target.id, target.selected.entryPoint);
+export async function loadSignature(
+	release: Release,
+	symbol: ApiSymbol,
+	entryPoint: EntryPoint | undefined,
+	level: number,
+) {
 	const { view } = release;
-	const { summary, entryPoint } = resolveDeclaration(view, target.selected);
-	const symbol = summary && (await view.symbol(summary.id));
-	if (!symbol) return;
 	const result = await displaySignature(
 		release,
 		symbol,

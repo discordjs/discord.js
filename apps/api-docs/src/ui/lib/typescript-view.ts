@@ -7,10 +7,12 @@ import type { Release } from './types';
 
 export async function displaySignature(release: Release, owner: Symbol, mode: TypeView, point?: EntryPoint, depth = 6) {
 	if (release.view.meta.language !== 'typescript') return;
+	// A failed local expansion leaves the original signature intact.
+	if (release.typeView) return release.typeView(owner.id, mode, depth);
 	const { default: ts } = await import('typescript');
 	const packages = new Map<string, Promise<Release>>();
 	const origins = new Map<string, [Release, EntryPoint | undefined]>();
-	const context = (s: Symbol) => origins.get(s.id) ?? [release, point];
+	const context = (symbol: Symbol) => origins.get(symbol.id) ?? [release, point];
 	const known = new Map<string, Promise<Symbol | undefined>>();
 	function load(pkg: Release, id: string, entry?: EntryPoint) {
 		if (!known.has(id)) {
@@ -50,13 +52,15 @@ export async function displaySignature(release: Release, owner: Symbol, mode: Ty
 			const fields = pkg.view
 				.membersOf(current.id)
 				.filter(
-					(s) =>
-						s.visibility === 'public' &&
-						!s.hidden &&
-						['property', 'method', 'index-signature', 'call-signature'].includes(s.kind),
+					(symbol) =>
+						symbol.visibility === 'public' &&
+						!symbol.hidden &&
+						['property', 'method', 'index-signature', 'call-signature'].includes(symbol.kind),
 				);
 			if (fields.length > 48) return;
-			return (await Promise.all(fields.map((field) => load(pkg, field.id, entry)))).filter((s): s is Symbol => !!s);
+			return (await Promise.all(fields.map((field) => load(pkg, field.id, entry)))).filter((row): row is Symbol =>
+				Boolean(row),
+			);
 		},
 		depth,
 	);

@@ -14,7 +14,7 @@ export const Route = createFileRoute('/')({
 		return { packageData, article };
 	},
 	headers: ({ loaderData }) => cacheHeaders(loaderData && href),
-	head: ({ loaderData }) => pageHead(href, loaderData?.article.declaration.documentation.summary),
+	head: ({ loaderData }) => pageHead(href, loaderData?.article?.declaration.documentation.summary),
 	component: Home,
 });
 

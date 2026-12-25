@@ -1,6 +1,7 @@
 import type { EntryPoint } from '@graindoc/model';
 import { exactVersion, npmAddress as address, validEntry } from '@graindoc/npm/address';
 import type { Query, PackageKey, Selection } from './types';
+
 export type Registry = 'npm';
 export function registryOf(key: unknown) {
 	return key === 'npm' ? 'npm' : undefined;
@@ -49,10 +50,13 @@ export function packageHref(id: PackageKey, options: Partial<Selection> = {}) {
 	return `/${registry}/${path}${query.size ? `?${query}` : ''}`;
 }
 
+const list = (value: Query[string]) => (Array.isArray(value) ? value : value ? [value] : []);
+
 export function selection(query: Query) {
-	const list = (value: Query[string]) => (Array.isArray(value) ? value : value ? [value] : []);
 	const conditions = [...new Set(list(query.condition).filter((value) => /^[a-z0-9_.-]{1,64}$/i.test(value)))].sort();
-	const entryPoint: EntryPoint | undefined = validEntry(query.entry) ? { path: query.entry, conditions } : undefined;
+	const entryPoint: EntryPoint | undefined = validEntry(query.entry)
+		? { path: query.entry, conditions: conditions.length ? conditions : undefined }
+		: undefined;
 	const path = list(query.symbol)
 		.slice(0, 32)
 		.filter((piece) => piece.length <= 256);
@@ -62,7 +66,7 @@ export function selection(query: Query) {
 		path,
 		page,
 		search: typeof query.q === 'string' ? query.q.trim().slice(0, 96) : '',
-		id: typeof query.id === 'string' && query.id.length <= 1024 ? query.id : undefined,
+		id: typeof query.id === 'string' && query.id.length <= 1_024 ? query.id : undefined,
 		kind: typeof query.kind === 'string' ? query.kind : undefined,
 		overload:
 			typeof query.overload === 'string' && /^\d{1,6}$/.test(query.overload) ? Number(query.overload) : undefined,

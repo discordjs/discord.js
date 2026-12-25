@@ -26,6 +26,24 @@ try {
 	assert.deepEqual(archives, ['/@discordjs/collection/-/collection-2.1.1.tgz']);
 	assert.equal(new URL(page.url()).pathname, '/npm/@discordjs/collection/2.1.1/Collection');
 	assert.equal(page.workers().length, 1);
+	// A full navigation throws away the first worker and Suspense session.
+	// The next article must reopen the saved SQLite image without touching npm.
+	const offline = [];
+	await page.route('https://registry.npmjs.org/**', (route) => {
+		offline.push(route.request().url());
+		return route.abort();
+	});
+	await page.goto(origin + '/npm/@discordjs/collection/2.1.1/Collection/mapValues?overload=2');
+	const selected = page.locator('nav[aria-label=Overloads] [aria-current=page]');
+	await selected.waitFor();
+	assert.equal(await selected.textContent(), '2');
+	await page.getByRole('navigation', { name: 'Overloads' }).getByText('1', { exact: true }).click();
+	await page.locator('nav[aria-label=Overloads] [aria-current=page]').filter({ hasText: '1' }).waitFor();
+	await page.goto(origin + '/npm/@discordjs/collection/2.1.1/Collection/NotAnExport');
+	await page.getByText('No public declarations found here.').waitFor();
+	assert.deepEqual(offline, []);
+	await page.unroute('https://registry.npmjs.org/**');
+
 	// This unpinned release exercises the TypeScript fallback in Chromium.
 	// Reading members must reuse the result even if the WASI compiler trapped.
 	archives.length = 0;
@@ -37,12 +55,34 @@ try {
 	await page.locator('.member-item').filter({ hasText: 'login' }).first().waitFor();
 	assert.deepEqual(archives, ['/discord.js/-/discord.js-14.26.0.tgz']);
 
+	const retry = page.getByRole('button', { name: 'Retry full import' });
+	if (await retry.isVisible()) {
+		await page.route('https://registry.npmjs.org/**', (route) => route.abort());
+		await retry.click();
+		await page.getByRole('button', { name: 'Import failed. Retry' }).waitFor();
+		await page.reload();
+		await page.locator('.member-item').filter({ hasText: 'login' }).first().waitFor();
+		await page.unroute('https://registry.npmjs.org/**');
+	}
+
 	archives.length = 0;
 	await page.goto(origin + '/npm/discord-api-types/0.38.63/RESTPutAPIApplicationCommandsResult?entry=.%2Fv10');
 	await page
 		.locator('.declaration-heading h2')
 		.filter({ hasText: /^RESTPutAPIApplicationCommandsResult$/ })
 		.waitFor();
+	assert.deepEqual(archives, ['/discord-api-types/-/discord-api-types-0.38.63.tgz']);
+	const signature = page.locator('.signature code').first();
+	const link = signature.getByRole('link', { name: 'APIApplicationCommand', exact: true });
+	await link.waitFor();
+	assert.match(await signature.textContent(), /RESTPutAPIApplicationCommandsResult\s*=\s*APIApplicationCommand\[\]/);
+	const href = new URL(await link.getAttribute('href'), origin);
+	assert.equal(href.pathname, '/npm/discord-api-types/0.38.63/APIApplicationCommand');
+	assert.equal(href.searchParams.get('entry'), './v10');
+	await page.getByRole('button', { name: 'Expand one type level' }).click();
+	await page.getByText('Expanded to level 1').waitFor({ state: 'attached' });
+	await signature.getByRole('link', { name: 'Snowflake', exact: true }).first().waitFor();
+	assert.equal(await link.count(), 0);
 	assert.deepEqual(archives, ['/discord-api-types/-/discord-api-types-0.38.63.tgz']);
 	assert.deepEqual(errors, []);
 } finally {
