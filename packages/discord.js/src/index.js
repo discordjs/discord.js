@@ -22,6 +22,8 @@ export { ChannelFlagsBitField } from './util/ChannelFlagsBitField.js';
 export { Collection } from '@discordjs/collection';
 export { Colors } from './util/Colors.js';
 export * as Constants from './util/Constants.js';
+export { EmbedFlagsBitField } from './util/EmbedFlagsBitField.js';
+export { EmbedMediaFlagsBitField } from './util/EmbedMediaFlagsBitField.js';
 export { Events } from './util/Events.js';
 export { flatten } from './util/Flatten.js';
 export { GuildMemberFlagsBitField } from './util/GuildMemberFlagsBitField.js';
@@ -40,6 +42,7 @@ export { Status } from './util/Status.js';
 export { Sweepers } from './util/Sweepers.js';
 export { SystemChannelFlagsBitField } from './util/SystemChannelFlagsBitField.js';
 export { ThreadMemberFlagsBitField } from './util/ThreadMemberFlagsBitField.js';
+export { UnfurledMediaItemFlagsBitField } from './util/UnfurledMediaItemFlagsBitField.js';
 export { UserFlagsBitField } from './util/UserFlagsBitField.js';
 export {
   cleanCodeBlockContent,
@@ -53,8 +56,6 @@ export {
   verifyString,
 } from './util/Util.js';
 
-export * from './util/DataResolver.js';
-
 export const version = packageJson.version;
 
 // Managers
@@ -63,6 +64,7 @@ export { ApplicationCommandPermissionsManager } from './managers/ApplicationComm
 export { ApplicationEmojiManager } from './managers/ApplicationEmojiManager.js';
 export { AutoModerationRuleManager } from './managers/AutoModerationRuleManager.js';
 export { CachedManager } from './managers/CachedManager.js';
+export { CategoryChannelChildManager } from './managers/CategoryChannelChildManager.js';
 export { ChannelManager } from './managers/ChannelManager.js';
 export { ClientVoiceManager } from './client/voice/ClientVoiceManager.js';
 export { DataManager } from './managers/DataManager.js';
@@ -84,6 +86,7 @@ export { GuildSoundboardSoundManager } from './managers/GuildSoundboardSoundMana
 export { GuildStickerManager } from './managers/GuildStickerManager.js';
 export { GuildTextThreadManager } from './managers/GuildTextThreadManager.js';
 export { MessageManager } from './managers/MessageManager.js';
+export { PartialGroupDMMessageManager } from './managers/PartialGroupDMMessageManager.js';
 export { PermissionOverwriteManager } from './managers/PermissionOverwriteManager.js';
 export { PollAnswerVoterManager } from './managers/PollAnswerVoterManager.js';
 export { PresenceManager } from './managers/PresenceManager.js';
@@ -132,6 +135,9 @@ export { ChatInputCommandInteraction } from './structures/ChatInputCommandIntera
 export { ClientApplication } from './structures/ClientApplication.js';
 export { ClientPresence } from './structures/ClientPresence.js';
 export { ClientUser } from './structures/ClientUser.js';
+export { ClipApplication } from './structures/ClipApplication.js';
+export { CollapsibleComponent } from './structures/CollapsibleComponent.js';
+export { CollapsibleItem } from './structures/CollapsibleItem.js';
 export { Collector } from './structures/interfaces/Collector.js';
 export { CommandInteraction } from './structures/CommandInteraction.js';
 export { CommandInteractionOptionResolver } from './structures/CommandInteractionOptionResolver.js';
@@ -176,6 +182,8 @@ export { MediaGalleryComponent } from './structures/MediaGalleryComponent.js';
 export { MediaGalleryItem } from './structures/MediaGalleryItem.js';
 export { MentionableSelectMenuComponent } from './structures/MentionableSelectMenuComponent.js';
 export { MentionableSelectMenuInteraction } from './structures/MentionableSelectMenuInteraction.js';
+export { MenuActionItemComponent } from './structures/MenuActionItemComponent.js';
+export { MenuActionItemInteraction } from './structures/MenuActionItemInteraction.js';
 export { Message } from './structures/Message.js';
 export { MessageCollector } from './structures/MessageCollector.js';
 export { MessageComponentInteraction } from './structures/MessageComponentInteraction.js';
@@ -186,6 +194,8 @@ export { MessageReaction } from './structures/MessageReaction.js';
 export { ModalComponentResolver } from './structures/ModalComponentResolver.js';
 export { ModalSubmitInteraction } from './structures/ModalSubmitInteraction.js';
 export { OAuth2Guild } from './structures/OAuth2Guild.js';
+export { OverflowMenuComponent } from './structures/OverflowMenuComponent.js';
+export { OverflowMenuGroup } from './structures/OverflowMenuGroup.js';
 export { PartialGroupDMChannel } from './structures/PartialGroupDMChannel.js';
 export { PermissionOverwrites } from './structures/PermissionOverwrites.js';
 export { Poll } from './structures/Poll.js';

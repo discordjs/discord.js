@@ -1,5 +1,8 @@
 import { embedLength } from '@discordjs/util';
 import isEqual from 'fast-deep-equal';
+import { createComponent } from '../util/Components.js';
+import { EmbedFlagsBitField } from '../util/EmbedFlagsBitField.js';
+import { EmbedMediaFlagsBitField } from '../util/EmbedMediaFlagsBitField.js';
 
 /**
  * Represents an embed.
@@ -76,11 +79,26 @@ export class Embed {
   }
 
   /**
+   * The flags of this embed.
+   *
+   * @type {Readonly<EmbedFlagsBitField>}
+   * @readonly
+   */
+  get flags() {
+    return new EmbedFlagsBitField(this.data.flags ?? 0).freeze();
+  }
+
+  /**
    * @typedef {Object} EmbedAssetData
-   * @property {?string} url The URL of the image
-   * @property {?string} proxyURL The proxy URL of the image
-   * @property {?number} height The height of the image
-   * @property {?number} width The width of the image
+   * @property {?string} url The URL of the image or video
+   * @property {?string} proxyURL The proxy URL of the image or video
+   * @property {?number} height The height of the image or video
+   * @property {?number} width The width of the image or video
+   * @property {?string} contentType The media type of the image or video
+   * @property {?string} placeholder The thumbhash placeholder of the image or video
+   * @property {?number} placeholderVersion The version of the placeholder
+   * @property {?string} description The description (alt text) of the image or video
+   * @property {Readonly<EmbedMediaFlagsBitField>} flags The media flags of the image or video
    */
 
   /**
@@ -96,6 +114,11 @@ export class Embed {
       proxyURL: this.data.thumbnail.proxy_url,
       height: this.data.thumbnail.height,
       width: this.data.thumbnail.width,
+      contentType: this.data.thumbnail.content_type,
+      placeholder: this.data.thumbnail.placeholder,
+      placeholderVersion: this.data.thumbnail.placeholder_version,
+      description: this.data.thumbnail.description,
+      flags: new EmbedMediaFlagsBitField(this.data.thumbnail.flags ?? 0).freeze(),
     };
   }
 
@@ -112,6 +135,11 @@ export class Embed {
       proxyURL: this.data.image.proxy_url,
       height: this.data.image.height,
       width: this.data.image.width,
+      contentType: this.data.image.content_type,
+      placeholder: this.data.image.placeholder,
+      placeholderVersion: this.data.image.placeholder_version,
+      description: this.data.image.description,
+      flags: new EmbedMediaFlagsBitField(this.data.image.flags ?? 0).freeze(),
     };
   }
 
@@ -128,6 +156,35 @@ export class Embed {
       proxyURL: this.data.video.proxy_url,
       height: this.data.video.height,
       width: this.data.video.width,
+      contentType: this.data.video.content_type,
+      placeholder: this.data.video.placeholder,
+      placeholderVersion: this.data.video.placeholder_version,
+      description: this.data.video.description,
+      flags: new EmbedMediaFlagsBitField(this.data.video.flags ?? 0).freeze(),
+    };
+  }
+
+  /**
+   * @typedef {Object} EmbedAudioData
+   * @property {?string} url The URL of the audio
+   * @property {?string} proxyURL The proxy URL of the audio
+   * @property {?string} contentType The media type of the audio
+   * @property {?string} description The description of the audio
+   */
+
+  /**
+   * The audio of this embed.
+   *
+   * @type {?EmbedAudioData}
+   * @readonly
+   */
+  get audio() {
+    if (!this.data.audio) return null;
+    return {
+      url: this.data.audio.url ?? null,
+      proxyURL: this.data.audio.proxy_url ?? null,
+      contentType: this.data.audio.content_type ?? null,
+      description: this.data.audio.description ?? null,
     };
   }
 
@@ -188,6 +245,17 @@ export class Embed {
   }
 
   /**
+   * The components that make up this embed. Only present on
+   * {@link https://docs.discord.com/developers/link-previews/component-embeds component embeds}.
+   *
+   * @type {ContainerComponent[]}
+   * @readonly
+   */
+  get components() {
+    return this.data.components?.map(component => createComponent(component)) ?? [];
+  }
+
+  /**
    * The accumulated length for the embed title, description, fields, footer text, and author name.
    *
    * @type {number}
@@ -238,11 +306,13 @@ export class Embed {
       this.footer?.iconURL === other.footer?.icon_url &&
       this.footer?.text === other.footer?.text &&
       this.image?.url === other.image?.url &&
+      this.flags.bitfield === (other.flags ?? 0) &&
       this.thumbnail?.url === other.thumbnail?.url &&
       (this.timestamp && Date.parse(this.timestamp)) === (other.timestamp ? Date.parse(other.timestamp) : null) &&
       this.title === (other.title ?? null) &&
       this.url === (other.url ?? null) &&
       this.video?.url === other.video?.url &&
+      this.data.audio?.url === other.audio?.url &&
       isEqual(this.fields, other.fields?.map(field => ({ ...field, inline: field.inline ?? false })) ?? []) &&
       isEqual(this.provider, other.provider ?? null)
     );
