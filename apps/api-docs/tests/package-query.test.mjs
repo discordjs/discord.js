@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { sqlite } from '@graindoc/client/sqlite';
-import { readPackage } from '../src/package-query.ts';
+import { releaseQuery } from '../src/queries.ts';
 import { createRelease } from '../src/ui/release.ts';
 
 const id = { ecosystem: 'npm', name: 'sample', version: '1.0.0' };
@@ -53,7 +53,7 @@ test('navigation preserves public aliases, conditions, overload order and unexpo
 	await db.save({ format_version: 1, packages: [{ id, language: 'typescript', symbols, exports: routes }] });
 	// Aliases keep source order within each entry variant.
 	const expected = [['Renamed'], ['Client'], ['Client.on'], ['Legacy']];
-	const data = await readPackage(db, id);
+	const data = await releaseQuery(db, id).getPackageIndex();
 	for (const copy of [structuredClone(data), JSON.parse(JSON.stringify(data))]) {
 		const { view } = createRelease(copy, undefined, { symbol: () => assert.fail('unexpected body read') }).release;
 		const ids = (path, entryPoint) => view.lookup(path, { entryPoint }).map((item) => item.symbol.id);

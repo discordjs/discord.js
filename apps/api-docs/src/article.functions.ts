@@ -8,7 +8,7 @@ import { catalogRelease, validateRelease, validateDeclarationId, validatePreview
 export const getArticle = createServerFn({ method: 'GET', strict: { output: false } })
 	.validator(validateRelease)
 	.handler(async ({ data: target }) => {
-		const article = await readArticle(catalogRelease(db, target), target.selected);
+		const article = await readArticle(catalogRelease(db, target), target.pkg.name, target.selected);
 		if (article === undefined) throw notFound();
 		if (article === null) return;
 		cacheRelease(target.latest);
@@ -20,7 +20,7 @@ const getLinkedDeclaration = createServerFn({ method: 'GET', strict: { output: f
 	.validator(validateDeclarationId)
 	.handler(async ({ data: { href, id } }) => {
 		const target = validateRelease(href);
-		const declaration = await readDeclaration(catalogRelease(db, target), id);
+		const declaration = await readDeclaration(catalogRelease(db, target), target.pkg.name, id);
 		if (declaration) cacheRelease(target.latest);
 		return declaration;
 	});

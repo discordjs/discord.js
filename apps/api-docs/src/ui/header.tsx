@@ -1,13 +1,13 @@
-import { useLocation, useRouter } from '@tanstack/react-router';
-import { Repeat2, Moon, Sun } from 'lucide-react';
+import { useLocation } from '@tanstack/react-router';
+import { Moon, Sun } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { catalog } from '../catalog';
-import { useReexports } from '../npm/preferences';
 import type { PackageData } from '../package.functions';
 import { DocsLink } from './docs-link';
 import { LibraryLinks, libraryLinks } from './library/library-links';
 import { PackageMenu } from './package-switcher/package-menu';
 import { PackageTrigger } from './package-switcher/package-trigger';
+import { ReexportsToggle } from './reexports';
 import { SymbolSearch } from './search/symbol-search';
 
 const packages = catalog.map(({ name }) => ({ name, href: '/npm/' + name }));
@@ -18,14 +18,12 @@ interface HeaderProps {
 }
 
 export function Header({ packageData, name = packageData?.pkg.name }: HeaderProps) {
-	const router = useRouter();
 	const currentPath = useLocation({ select: (location) => location.pathname });
 	const [dark, setDark] = useState(false);
 	useEffect(() => {
 		setDark(document.documentElement.dataset.theme === 'dark');
 	}, []);
 	const inDocs = Boolean(name);
-	const showReexports = useReexports(false);
 	useEffect(() => {
 		function shortcut(event: KeyboardEvent) {
 			if (event.isComposing || document.querySelector('[role="dialog"]:not([data-closed])')) return;
@@ -78,29 +76,7 @@ export function Header({ packageData, name = packageData?.pkg.name }: HeaderProp
 					{packageData && <SymbolSearch packageData={packageData} />}
 					<LibraryLinks pathname={currentPath} />
 					<div className="header-tools">
-						{inDocs && (
-							<button
-								type="button"
-								className="reexports-toggle"
-								role="switch"
-								aria-label="Re-exports"
-								aria-checked={showReexports}
-								title="Include re-exports from dependencies"
-								onClick={() => {
-									document.cookie =
-										'grain.reexports=' + (showReexports ? '0' : '1') + '; Path=/; SameSite=Lax; Max-Age=31536000';
-									window.dispatchEvent(new Event('grain-preferences'));
-									const url = new URL(location.href);
-									if (url.searchParams.get('kind') === 're-export') url.searchParams.delete('kind');
-									url.searchParams.delete('page');
-									void router.navigate({ href: url.pathname + url.search + url.hash, replace: true });
-								}}
-							>
-								<Repeat2 aria-hidden="true" />
-								<span>Re-exports</span>
-								<i aria-hidden="true" />
-							</button>
-						)}
+						{inDocs && <ReexportsToggle />}
 						<button
 							type="button"
 							className="theme-toggle"

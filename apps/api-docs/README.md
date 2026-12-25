@@ -32,15 +32,15 @@ done
 
 ## Browser packages
 
-For packages outside the server catalog, the app starts a module worker on demand. A tag lookup resolves the exact public URL first. On the first visit to an exact release and entry, [the worker](src/npm/database.worker.ts) calls Grain’s `extract()` and saves the portable model to SQLite. The browser stores the SQLite file in IndexedDB. A later visit to that exact URL can read the saved release without contacting npm. Clearing site data removes the saved files.
+For packages outside the server catalog, the app starts a module worker on demand. A tag lookup resolves the exact public URL first. On the first visit to an exact release and entry, [the worker](src/npm/database.worker.ts) uses `createNpmStore` from `@graindoc/npm/store`. Grain handles extraction, IndexedDB persistence and stored type views. A later visit to that exact URL can read the saved release without contacting npm. Clearing site data removes the saved files.
 
-- The server and worker share [navigation](src/package-query.ts), [article lookup](src/article-query.ts) and [member queries](src/members.ts). TanStack Router owns the results. Both sources use [the same selection rules](src/selection.ts). Only one binding can default to its first overload. A stale ID never selects an unrelated declaration.
+- The server and worker use `packageReader` from `@graindoc/client/helpers` for [navigation](src/package.functions.ts), [article lookup](src/article-query.ts) and [member queries](src/members.ts). TanStack Router owns the results. Both sources use [the same selection rules](src/selection.ts). Only one binding can default to its first overload. A stale ID never selects an unrelated declaration.
 - The app renders links and inline documentation. Grain resolves UTF-8 reference spans against the corresponding signature. Expansion uses the transformed view’s references. Local type views run in the worker with a bounded set of linked declarations. Server snapshots use the TypeScript resolver. Previewing a link or expanding a stored type never starts a new npm import. If browser extraction falls back to simplified types the page warns that some links and inherited members are missing. Retrying a full import uses a fresh worker. A failed retry leaves the offline copy intact.
-- Keep Vite’s ES worker format enabled for dynamic compiler imports. The production build includes the matching sql.js WASM asset.
+- Keep Vite’s ES worker format enabled for dynamic compiler imports. Grain supplies the matching SQLite asset.
 
 ## How a page works
 
-Start in the route. Read `loader` to see what the page fetches, then the component to see what it renders. The home page and npm routes share two server functions. Each one runs its AQL directly against the database.
+Start in the route. Read `loader` to see what the page fetches, then the component to see what it renders. The home page and npm routes share two server functions. Both read through Grain’s typed AQL helpers.
 
 Unversioned package links show the latest release at the original URL. The TanStack Start plugin generates the route tree from these directories.
 
@@ -63,7 +63,7 @@ Start work in an Action or loader and read the resulting promise with `use()` un
 
 ## Which declarations are visible
 
-[Article lookup](src/article-query.ts) uses `api.exports.where({ path })` with Grain’s public release default. An internal alias does not create a public URL. A public type can still refer to a declaration marked `internal`. [The application policy](src/queries.ts) sets `minimumRelease` to `internal` for linked declarations, member summaries, previews and type expansion. Grain continues to exclude hidden and private declarations. Navigation keeps each export’s release so the UI can distinguish aliases. The server validates the requested package and entry, and the browser uses the actual saved entry. URL parameters cannot change the release policy.
+[Article lookup](src/article-query.ts) uses `reader.findExports(path)` with Grain’s public release default. An internal alias does not create a public URL. A public type can still refer to a declaration marked `internal`. [The application policy](src/queries.ts) sets `minimumRelease` to `internal` for linked declarations, member summaries, previews and type expansion. Grain continues to exclude hidden and private declarations. Navigation keeps each export’s release so the UI can distinguish aliases. The server validates the requested package and entry, and the browser uses the actual saved entry. URL parameters cannot change the release policy.
 
 [Member queries](src/members.ts) select direct members by parent and inherited members by ID. To show override badges, the app follows the base chain and matches methods by name. A preview page uses one ordered ID query on either reader. Change its selection in `getPreviewRows` and render the new field in [preview-members.ts](src/ui/lib/preview-members.ts). The TypeScript row type follows the selection.
 

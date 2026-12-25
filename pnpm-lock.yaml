@@ -252,23 +252,20 @@ importers:
         specifier: 5.3.1
         version: 5.3.1
       '@graindoc/client':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 0.7.1
+        version: 0.7.1
       '@graindoc/crawler':
-        specifier: 1.3.0
-        version: 1.3.0
+        specifier: 1.3.1
+        version: 1.3.1
       '@graindoc/model':
-        specifier: 0.2.1
-        version: 0.2.1
-      '@graindoc/npm':
-        specifier: 0.4.0
-        version: 0.4.0
-      '@graindoc/server':
-        specifier: 0.4.0
-        version: 0.4.0
-      '@graindoc/wasm':
         specifier: 0.3.0
         version: 0.3.0
+      '@graindoc/npm':
+        specifier: 0.5.0
+        version: 0.5.0
+      '@graindoc/server':
+        specifier: 0.4.2
+        version: 0.4.2
       '@shikijs/langs':
         specifier: 4.6.1
         version: 4.6.1
@@ -311,9 +308,6 @@ importers:
       shiki:
         specifier: 4.6.1
         version: 4.6.1
-      sql.js:
-        specifier: 1.13.0
-        version: 1.13.0
       tailwindcss:
         specifier: 4.3.5
         version: 4.3.5
@@ -336,9 +330,6 @@ importers:
       '@types/react-dom':
         specifier: 19.3.0
         version: 19.3.0(@types/react@19.3.0)
-      '@types/sql.js':
-        specifier: 1.4.9
-        version: 1.4.9
       '@vitejs/plugin-react':
         specifier: 6.4.0
         version: 6.4.0(babel-plugin-react-compiler@1.0.0)(oxc-transform-react@0.164.0)(vite@8.4.5(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.21.0)(yaml@2.9.1))
@@ -3372,27 +3363,27 @@ packages:
   '@fumari/image-size@0.1.1':
     resolution: {integrity: sha512-iaiV2wyzJ4mW358NX4CX3yGit+WjKYzpaQ+rldK9BjL/5jFpeV6ruWnZVq7MEyMn3Gd0DLi8g/79NZAAQaGscw==}
 
-  '@graindoc/aql@0.3.0':
-    resolution: {integrity: sha512-4b8OyYKh/G2l7wVHDLjWa7FYGkoj0Ph8uHw2K2pmf7IZs+KiLNeG3f647PA9wleydeyj7AX/3l9jolFXLkzOZg==}
+  '@graindoc/aql@0.3.1':
+    resolution: {integrity: sha512-zWT/nZjAoMe0KbJH8uIF1okwtFzY51o77SLlpXhZgBBczK30MVe0cTcBVdRAVXAclrR3nTZjo6ZQFzBBeGdWcw==}
 
-  '@graindoc/client@0.6.0':
-    resolution: {integrity: sha512-5zDfmIS3Fxh+qOe+vGqGNZ56ysppFs8SuUOZKltEYWQ6rYLWxzZxLCBLWVPrr7e6qXxphg/vDv8yjVd++TsJ+w==}
+  '@graindoc/client@0.7.1':
+    resolution: {integrity: sha512-3wTV+BDk80D0UrH3FYn9puL6NCMmuW/UzJNKPDgulRwixwMALL98I8JlVu6BpzALI5nMtckHId3HHzFIVPcsrw==}
     hasBin: true
 
-  '@graindoc/crawler@1.3.0':
-    resolution: {integrity: sha512-Rqd+pCHbMiHSkLpXR/kN2PPDosIhfTAsCEoALD47+djAe7QgL5OCuDzy9Kgihw2zBD/p6jXzwHEhgqjei4yzeQ==}
+  '@graindoc/crawler@1.3.1':
+    resolution: {integrity: sha512-eZreGH+OTu2REwQElaRZHlew6nKUF5Fww4fw3goFZbvkwDeyy4oH0AsiYOOvm3Su9cD/xyWKFiuF+/WzeTbMyg==}
 
-  '@graindoc/model@0.2.1':
-    resolution: {integrity: sha512-tPzK6iqrJnBG8GOKd6bR74o20jIDrtJY+em23FbexYXpd87FTN8xIq+4F1XRvwhOpDuEOvXrZ7qEd5rOhZki4A==}
+  '@graindoc/model@0.3.0':
+    resolution: {integrity: sha512-w2XXlAlASum2A5s3r44fcN33r8R4Mx2Tbbt0HnikS0kvoQRjpjhRuOIy4E5Kvhup5fCpB9m+gW/SOqw9eUB78w==}
 
-  '@graindoc/npm@0.4.0':
-    resolution: {integrity: sha512-3xv7jLaz+f8nFq5J7opvEygKI2UWJ7srg424nLns2ulKjY2wzXhdSaNVCFA2Up+meoQ2f8VgNh0WqI6j+3H7uQ==}
+  '@graindoc/npm@0.5.0':
+    resolution: {integrity: sha512-dV/rFemUVgoNf4B6w+oSoqutYig19umXalsOSX3DjqhFWXgJnTITy3dQQlnGU/etgvU61h3xC+qIJxzuww/EHQ==}
 
-  '@graindoc/server@0.4.0':
-    resolution: {integrity: sha512-+r4ayAE7LzQNXbTzNunSpvQfr11BVEGadA1IbF55jDwe/+PD9LQKeC3wOVCpgoonHn/hlyFgqLmAiVSCmXR+wA==}
+  '@graindoc/server@0.4.2':
+    resolution: {integrity: sha512-DaGssB3pDVnS+1z3OWQjLQvHWiwf+NGujWEMm1aPLa7lZPXGr4kq/25eyk0R4CFR/6hHd4kVrFNq75oka+ew4g==}
 
-  '@graindoc/wasm@0.3.0':
-    resolution: {integrity: sha512-ZQ6bfJPpmQMQ4snpTeWkzcTguz3AX1DavXBjQzxgkNXdfVtwI1UgF+PXK6Ns2/L6HSxSIP+o5YzHz1KlC3qzFw==}
+  '@graindoc/wasm@0.4.0':
+    resolution: {integrity: sha512-3tEWb83rDMGRiHqniaVIaz1ztqIzx/lZi9wawKfkV469hcClfwY/Gqblkf1lPZWDAixZ+t0nghb9TLoO1/63/w==}
 
   '@hutson/parse-repository-url@5.0.0':
     resolution: {integrity: sha512-e5+YUKENATs1JgYHMzTr2MW/NDcXGfYFAuOQU8gJgF/kEh4EqKgfGrfLI67bMD4tbhZVlkigz/9YYwWcbOFthg==}
@@ -6826,9 +6817,6 @@ packages:
   '@types/doctrine@0.0.9':
     resolution: {integrity: sha512-eOIHzCUSH7SMfonMG1LsC2f8vxBFtho6NGBznK41R84YzPuvSBzrhEps33IsQiOW9+VL6NQ9DbjQJznk/S4uRA==}
 
-  '@types/emscripten@1.41.6':
-    resolution: {integrity: sha512-uN+9i8bFT5CUcZfyIEYDrSueACEyKGbUs5kC/72DGlZZoinh84sJfVV0i8UOJD1asdzkvLPBRrKs41kZ8MdEXg==}
-
   '@types/esrecurse@4.3.1':
     resolution: {integrity: sha512-xJBAbDifo5hpffDBuHl0Y8ywswbiAp/Wi7Y/GtAgSlZyIABppyurxVueOPE8LUQOxdlgi6Zqce7uoEpqNTeiUw==}
 
@@ -6923,9 +6911,6 @@ packages:
 
   '@types/semver@7.8.0':
     resolution: {integrity: sha512-1mAINjtQCXXeLkJ9ehXkwOcBpqtLxiVtKhpUf83DdRNdQKV0iXZpaHYqRr7nj+wvxuJzoAmAwXI+sCNMv1CzLQ==}
-
-  '@types/sql.js@1.4.9':
-    resolution: {integrity: sha512-ep8b36RKHlgWPqjNG9ToUrPiwkhwh0AEzy883mO5Xnd+cL6VBH1EvSjBAAuxLUFF2Vn/moE3Me6v9E1Lo+48GQ==}
 
   '@types/superagent@8.1.11':
     resolution: {integrity: sha512-KA7srSW/HENDtOw9DOqaFLgWuMqN9WgjEw62lh9dpvRaZDkhdOkazASd7X7i2eMUYLHa1U37ZttnePsH5zTDHw==}
@@ -15884,42 +15869,44 @@ snapshots:
 
   '@fumari/image-size@0.1.1': {}
 
-  '@graindoc/aql@0.3.0':
+  '@graindoc/aql@0.3.1':
     dependencies:
-      '@graindoc/model': 0.2.1
+      '@graindoc/model': 0.3.0
 
-  '@graindoc/client@0.6.0':
+  '@graindoc/client@0.7.1':
     dependencies:
-      '@graindoc/crawler': 1.3.0
-      '@graindoc/model': 0.2.1
+      '@graindoc/crawler': 1.3.1
+      '@graindoc/model': 0.3.0
 
-  '@graindoc/crawler@1.3.0':
+  '@graindoc/crawler@1.3.1':
     dependencies:
-      '@graindoc/aql': 0.3.0
-      '@graindoc/model': 0.2.1
+      '@graindoc/aql': 0.3.1
+      '@graindoc/model': 0.3.0
 
-  '@graindoc/model@0.2.1': {}
+  '@graindoc/model@0.3.0': {}
 
-  '@graindoc/npm@0.4.0':
+  '@graindoc/npm@0.5.0':
     dependencies:
-      '@graindoc/aql': 0.3.0
-      '@graindoc/crawler': 1.3.0
-      '@graindoc/model': 0.2.1
-      '@graindoc/wasm': 0.3.0
+      '@graindoc/aql': 0.3.1
+      '@graindoc/client': 0.7.1
+      '@graindoc/crawler': 1.3.1
+      '@graindoc/model': 0.3.0
+      '@graindoc/wasm': 0.4.0
       semver: 7.7.4
+      sql.js: 1.13.0
       typescript: 5.9.3
 
-  '@graindoc/server@0.4.0':
+  '@graindoc/server@0.4.2':
     dependencies:
-      '@graindoc/client': 0.6.0
-      '@graindoc/crawler': 1.3.0
-      '@graindoc/model': 0.2.1
+      '@graindoc/client': 0.7.1
+      '@graindoc/crawler': 1.3.1
+      '@graindoc/model': 0.3.0
 
-  '@graindoc/wasm@0.3.0':
+  '@graindoc/wasm@0.4.0':
     dependencies:
       '@emnapi/core': 2.0.0-beta.6
       '@emnapi/runtime': 2.0.0-beta.6
-      '@graindoc/model': 0.2.1
+      '@graindoc/model': 0.3.0
       '@napi-rs/wasm-runtime': 1.3.0(@emnapi/core@2.0.0-beta.6)(@emnapi/runtime@2.0.0-beta.6)
       typescript: 5.9.3
 
@@ -18861,8 +18848,6 @@ snapshots:
 
   '@types/doctrine@0.0.9': {}
 
-  '@types/emscripten@1.41.6': {}
-
   '@types/esrecurse@4.3.1': {}
 
   '@types/estree-jsx@1.0.5':
@@ -18961,11 +18946,6 @@ snapshots:
   '@types/resolve@1.20.6': {}
 
   '@types/semver@7.8.0': {}
-
-  '@types/sql.js@1.4.9':
-    dependencies:
-      '@types/emscripten': 1.41.6
-      '@types/node': 24.19.5
 
   '@types/superagent@8.1.11':
     dependencies:

@@ -1,6 +1,6 @@
 import type { FragmentPackage, FragmentExport } from '@graindoc/crawler';
 import type { PackageId, Reference, SymbolSummary, Symbol as ApiSymbol } from '@graindoc/model';
-import type { typeView } from '@graindoc/wasm';
+import type { storedTypeView } from '@graindoc/npm/store';
 import type { getMembers, getPreviewRows } from '../../members';
 import type { selection } from './address';
 
@@ -38,7 +38,7 @@ export interface PackageView extends FragmentPackage {
 }
 export interface Release {
 	retryImport?(): Promise<void>;
-	typeView?(id: string, mode: 'expand' | 'simplify', depth: number): ReturnType<typeof typeView>;
+	typeView?(id: string, mode: 'expand' | 'simplify', depth: number): ReturnType<typeof storedTypeView>;
 	view: PackageView;
 	graph: { dependencies?: Dependency[] };
 	id: PackageId;

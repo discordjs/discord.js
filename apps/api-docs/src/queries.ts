@@ -1,4 +1,5 @@
 import type { Reader } from '@graindoc/client/database';
+import { packageReader } from '@graindoc/client/helpers';
 import type { EntryPoint, PackageId } from '@graindoc/model';
 import { validateReferenceHref } from '@graindoc/server/catalog';
 import { site } from './catalog.ts';
@@ -13,15 +14,9 @@ export function validateRelease(href: string) {
 // previews can include internal releases, but never private or hidden symbols.
 export const minimumRelease = 'internal';
 
-export function spec(id: PackageId) {
-	return `${id.name}@${id.version}`;
-}
-
 export function releaseQuery(db: Reader, id: PackageId, entryPoint?: EntryPoint) {
-	const api = db.package(spec(id), entryPoint ?? { allEntries: true });
-	return { db, api, id };
+	return packageReader(db, id, { entryPoint, minimumRelease });
 }
-export type ReleaseQuery = ReturnType<typeof releaseQuery>;
 
 type CatalogTarget = ReturnType<typeof validateRelease>;
 

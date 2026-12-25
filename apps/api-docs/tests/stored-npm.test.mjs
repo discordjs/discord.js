@@ -2,8 +2,6 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { sqlite } from '@graindoc/client/sqlite';
 import { findDeclaration, readArticle } from '../src/article-query.ts';
-import { resolvedEntry, storageKey } from '../src/npm/stored.ts';
-import { readPackage } from '../src/package-query.ts';
 import { releaseQuery } from '../src/queries.ts';
 import { chooseDeclaration } from '../src/selection.ts';
 import { createRelease } from '../src/ui/release.ts';
@@ -66,30 +64,18 @@ test('stored article queries keep separate bindings, overloads, entry conditions
 		const release = releaseQuery(db, pkg, selected.entryPoint);
 		assert.equal(await findDeclaration(release, selected), expected, JSON.stringify(selected));
 	}
-	const article = await readArticle(releaseQuery(db, pkg, entry), { path, entryPoint: entry, overload: 2 });
+	const article = await readArticle(releaseQuery(db, pkg, entry), pkg.name, { path, entryPoint: entry, overload: 2 });
 	assert.equal(article.declaration.id, 'second');
 	const { signature, documentation } = article.declaration;
 	assert.deepEqual(documentation.content[0].reference, link.reference);
 	assert.deepEqual(signature.excerpt_references, [link]);
-	const { view } = createRelease(await readPackage(db, pkg), article, {}).release;
+	const { view } = createRelease(await releaseQuery(db, pkg).getPackageIndex(), article, {}).release;
 	const expression = layoutSignature(signature.text, view.resolveSignature(signature));
 	assert.deepEqual(
 		expression.parts.filter((part) => part.targets.length).map((part) => part.text),
 		['Client'],
 	);
 	assert.equal(expression.unpositioned.length, 0);
-});
-
-test('SQLite files use exact package, entry and normalized conditions', () => {
-	assert.notEqual(
-		storageKey({ id: pkg, entryPoint: { path: '.' } }),
-		storageKey({ id: pkg, entryPoint: { path: '.', conditions: [] } }),
-	);
-	const key = storageKey({ id: pkg, entryPoint: entry });
-	assert.equal(key, storageKey({ id: pkg, entryPoint: { ...entry, conditions: ['import', 'node'] } }));
-	assert.notEqual(key, storageKey({ id: pkg, entryPoint: { path: './v10' } }));
-	assert.notEqual(key, storageKey({ id: { ...pkg, version: '2.0.0' }, entryPoint: entry }));
-	assert.notEqual(storageKey({ id: pkg }), storageKey({ id: pkg, entryPoint: { path: '.' } }));
 });
 
 test('distinguish stale selectors, alternate bindings and a single overload group', () => {
@@ -99,14 +85,4 @@ test('distinguish stale selectors, alternate bindings and a single overload grou
 	assert.equal(chooseDeclaration(group, { kind: 'class' }), undefined);
 	assert.equal(chooseDeclaration(group, { id: '2', overload: 1 }), undefined);
 	assert.equal(chooseDeclaration([...group, { ...group[0], id: 'alt', symbolId: 'two' }], {}), null);
-});
-
-test('use the saved entry for omitted conditions and preserve explicit restrictions', () => {
-	const saved = [{ path: './v10', conditions: ['import'] }];
-	assert.equal(resolvedEntry(undefined, []), undefined);
-	assert.equal(resolvedEntry(undefined, [...saved, { path: '.' }]), undefined);
-	assert.deepEqual(resolvedEntry(undefined, saved), { path: './v10', conditions: ['import'] });
-	assert.deepEqual(resolvedEntry({ path: './v10' }, saved), { path: './v10', conditions: ['import'] });
-	assert.deepEqual(resolvedEntry({ path: './v10', conditions: [] }, saved), { path: './v10', conditions: [] });
-	assert.deepEqual(resolvedEntry({ path: './missing' }, saved), { path: './missing' });
 });

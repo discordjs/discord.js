@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { sqlite } from '@graindoc/client/sqlite';
+import { storedTypeView } from '@graindoc/npm/store';
 import { readArticle } from '../src/article-query.ts';
 import { getMembers, getPreviewRows } from '../src/members.ts';
-import { storedTypeView } from '../src/npm/type-view.ts';
 import { releaseQuery } from '../src/queries.ts';
 
 const shared = { visibility: 'public', release: 'public', documentation: { summary: '', markdown: '' } };
@@ -44,10 +44,10 @@ test('previews preserve duplicate and missing slots and include visible internal
 	];
 	await db.save({ format_version: 1, packages: [{ id, language: 'typescript', symbols, exports: [] }] });
 	const release = releaseQuery(db, id);
-	const linked = await readArticle(release, { path: [], id: 'Owner.run' });
+	const linked = await readArticle(release, id.name, { path: [], id: 'Owner.run' });
 	assert.equal(linked.declaration.signature.result, 'void');
-	assert.equal(await readArticle(release, { path: [], id: 'Owner.hidden' }), undefined);
-	assert.equal(await readArticle(release, { path: [], id: 'Owner.private' }), undefined);
+	assert.equal(await readArticle(release, id.name, { path: [], id: 'Owner.hidden' }), undefined);
+	assert.equal(await readArticle(release, id.name, { path: [], id: 'Owner.private' }), undefined);
 	const ids = ['Owner.run', 'missing', 'Owner.hidden', 'Owner', 'Owner.private', 'Owner.protected', 'Owner.run'];
 	const rows = await getPreviewRows(release, ids);
 	assert.deepEqual(
@@ -73,7 +73,7 @@ test('type expansion stops before rendering a truncated interface', async (conte
 	const methods = Array.from({ length: 2_048 }, (_, index) => method(owner.id, 'method' + index));
 	const symbols = [owner, ...methods];
 	await db.save({ format_version: 1, packages: [{ id, language: 'typescript', symbols, exports: [] }] });
-	await assert.rejects(storedTypeView(releaseQuery(db, id), owner.id, 'expand', 2), /exceeds 2,048/);
+	await assert.rejects(storedTypeView(releaseQuery(db, id), owner.id, { mode: 'expand', depth: 2 }), /exceeds 2,048/);
 });
 
 test('load matching overrides across base classes in one set, even on a cyclic hierarchy', async (context) => {

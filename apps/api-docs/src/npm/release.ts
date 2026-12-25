@@ -1,20 +1,18 @@
 import type { EntryPoint, PackageId } from '@graindoc/model';
-import type { NpmMetadata } from '@graindoc/npm';
+import { sameNpmSource, type StoredNpmRelease } from '@graindoc/npm/store';
 import type { Release } from '../ui/lib/types';
 import { createRelease, type ReleaseReader } from '../ui/release';
-import { storageKey, type StoredSource } from './stored';
 import { request } from './worker-client';
 
-export function browserReader(stored: StoredSource): ReleaseReader {
+export function browserReader(stored: StoredNpmRelease): ReleaseReader {
 	return {
 		symbol: (id) => request((worker) => worker.symbol(stored, id)),
 		async retryImport() {
-			const result = await request((worker) => worker.importRelease(stored.request, 'retry'), 'fresh');
-			const metadata: NpmMetadata | undefined = result.pkg.metadata;
-			if (!metadata?.simplified) location.reload();
+			const result = await request((worker) => worker.retryImport(stored.request), 'fresh');
+			if (!result.simplified) location.reload();
 		},
 		previewRows: (ids) => request((worker) => worker.previewRows(stored, ids)),
-		typeView: (id, mode, depth) => request((worker) => worker.typeView(stored, id, mode, depth)),
+		typeView: (id, mode, depth) => request((worker) => worker.typeView(stored, id, { mode, depth })),
 	};
 }
 
@@ -25,7 +23,7 @@ export async function openRelease(
 	current?: { release: Release; entryPoint?: EntryPoint } | null,
 ) {
 	const source = { id, entryPoint };
-	if (current && storageKey({ id: current.release.id, entryPoint: current.entryPoint }) === storageKey(source))
+	if (current && sameNpmSource({ id: current.release.id, entryPoint: current.entryPoint }, source))
 		return current.release;
 	const data = await request((worker) => worker.navigation(source));
 	if (!data) throw new Error('Package is not stored in this browser');

@@ -11,7 +11,7 @@ export const CurrentRelease = createContext<{ release: Release; entryPoint?: Ent
 export type ReleaseReader = Pick<PackageView, 'symbol' | 'previewRows'> & Pick<Release, 'typeView' | 'retryImport'>;
 
 export function createRelease(
-	{ pkg, exports, declarations }: PackageData,
+	{ pkg, language, exports, declarations }: PackageData,
 	article: Article | undefined,
 	{ symbol, previewRows, typeView, retryImport }: ReleaseReader,
 ) {
@@ -22,9 +22,9 @@ export function createRelease(
 	const bindings = Map.groupBy(declarations, (row) => row.symbolId);
 	const meta = {
 		id,
-		language: 'typescript',
+		language,
 		chunks: ['chunks/0000000000000000-0.json'],
-		symbols: declarations.map((row) => ({ ...row, visibility: 'public', chunk: 0 })),
+		symbols: declarations.map((row) => ({ ...row, chunk: 0 })),
 		exports: exports.flatMap(({ path, entryPoint, conditions, symbolId, release }) =>
 			(bindings.get(symbolId) ?? []).map((row) => ({
 				path,

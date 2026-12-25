@@ -1,5 +1,5 @@
+import type { NpmSource } from '@graindoc/npm/store';
 import { getArticle } from '~/article.functions';
-import type { Source } from '~/npm/stored';
 import { request } from '~/npm/worker-client';
 import type { PackageData } from '~/package.functions';
 import type { Article, Selection } from '~/ui/lib/types';
@@ -7,7 +7,7 @@ import { Reference } from '~/ui/reference';
 import { Route as PackageRoute } from './route';
 
 interface Loader {
-	context: { href: string; selected: Selection; source?: Source };
+	context: { href: string; selected: Selection; source?: NpmSource };
 	parentMatchPromise: Promise<{ loaderData?: PackageData }>;
 }
 

@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
 import { serverReader } from '../article.functions';
 import { site } from '../catalog';
-import { useReexports } from '../npm/preferences';
 import { browserReader } from '../npm/release';
 import type { PackageData } from '../package.functions';
 import type { Article } from './lib/types';
 import { UnbrandedPackage } from './package-mark';
+import { useReexports } from './reexports';
 import { ReferencePage } from './reference-page';
 import { createRelease } from './release';
 
@@ -23,7 +23,7 @@ export function Reference({ href, packageData, article }: ReferenceProps) {
 		const reader = packageData.stored ? browserReader(packageData.stored) : serverReader(packageUri);
 		return createRelease(packageData, article, reader);
 	}, [packageData, article, packageUri]);
-	const showReexports = useReexports(false);
+	const showReexports = useReexports();
 
 	return (
 		<UnbrandedPackage value={packageData.pkg.name}>

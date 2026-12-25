@@ -1,18 +1,18 @@
+import type { PackageReader } from '@graindoc/client/helpers';
 import { baseClass } from '@graindoc/crawler';
 import type { Symbol as ApiSymbol } from '@graindoc/model';
-import { minimumRelease, type ReleaseQuery } from './queries.ts';
 import { memberSummary } from './ui/members/member-summary.ts';
 
-export function getPreviewRows({ db, api }: ReleaseQuery, ids: string[]) {
-	return db.all(
-		api.declarations.where({ ids, minimumRelease }).select({
+export function getPreviewRows(reader: PackageReader, ids: string[]) {
+	return reader.getDeclarations(ids, {
+		select: {
 			id: true,
 			name: true,
 			kind: true,
 			signature: { text: true },
 			source: { start: true },
-		}),
-	);
+		},
+	});
 }
 
 const memberFields = {
@@ -26,13 +26,12 @@ const memberFields = {
 	documentation: { summary: true, markdown: true },
 } as const;
 
-export async function getMembers({ db, api }: ReleaseQuery, owner: ApiSymbol) {
+export async function getMembers(reader: PackageReader, owner: ApiSymbol) {
 	const base = baseClass(owner);
 	const inheritedIds = owner.inherited_members?.flatMap(({ target }) => target.target ?? []) ?? [];
 	if (base) inheritedIds.push(base);
-	const children = (parent: string | string[]) =>
-		db.all(api.declarations.where({ parent, minimumRelease }).select(memberFields));
-	const byIds = (ids: string[]) => db.all(api.declarations.where({ ids, minimumRelease }).select(memberFields));
+	const children = (parent: string | string[]) => reader.getChildren(parent, { select: memberFields });
+	const byIds = (ids: string[]) => reader.getDeclarations(ids, { select: memberFields });
 
 	const [direct, inherited] = await Promise.all([children(owner.id), inheritedIds.length ? byIds(inheritedIds) : []]);
 	const visible = [...direct, ...inherited].filter((item) => item !== null);

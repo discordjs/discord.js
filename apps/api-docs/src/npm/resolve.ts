@@ -1,8 +1,8 @@
+import { resolveNpmRelease } from '@graindoc/npm/store';
 import { redirect } from '@tanstack/react-router';
 import { address, exactVersion, fromSegments, packageHref } from '../ui/lib/address';
 import { specifier } from '../ui/lib/search';
 import { resourceUri } from '../uri';
-import { request } from './worker-client';
 
 // Resolve old /open links and npm tags without a redirect service.
 async function resolveLocation({ pathname, searchParams: params }: URL) {
@@ -18,8 +18,7 @@ async function resolveLocation({ pathname, searchParams: params }: URL) {
 	if (!requested) return '/?invalid=1';
 	if (!open && exactVersion(requested.version)) return;
 	try {
-		const id = await request((worker) => worker.resolve(requested));
-		if (!id) return '/?invalid=1';
+		const id = await resolveNpmRelease(requested);
 		const query = new URLSearchParams(params);
 		for (const key of ['registry', 'package', 'version']) query.delete(key);
 		return packageHref(id) + (query.size ? '?' + query : '');
