@@ -243,7 +243,7 @@ export function escapeItalic(text: string): string {
 	);
 	idx = 0;
 	return newText.replaceAll(
-		/(?<=^|[^_])(?<!<a?:.+|(?<!<)https?:\/\/\S*|<[^\s:]+:\/[^\s>]*)_(?!:\d+>)([^_]|__|$)/g,
+		/(?<=^|[^_])(?<!<a?:\w*(?=\w*:\d+>)|(?<!<)https?:\/\/\S*|<[^\s:]+:\/[^\s>]*)_(?!:\d+>)([^_]|__|$)/g,
 		(_, match) => {
 			if (match === '__') return ++idx % 2 ? `\\_${match}` : `${match}\\_`;
 			return `\\_${match}`;
@@ -271,7 +271,7 @@ export function escapeBold(text: string): string {
  */
 export function escapeUnderline(text: string): string {
 	let idx = 0;
-	return text.replaceAll(/(?<!<a?:.+|https?:\/\/\S+)__(_)?(?!:\d+>)/g, (_, match) => {
+	return text.replaceAll(/(?<!<a?:\w*(?=\w*:\d+>)|https?:\/\/\S+)__(_)?(?!:\d+>)/g, (_, match) => {
 		if (match) return ++idx % 2 ? `${match}\\_\\_` : `\\_\\_${match}`;
 		return '\\_\\_';
 	});
