@@ -1,7 +1,7 @@
 import { Buffer } from 'node:buffer';
 import { STATUS_CODES } from 'node:http';
 import { types } from 'node:util';
-import { request, Headers, FormData as UndiciFormData, Agent } from 'undici';
+import { type RequestInit, request, Headers, FormData as UndiciFormData, Agent } from 'undici';
 import type { IncomingHttpHeaders } from 'undici/types/header.js';
 import type { RequestInitLike, ResponseLike } from '../shared.js';
 
@@ -118,4 +118,24 @@ function globalToUndiciFormData(fd: globalThis.FormData): UndiciFormData {
 	}
 
 	return clone;
+}
+
+export function toUndiciRequestInit(options: RequestInitLike): RequestInit {
+	const { method, headers, body, dispatcher, signal } = options;
+
+	const init: RequestInit = { method, headers };
+
+	if (body !== undefined && body !== null) {
+		init.body = body instanceof globalThis.FormData ? globalToUndiciFormData(body) : body;
+	}
+
+	if (dispatcher !== undefined) {
+		init.dispatcher = dispatcher;
+	}
+
+	if (signal !== undefined) {
+		init.signal = signal;
+	}
+
+	return init;
 }
