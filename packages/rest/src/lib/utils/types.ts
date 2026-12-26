@@ -2,7 +2,7 @@ import type { Readable } from 'node:stream';
 import type { ReadableStream } from 'node:stream/web';
 import type { Collection } from '@discordjs/collection';
 import type { Awaitable, RawFile } from '@discordjs/util';
-import type { Agent, Dispatcher, Headers, RequestInit, BodyInit, Response } from 'undici';
+import type { Agent, Dispatcher, Headers, BodyInit, Response } from 'undici';
 import type { IHandler } from '../interfaces/Handler.js';
 
 export interface RestEvents {
@@ -85,7 +85,7 @@ export interface RESTOptions {
 	 * The method called to perform the actual HTTP request given a url and web `fetch` options
 	 * For example, to use global fetch, simply provide `makeRequest: fetch`
 	 */
-	makeRequest(url: string, init: RequestInit): Promise<ResponseLike>;
+	makeRequest(url: string, init: RequestInitLike): Promise<ResponseLike>;
 	/**
 	 * The media proxy path
 	 *
@@ -247,7 +247,7 @@ export interface APIRequest {
 	/**
 	 * Additional HTTP options for this request
 	 */
-	options: RequestInit;
+	options: RequestInitLike;
 	/**
 	 * The full path used to make the request
 	 */
@@ -260,6 +260,14 @@ export interface APIRequest {
 	 * The API route identifying the ratelimit for this request
 	 */
 	route: string;
+}
+
+export interface RequestInitLike {
+	method: string;
+	headers: Record<string, string>;
+	body?: BodyInit | FormData | null | undefined;
+	dispatcher?: Dispatcher | undefined;
+	signal?: AbortSignal | undefined;
 }
 
 export interface ResponseLike extends Pick<

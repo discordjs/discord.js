@@ -2,10 +2,10 @@ import { Buffer } from 'node:buffer';
 import { DiscordSnowflake } from '@sapphire/snowflake';
 import type { Snowflake } from 'discord-api-types/v10';
 import { Routes } from 'discord-api-types/v10';
-import { type FormData, fetch, MockAgent, setGlobalDispatcher } from 'undici';
+import { FormData, fetch, MockAgent, setGlobalDispatcher } from 'undici';
 import type { Interceptable, MockInterceptor } from 'undici/types/mock-interceptor.js';
 import { beforeEach, afterEach, test, expect, vitest } from 'vitest';
-import { REST } from '../src/index.js';
+import { REST, toUndiciRequestInit } from '../src/index.js';
 import { genPath } from './util.js';
 
 const newSnowflake: Snowflake = DiscordSnowflake.generate().toString();
@@ -14,7 +14,11 @@ const api = new REST().setToken('A-Very-Fake-Token');
 
 const makeRequestMock = vitest.fn(fetch);
 
-const fetchApi = new REST({ makeRequest: makeRequestMock }).setToken('A-Very-Fake-Token');
+const fetchApi = new REST({
+	makeRequest(url, options) {
+		return makeRequestMock(url, toUndiciRequestInit(options));
+	},
+}).setToken('A-Very-Fake-Token');
 
 // @discordjs/rest uses the `content-type` header to detect whether to parse
 // the response as JSON or as an ArrayBuffer.
@@ -28,6 +32,7 @@ let mockAgent: MockAgent;
 let mockPool: Interceptable;
 
 beforeEach(() => {
+	makeRequestMock.mockClear();
 	mockAgent = new MockAgent();
 	mockAgent.disableNetConnect(); // prevent actual requests to Discord
 	setGlobalDispatcher(mockAgent); // enabled the mock client to intercept requests
@@ -447,4 +452,39 @@ test('postFile', async () => {
 		body: { foo: 'bar' },
 		appendToFormData: true,
 	});
+});
+
+test('POST with fetch preserves FormData fields and files', async () => {
+	mockPool
+		.intercept({
+			path: genPath('/fetchPostFile'),
+			method: 'POST',
+		})
+		.reply(() => ({
+			data: { test: true },
+			statusCode: 200,
+			responseOptions,
+		}));
+
+	await fetchApi.post('/fetchPostFile', {
+		files: [{ name: 'example.txt', data: Buffer.from('Hello') }],
+		body: { foo: 'bar' },
+	});
+
+	const body = makeRequestMock.mock.lastCall?.[1]?.body;
+
+	if (!(body instanceof FormData)) {
+		throw new TypeError('Expected Undici FormData');
+	}
+
+	expect(body.get('payload_json')).toBe(JSON.stringify({ foo: 'bar' }));
+
+	const file = body.get('files[0]');
+
+	if (file === null || typeof file === 'string') {
+		throw new TypeError('Expected an uploaded file');
+	}
+
+	expect(file.name).toBe('example.txt');
+	expect(await file.text()).toBe('Hello');
 });
