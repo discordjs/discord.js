@@ -14,7 +14,17 @@ const api = new REST().setToken('A-Very-Fake-Token');
 
 const makeRequestMock = vitest.fn(fetch);
 
-const fetchApi = new REST({ makeRequest: makeRequestMock }).setToken('A-Very-Fake-Token');
+const fetchApi = new REST({
+	makeRequest(url, { body, dispatcher, signal, ...options }) {
+		expect(body).toBeUndefined();
+
+		return makeRequestMock(url, {
+			...options,
+			...(dispatcher && { dispatcher }),
+			...(signal && { signal }),
+		});
+	},
+}).setToken('A-Very-Fake-Token');
 
 // @discordjs/rest uses the `content-type` header to detect whether to parse
 // the response as JSON or as an ArrayBuffer.
