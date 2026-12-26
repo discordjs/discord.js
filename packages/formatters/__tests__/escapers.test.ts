@@ -194,6 +194,25 @@ describe('Markdown escapers', () => {
 		test('basic', () => {
 			expect(escapeMaskedLink('[test](https://discord.js.org)')).toEqual('\\[test](https://discord.js.org)');
 		});
+
+		test.each([
+			[
+				'[one](https://discord.js.org) [two](https://discord.js.org)',
+				'\\[one](https://discord.js.org) \\[two](https://discord.js.org)',
+			],
+			['[one] [two](https://discord.js.org)', '\\[one] \\[two](https://discord.js.org)'],
+			['\\[one](https://discord.js.org)', '\\[one](https://discord.js.org)'],
+			['\\\\[one](https://discord.js.org)', '\\\\\\[one](https://discord.js.org)'],
+		])('every link on a line: %s', (text, escaped) => {
+			expect(escapeMaskedLink(text)).toEqual(escaped);
+		});
+
+		test.each([
+			['unfinished links', '[a]('.repeat(2_000), '[a]('.repeat(2_000)],
+			['brackets', `${'['.repeat(200_000)}a](url)`, `${'\\['.repeat(200_000)}a](url)`],
+		])('long input with many %s', (_, text, escaped) => {
+			expect(escapeMaskedLink(text) === escaped).toEqual(true);
+		});
 	});
 
 	describe('escapeQuote', () => {

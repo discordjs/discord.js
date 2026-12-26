@@ -337,7 +337,14 @@ export function escapeNumberedList(text: string): string {
  * @param text - Content to escape
  */
 export function escapeMaskedLink(text: string): string {
-	return text.replaceAll(/\[.+]\(.+\)/gm, '\\$&');
+	return text.replaceAll(/.+/g, (line) => {
+		// Every `[` before the last `](url)` of a line can start a link
+		const lastLink = line.lastIndexOf('](', line.lastIndexOf(')') - 3);
+		if (lastLink < 1) return line;
+
+		const end = lastLink - 1;
+		return line.slice(0, end).replaceAll(/(?<!\\)((?:\\\\)*)\[/g, '$1\\[') + line.slice(end);
+	});
 }
 
 /**
