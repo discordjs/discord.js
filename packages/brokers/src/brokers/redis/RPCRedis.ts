@@ -114,11 +114,11 @@ export class RPCRedisBroker<TEvents extends Record<string, any[]>, TResponses ex
 		});
 	}
 
-	protected emitEvent(id: Buffer, event: string, data: unknown) {
+	protected emitEvent(id: Buffer, group: string, event: string, data: unknown) {
 		const payload: { ack(): Promise<void>; data: unknown; reply(data: unknown): Promise<void> } = {
 			data,
 			ack: async () => {
-				await this.redisClient.xack(event, this.group, id);
+				await this.redisClient.xack(event, group, id);
 			},
 			reply: async (data) => {
 				await this.redisClient.publish(`${event}:${id.toString()}`, this.options.encode(data));
