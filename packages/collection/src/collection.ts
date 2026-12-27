@@ -566,8 +566,14 @@ export class Collection<Key, Value> extends Map<Key, Value> {
 		const iter = this.entries();
 		// eslint-disable-next-line unicorn/no-new-array
 		const results: NewValue[] = new Array(this.size);
-		for (let index = 0; index < this.size; index++) {
-			const { 0: key, 1: value } = iter.next().value!;
+		for (let index = 0; index < results.length; index++) {
+			const entry = iter.next();
+			if (entry.done) {
+				results.length = index;
+				break;
+			}
+
+			const { 0: key, 1: value } = entry.value;
 			results[index] = fn(value, key, this);
 		}
 

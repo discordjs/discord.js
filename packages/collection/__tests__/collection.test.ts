@@ -406,6 +406,16 @@ describe('firstKey() tests', () => {
 });
 
 describe('flatMap', () => {
+	test('flattens every result when the callback deletes the current entry', () => {
+		const coll = createTestCollection();
+		const mapped = coll.flatMap((value, key, collection) => {
+			collection.delete(key);
+			return createCollectionFrom([key, value]);
+		});
+
+		expect([...mapped]).toStrictEqual([...createTestCollection()]);
+	});
+
 	test('flats items from collection into a single collection', () => {
 		const coll = new Collection<string, { a: Collection<string, number> }>();
 		const coll1 = createCollectionFrom(['z', 1], ['x', 2]);
@@ -581,6 +591,33 @@ describe('map() tests', () => {
 			expect(this).toBeNull();
 			return true;
 		}, null);
+	});
+
+	test('maps every entry when the callback deletes the current key', () => {
+		const mapped = createTestCollection().map((value, key, collection) => {
+			collection.delete(key);
+			return value;
+		});
+
+		expect(mapped).toStrictEqual([1, 2, 3]);
+	});
+
+	test('skips deleted entries without leaving holes in the result', () => {
+		const mapped = createTestCollection().map((value, key, collection) => {
+			if (key === 'a') collection.delete('b');
+			return value;
+		});
+
+		expect(mapped).toStrictEqual([1, 3]);
+	});
+
+	test('does not extend the iteration when the callback appends an entry', () => {
+		const mapped = createTestCollection().map((value, key, collection) => {
+			if (key === 'a') collection.set('d', 4);
+			return value;
+		});
+
+		expect(mapped).toStrictEqual([1, 2, 3]);
 	});
 
 	test('map items in a collection into an array', () => {
