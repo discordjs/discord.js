@@ -1,4 +1,4 @@
-import type { FragmentTypeView } from '@graindoc/crawler';
+import type { PackageTypeView } from '@graindoc/crawler';
 
 const pairs = new Map([
 	['(', ')'],
@@ -63,10 +63,10 @@ function findBreaks(source: string) {
 }
 
 // Preserve link targets and clipboard text. Never split a linked fragment.
-function applyBreaks(value: FragmentTypeView, breaks: Breaks) {
+function applyBreaks(value: PackageTypeView, breaks: Breaks) {
 	let offset = 0;
 	let whitespace = false;
-	const parts: FragmentTypeView['parts'] = [];
+	const parts: PackageTypeView['parts'] = [];
 	for (const part of value.parts) {
 		let text = '';
 		for (let i = 0; i < part.text.length; i++, offset++) {
@@ -87,7 +87,7 @@ function applyBreaks(value: FragmentTypeView, breaks: Breaks) {
 	return { ...value, parts };
 }
 
-export function layoutSignature(source: string, value: FragmentTypeView): FragmentTypeView {
+export function layoutSignature(source: string, value: PackageTypeView): PackageTypeView {
 	if (source.length <= 68 || source.length > 16000 || /[\x60/]/.test(source)) return value;
 	const breaks = findBreaks(source);
 	return breaks?.size ? applyBreaks(value, breaks) : value;

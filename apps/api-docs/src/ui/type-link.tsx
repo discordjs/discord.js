@@ -1,6 +1,15 @@
 import { PreviewCard } from '@base-ui/react/preview-card';
 import { ArrowUpRight, Box } from 'lucide-react';
-import { Fragment, createContext, useTransition, use, useContext, useState, type ContextType } from 'react';
+import {
+	Fragment,
+	createContext,
+	startTransition,
+	useActionState,
+	use,
+	useContext,
+	useState,
+	type ContextType,
+} from 'react';
 import { DocsLink } from './docs-link';
 import { KindIcon, KindTooltips } from './kind-icon';
 import { docsRegistry } from './lib/address';
@@ -169,23 +178,21 @@ interface PreviewDetailsProps extends PreviewProps {
 }
 function PreviewDetails({ href, initial }: PreviewDetailsProps) {
 	const current = use(CurrentRelease);
-	const [appending, startTransition] = useTransition();
-	const [pages, setPages] = useState<Promise<PreviewData | null>[]>([]);
-	const members = [...initial.members];
-	let failed = false;
-	for (const request of pages) {
-		const page = use(request);
-		if (!page?.members.length) {
-			failed = true;
-			break;
-		}
-		members.push(...page.members);
-	}
-	const data = { ...initial, members };
+	type Page = { status: 'ready' | 'failed'; data: PreviewData };
+	const [{ status, data }, append, pending] = useActionState<Page, number>(
+		async (previous: Page, offset: number): Promise<Page> => {
+			if (offset !== previous.data.members.length) return previous;
+			const page = await previewPage(current, href, offset);
+			if (!page?.members.length) return { ...previous, status: 'failed' };
+			return {
+				status: 'ready',
+				data: { ...previous.data, members: [...previous.data.members, ...page.members] },
+			};
+		},
+		{ status: 'ready', data: initial },
+	);
 	function loadMore() {
-		if (appending) return;
-		const next = previewPage(current, href, members.length);
-		startTransition(() => setPages([...(failed ? pages.slice(0, -1) : pages), next]));
+		if (!pending) startTransition(() => append(data.members.length));
 	}
 	const label =
 		data.kind === 'enum'
@@ -214,7 +221,7 @@ function PreviewDetails({ href, initial }: PreviewDetailsProps) {
 					onScrollCapture={(event) => {
 						const list = event.target as HTMLElement;
 						if (
-							!failed &&
+							status === 'ready' &&
 							data.members.length < data.memberCount &&
 							list.scrollHeight - list.scrollTop - list.clientHeight < 150
 						)
@@ -238,9 +245,12 @@ function PreviewDetails({ href, initial }: PreviewDetailsProps) {
 							</DocsLink>
 						)}
 					</ScrollList>
-					{failed && (
+					{status === 'failed' && (
 						<p role="status">
-							Couldn’t load more members. <button onClick={loadMore}>Retry</button>
+							Couldn’t load more members.{' '}
+							<button disabled={pending} onClick={loadMore}>
+								Retry
+							</button>
 						</p>
 					)}
 				</div>

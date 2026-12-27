@@ -11,10 +11,10 @@ type ViewState = {
 	cache: Record<number, Display>;
 	ceiling: number;
 	simplified: boolean;
-	notice: string;
+	outcome: { status: 'ready' } | { status: 'limited' | 'failed'; message: string };
 };
 
-const original: ViewState = { level: 0, cache: {}, ceiling: 6, simplified: false, notice: '' };
+const original: ViewState = { level: 0, cache: {}, ceiling: 6, simplified: false, outcome: { status: 'ready' } };
 
 interface TypeViewsProps {
 	enabled: boolean;
@@ -35,14 +35,17 @@ export function TypeViews(props: TypeViewsProps) {
 function SignatureView({ enabled, symbol, children, tools, source }: TypeViewsProps) {
 	const current = use(CurrentRelease);
 	const { text } = symbol.signature;
-	const [request, setRequest] = useState<Promise<ViewState>>();
-	const state = request ? use(request) : original;
-	const { level, ceiling, simplified, notice } = state;
+	const [request, setRequest] = useState<{ status: 'original' } | { status: 'requested'; result: Promise<ViewState> }>({
+		status: 'original',
+	});
+	const state = request.status === 'requested' ? use(request.result) : original;
+	const { level, ceiling, simplified, outcome } = state;
+	const notice = outcome.status === 'ready' ? '' : outcome.message;
 	const active = state.cache[level];
 
 	async function expandedView(previous: ViewState, next: number): Promise<ViewState> {
 		const { level, cache } = previous;
-		if (!next || cache[next]) return { ...previous, level: next, notice: '' };
+		if (!next || cache[next]) return { ...previous, level: next, outcome: { status: 'ready' } };
 		try {
 			const { loadSignature } = await import('./load-signature');
 			const view = current && (await loadSignature(current.release, symbol, current.entryPoint, next));
@@ -51,7 +54,10 @@ function SignatureView({ enabled, symbol, children, tools, source }: TypeViewsPr
 				return {
 					...previous,
 					...(next < 0 ? { simplified: true } : { ceiling: level }),
-					notice: view.limited ? 'Expansion limit reached' : next < 0 ? 'Already simplified' : 'Fully expanded',
+					outcome: {
+						status: 'limited',
+						message: view.limited ? 'Expansion limit reached' : next < 0 ? 'Already simplified' : 'Fully expanded',
+					},
 				};
 			}
 			return {
@@ -59,10 +65,10 @@ function SignatureView({ enabled, symbol, children, tools, source }: TypeViewsPr
 				cache: { ...cache, [next]: view },
 				ceiling: next > 0 && !view.canExpand ? next : previous.ceiling,
 				level: next,
-				notice: '',
+				outcome: { status: 'ready' },
 			};
 		} catch {
-			return { ...previous, notice: 'Couldn’t resolve types. Try again.' };
+			return { ...previous, outcome: { status: 'failed', message: 'Couldn’t resolve types. Try again.' } };
 		}
 	}
 	return (
@@ -77,7 +83,7 @@ function SignatureView({ enabled, symbol, children, tools, source }: TypeViewsPr
 							level={level}
 							ceiling={ceiling}
 							simplified={simplified}
-							selectAction={(next) => setRequest(expandedView(state, next))}
+							selectAction={(next) => setRequest({ status: 'requested', result: expandedView(state, next) })}
 						/>
 					)}
 					{tools}

@@ -1,4 +1,4 @@
-import type { FragmentExport } from '@graindoc/crawler';
+import type { PackageExport } from '@graindoc/crawler';
 import type { Symbol as ApiSymbol } from '@graindoc/model';
 import { Declaration } from './declaration';
 import { DeclarationList } from './declaration-list';
@@ -9,9 +9,9 @@ import { Reveal } from './primitives/reveal';
 
 interface DeclarationContentProps extends ReferenceProps {
 	declaration: ApiSymbol;
-	members: FragmentExport[];
+	members: PackageExport[];
 	href: RouteHref;
-	variants: FragmentExport[];
+	variants: PackageExport[];
 }
 export function DeclarationContent({ declaration, members, view, hrefFor, href, variants }: DeclarationContentProps) {
 	const symbol = declaration;

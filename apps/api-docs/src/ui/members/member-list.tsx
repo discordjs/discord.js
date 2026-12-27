@@ -1,11 +1,11 @@
-import type { FragmentExport } from '@graindoc/crawler';
+import type { PackageExport } from '@graindoc/crawler';
 import type { Symbol } from '@graindoc/model';
 import { DocSection } from '../docs/doc-section';
 import type { ReferenceProps, RouteHref } from '../lib/types';
 import { useMembers } from './member-data';
 
 export interface MemberListProps extends ReferenceProps {
-	entries: FragmentExport[];
+	entries: PackageExport[];
 	owner: Symbol;
 	href: RouteHref;
 }

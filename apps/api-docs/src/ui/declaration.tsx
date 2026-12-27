@@ -1,4 +1,4 @@
-import type { FragmentExport } from '@graindoc/crawler';
+import type { PackageExport } from '@graindoc/crawler';
 import type { Symbol } from '@graindoc/model';
 import { Tag } from 'lucide-react';
 import { DocsLink } from './docs-link';
@@ -18,7 +18,7 @@ export function Declaration({
 	hrefFor,
 	variants,
 	href,
-}: ReferenceProps & { symbol: Symbol; variants: FragmentExport[]; href: RouteHref }) {
+}: ReferenceProps & { symbol: Symbol; variants: PackageExport[]; href: RouteHref }) {
 	const { signature } = symbol;
 
 	const docs = signatureDocs(symbol.documentation, signature);

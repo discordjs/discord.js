@@ -2,7 +2,7 @@ import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
 import { getRouterInstance } from '@tanstack/react-start';
 import { site } from '~/catalog';
 import { resolveRelease } from '~/npm/resolve';
-import { request } from '~/npm/worker-client';
+import { store } from '~/npm/worker-client';
 import { getPackage, type PackageData } from '~/package.functions';
 import { Header } from '~/ui/header';
 import { grainHref, resourceUri } from '~/uri';
@@ -19,7 +19,10 @@ export const Route = createFileRoute('/npm/@{-$scope}/$package/{-$version}')({
 		if (!id) return resolveRelease(href);
 
 		// Only catalog packages are available in the server database.
-		return { href, selected, name: id.name, source: pkg ? undefined : { id, entryPoint: selected.entryPoint } };
+		const reader = pkg
+			? ({ kind: 'server' } as const)
+			: ({ kind: 'browser', source: { id, entryPoint: selected.entryPoint } } as const);
+		return { href, selected, name: id.name, reader };
 	},
 	// A different symbol uses the same package. Alternate entry points can require the browser reader.
 	loaderDeps: ({ search }: { search: Record<string, unknown> }) => ({
@@ -27,8 +30,8 @@ export const Route = createFileRoute('/npm/@{-$scope}/$package/{-$version}')({
 		condition: search.condition,
 	}),
 	loader: async ({ context }): Promise<PackageData> => {
-		const { source } = context;
-		if (source) return request((worker) => worker.importRelease(source));
+		const { reader } = context;
+		if (reader.kind === 'browser') return store.importRelease(reader.source);
 		const packageUri = context.href.split(/[?#]/)[0];
 		// The homepage already loaded this exact release for the Client article.
 		// Reuse it on the first symbol click, but never substitute it for latest.

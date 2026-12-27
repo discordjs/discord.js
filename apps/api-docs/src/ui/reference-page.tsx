@@ -1,4 +1,4 @@
-import type { FragmentExport } from '@graindoc/crawler';
+import type { PackageExport } from '@graindoc/crawler';
 import type { Symbol as ApiSymbol } from '@graindoc/model';
 import { useHydrated, useRouter } from '@tanstack/react-router';
 import { useActionState } from 'react';
@@ -31,18 +31,23 @@ function Ready({ version }: { version: string }) {
 }
 
 function BasicTypes({ retry }: { retry?: Release['retryImport'] }) {
-	const [label, refresh, pending] = useActionState(async () => {
+	const labels = {
+		idle: 'Retry full import',
+		failed: 'Import failed. Retry',
+		limited: 'Full types unavailable. Retry',
+	};
+	const [status, refresh, pending] = useActionState(async (): Promise<keyof typeof labels> => {
 		try {
 			await retry?.();
 		} catch {
-			return 'Import failed. Retry';
+			return 'failed';
 		}
-		return 'Full types unavailable. Retry';
-	}, 'Retry full import');
+		return 'limited';
+	}, 'idle');
 	return (
 		<form action={refresh} className="summary" role="status">
 			Basic TypeScript view. Some type links and inherited members are unavailable.{' '}
-			{retry && <button disabled={pending}>{pending ? 'Importing…' : label}</button>}
+			{retry && <button disabled={pending}>{pending ? 'Importing…' : labels[status]}</button>}
 		</form>
 	);
 }
@@ -69,7 +74,7 @@ export function ReferencePage({ declaration, release, showReexports, selected, d
 	const overview = packageHref(id, { entryPoint });
 	const path = publicPath(activePath, summary?.name);
 	const onOverview = !activePath.length && !selected.id;
-	function href(entry: FragmentExport) {
+	function href(entry: PackageExport) {
 		return entry.symbol
 			? packageHref(id, {
 					entryPoint: entry.export.entry_point,
@@ -88,7 +93,7 @@ export function ReferencePage({ declaration, release, showReexports, selected, d
 		if (seen.has(name)) ambiguous.add(name);
 		seen.add(name);
 	}
-	function railHref(item: FragmentExport) {
+	function railHref(item: PackageExport) {
 		const parts = item.export.path;
 		const name = parts.at(-1);
 		if (

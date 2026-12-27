@@ -1,14 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { catalogId, validateDeclarationId, validatePreview, validateRelease } from '../src/queries.ts';
+import { validateDeclarationId, validatePreview } from '@graindoc/server/catalog';
+import { site } from '../src/catalog.ts';
+
+const validateRelease = site.requireRelease;
 
 test('catalog queries keep the latest alias separate from pinned versions', () => {
-	assert.equal(catalogId(validateRelease('/npm/discord.js')).version, 'latest');
-	assert.deepEqual(catalogId(validateRelease('/npm/discord.js/14.28.1')), {
-		ecosystem: 'npm',
-		name: 'discord.js',
-		version: '14.28.1',
-	});
+	assert.equal(validateRelease('/npm/discord.js').latest, true);
+	assert.equal(validateRelease('/npm/discord.js/14.28.1').latest, false);
 });
 
 test('linked declarations require a single valid ID', () => {

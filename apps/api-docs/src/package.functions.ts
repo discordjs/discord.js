@@ -1,12 +1,15 @@
 import type { StoredNpmRelease } from '@graindoc/npm/store';
+import { validateReferenceHref } from '@graindoc/server/catalog';
 import { createServerFn } from '@tanstack/react-start';
+import { site } from './catalog';
 import { cacheRelease, db } from './db.server';
-import { releaseQuery, catalogId, validateRelease } from './queries';
+import { minimumRelease } from './queries';
 
 export const getPackage = createServerFn({ method: 'GET' })
-	.validator(validateRelease)
-	.handler(async ({ data: target }) => {
-		const result = await releaseQuery(db, catalogId(target)).getPackageIndex();
+	.validator(validateReferenceHref)
+	.handler(async ({ data: href }) => {
+		const target = site.open(db, href, { minimumRelease });
+		const result = await target.getPackageIndex();
 		if (!result) throw new Error('Unknown package');
 		cacheRelease(target.latest);
 		return result;

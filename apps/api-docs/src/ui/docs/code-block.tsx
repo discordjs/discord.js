@@ -1,4 +1,4 @@
-import type { FragmentTypeView } from '@graindoc/crawler';
+import type { PackageTypeView } from '@graindoc/crawler';
 import { CodeXml } from 'lucide-react';
 import { Fragment, use } from 'react';
 import type { HrefFor } from '../lib/types';
@@ -16,7 +16,7 @@ export function CodeBlock({
 	highlight = true,
 }: {
 	text: string;
-	expression?: FragmentTypeView;
+	expression?: PackageTypeView;
 	hrefFor?: HrefFor;
 	language?: string;
 	signature?: boolean;

@@ -2,9 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { sqlite } from '@graindoc/client/sqlite';
 import { storedTypeView } from '@graindoc/npm/store';
-import { readArticle } from '../src/article-query.ts';
-import { getMembers, getPreviewRows } from '../src/members.ts';
-import { releaseQuery } from '../src/queries.ts';
+import { releaseQuery } from './reader.mjs';
 
 const shared = { visibility: 'public', release: 'public', documentation: { summary: '', markdown: '' } };
 
@@ -44,12 +42,12 @@ test('previews preserve duplicate and missing slots and include visible internal
 	];
 	await db.save({ format_version: 1, packages: [{ id, language: 'typescript', symbols, exports: [] }] });
 	const release = releaseQuery(db, id);
-	const linked = await readArticle(release, id.name, { path: [], id: 'Owner.run' });
+	const linked = await release.getArticle({ path: [], id: 'Owner.run' });
 	assert.equal(linked.declaration.signature.result, 'void');
-	assert.equal(await readArticle(release, id.name, { path: [], id: 'Owner.hidden' }), undefined);
-	assert.equal(await readArticle(release, id.name, { path: [], id: 'Owner.private' }), undefined);
+	assert.equal(await release.getArticle({ path: [], id: 'Owner.hidden' }), undefined);
+	assert.equal(await release.getArticle({ path: [], id: 'Owner.private' }), undefined);
 	const ids = ['Owner.run', 'missing', 'Owner.hidden', 'Owner', 'Owner.private', 'Owner.protected', 'Owner.run'];
-	const rows = await getPreviewRows(release, ids);
+	const rows = await release.getPreviews(ids);
 	assert.deepEqual(
 		rows.map((row) => row?.id),
 		['Owner.run', undefined, undefined, 'Owner', undefined, undefined, 'Owner.run'],
@@ -94,14 +92,12 @@ test('load matching overrides across base classes in one set, even on a cyclic h
 	const id = { name: 'overrides', ecosystem: 'npm', version: '1.0.0' };
 	const exports = symbols.map(({ id, path }) => ({ path, target: { target: id } }));
 	await db.save({ format_version: 1, packages: [{ id, language: 'typescript', symbols, exports }] });
-	const members = await getMembers(releaseQuery(db, id), owner);
-	assert.deepEqual(members.map((item) => item.id).sort(), [
-		'Base',
-		'Leaf.run',
-		'Leaf.stop',
-		'Middle',
-		'Middle.run',
-		'Root',
-		'Root.stop',
-	]);
+	const { members } = await releaseQuery(db, id).getArticle('Leaf');
+	assert.deepEqual(
+		members.map(({ name, overrides }) => [name, overrides]),
+		[
+			['run', 'Middle'],
+			['stop', 'Root'],
+		],
+	);
 });

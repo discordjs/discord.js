@@ -12,7 +12,7 @@ cd apps/api-docs
 pnpm dev
 ```
 
-The production build downloads the pinned releases from npm and generates the router and Cloudflare types. Run these commands from this directory to check the production build.
+The server opens catalog releases through Grain on first read. The production build generates the router and Cloudflare types. Run these commands from this directory to check the production build.
 
 ```sh
 pnpm build
@@ -32,10 +32,10 @@ done
 
 ## Browser packages
 
-For packages outside the server catalog, the app starts a module worker on demand. A tag lookup resolves the exact public URL first. On the first visit to an exact release and entry, [the worker](src/npm/database.worker.ts) uses `createNpmStore` from `@graindoc/npm/store`. Grain handles extraction, IndexedDB persistence and stored type views. A later visit to that exact URL can read the saved release without contacting npm. Clearing site data removes the saved files.
+For packages outside the server catalog, the app starts a module worker on demand. A tag lookup resolves the exact public URL first. On the first visit to an exact release and entry, [the worker](src/npm/database.worker.ts) loads `@graindoc/npm/worker` through [`createNpmWorker`](src/npm/worker-client.ts). Grain handles extraction, IndexedDB persistence and stored type views. A later visit to that exact URL can read the saved release without contacting npm. Clearing site data removes the saved files.
 
-- The server and worker use `packageReader` from `@graindoc/client/helpers` for [navigation](src/package.functions.ts), [article lookup](src/article-query.ts) and [member queries](src/members.ts). TanStack Router owns the results. Both sources use [the same selection rules](src/selection.ts). Only one binding can default to its first overload. A stale ID never selects an unrelated declaration.
-- The app renders links and inline documentation. Grain resolves UTF-8 reference spans against the corresponding signature. Expansion uses the transformed view’s references. Local type views run in the worker with a bounded set of linked declarations. Server snapshots use the TypeScript resolver. Previewing a link or expanding a stored type never starts a new npm import. If browser extraction falls back to simplified types the page warns that some links and inherited members are missing. Retrying a full import uses a fresh worker. A failed retry leaves the offline copy intact.
+- The server calls `site.open(db, href)` for [navigation](src/package.functions.ts) and [article lookup](src/article.functions.ts). The browser reads the same shapes from the worker store. Grain selects overloads and checks declaration IDs. TanStack Router owns the results.
+- The app renders links and inline documentation. Grain resolves UTF-8 reference spans against the corresponding signature. Expansion uses the transformed view’s references. Local type views run in the worker with a bounded set of linked declarations. Catalog releases use the TypeScript resolver. Previewing a link or expanding a stored type never starts a new npm import. If browser extraction falls back to simplified types the page warns that some links and inherited members are missing. Retrying a full import uses a fresh worker. A failed retry leaves the offline copy intact.
 - Keep Vite’s ES worker format enabled for dynamic compiler imports. Grain supplies the matching SQLite asset.
 
 ## How a page works
@@ -63,15 +63,15 @@ Start work in an Action or loader and read the resulting promise with `use()` un
 
 ## Which declarations are visible
 
-[Article lookup](src/article-query.ts) uses `reader.findExports(path)` with Grain’s public release default. An internal alias does not create a public URL. A public type can still refer to a declaration marked `internal`. [The application policy](src/queries.ts) sets `minimumRelease` to `internal` for linked declarations, member summaries, previews and type expansion. Grain continues to exclude hidden and private declarations. Navigation keeps each export’s release so the UI can distinguish aliases. The server validates the requested package and entry, and the browser uses the actual saved entry. URL parameters cannot change the release policy.
+[Article lookup](src/article.functions.ts) resolves public exports by default. An internal alias does not create a public URL. A public type can still refer to a declaration marked `internal`. [The application policy](src/queries.ts) sets `minimumRelease` to `internal` for linked declarations, member summaries, previews and type expansion. Grain continues to exclude hidden and private declarations. Navigation keeps each export’s release so the UI can distinguish aliases. The server validates the requested package and entry, and the browser uses the actual saved entry. URL parameters cannot change the release policy.
 
-[Member queries](src/members.ts) select direct members by parent and inherited members by ID. To show override badges, the app follows the base chain and matches methods by name. A preview page uses one ordered ID query on either reader. Change its selection in `getPreviewRows` and render the new field in [preview-members.ts](src/ui/lib/preview-members.ts). The TypeScript row type follows the selection.
+Grain returns direct members, inherited members and override information with the article. For a preview page, `getPreviews(ids)` keeps results in request order, including missing entries.
 
 ## Where to make changes
 
 - `src/db.server.ts` exports the shared AQL connection. The Worker entry point re-exports `PackageDatabase`. The first query opens a SQLite Durable Object for that package. Grain handles storage, release imports and extraction. The app needs no Rust toolchain.
-- `src/catalog.ts` lists available packages and versions. The build extracts pinned package data only. TanStack Start renders each overview, symbol and member on its first request. Latest resolves at runtime. Add an exact version to `pins` to keep its links server-rendered. Unpinned versions and third-party links resolve in the browser.
-- `src/routes/npm/-http.ts` defines the cache lifetime for HTML and successful public GET server functions. Cloudflare caches pinned responses for a year per deployment and latest responses for five minutes. After expiry it can serve stale content while refreshing in the background for up to one day (pinned) or five minutes (latest). A deploy or eviction makes the next request render again. Browsers revalidate on reuse. Missing pages use no-store. TanStack Router reuses loaded matches for five minutes. For server snapshots, TanStack preloads visible symbols, members and adjacent articles after 350 ms. Package switches use intent preloading. Data Saver disables both. Each package uses a single data URL across all its symbols.
+- `src/catalog.ts` lists available packages and versions. TanStack Start renders each overview, symbol and member on its first request. Latest resolves at runtime. Add an exact version to `pins` to keep its links server-rendered. Unpinned versions and third-party links resolve in the browser.
+- `src/routes/npm/-http.ts` defines the cache lifetime for HTML and successful public GET server functions. Cloudflare caches pinned responses for a year per deployment and latest responses for five minutes. After expiry it can serve stale content while refreshing in the background for up to one day (pinned) or five minutes (latest). A deploy or eviction makes the next request render again. Browsers revalidate on reuse. Missing pages use no-store. TanStack Router reuses loaded matches for five minutes. For catalog releases, TanStack preloads visible symbols, members and adjacent articles after 350 ms. Package switches use intent preloading. Data Saver disables both. Each package uses a single data URL across all its symbols.
 - `src/uri.ts` translates Grain links into resource paths while preserving repeated entry conditions and symbol segments.
 - `src/ui/members/member-entry.tsx` renders each member. `src/ui/search/search-symbols.ts` ranks local search results. The bookmarks and history routes read from the browser with `useLibrary()` and pass releases to `src/ui/library/release-list.tsx`.
 

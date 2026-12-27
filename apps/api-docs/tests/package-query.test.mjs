@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { sqlite } from '@graindoc/client/sqlite';
-import { releaseQuery } from '../src/queries.ts';
 import { createRelease } from '../src/ui/release.ts';
+import { releaseQuery } from './reader.mjs';
 
 const id = { ecosystem: 'npm', name: 'sample', version: '1.0.0' };
 const esm = { path: '.', conditions: ['import'] };

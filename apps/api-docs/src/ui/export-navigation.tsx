@@ -1,4 +1,4 @@
-import type { FragmentPackage, FragmentExport } from '@graindoc/crawler';
+import type { PackageView, PackageExport } from '@graindoc/crawler';
 import type { EntryPoint } from '@graindoc/model';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { DocsLink } from './docs-link';
@@ -12,12 +12,12 @@ type PageProps = { id: PackageKey; selected: Selection; entryPoint?: EntryPoint 
 const pageSize = 46;
 
 export function exportNavigation(
-	view: FragmentPackage,
+	view: PackageView,
 	entryPoint: EntryPoint | undefined,
 	search: string,
 	requestedPage: number,
 	kind?: string,
-	roots?: FragmentExport[],
+	roots?: PackageExport[],
 	showReexports = false,
 ) {
 	const candidates = search ? matchingExports(view, entryPoint, search) : (roots ?? rootExports(view, entryPoint));
@@ -41,7 +41,7 @@ export function RouteLink({
 	href,
 	showPath = false,
 }: {
-	item: FragmentExport;
+	item: PackageExport;
 	href: RouteHref;
 	showPath?: boolean;
 }) {
@@ -113,7 +113,7 @@ function PageLink({
 	);
 }
 
-function matchingExports(view: FragmentPackage, entryPoint: EntryPoint | undefined, search: string) {
+function matchingExports(view: PackageView, entryPoint: EntryPoint | undefined, search: string) {
 	const query = search.toLowerCase();
 	const seen = new Set();
 	const hits = [];

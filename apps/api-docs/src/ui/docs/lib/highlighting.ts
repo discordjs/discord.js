@@ -1,4 +1,4 @@
-import type { FragmentTypeView } from '@graindoc/crawler';
+import type { PackageTypeView } from '@graindoc/crawler';
 import type { DocNode } from '@graindoc/model';
 
 export type Token = { text: string; color?: string; fontStyle?: number };
@@ -74,8 +74,8 @@ export function codeText(node: DocNode): string {
 export async function highlightedParts(
 	text: string,
 	language?: string,
-	parts?: FragmentTypeView['parts'],
-): Promise<Array<FragmentTypeView['parts'][number] & { tokens: Token[] }>> {
+	parts?: PackageTypeView['parts'],
+): Promise<Array<PackageTypeView['parts'][number] & { tokens: Token[] }>> {
 	return tokenize(await highlightResource(text, language), text, language, parts);
 }
 
@@ -83,8 +83,8 @@ export function tokenize(
 	instance: Highlighter | undefined,
 	text: string,
 	language?: string,
-	parts?: FragmentTypeView['parts'],
-): Array<FragmentTypeView['parts'][number] & { tokens: Token[] }> {
+	parts?: PackageTypeView['parts'],
+): Array<PackageTypeView['parts'][number] & { tokens: Token[] }> {
 	const regions = parts ?? [{ text, targets: [] }];
 	const grammar = languages.get(language?.toLowerCase() ?? '')?.[0];
 	const plain = () => regions.map((region) => ({ ...region, tokens: [{ text: region.text }] }));

@@ -1,21 +1,24 @@
-import { startTransition, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
-// Start clipboard access in the click handler while the user gesture is active.
+type CopyState = { status: 'idle' | 'copying' | 'copied' | 'failed' };
+
 export function useCopy(duration = 2000) {
-	const [result, setResult] = useState<{ copied: boolean } | null>(null);
+	const [state, setState] = useState<CopyState>({ status: 'idle' });
 	useEffect(() => {
-		if (!result) return;
-		const timer = setTimeout(() => setResult(null), duration);
+		if (state.status !== 'copied' && state.status !== 'failed') return;
+		const timer = setTimeout(() => setState({ status: 'idle' }), duration);
 		return () => clearTimeout(timer);
-	}, [result, duration]);
+	}, [state, duration]);
 
 	async function copyAction(text: string) {
+		const attempt = { status: 'copying' } as const;
+		setState(attempt);
 		try {
 			await navigator.clipboard.writeText(text);
-			startTransition(() => setResult({ copied: true }));
+			setState((current) => (current === attempt ? { status: 'copied' } : current));
 		} catch {
-			startTransition(() => setResult({ copied: false }));
+			setState((current) => (current === attempt ? { status: 'failed' } : current));
 		}
 	}
-	return { copied: result?.copied, failed: result?.copied === false, copyAction };
+	return { copied: state.status === 'copied', failed: state.status === 'failed', copyAction };
 }

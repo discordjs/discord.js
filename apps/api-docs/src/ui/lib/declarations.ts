@@ -1,17 +1,15 @@
-import type { FragmentPackage } from '@graindoc/crawler';
 import type { EntryPoint } from '@graindoc/model';
-import { chooseDeclaration } from '../../selection';
 import { docsRegistry, fromSegments, exactVersion, selection } from './address';
+import type { PackageView } from './types';
 import type { Selection, Query } from './types';
 
-export function lookupPath(view: FragmentPackage, path: string[], entryPoint?: EntryPoint) {
+export function lookupPath(view: PackageView, path: string[], entryPoint?: EntryPoint) {
 	if (!path.length) return [];
-	const entries = view.lookup(path, { entryPoint });
-	return entries.length || path[0] === 'export=' ? entries : view.lookup(['export=', ...path], { entryPoint });
+	return view.lookup(path, { entryPoint });
 }
 
 // Use the same routing rules for the full reference and inline previews.
-export function resolveDeclaration(view: FragmentPackage, selected: Selection) {
+export function resolveDeclaration(view: PackageView, selected: Selection) {
 	const available = view.entryPoints();
 	const registry = view.meta?.extensions?.registry as { entry_points?: EntryPoint[] } | undefined;
 	const advertised = registry?.entry_points;
@@ -26,14 +24,8 @@ export function resolveDeclaration(view: FragmentPackage, selected: Selection) {
 	const matches = candidates.filter(
 		(item) => (!kind || item.symbol?.kind === kind) && (!overload || item.symbol?.overload === overload),
 	);
-	const chosen =
-		selected.id && !path.length
-			? view.summary(selected.id)
-			: chooseDeclaration(
-					matches.flatMap((item) => item.symbol ?? []),
-					selected,
-				);
-	const summary = chosen ?? undefined;
+	const match = path.length || selected.id ? view.find(selected, { entryPoint }) : undefined;
+	const summary = match?.status === 'found' ? match.selected : undefined;
 	const activePath =
 		candidates[0]?.export.path ??
 		(path.length ? path : summary ? (view.exportsOf(summary.id, { entryPoint })[0]?.export.path ?? []) : []);

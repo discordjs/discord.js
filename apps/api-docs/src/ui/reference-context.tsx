@@ -1,4 +1,4 @@
-import type { FragmentPackage } from '@graindoc/crawler';
+import type { PackageView } from '@graindoc/crawler';
 import type { Symbol } from '@graindoc/model';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import { DocsLink } from './docs-link';
@@ -17,7 +17,7 @@ export function ReferenceContext({
 	hrefFor,
 	view,
 }: {
-	view: FragmentPackage;
+	view: PackageView;
 	declaration?: Symbol;
 	showReexports: boolean;
 	groups: { reexports: Dependency[]; other: Dependency[] };
@@ -40,15 +40,7 @@ export function ReferenceContext({
 	);
 }
 
-function ReferencedTypes({
-	declaration,
-	hrefFor,
-	view,
-}: {
-	view: FragmentPackage;
-	declaration: Symbol;
-	hrefFor: HrefFor;
-}) {
+function ReferencedTypes({ declaration, hrefFor, view }: { view: PackageView; declaration: Symbol; hrefFor: HrefFor }) {
 	const types = referencedTypes(declaration, hrefFor, view);
 	if (!types.length) return null;
 	const seen = new Set<string>();
@@ -88,7 +80,7 @@ function ReferencedTypes({
 	);
 }
 
-function referencedTypes(declaration: Symbol | undefined, hrefFor: HrefFor, view: FragmentPackage) {
+function referencedTypes(declaration: Symbol | undefined, hrefFor: HrefFor, view: PackageView) {
 	const types = new Map<string, { href: string; spelling: string; package?: string; kind?: string }>();
 	for (const link of declaration?.signature.excerpt_references ?? []) {
 		const href = hrefFor(link.reference);

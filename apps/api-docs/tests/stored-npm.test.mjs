@@ -1,11 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { sqlite } from '@graindoc/client/sqlite';
-import { findDeclaration, readArticle } from '../src/article-query.ts';
-import { releaseQuery } from '../src/queries.ts';
-import { chooseDeclaration } from '../src/selection.ts';
 import { createRelease } from '../src/ui/release.ts';
 import { layoutSignature } from '../src/ui/signature-layout.ts';
+import { releaseQuery } from './reader.mjs';
 
 const pkg = { ecosystem: 'npm', name: '@demo/typed', version: '1.0.0' };
 const path = ['Client', 'on'];
@@ -62,9 +60,10 @@ test('stored article queries keep separate bindings, overloads, entry conditions
 	for (const [options, expected] of cases) {
 		const selected = { path, entryPoint: entry, ...options };
 		const release = releaseQuery(db, pkg, selected.entryPoint);
-		assert.equal(await findDeclaration(release, selected), expected, JSON.stringify(selected));
+		const result = await release.getArticle(selected);
+		assert.equal(result?.status === 'ambiguous' ? null : result?.declaration.id, expected, JSON.stringify(selected));
 	}
-	const article = await readArticle(releaseQuery(db, pkg, entry), pkg.name, { path, entryPoint: entry, overload: 2 });
+	const article = await releaseQuery(db, pkg, entry).getArticle({ path, entryPoint: entry, overload: 2 });
 	assert.equal(article.declaration.id, 'second');
 	const { signature, documentation } = article.declaration;
 	assert.deepEqual(documentation.content[0].reference, link.reference);
@@ -76,13 +75,4 @@ test('stored article queries keep separate bindings, overloads, entry conditions
 		['Client'],
 	);
 	assert.equal(expression.unpositioned.length, 0);
-});
-
-test('distinguish stale selectors, alternate bindings and a single overload group', () => {
-	const group = [1, 2].map((overload) => ({ id: String(overload), symbolId: 'one', kind: 'method', overload }));
-	assert.equal(chooseDeclaration(group, {}).id, '1');
-	assert.equal(chooseDeclaration(group, { id: 'invalid' }), undefined);
-	assert.equal(chooseDeclaration(group, { kind: 'class' }), undefined);
-	assert.equal(chooseDeclaration(group, { id: '2', overload: 1 }), undefined);
-	assert.equal(chooseDeclaration([...group, { ...group[0], id: 'alt', symbolId: 'two' }], {}), null);
 });

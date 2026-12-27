@@ -37,14 +37,15 @@ function save(item: PackageItem, section: LibrarySection, toggle = false) {
 }
 
 export function LibraryProvider({ children }: { children: React.ReactNode }) {
-	const [library, setLibrary] = useState(empty);
-	const [error, setError] = useState(false);
+	const [state, setState] = useState<{ status: 'initial' | 'ready' | 'write-failed'; library: typeof empty }>({
+		status: 'initial',
+		library: empty,
+	});
 	useEffect(() => {
 		const refresh = () => {
-			setLibrary(readLibrary());
-			setError(false);
+			setState({ status: 'ready', library: readLibrary() });
 		};
-		const failed = () => setError(true);
+		const failed = () => setState((current) => ({ ...current, status: 'write-failed' }));
 		refresh();
 		window.addEventListener('storage', refresh);
 		window.addEventListener('grain-library', refresh);
@@ -56,11 +57,12 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
 		};
 	}, []);
 	return (
-		<Library.Provider value={library}>
+		<Library.Provider value={state.library}>
 			{children}
-			{error && (
+			{state.status === 'write-failed' && (
 				<div role="alert" className="storage-error">
-					Enable browser storage to save packages.<button onClick={() => setError(false)}>Dismiss</button>
+					Enable browser storage to save packages.
+					<button onClick={() => setState({ ...state, status: 'ready' })}>Dismiss</button>
 				</div>
 			)}
 		</Library.Provider>

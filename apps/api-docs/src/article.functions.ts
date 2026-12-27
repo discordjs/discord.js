@@ -1,26 +1,26 @@
+import { validateReferenceHref, validateDeclarationId, validatePreview } from '@graindoc/server/catalog';
 import { notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
-import { readArticle, readDeclaration } from './article-query';
+import { site } from './catalog';
 import { cacheRelease, db } from './db.server';
-import { getPreviewRows } from './members';
-import { catalogRelease, validateRelease, validateDeclarationId, validatePreview } from './queries';
+import { minimumRelease } from './queries';
 
-export const getArticle = createServerFn({ method: 'GET', strict: { output: false } })
-	.validator(validateRelease)
-	.handler(async ({ data: target }) => {
-		const article = await readArticle(catalogRelease(db, target), target.pkg.name, target.selected);
+export const getArticle = createServerFn({ method: 'GET' })
+	.validator(validateReferenceHref)
+	.handler(async ({ data: href }) => {
+		const target = site.open(db, href, { minimumRelease });
+		const article = await target.getArticle();
 		if (article === undefined) throw notFound();
-		if (article === null) return;
+		if (article.status === 'ambiguous') return;
 		cacheRelease(target.latest);
 		return article;
 	});
 
-// Grain documentation attributes are JSON, but the model types them as unknown.
-const getLinkedDeclaration = createServerFn({ method: 'GET', strict: { output: false } })
+const getLinkedDeclaration = createServerFn({ method: 'GET' })
 	.validator(validateDeclarationId)
 	.handler(async ({ data: { href, id } }) => {
-		const target = validateRelease(href);
-		const declaration = await readDeclaration(catalogRelease(db, target), target.pkg.name, id);
+		const target = site.open(db, href, { minimumRelease });
+		const declaration = await target.getDeclaration(id);
 		if (declaration) cacheRelease(target.latest);
 		return declaration;
 	});
@@ -28,7 +28,7 @@ const getLinkedDeclaration = createServerFn({ method: 'GET', strict: { output: f
 // A page of long declaration IDs can exceed the URL length limit.
 const getPreview = createServerFn({ method: 'POST' })
 	.validator(validatePreview)
-	.handler(({ data: { href, ids } }) => getPreviewRows(catalogRelease(db, validateRelease(href)), ids));
+	.handler(({ data: { href, ids } }) => site.open(db, href, { minimumRelease }).getPreviews(ids));
 
 export function serverReader(href: string) {
 	return {

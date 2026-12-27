@@ -1,5 +1,5 @@
+import { previewPageSize as pageSize } from '@graindoc/client/helpers';
 import type { EntryPoint, Symbol, SymbolSummary } from '@graindoc/model';
-import { previewPageSize as pageSize } from '../../queries';
 import { highlightedParts } from '../docs/lib/highlighting';
 import type { HrefFor, PreviewMember, PackageView, PreviewRow } from './types';
 
@@ -7,8 +7,7 @@ const containers = new Set(['class', 'interface', 'struct', 'union', 'trait', 'e
 const fields = new Set(['property', 'field', 'struct-field', 'enum-member', 'associated-type', 'associated-constant']);
 const excluded = new Set(['implementation', 'type-parameter', 'const-parameter', 'lifetime-parameter']);
 
-// Resolve only one page of declarations per hover. Large namespaces can span
-// hundreds of chunks, and implementation lists belong on the full type page.
+// Fetch only the visible rows. Implementation lists belong on the full type page.
 export async function previewMembers(
 	view: PackageView,
 	owner: Symbol,

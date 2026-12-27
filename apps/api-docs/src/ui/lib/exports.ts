@@ -1,4 +1,4 @@
-import type { FragmentExport, FragmentPackage } from '@graindoc/crawler';
+import type { PackageExport, PackageView } from '@graindoc/crawler';
 import type { SymbolSummary, EntryPoint } from '@graindoc/model';
 import type { NavigationRow, RouteHref } from './types';
 export { kindInfo, sortGroups } from '../docs/lib/kinds';
@@ -8,7 +8,7 @@ export function publicPath(path: string[], name?: string) {
 	if (path.length > 1) return path.slice(1);
 	return [name && name !== 'export=' && !name.includes('/') ? name : 'Module export'];
 }
-export function rootExports(view: FragmentPackage, entryPoint?: EntryPoint) {
+export function rootExports(view: PackageView, entryPoint?: EntryPoint) {
 	const entries = view.children([], { entryPoint });
 	const nested = entries.some((item) => item.export.path[0] === 'export=' && item.symbol?.kind === 'namespace')
 		? view.children(['export='], { entryPoint })
@@ -22,22 +22,22 @@ export function rootExports(view: FragmentPackage, entryPoint?: EntryPoint) {
 
 // Only explicit package targets indicate dependency re-exports. Local barrel
 // exports, aliases and references in a signature do not change ownership.
-export function exportSource(item: FragmentExport) {
+export function exportSource(item: PackageExport) {
 	return item.symbol ? undefined : item.export.target?.package;
 }
 
-export function exportKind(item: FragmentExport) {
+export function exportKind(item: PackageExport) {
 	return exportSource(item) ? 're-export' : item.symbol?.kind;
 }
 
-export function visibleExport(item: FragmentExport, kind?: string) {
+export function visibleExport(item: PackageExport, kind?: string) {
 	return kind ? exportKind(item) === kind : !exportSource(item);
 }
 
 // An overload picker on the declaration page keeps the sidebar compact.
 // Never merge different kinds or unrelated declarations sharing an export name.
 export function navigationItems(
-	entries: FragmentExport[],
+	entries: PackageExport[],
 	href: RouteHref,
 	summary?: SymbolSummary,
 	path: string[] = [],

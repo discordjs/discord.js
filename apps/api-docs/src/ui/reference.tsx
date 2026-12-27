@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { serverReader } from '../article.functions';
 import { site } from '../catalog';
+import { toDeclaration } from '../client-notes';
 import { browserReader } from '../npm/release';
 import type { PackageData } from '../package.functions';
 import type { Article } from './lib/types';
@@ -28,7 +29,7 @@ export function Reference({ href, packageData, article }: ReferenceProps) {
 	return (
 		<UnbrandedPackage value={packageData.pkg.name}>
 			<ReferencePage
-				declaration={article?.declaration}
+				declaration={article && toDeclaration(packageData.pkg.name, article.declaration)}
 				release={release}
 				details={details}
 				selected={selection}

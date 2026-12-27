@@ -1,10 +1,10 @@
-import type { FragmentExport } from '@graindoc/crawler';
+import type { PackageExport } from '@graindoc/crawler';
 import { ArrowUpRight, ChevronRight } from 'lucide-react';
 import { RouteLink } from './export-navigation';
 import type { RouteHref } from './lib/types';
 
 interface DeclarationListProps {
-	entries: FragmentExport[];
+	entries: PackageExport[];
 	href: RouteHref;
 	showPath?: boolean;
 }

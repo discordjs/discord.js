@@ -1,4 +1,4 @@
-import type { FragmentTypeView } from '@graindoc/crawler';
+import type { PackageTypeView } from '@graindoc/crawler';
 import type { Parameter } from '@graindoc/model';
 import { Fragment } from 'react';
 import type { HrefFor } from '../lib/types';
@@ -25,7 +25,7 @@ export function LinkedType({
 	singleLine = false,
 	hrefFor,
 }: {
-	expression: FragmentTypeView;
+	expression: PackageTypeView;
 	singleLine?: boolean;
 	hrefFor: HrefFor;
 }) {

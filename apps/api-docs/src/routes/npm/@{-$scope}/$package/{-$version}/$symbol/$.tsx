@@ -8,6 +8,6 @@ export const Route = createFileRoute('/npm/@{-$scope}/$package/{-$version}/$symb
 	loaderDeps: ({ search }) => search,
 	loader: loadArticle,
 	headers: ({ match, loaderData }) => cacheHeaders(loaderData ? match.context.href : undefined),
-	head: ({ match, loaderData }) => pageHead(match.context.href, loaderData?.declaration.documentation.summary),
+	head: ({ match, loaderData }) => pageHead(match.context.href, loaderData?.declaration),
 	component: () => <PackageReference article={Route.useLoaderData()} />,
 });

@@ -1,4 +1,4 @@
-import type { FragmentExport, FragmentPackage } from '@graindoc/crawler';
+import type { PackageExport, PackageView } from '@graindoc/crawler';
 import type { EntryPoint } from '@graindoc/model';
 import { PackageOpen } from 'lucide-react';
 import { DeclarationList } from './declaration-list';
@@ -18,9 +18,9 @@ interface PackageOverviewProps {
 	path: string[];
 	overview: string;
 	onOverview: boolean;
-	view: FragmentPackage;
-	roots: FragmentExport[];
-	matches: FragmentExport[];
+	view: PackageView;
+	roots: PackageExport[];
+	matches: PackageExport[];
 	href: RouteHref;
 	hideReexports: boolean;
 }

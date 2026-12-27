@@ -1,4 +1,4 @@
-import type { FragmentExport } from '@graindoc/crawler';
+import type { PackageExport } from '@graindoc/crawler';
 import type { Reference, SymbolSummary, PackageId, EntryPoint } from '@graindoc/model';
 import { safeSymbolLink } from '@graindoc/model';
 import { address, exactVersion, packageHref } from './address';
@@ -87,7 +87,7 @@ function sameEntry(a?: EntryPoint, b?: EntryPoint) {
 	);
 }
 
-export function dependencyGroups(roots: FragmentExport[], dependencies: Dependency[]) {
+export function dependencyGroups(roots: PackageExport[], dependencies: Dependency[]) {
 	const sources = new Set<string>();
 	for (const item of roots) {
 		const source = exportSource(item);
