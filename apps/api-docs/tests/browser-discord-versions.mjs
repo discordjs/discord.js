@@ -31,7 +31,18 @@ try {
 	assert.equal(missing.status(), 404);
 	assert.match(missing.headers()['cache-control'], /no-store/);
 	assert.match(await symbol.text(), /aria-label="Declaration source"/);
-	assert.match(await latest.text(), /<meta name="description" content="[^"]+"/);
+	assert.match(await latest.text(), /<title>Client · discord\.js/);
+	const client = await check.newPage();
+	const response = await client.goto(origin + '/npm/discord.js/14.28.1/Client');
+	assert.equal(response.status(), 200);
+	assert.doesNotMatch(await response.text(), /<meta name="description"/);
+	const token = client.locator('.member-row[aria-label="token"]');
+	await token.waitFor();
+	assert.equal(await token.locator('.member-description').count(), 0);
+	assert.match(
+		await client.locator('.member-row[aria-label="login"] .member-description').innerText(),
+		/^Logs the client in/,
+	);
 	assert.doesNotMatch(await missing.text(), /<meta name="description"/);
 	const login = await check.request.get(origin + '/npm/discord.js/14.28.1/Client/login', {
 		headers,

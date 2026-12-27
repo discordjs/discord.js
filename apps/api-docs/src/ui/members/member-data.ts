@@ -1,4 +1,3 @@
-import { clientNote } from '../../client-notes';
 import type { MemberListProps } from './member-list';
 import { memberEntries } from './member-origin';
 import { memberSummary } from './member-summary';
@@ -24,7 +23,6 @@ export function useMembers(props: MemberListProps, filter: string) {
 	for (const entry of visible) {
 		const symbol = entry.symbol && view.memberSummaries.get(entry.symbol.id);
 		const signature = entry.inherited?.signature ?? symbol?.signature;
-		const summary = symbol && memberSummary(symbol.documentation.summary);
 		members.push({
 			symbol,
 			name: entry.name,
@@ -33,7 +31,7 @@ export function useMembers(props: MemberListProps, filter: string) {
 			overload: entry.symbol?.overload,
 			signature: signature?.text?.trim().replace(/;$/, '') || entry.name,
 			origin: describeOrigin(entry, view),
-			summary: summary || (symbol && clientNote(view.meta.id.name, view.meta.id.version, symbol.path)),
+			summary: symbol && memberSummary(symbol.documentation.summary),
 		});
 	}
 	return { members, total: entries.length };

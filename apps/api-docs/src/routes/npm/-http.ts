@@ -1,12 +1,10 @@
 import type { Symbol as ApiSymbol } from '@graindoc/model';
 import { site } from '../../catalog';
-import { toDeclaration } from '../../client-notes';
 
 export function pageHead(href: string, declaration?: ApiSymbol) {
 	const { id, selected } = site.target(href);
 	const title = [selected.path.join('.'), id?.name, 'API Reference'].filter(Boolean).join(' · ');
-	const summary = declaration && id ? toDeclaration(id.name, declaration).documentation.summary : undefined;
-	const description = summary?.trim().replace(/\s+/g, ' ').slice(0, 200);
+	const description = declaration?.documentation.summary.trim().replace(/\s+/g, ' ').slice(0, 200);
 	return { meta: description ? [{ title }, { name: 'description', content: description }] : [{ title }] };
 }
 
