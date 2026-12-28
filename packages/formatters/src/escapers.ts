@@ -109,6 +109,13 @@ export interface EscapeMarkdownOptions {
 	strikethrough?: boolean;
 
 	/**
+	 * Whether to escape subtext.
+	 *
+	 * @defaultValue `true`
+	 */
+	subtext?: boolean;
+
+	/**
 	 * Whether to escape underlines.
 	 *
 	 * @defaultValue `true`
@@ -140,6 +147,7 @@ export function escapeMarkdown(text: string, options: EscapeMarkdownOptions = {}
 		maskedLink = true,
 		blockQuote = true,
 		quote = true,
+		subtext = true,
 	} = options;
 
 	if (!codeBlockContent) {
@@ -162,6 +170,7 @@ export function escapeMarkdown(text: string, options: EscapeMarkdownOptions = {}
 					maskedLink,
 					blockQuote,
 					quote,
+					subtext,
 				});
 			})
 			.join(codeBlock ? '\\`\\`\\`' : '```');
@@ -186,6 +195,7 @@ export function escapeMarkdown(text: string, options: EscapeMarkdownOptions = {}
 					maskedLink,
 					blockQuote,
 					quote,
+					subtext,
 				});
 			})
 			.join(inlineCode ? '\\`' : '`');
@@ -201,6 +211,7 @@ export function escapeMarkdown(text: string, options: EscapeMarkdownOptions = {}
 	if (strikethrough) res = escapeStrikethrough(res);
 	if (spoiler) res = escapeSpoiler(res);
 	if (heading) res = escapeHeading(res);
+	if (subtext) res = escapeSubtext(res);
 	if (bulletedList) res = escapeBulletedList(res);
 	if (numberedList) res = escapeNumberedList(res);
 	if (maskedLink) res = escapeMaskedLink(res);
@@ -311,6 +322,15 @@ export function escapeEscape(text: string): string {
  */
 export function escapeHeading(text: string): string {
 	return text.replaceAll(/^( {0,2})([*-] )?( *)(#{1,3} )/gm, '$1$2$3\\$4');
+}
+
+/**
+ * Escapes subtext characters in a string.
+ *
+ * @param text - Content to escape
+ */
+export function escapeSubtext(text: string): string {
+	return text.replaceAll(/^( {0,2})([*-] )?( *)(-# )/gm, '$1$2$3\\$4');
 }
 
 /**
