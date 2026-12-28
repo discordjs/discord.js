@@ -1,7 +1,5 @@
 import type { Buffer } from 'node:buffer';
 import { randomBytes } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { AsyncEventEmitter } from '@vladfrangu/async_event_emitter';
 import type { Redis } from 'ioredis';
 import { ReplyError } from 'ioredis';
@@ -127,10 +125,6 @@ export abstract class BaseRedisBroker<
 		super();
 		this.options = { ...DefaultRedisBrokerOptions, ...options };
 		this.group = this.options.group === kUseRandomGroupName ? randomBytes(16).toString('hex') : this.options.group;
-		redisClient.defineCommand('xcleangroup', {
-			numberOfKeys: 1,
-			lua: readFileSync(resolve(import.meta.dirname, '..', '..', '..', 'scripts', 'xcleangroup.lua'), 'utf8'),
-		});
 		this.streamReadClient = redisClient.duplicate();
 	}
 
@@ -158,18 +152,19 @@ export abstract class BaseRedisBroker<
 	 * {@inheritDoc IBaseBroker.unsubscribe}
 	 */
 	public async unsubscribe(events: (keyof TEvents)[]): Promise<void> {
-		const commands: unknown[][] = Array.from({ length: events.length * 2 });
-		for (let idx = 0; idx < commands.length; idx += 2) {
-			const event = events[idx / 2];
-			commands[idx] = ['xgroup', 'delconsumer', event as string, this.options.group, this.options.name];
-			commands[idx + 1] = ['xcleangroup', event as string, this.options.group];
-		}
+		const commands = events.map((event) =>
+			this.options.group === kUseRandomGroupName
+				? // Nothing else can use this group, so it would be left in Redis forever
+					['xgroup', 'destroy', event as string, this.group]
+				: ['xgroup', 'delconsumer', event as string, this.group, this.options.name],
+		);
 
-		await this.redisClient.pipeline(commands).exec();
-
+		// Done first so that the polling loop can tell that a failed read was caused by us
 		for (const event of events) {
 			this.subscribedEvents.delete(event as string);
 		}
+
+		await this.redisClient.pipeline(commands).exec();
 	}
 
 	/**
@@ -184,6 +179,8 @@ export abstract class BaseRedisBroker<
 
 		// Enter regular polling
 		while (this.subscribedEvents.size > 0) {
+			const events = [...this.subscribedEvents];
+
 			try {
 				await this.claimAndEmitDeadEvents();
 			} catch (error) {
@@ -201,6 +198,11 @@ export abstract class BaseRedisBroker<
 
 				await this.processMessages(data);
 			} catch (error) {
+				// Unsubscribing destroys the group (or closes the connection) while we may be blocked reading from it
+				if (events.some((event) => !this.subscribedEvents.has(event))) {
+					continue;
+				}
+
 				// @ts-expect-error: Intended
 				this.emit('error', error);
 				break;
