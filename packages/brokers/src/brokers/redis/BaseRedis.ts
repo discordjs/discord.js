@@ -118,6 +118,11 @@ export abstract class BaseRedisBroker<
 	 */
 	protected listening = false;
 
+	/**
+	 * How many times we have unsubscribed, used to tell whether a pending read was interrupted by us
+	 */
+	private unsubscribeCount = 0;
+
 	public constructor(
 		protected readonly redisClient: Redis,
 		options: RedisBrokerOptions,
@@ -133,16 +138,17 @@ export abstract class BaseRedisBroker<
 	 */
 	public async subscribe(events: (keyof TEvents)[]): Promise<void> {
 		await Promise.all(
-			// @ts-expect-error: Intended
 			events.map(async (event) => {
-				this.subscribedEvents.add(event as string);
 				try {
-					return await this.redisClient.xgroup('CREATE', event as string, this.group, 0, 'MKSTREAM');
+					await this.redisClient.xgroup('CREATE', event as string, this.group, 0, 'MKSTREAM');
 				} catch (error) {
 					if (!(error instanceof ReplyError)) {
 						throw error;
 					}
 				}
+
+				// Done last, as the polling loop may already be running and must not read from a group that doesn't exist yet
+				this.subscribedEvents.add(event as string);
 			}),
 		);
 		void this.listen();
@@ -160,6 +166,7 @@ export abstract class BaseRedisBroker<
 		);
 
 		// Done first so that the polling loop can tell that a failed read was caused by us
+		this.unsubscribeCount++;
 		for (const event of events) {
 			this.subscribedEvents.delete(event as string);
 		}
@@ -179,30 +186,36 @@ export abstract class BaseRedisBroker<
 
 		// Enter regular polling
 		while (this.subscribedEvents.size > 0) {
-			const events = [...this.subscribedEvents];
+			const { unsubscribeCount } = this;
 
 			try {
 				await this.claimAndEmitDeadEvents();
 			} catch (error) {
-				// @ts-expect-error: Intended
-				this.emit('error', error);
+				if (unsubscribeCount === this.unsubscribeCount) {
+					// @ts-expect-error: Intended
+					this.emit('error', error);
+				}
 				// We don't break here to keep the loop running even if dead event processing fails
 			}
 
+			let data: RedisReadGroupData;
 			try {
 				// As per docs, '>' means "give me a new message"
-				const data = await this.readGroup('>', this.options.blockTimeout);
-				if (!data) {
-					continue;
-				}
-
-				await this.processMessages(data);
+				data = await this.readGroup('>', this.options.blockTimeout);
 			} catch (error) {
 				// Unsubscribing destroys the group (or closes the connection) while we may be blocked reading from it
-				if (events.some((event) => !this.subscribedEvents.has(event))) {
+				if (unsubscribeCount !== this.unsubscribeCount) {
 					continue;
 				}
 
+				// @ts-expect-error: Intended
+				this.emit('error', error);
+				break;
+			}
+
+			try {
+				await this.processMessages(data);
+			} catch (error) {
 				// @ts-expect-error: Intended
 				this.emit('error', error);
 				break;
