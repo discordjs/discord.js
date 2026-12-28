@@ -20,7 +20,7 @@ declare module 'ioredis' {
 			minIdleTime: number,
 			id: Buffer | string,
 			...args: (Buffer | string)[]
-		): Promise<string[]>;
+		): Promise<([Buffer, Buffer[]] | null)[]>;
 		xreadgroupBuffer(...args: (Buffer | string)[]): Promise<RedisReadGroupData | null>;
 	}
 }
@@ -255,43 +255,35 @@ export abstract class BaseRedisBroker<
 				// See: https://redis.io/docs/latest/commands/xpending/#extended-form-of-xpending
 			)) as [id: string, consumer: string, idleMs: number, deliveredTimes: number][];
 
-			for (const [id, consumer, idleMs, deliveredTimes] of pending) {
+			for (const [id, , idleMs, deliveredTimes] of pending) {
 				// Technically xclaim checks for us anyway, but why not avoid an extra call?
 				if (idleMs < this.options.messageIdleTime) {
 					continue;
 				}
 
-				if (deliveredTimes > this.options.maxDeliveredTimes) {
+				if (deliveredTimes >= this.options.maxDeliveredTimes) {
 					// This message is dead. It has repeatedly failed being processed by a consumer.
-					await this.streamReadClient.xdel(stream, this.group, id);
+					await this.streamReadClient.xack(stream, this.group, id);
 					continue;
 				}
 
-				// Try to claim the message if we don't already own it (this may fail if another consumer has already claimed it)
-				if (consumer !== this.options.name) {
-					const claimed = await this.streamReadClient.xclaimBuffer(
-						stream,
-						this.group,
-						this.options.name,
-						Math.max(this.options.messageIdleTime, 1),
-						id,
-						'JUSTID',
-					);
+				// Claim the message even if we already own it, since this is what resets its idle time and increments its
+				// delivery count (this may fail if another consumer has already claimed it)
+				const claimed = await this.streamReadClient.xclaimBuffer(
+					stream,
+					this.group,
+					this.options.name,
+					Math.max(this.options.messageIdleTime, 1),
+					id,
+				);
 
-					// Another consumer got the message before us
-					if (!claimed?.length) {
-						continue;
-					}
-				}
-
-				// Fetch message body
-				const entries = await this.streamReadClient.xrangeBuffer(stream, id, id);
-				// No idea how this could happen, frankly!
-				if (!entries?.length) {
+				const entry = claimed[0];
+				// Another consumer got the message before us, or it no longer exists in the stream
+				if (!entry) {
 					continue;
 				}
 
-				const [msgId, fields] = entries[0]!;
+				const [msgId, fields] = entry;
 				const idx = fields.findIndex((value, idx) => value.toString('utf8') === 'data' && idx % 2 === 0);
 				if (idx < 0) {
 					continue;
