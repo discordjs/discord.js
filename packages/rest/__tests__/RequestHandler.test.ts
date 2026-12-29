@@ -455,19 +455,17 @@ test('Requests made with different tokens do not share a rate limit', async () =
 				},
 			},
 		}))
-		.times(4);
+		.times(2);
 
 	const first = { auth: { prefix: 'Bearer' as const, token: 'First-Fake-User-Token' } };
 	const second = { auth: { prefix: 'Bearer' as const, token: 'Second-Fake-User-Token' } };
-
-	expect(await api.get('/per-token', first)).toStrictEqual({ test: true });
-	expect(await api.get('/per-token', second)).toStrictEqual({ test: true });
 
 	expect(await api.get('/per-token', { ...first, rejectOnRateLimit: true })).toStrictEqual({ test: true });
 	expect(await api.get('/per-token', { ...second, rejectOnRateLimit: true })).toStrictEqual({ test: true });
 
 	// each token is still throttled on its own
 	await expect(api.get('/per-token', { ...first, rejectOnRateLimit: true })).rejects.toBeInstanceOf(RateLimitError);
+	await expect(api.get('/per-token', { ...second, rejectOnRateLimit: true })).rejects.toBeInstanceOf(RateLimitError);
 });
 
 test('rejectOnRateLimit rejects on an unexpected 429', async () => {

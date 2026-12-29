@@ -111,6 +111,110 @@ test('rejecting a route rate limit does not create a timer', async () => {
 	expect(vitest.getTimerCount()).toBe(0);
 });
 
+function bucketResponse(remaining = 0) {
+	return new Response(null, {
+		status: 204,
+		headers: {
+			'x-ratelimit-bucket': 'shared',
+			'x-ratelimit-limit': '2',
+			'x-ratelimit-remaining': String(remaining),
+			'x-ratelimit-reset-after': '1',
+		},
+	});
+}
+
+function createBucketApi(remaining = 0) {
+	const makeRequest = vitest.fn(async () => bucketResponse(remaining));
+	const api = new REST({ hashSweepInterval: 0, handlerSweepInterval: 0, offset: 0, makeRequest }).setToken(
+		'A-Very-Fake-Token',
+	);
+	return { api, makeRequest };
+}
+
+test('bucket discovery keeps requests queued before and after the first response in order', async () => {
+	const { api, makeRequest } = createBucketApi();
+	const route = '/guilds/100000000000000001/channels';
+	const first = api.get(route);
+	const queued = api.get(route, { query: new URLSearchParams({ order: 'second' }) });
+	await first;
+	const later = api.get(route, { query: new URLSearchParams({ order: 'third' }) });
+
+	await vitest.advanceTimersByTimeAsync(999);
+	expect(makeRequest).toHaveBeenCalledOnce();
+	await vitest.advanceTimersByTimeAsync(1);
+	await queued;
+	expect(makeRequest).toHaveBeenCalledTimes(2);
+	expect(makeRequest).toHaveBeenLastCalledWith(expect.stringContaining('order=second'), expect.anything());
+	await vitest.advanceTimersByTimeAsync(1_000);
+	await later;
+	expect(makeRequest).toHaveBeenCalledTimes(3);
+	expect(makeRequest).toHaveBeenLastCalledWith(expect.stringContaining('order=third'), expect.anything());
+});
+
+test('learning a bucket for one guild keeps the pending queue for another guild', async () => {
+	const { api, makeRequest } = createBucketApi();
+	const pending = Promise.withResolvers<Response>();
+	makeRequest.mockReturnValueOnce(pending.promise);
+	const first = '/guilds/100000000000000001/channels';
+	const second = '/guilds/100000000000000002/channels';
+	const loading = api.get(first);
+	await api.get(second);
+	const next = expect(api.get(first, { rejectOnRateLimit: true })).rejects.toMatchObject({
+		hash: 'shared',
+		majorParameter: '100000000000000001',
+		retryAfter: 1_000,
+	});
+	pending.resolve(bucketResponse());
+	await loading;
+	await next;
+	expect(makeRequest).toHaveBeenCalledTimes(2);
+});
+
+test('discovering an existing bucket respects the exhausted limit across routes', async () => {
+	const { api, makeRequest } = createBucketApi();
+	makeRequest.mockResolvedValueOnce(bucketResponse(1));
+	await api.get('/first');
+	await api.get('/second');
+
+	await expect(api.get('/first', { rejectOnRateLimit: true })).rejects.toBeInstanceOf(RateLimitError);
+	await expect(api.get('/second', { rejectOnRateLimit: true })).rejects.toBeInstanceOf(RateLimitError);
+	expect(makeRequest).toHaveBeenCalledTimes(2);
+});
+
+test('a late response cannot reopen a bucket exhausted by another route', async () => {
+	const { api, makeRequest } = createBucketApi();
+	const pending = Promise.withResolvers<Response>();
+	makeRequest.mockResolvedValueOnce(bucketResponse(1)).mockReturnValueOnce(pending.promise);
+	await api.get('/first');
+	const inFlight = api.get('/first');
+	await api.get('/second');
+	pending.resolve(bucketResponse(1));
+	await inFlight;
+
+	await expect(api.get('/first', { rejectOnRateLimit: true })).rejects.toBeInstanceOf(RateLimitError);
+	expect(makeRequest).toHaveBeenCalledTimes(3);
+});
+
+test('new requests cannot overtake queued requests when two routes share a bucket', async () => {
+	const { api, makeRequest } = createBucketApi(1);
+	const pending = Promise.withResolvers<Response>();
+	await api.get('/first');
+	makeRequest.mockResolvedValueOnce(bucketResponse(1)).mockReturnValueOnce(pending.promise);
+	const discovery = api.get('/second');
+	const waiting = api.get('/second');
+	const queued = api.get('/second', { query: new URLSearchParams({ order: 'queued' }) });
+	await discovery;
+	const later = api.get('/second', { query: new URLSearchParams({ order: 'later' }) });
+	await vitest.advanceTimersByTimeAsync(0);
+	expect(makeRequest).toHaveBeenCalledTimes(3);
+	pending.resolve(bucketResponse(1));
+	await Promise.all([waiting, queued, later]);
+
+	expect(makeRequest).toHaveBeenNthCalledWith(4, expect.stringContaining('order=queued'), expect.anything());
+	expect(makeRequest).toHaveBeenLastCalledWith(expect.stringContaining('order=later'), expect.anything());
+	expect(api.handlers.size).toBe(1);
+});
+
 test.each([
 	['global', 600],
 	['route', 600],
