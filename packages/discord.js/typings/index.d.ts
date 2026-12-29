@@ -3472,15 +3472,22 @@ export interface ShardEventTypes {
   spawn: [process: ChildProcess | Worker];
 }
 
+interface PendingShardRequest {
+  promise: Promise<unknown>;
+  reject(reason?: unknown): void;
+  resolve(value: unknown): void;
+}
+
 export class Shard extends AsyncEventEmitter<ShardEventTypes> {
   private constructor(manager: ShardingManager, id: number);
-  private readonly _evals: Map<string, Promise<unknown>>;
+  private readonly _evals: Map<string, PendingShardRequest>;
   private readonly _exitListener: (...args: any[]) => void;
-  private readonly _fetches: Map<string, Promise<unknown>>;
+  private readonly _fetches: Map<string, PendingShardRequest>;
+  private readonly _messageListener: (message: unknown) => void;
   private _handleExit(respawn?: boolean, timeout?: number): void;
   private _handleMessage(message: unknown): void;
-  private incrementMaxListeners(emitter: ChildProcess | Worker): void;
-  private decrementMaxListeners(emitter: ChildProcess | Worker): void;
+  private _request(type: '_eval' | '_fetchProp', key: string): Promise<unknown>;
+  private _respond(response: object, result: Promise<unknown>): Promise<void>;
 
   public args: string[];
   public execArgv: string[];
