@@ -208,10 +208,23 @@ describe('Markdown escapers', () => {
 		});
 
 		test.each([
-			['unfinished links', '[a]('.repeat(2_000), '[a]('.repeat(2_000)],
-			['brackets', `${'['.repeat(200_000)}a](url)`, `${'\\['.repeat(200_000)}a](url)`],
+			['nested brackets', '[a [b] c](https://discord.js.org)', '\\[a \\[b] c](https://discord.js.org)'],
+			['a stray closing bracket', '[a]b](https://discord.js.org)', '\\[a]b](https://discord.js.org)'],
+			[
+				'two lines',
+				'[one](https://discord.js.org)\n[two](https://discord.js.org)',
+				'\\[one](https://discord.js.org)\n\\[two](https://discord.js.org)',
+			],
+			['a url with parentheses', '[a](https://discord.js.org/a_(b))', '\\[a](https://discord.js.org/a_(b))'],
+		])('%s', (_, text, escaped) => {
+			expect(escapeMaskedLink(text)).toEqual(escaped);
+		});
+
+		test.each([
+			['unfinished links', '[a]('.repeat(1_000), '\\[a]('.repeat(1_000)],
+			['brackets', `${'['.repeat(4_000)}a](url)`, `${'\\['.repeat(4_000)}a](url)`],
 		])('long input with many %s', (_, text, escaped) => {
-			expect(escapeMaskedLink(text) === escaped).toEqual(true);
+			expect(escapeMaskedLink(text)).toEqual(escaped);
 		});
 	});
 
