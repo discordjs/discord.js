@@ -127,6 +127,23 @@ export class AudioReceiveStream extends Readable {
 		return super.push(packet);
 	}
 
+	/**
+	 * Ends the stream once the packets that are already buffered have been read.
+	 *
+	 * @internal
+	 */
+	public finish() {
+		clearTimeout(this.endTimeout);
+
+		if (this.readableFlowing === null) {
+			// Nothing is reading the stream, so it would never reach its end
+			this.destroy();
+			return;
+		}
+
+		super.push(null);
+	}
+
 	private renewEndTimeout(end: EndBehavior & { duration: number }) {
 		if (this.endTimeout) {
 			clearTimeout(this.endTimeout);

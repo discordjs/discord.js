@@ -1,4 +1,6 @@
 import { EventEmitter } from 'node:events';
+import { PassThrough } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import type { Mocked } from 'vitest';
 import { vitest, describe, test, expect, beforeEach } from 'vitest';
 import * as _AudioPlayer from '../src/audio/AudioPlayer';
@@ -511,6 +513,20 @@ describe('VoiceConnection#destroy', () => {
 		});
 		expect(adapter.sendPayload).toHaveBeenCalledWith(dummy);
 		expect(voiceConnection.state.status).toEqual(VoiceConnectionStatus.Destroyed);
+	});
+
+	test('Ends receive streams without a premature close', async () => {
+		const { voiceConnection } = createFakeVoiceConnection();
+		const stream = voiceConnection.receiver.subscribe('123');
+		const output = new PassThrough({ objectMode: true });
+		const finished = pipeline(stream, output);
+		output.resume();
+
+		voiceConnection.destroy();
+
+		await expect(finished).resolves.toBeUndefined();
+		expect(stream.destroyed).toEqual(true);
+		expect(voiceConnection.receiver.subscriptions.size).toEqual(0);
 	});
 });
 

@@ -1,5 +1,7 @@
 /* eslint-disable no-promise-executor-return */
 import { Buffer } from 'node:buffer';
+import { once } from 'node:events';
+import { pipeline } from 'node:stream/promises';
 import { describe, test, expect } from 'vitest';
 import { SILENCE_FRAME } from '../src/audio/AudioPlayer';
 import { AudioReceiveStream, EndBehaviorType } from '../src/receive/AudioReceiveStream';
@@ -87,6 +89,37 @@ describe('AudioReceiveStream', () => {
 
 		expect(stream.readable).toEqual(false);
 		expect(stream.readableEnded).toEqual(true);
+		expect(stream.destroyed).toEqual(true);
+	});
+
+	test('finish() lets a slow consumer read the buffered packets', async () => {
+		const stream = new AudioReceiveStream({ end: { behavior: EndBehaviorType.AfterSilence, duration: 20 } });
+		let received = 0;
+		const finished = pipeline(stream, async (packets) => {
+			for await (const _packet of packets) {
+				received++;
+				await wait(5);
+			}
+		});
+
+		for (let index = 0; index < 20; index++) {
+			stream.push(DUMMY_PACKET);
+		}
+
+		stream.finish();
+		await finished;
+
+		expect(received).toEqual(20);
+		expect(stream.destroyed).toEqual(true);
+	});
+
+	test('finish() destroys a stream that is not being read', async () => {
+		const stream = new AudioReceiveStream({ end: { behavior: EndBehaviorType.Manual } });
+		stream.push(DUMMY_PACKET);
+
+		stream.finish();
+		await once(stream, 'close');
+
 		expect(stream.destroyed).toEqual(true);
 	});
 });
