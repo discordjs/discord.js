@@ -838,10 +838,12 @@ export class Collection<Key, Value> extends Map<Key, Value> {
 		if (this.size !== collection.size) return false;
 		for (const { 0: key, 1: value } of this) {
 			const otherValue = collection.get(key);
-			// If values differ, collections aren't equal.
+			// If values differ, collections aren't equal. NaN values are considered equal,
+			// matching the SameValueZero comparison Map uses for its keys.
 			// For undefined values, we must also verify the key exists in the other collection,
 			// since get() returns undefined for both missing keys and keys with undefined values.
-			if (otherValue !== value || (otherValue === undefined && !collection.has(key))) {
+			const valuesEqual = otherValue === value || (Number.isNaN(otherValue) && Number.isNaN(value));
+			if (!valuesEqual || (otherValue === undefined && !collection.has(key))) {
 				return false;
 			}
 		}
