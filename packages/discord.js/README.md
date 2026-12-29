@@ -43,6 +43,7 @@ bun add discord.js
 ### Optional packages
 
 - [zlib-sync](https://www.npmjs.com/package/zlib-sync) for WebSocket data compression and inflation (`npm install zlib-sync`)
+  - [zinflate](https://www.npmjs.com/package/zinflate) can be used in its place. It is prebuilt and also supports Bun (`npm install zlib-sync@npm:zinflate`)
 - [bufferutil](https://www.npmjs.com/package/bufferutil) for a much faster WebSocket connection (`npm install bufferutil`)
 - [@discordjs/voice](https://www.npmjs.com/package/@discordjs/voice) for interacting with the Discord Voice API (`npm install @discordjs/voice`)
 
