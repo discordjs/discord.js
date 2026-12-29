@@ -98,6 +98,8 @@ export class AudioReceiveStream extends Readable {
 
 	private endTimeout?: NodeJS.Timeout;
 
+	private finished = false;
+
 	public constructor(options: AudioReceiveStreamOptions) {
 		const { end, ...rest } = options;
 
@@ -110,6 +112,9 @@ export class AudioReceiveStream extends Readable {
 	}
 
 	public override push(packet: AudioPacket | null) {
+		// A packet that arrives after finish() would make the stream fail
+		if (this.finished) return false;
+
 		if (
 			packet &&
 			(this.end.behavior === EndBehaviorType.AfterInactivity ||
@@ -133,6 +138,7 @@ export class AudioReceiveStream extends Readable {
 	 * @internal
 	 */
 	public finish() {
+		this.finished = true;
 		clearTimeout(this.endTimeout);
 
 		if (this.readableFlowing === null) {
@@ -141,6 +147,7 @@ export class AudioReceiveStream extends Readable {
 			return;
 		}
 
+		this.once('end', () => this.destroy());
 		super.push(null);
 	}
 

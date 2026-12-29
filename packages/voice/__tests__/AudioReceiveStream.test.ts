@@ -122,4 +122,28 @@ describe('AudioReceiveStream', () => {
 
 		expect(stream.destroyed).toEqual(true);
 	});
+
+	test('finish() ignores packets that arrive afterwards', async () => {
+		const stream = new AudioReceiveStream({ end: { behavior: EndBehaviorType.Manual } });
+		const errors: Error[] = [];
+		stream.on('error', (error) => errors.push(error));
+		stream.resume();
+
+		stream.finish();
+		stream.push(DUMMY_PACKET);
+		await once(stream, 'close');
+
+		expect(errors).toEqual([]);
+		expect(stream.readableEnded).toEqual(true);
+	});
+
+	test('finish() closes a stream that does not destroy itself', async () => {
+		const stream = new AudioReceiveStream({ end: { behavior: EndBehaviorType.Manual }, autoDestroy: false });
+		stream.resume();
+
+		stream.finish();
+		await wait(50);
+
+		expect(stream.destroyed).toEqual(true);
+	});
 });
