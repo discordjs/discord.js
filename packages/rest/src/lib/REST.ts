@@ -246,6 +246,9 @@ export class REST extends AsyncEventEmitter<RestEvents> {
 		const customAuth = typeof request.auth === 'object' && request.auth.token !== this.#token;
 		const auth = customAuth ? uuidV5((request.auth as AuthData).token, AUTH_UUID_NAMESPACE) : request.auth !== false;
 		const routeKey = `${request.method}:${routeId.bucketRoute}${customAuth ? `:${auth}` : ''}`;
+
+		// A provisional handler can finish draining while the request is resolved.
+		const { url, fetchOptions } = await this.resolveRequest(request);
 		const hash = this.hashes.get(routeKey)?.value;
 		const provisional = `Global(${routeKey})`;
 
@@ -254,9 +257,6 @@ export class REST extends AsyncEventEmitter<RestEvents> {
 			this.handlers.get(`${provisional}:${routeId.majorParameter}`) ??
 			(hash ? this.handlers.get(`${hash}:${routeId.majorParameter}`) : undefined) ??
 			this.createHandler(hash ?? provisional, routeId.majorParameter);
-
-		// Resolve the request into usable fetch options
-		const { url, fetchOptions } = await this.resolveRequest(request);
 
 		// Queue the request
 		return handler.queueRequest(routeId, url, fetchOptions, {

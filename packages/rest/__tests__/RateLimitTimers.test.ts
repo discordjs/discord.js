@@ -195,6 +195,35 @@ test('a late response cannot reopen a bucket exhausted by another route', async 
 	expect(makeRequest).toHaveBeenCalledTimes(3);
 });
 
+test('a late 429 retains both the shared bucket limit and its own sublimit', async () => {
+	const { api, makeRequest } = createBucketApi();
+	const route = '/channels/100000000000000001';
+	const pending = Promise.withResolvers<Response>();
+	const policy = vitest.fn(() => false);
+	makeRequest.mockResolvedValueOnce(bucketResponse(1)).mockReturnValueOnce(pending.promise);
+	await api.patch(route, { body: { name: 'first' } });
+	const edit = api.patch(route, { body: { name: 'second' }, rejectOnRateLimit: policy });
+	await api.get(route);
+
+	const headers = bucketResponse(1).headers;
+	headers.set('retry-after', '10');
+	pending.resolve(new Response(null, { status: 429, headers }));
+	await vitest.advanceTimersByTimeAsync(0);
+	expect(policy).toHaveBeenCalledWith(expect.objectContaining({ retryAfter: 10_000, sublimitTimeout: 10_000 }));
+
+	// Only the name change is sublimited. Other edits must still respect the shared bucket.
+	const other = api.patch(route, { body: { nsfw: true } });
+	await vitest.advanceTimersByTimeAsync(999);
+	expect(makeRequest).toHaveBeenCalledTimes(3);
+	await vitest.advanceTimersByTimeAsync(1);
+	await other;
+	await vitest.advanceTimersByTimeAsync(8_999);
+	expect(makeRequest).toHaveBeenCalledTimes(4);
+	await vitest.advanceTimersByTimeAsync(1);
+	await edit;
+	expect(makeRequest).toHaveBeenCalledTimes(5);
+});
+
 test('new requests cannot overtake queued requests when two routes share a bucket', async () => {
 	const { api, makeRequest } = createBucketApi(1);
 	const pending = Promise.withResolvers<Response>();
@@ -213,6 +242,26 @@ test('new requests cannot overtake queued requests when two routes share a bucke
 	expect(makeRequest).toHaveBeenNthCalledWith(4, expect.stringContaining('order=queued'), expect.anything());
 	expect(makeRequest).toHaveBeenLastCalledWith(expect.stringContaining('order=later'), expect.anything());
 	expect(api.handlers.size).toBe(1);
+});
+
+test('requests stay in order when a forwarding handler is removed during request resolution', async () => {
+	const { api, makeRequest } = createBucketApi(1);
+	await api.get('/first');
+
+	const requests: Promise<unknown>[] = [];
+	const remove = api.handlers.delete.bind(api.handlers);
+	// Start requests on either side of cleanup, before either can finish resolving.
+	vitest.spyOn(api.handlers, 'delete').mockImplementationOnce((key) => {
+		requests.push(api.get('/second', { query: new URLSearchParams({ order: 'earlier' }) }));
+		const deleted = remove(key);
+		requests.push(api.get('/second', { query: new URLSearchParams({ order: 'later' }) }));
+		return deleted;
+	});
+
+	await api.get('/second');
+	await Promise.all(requests);
+	expect(makeRequest).toHaveBeenNthCalledWith(3, expect.stringContaining('order=earlier'), expect.anything());
+	expect(makeRequest).toHaveBeenNthCalledWith(4, expect.stringContaining('order=later'), expect.anything());
 });
 
 test.each([

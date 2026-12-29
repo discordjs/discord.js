@@ -20,6 +20,10 @@ interface GlobalDelay {
 
 const globalDelays = new WeakMap<REST, GlobalDelay>();
 
+function isBucketLimited(remaining: number, reset: number) {
+	return remaining <= 0 && Date.now() < reset;
+}
+
 /**
  * The structure used to handle sequential requests for a given bucket
  */
@@ -102,7 +106,7 @@ export class SequentialHandler implements IHandler {
 	 * If the rate limit bucket is currently limited by its limit
 	 */
 	private get localLimited(): boolean {
-		return this.remaining <= 0 && Date.now() < this.reset;
+		return isBucketLimited(this.remaining, this.reset);
 	}
 
 	/**
@@ -365,11 +369,9 @@ export class SequentialHandler implements IHandler {
 
 		const offset = normalizeRateLimitOffset(this.manager.options.offset, routeId.bucketRoute);
 
-		this.updateLimits(
-			limit ? Number(limit) : Number.POSITIVE_INFINITY,
-			remaining ? Number(remaining) : 1,
-			reset ? Number(reset) * 1_000 + Date.now() + offset : Date.now(),
-		);
+		const responseRemaining = remaining ? Number(remaining) : 1;
+		const responseReset = reset ? Number(reset) * 1_000 + Date.now() + offset : Date.now();
+		this.updateLimits(limit ? Number(limit) : Number.POSITIVE_INFINITY, responseRemaining, responseReset);
 
 		// Amount of time in milliseconds until we should retry if rate limited (globally or otherwise)
 		if (retry) retryAfter = Number(retry) * 1_000 + offset;
@@ -409,12 +411,8 @@ export class SequentialHandler implements IHandler {
 			if (res.headers.has('X-RateLimit-Global')) {
 				this.manager.globalRemaining = 0;
 				this.manager.globalReset = Date.now() + retryAfter;
-			} else if (!this.localLimited) {
-				/*
-				 * This is a sublimit (e.g. 2 channel name changes/10 minutes) since the headers don't indicate a
-				 * route-wide rate limit. Don't update remaining or reset to avoid rate limiting the whole
-				 * endpoint, just set a reset time on the request itself to avoid retrying too soon.
-				 */
+			} else if (!isBucketLimited(responseRemaining, responseReset)) {
+				// Another route may have exhausted the shared bucket while this request hit its own sublimit.
 				sublimitTimeout = retryAfter;
 			}
 		}
