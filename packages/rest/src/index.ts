@@ -6,4 +6,3 @@ import { makeRequest } from './strategies/undiciRequest.js';
 
 setDefaultStrategy(shouldUseGlobalFetchAndWebSocket() ? (fetch as unknown as RESTOptions['makeRequest']) : makeRequest);
 export * from './shared.js';
-export { toUndiciRequestInit } from './strategies/undiciRequest.js';

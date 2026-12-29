@@ -5,7 +5,8 @@ import { Routes } from 'discord-api-types/v10';
 import { FormData, fetch, MockAgent, setGlobalDispatcher } from 'undici';
 import type { Interceptable, MockInterceptor } from 'undici/types/mock-interceptor.js';
 import { beforeEach, afterEach, test, expect, vitest } from 'vitest';
-import { REST, toUndiciRequestInit } from '../src/index.js';
+import { REST } from '../src/index.js';
+import { toUndiciRequestInit } from '../src/strategies/undiciRequest.js';
 import { genPath } from './util.js';
 
 const newSnowflake: Snowflake = DiscordSnowflake.generate().toString();
