@@ -130,10 +130,16 @@ export class Collector extends AsyncEventEmitter {
    * @emits Collector#collect
    */
   async handleCollect(...args) {
+    if (this.ended) return;
+
+    // The collector can end while collect() or the filter is pending.
     const collectedId = await this.collect(...args);
+    if (this.ended) return;
 
     if (collectedId) {
       const filterResult = await this.filter(...args, this.collected);
+      if (this.ended) return;
+
       if (filterResult) {
         this.collected.set(collectedId, args[0]);
 
@@ -172,10 +178,14 @@ export class Collector extends AsyncEventEmitter {
    * @emits Collector#dispose
    */
   async handleDispose(...args) {
-    if (!this.options.dispose) return;
+    if (this.ended || !this.options.dispose) return;
 
     const dispose = this.dispose(...args);
-    if (!dispose || !(await this.filter(...args)) || !this.collected.has(dispose)) return;
+    if (this.ended || !dispose) return;
+
+    const filterResult = await this.filter(...args);
+    if (this.ended || !filterResult || !this.collected.has(dispose)) return;
+
     this.collected.delete(dispose);
 
     /**
