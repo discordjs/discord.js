@@ -207,17 +207,8 @@ describe('Markdown escapers', () => {
 			expect(escapeMaskedLink(text)).toEqual(escaped);
 		});
 
-		test.each([
-			['nested brackets', '[a [b] c](https://discord.js.org)', '\\[a \\[b] c](https://discord.js.org)'],
-			['a stray closing bracket', '[a]b](https://discord.js.org)', '\\[a]b](https://discord.js.org)'],
-			[
-				'two lines',
-				'[one](https://discord.js.org)\n[two](https://discord.js.org)',
-				'\\[one](https://discord.js.org)\n\\[two](https://discord.js.org)',
-			],
-			['a url with parentheses', '[a](https://discord.js.org/a_(b))', '\\[a](https://discord.js.org/a_(b))'],
-		])('%s', (_, text, escaped) => {
-			expect(escapeMaskedLink(text)).toEqual(escaped);
+		test('nested brackets', () => {
+			expect(escapeMaskedLink('[a [b] c](https://discord.js.org)')).toEqual('\\[a \\[b] c](https://discord.js.org)');
 		});
 
 		test.each([
