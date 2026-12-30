@@ -21,8 +21,8 @@ To get ready to work on the codebase, please do the following:
 
 You may use AI tools, but you are responsible for every change you submit: you must understand it, test it, and be able to explain it during review. Pull requests with unreviewed AI output may be closed without review.
 
-- Disclose AI assistance with an `Assisted-by: <tool> (<model>)` trailer in your commits (optional only for extremely trivial changes) and always with a note in the pull request description.
-- Do not let agents add `Co-authored-by` or `Signed-off-by` trailers for themselves.
+- Credit the AI with a `Co-authored-by` trailer in your commits (optional only for extremely trivial changes), and always fill in the AI disclosure section of the pull request template.
+- Do not let agents add `Signed-off-by` trailers. Only humans can sign off.
 - Reply to reviews yourself. Do not post AI-generated text you have not read and edited.
 - Do not use AI to solve issues labeled `good first issue`.
 

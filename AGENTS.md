@@ -8,7 +8,7 @@ Rules for AI coding agents and other automated tools working in this repository.
 - Follow the [commit convention](.github/COMMIT_CONVENTION.md): `type(scope): subject`, with `type` one of `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `types`, `revert`. The `commit-msg` hook runs commitlint.
 - Never bypass hooks (`--no-verify`, `HUSKY=0`). If a hook fails, fix the cause or stop and report it.
 - Never add a `Signed-off-by` trailer. Only humans can sign off.
-- Never add yourself as a `Co-authored-by` trailer. Use `Assisted-by` instead (see [Marking AI assistance](#marking-ai-assistance)). commitlint rejects agent `Co-authored-by` and `Signed-off-by` trailers.
+- Credit yourself with a `Co-authored-by` trailer (see [Marking AI assistance](#marking-ai-assistance)).
 
 ## Branches and pushes
 
@@ -22,27 +22,30 @@ Rules for AI coding agents and other automated tools working in this repository.
 
 - Do not open pull requests or issues, post comments, or reply to reviews unless the human asked you to and has reviewed the text.
 - Pull requests are squash merged and the PR title becomes the commit subject on `main`, so the title must follow the commit convention.
+- Fill in every section of the [pull request template](.github/pull_request_template.md), and keep each one short.
 - Do not take on issues labeled `good first issue`. They are meant for new human contributors.
 
 ## Marking AI assistance
 
-Disclose AI assistance in two places, so it stays visible both on the PR and on `main` after the squash merge.
+Always disclose AI involvement. Never hide or understate it.
 
-Commits: add one `Assisted-by` trailer per tool, naming the tool and the model:
+Commits: add one `Co-authored-by` trailer per model, using the identity your tool provides. Keep the trailer if your tool adds it automatically. The squash merge carries it to `main`.
 
 ```
 fix(Guild): handle missing channels in fetch
 
-Assisted-by: Claude Code (claude-opus-5-5)
+Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
 ```
 
-Pull request, issue, and comment text: end with a line naming the tool and the model:
+Pull requests: fill in the AI disclosure section of the template with your tool and exact model, and what you were used for. Never remove that section.
+
+Issues, comments, and review replies: end with a line naming the tool and the model:
 
 ```
 [🤖] Claude Code using Opus 5.5
 ```
 
-A commit may omit `Assisted-by` only when the AI's part was extremely trivial, such as autocomplete or a typo fix. Pull requests, issues, comments, and review replies written with AI help always carry the marker.
+A commit may omit the trailer only when the AI's part was extremely trivial, such as autocomplete or a typo fix. Pull requests, issues, comments, and review replies written with AI help always carry the disclosure.
 
 ## Verification
 

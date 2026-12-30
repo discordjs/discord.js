@@ -7,8 +7,8 @@ package.json @discordjs/core
 pnpm-lock.yaml @discordjs/core
 /AGENTS.md @discordjs/core
 /CLAUDE.md @discordjs/core
-/commitlint.config.ts @discordjs/core
 /.github/CONTRIBUTING.md @discordjs/core
+/.github/pull_request_template.md @discordjs/core
 
 /.github/ISSUE_TEMPLATE/ @discordjs/guide @discordjs/core
 
