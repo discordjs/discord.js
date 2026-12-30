@@ -311,7 +311,9 @@ export class Shard extends AsyncEventEmitter {
    * @private
    */
   _request(type, key) {
-    if (!this.process && !this.worker) throw new DiscordjsError(ErrorCodes.ShardingNoChildExists, this.id);
+    if (!this.process && !this.worker) {
+      return Promise.reject(new DiscordjsError(ErrorCodes.ShardingNoChildExists, this.id));
+    }
 
     const requests = type === '_eval' ? this._evals : this._fetches;
     const pending = requests.get(key);

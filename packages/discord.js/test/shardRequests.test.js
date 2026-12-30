@@ -35,6 +35,7 @@ test('exiting rejects all pending requests, including callers sharing a request'
   const error = { code: DiscordjsErrorCodes.ShardingNoChildExists };
   await Promise.all(pending.map(request => assert.rejects(request, error)));
   assert.equal(child.listenerCount('message'), 0);
+  await assert.rejects(shard._request('_eval', 'this.uptime'), error);
   await assert.rejects(shard.eval('this.uptime'), error);
 });
 
