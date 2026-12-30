@@ -3628,7 +3628,7 @@ export class StageChannel extends BaseGuildVoiceChannel {
   public topic: string | null;
   public type: ChannelType.GuildStageVoice;
   public createStageInstance(options: StageInstanceCreateOptions): Promise<StageInstance>;
-  public setTopic(topic: string): Promise<StageChannel>;
+  public setTopic(topic: string, reason?: string): Promise<StageChannel>;
 }
 
 export class DirectoryChannel extends BaseChannel {
