@@ -3781,22 +3781,18 @@ declare const authorizingIntegrationOwners: AuthorizingIntegrationOwners;
 }
 
 // CDN image URL options: routes without GIF support reject `extension: 'gif'`
+declare const role: Role;
 {
-  const testUser = null as unknown as User;
-  const testGuild = null as unknown as Guild;
-  const testMember = null as unknown as GuildMember;
-  const testRole = null as unknown as Role;
+  expect(user.avatarURL({ extension: 'gif' })).type.toBe<string | null>();
+  expect(guild.bannerURL({ extension: 'gif' })).type.toBe<string | null>();
+  expect(user.avatarDecorationURL({ extension: 'avif', forceStatic: true })).type.toBe<string | null>();
+  expect(guildMember.displayAvatarDecorationURL({ extension: 'webp', forceStatic: true })).type.toBe<string | null>();
 
-  expect(testUser.avatarURL({ extension: 'gif' })).type.toBe<string | null>();
-  expect(testGuild.bannerURL({ extension: 'gif' })).type.toBe<string | null>();
-  expect(testUser.avatarDecorationURL({ extension: 'avif', forceStatic: true })).type.toBe<string | null>();
-  expect(testMember.displayAvatarDecorationURL({ extension: 'webp', forceStatic: true })).type.toBe<string | null>();
-
-  expect(testUser.avatarDecorationURL).type.not.toBeCallableWith({ extension: 'gif' });
-  expect(testMember.avatarDecorationURL).type.not.toBeCallableWith({ extension: 'gif' });
-  expect(testMember.displayAvatarDecorationURL).type.not.toBeCallableWith({ extension: 'gif' });
-  expect(testUser.guildTagBadgeURL).type.not.toBeCallableWith({ extension: 'gif' });
-  expect(testGuild.splashURL).type.not.toBeCallableWith({ extension: 'gif' });
-  expect(testGuild.discoverySplashURL).type.not.toBeCallableWith({ extension: 'gif' });
-  expect(testRole.iconURL).type.not.toBeCallableWith({ extension: 'gif' });
+  expect(user.avatarDecorationURL).type.not.toBeCallableWith({ extension: 'gif' });
+  expect(guildMember.avatarDecorationURL).type.not.toBeCallableWith({ extension: 'gif' });
+  expect(guildMember.displayAvatarDecorationURL).type.not.toBeCallableWith({ extension: 'gif' });
+  expect(user.guildTagBadgeURL).type.not.toBeCallableWith({ extension: 'gif' });
+  expect(guild.splashURL).type.not.toBeCallableWith({ extension: 'gif' });
+  expect(guild.discoverySplashURL).type.not.toBeCallableWith({ extension: 'gif' });
+  expect(role.iconURL).type.not.toBeCallableWith({ extension: 'gif' });
 }

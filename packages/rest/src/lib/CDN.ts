@@ -14,7 +14,7 @@ import {
 /**
  * The options used for image URLs.
  */
-export interface BaseImageURLOptions<Extension extends string = StaticImageExtension> {
+export interface BaseImageURLOptions<Extension extends ImageExtension = StaticImageExtension> {
 	/**
 	 * The extension to use for the image URL.
 	 *
@@ -37,9 +37,7 @@ export interface EmojiURLOptionsWithParameters extends BaseImageURLOptions<'avif
 	animated?: boolean;
 }
 
-export interface EmojiURLOptionsWithoutAnimatedParameter extends BaseImageURLOptions<
-	Exclude<ImageExtension, EmojiURLOptionsWithParameters['extension']>
-> {
+export interface EmojiURLOptionsWithoutAnimatedParameter extends BaseImageURLOptions<ImageExtension> {
 	extension: Exclude<ImageExtension, EmojiURLOptionsWithParameters['extension']>;
 }
 
@@ -63,7 +61,9 @@ export type EmojiURLOptions = EmojiURLOptionsWithParameters | EmojiURLOptionsWit
 /**
  * The options used for image URLs that may be animated.
  */
-export interface ImageURLOptions<Extension extends string = ImageExtension> extends BaseImageURLOptions<Extension> {
+export interface ImageURLOptions<
+	Extension extends ImageExtension = ImageExtension,
+> extends BaseImageURLOptions<Extension> {
 	/**
 	 * Whether to prefer the static asset.
 	 */
