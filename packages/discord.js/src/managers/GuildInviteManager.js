@@ -1,7 +1,7 @@
 import { Buffer } from 'node:buffer';
 import { Collection } from '@discordjs/collection';
 import { Routes } from 'discord-api-types/v10';
-import { DiscordjsError, DiscordjsRangeError, DiscordjsTypeError, ErrorCodes } from '../errors/index.js';
+import { DiscordjsError, DiscordjsTypeError, ErrorCodes } from '../errors/index.js';
 import { GuildInvite } from '../structures/GuildInvite.js';
 import { resolveInviteCode, resolveInviteTargetUsersFile } from '../util/DataResolver.js';
 import { _transformAPIInviteTargetUsersJobStatus } from '../util/Transformers.js';
@@ -236,7 +236,6 @@ export class GuildInviteManager extends CachedManager {
       if (!Array.isArray(targetUserIds)) {
         throw new DiscordjsTypeError(ErrorCodes.InvalidType, 'targetUserIds', 'array of user ids', true);
       }
-      if (targetUserIds.length > 1_000) throw new DiscordjsRangeError(ErrorCodes.InviteTargetUserIdsLimit);
       for (const userId of targetUserIds) {
         if (typeof userId !== 'string') {
           throw new DiscordjsTypeError(ErrorCodes.InvalidElement, 'Array', 'targetUserIds', userId);

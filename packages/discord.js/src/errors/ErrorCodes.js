@@ -93,7 +93,6 @@
  *
  * @property {'InviteResolveCode'} InviteResolveCode
  * @property {'InviteNotFound'} InviteNotFound
- * @property {'InviteTargetUserIdsLimit'} InviteTargetUserIdsLimit
  * @property {'InviteTargetUsersConflict'} InviteTargetUsersConflict
  *
  * @property {'DeleteGroupDMChannel'} DeleteGroupDMChannel
@@ -232,7 +231,6 @@ const keys = [
 
   'InviteResolveCode',
   'InviteNotFound',
-  'InviteTargetUserIdsLimit',
   'InviteTargetUsersConflict',
 
   'DeleteGroupDMChannel',

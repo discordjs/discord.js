@@ -58,14 +58,11 @@ test('targetUserIds rejects non-arrays and non-string entries before sending the
   assert.equal(makeRequest.mock.callCount(), 0);
 });
 
-test('targetUserIds accepts up to 1,000 ids without truncation', async context => {
+test('targetUserIds forwards the entire list and leaves size validation to Discord', async context => {
   const { channel, makeRequest } = createChannel(context);
-  const ids = Array.from({ length: 1_000 }, (_, index) => String(100_000_000_000_000_000n + BigInt(index)));
+  const ids = Array.from({ length: 1_001 }, (_, index) => String(100_000_000_000_000_000n + BigInt(index)));
   await channel.guild.invites.create(channel, { targetUserIds: ids });
-  assert.deepEqual(JSON.parse(makeRequest.mock.calls[0].arguments[1].body).target_user_ids, ids);
 
-  await assert.rejects(channel.createInvite({ targetUserIds: [...ids, '200000000000000000'] }), {
-    code: 'InviteTargetUserIdsLimit',
-  });
   assert.equal(makeRequest.mock.callCount(), 1);
+  assert.deepEqual(JSON.parse(makeRequest.mock.calls[0].arguments[1].body).target_user_ids, ids);
 });

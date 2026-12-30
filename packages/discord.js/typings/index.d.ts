@@ -4404,7 +4404,6 @@ export enum DiscordjsErrorCodes {
 
   InviteResolveCode = 'InviteResolveCode',
   InviteNotFound = 'InviteNotFound',
-  InviteTargetUserIdsLimit = 'InviteTargetUserIdsLimit',
   InviteTargetUsersConflict = 'InviteTargetUsersConflict',
 
   DeleteGroupDMChannel = 'DeleteGroupDMChannel',
