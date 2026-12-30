@@ -22,6 +22,8 @@ export { ChannelFlagsBitField } from './util/ChannelFlagsBitField.js';
 export { Collection } from '@discordjs/collection';
 export { Colors } from './util/Colors.js';
 export * as Constants from './util/Constants.js';
+export { EmbedFlagsBitField } from './util/EmbedFlagsBitField.js';
+export { EmbedMediaFlagsBitField } from './util/EmbedMediaFlagsBitField.js';
 export { Events } from './util/Events.js';
 export { flatten } from './util/Flatten.js';
 export { GuildMemberFlagsBitField } from './util/GuildMemberFlagsBitField.js';
@@ -40,6 +42,7 @@ export { Status } from './util/Status.js';
 export { Sweepers } from './util/Sweepers.js';
 export { SystemChannelFlagsBitField } from './util/SystemChannelFlagsBitField.js';
 export { ThreadMemberFlagsBitField } from './util/ThreadMemberFlagsBitField.js';
+export { UnfurledMediaItemFlagsBitField } from './util/UnfurledMediaItemFlagsBitField.js';
 export { UserFlagsBitField } from './util/UserFlagsBitField.js';
 export {
   cleanCodeBlockContent,
@@ -53,8 +56,6 @@ export {
   verifyString,
 } from './util/Util.js';
 
-export * from './util/DataResolver.js';
-
 export const version = packageJson.version;
 
 // Managers
@@ -63,6 +64,7 @@ export { ApplicationCommandPermissionsManager } from './managers/ApplicationComm
 export { ApplicationEmojiManager } from './managers/ApplicationEmojiManager.js';
 export { AutoModerationRuleManager } from './managers/AutoModerationRuleManager.js';
 export { CachedManager } from './managers/CachedManager.js';
+export { CategoryChannelChildManager } from './managers/CategoryChannelChildManager.js';
 export { ChannelManager } from './managers/ChannelManager.js';
 export { ClientVoiceManager } from './client/voice/ClientVoiceManager.js';
 export { DataManager } from './managers/DataManager.js';
@@ -84,6 +86,7 @@ export { GuildSoundboardSoundManager } from './managers/GuildSoundboardSoundMana
 export { GuildStickerManager } from './managers/GuildStickerManager.js';
 export { GuildTextThreadManager } from './managers/GuildTextThreadManager.js';
 export { MessageManager } from './managers/MessageManager.js';
+export { PartialGroupDMMessageManager } from './managers/PartialGroupDMMessageManager.js';
 export { PermissionOverwriteManager } from './managers/PermissionOverwriteManager.js';
 export { PollAnswerVoterManager } from './managers/PollAnswerVoterManager.js';
 export { PresenceManager } from './managers/PresenceManager.js';
@@ -132,6 +135,7 @@ export { ChatInputCommandInteraction } from './structures/ChatInputCommandIntera
 export { ClientApplication } from './structures/ClientApplication.js';
 export { ClientPresence } from './structures/ClientPresence.js';
 export { ClientUser } from './structures/ClientUser.js';
+export { ClipApplication } from './structures/ClipApplication.js';
 export { CollapsibleComponent } from './structures/CollapsibleComponent.js';
 export { CollapsibleItem } from './structures/CollapsibleItem.js';
 export { Collector } from './structures/interfaces/Collector.js';
