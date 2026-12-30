@@ -311,19 +311,21 @@ export class GuildChannelManager extends CachedManager {
 
     const parentId = options.parent && this.client.channels.resolveId(options.parent);
 
-    let { permissionOverwrites } = options;
-    if (options.lockPermissions) {
+    const getOverwrites = () => {
+      if (!options.lockPermissions) return options.permissionOverwrites;
       const parent = parentId ? this.cache.get(parentId) : resolvedChannel.parent;
-      if (parent?.type === ChannelType.GuildCategory) permissionOverwrites = parent._getOverwritesForCopy();
-    }
-
-    const permission_overwrites = permissionOverwrites?.map(overwrite =>
-      PermissionOverwrites.resolve(overwrite, this.guild),
-    );
+      return parent?.type === ChannelType.GuildCategory ? parent._getOverwritesForCopy() : options.permissionOverwrites;
+    };
 
     if (options.position !== undefined) {
+      // Reject an obfuscated parent before moving, then read again in case it changed during the request.
+      if (options.lockPermissions) getOverwrites();
       await this.setPosition(resolvedChannel, options.position, { position: options.position, reason: options.reason });
     }
+
+    const permission_overwrites = getOverwrites()?.map(overwrite =>
+      PermissionOverwrites.resolve(overwrite, this.guild),
+    );
 
     const newData = await this.client.rest.patch(Routes.channel(resolvedChannel.id), {
       body: {

@@ -79,6 +79,32 @@ test('locking to an obfuscated category fails before any channel edits', async c
   assert.equal(patch.mock.callCount(), 0);
 });
 
+test('syncing after a position change reads the latest category overwrites', async context => {
+  const { child, parent, patch } = createChannels(context);
+  update(parent, { flags: 0 });
+  update(child, { flags: 0 });
+  context.mock.method(child.guild.channels, 'setPosition', async () => {
+    update(parent, { permission_overwrites: [] });
+    return child;
+  });
+
+  await child.edit({ position: 1, lockPermissions: true });
+  assert.deepEqual(patch.mock.calls[0].arguments[1].body.permission_overwrites, []);
+});
+
+test('syncing stops if the destination becomes obfuscated during a move', async context => {
+  const { child, parent, patch } = createChannels(context);
+  update(parent, { flags: 0 });
+  update(child, { flags: 0, parent_id: null });
+  context.mock.method(child.guild.channels, 'setPosition', async () => {
+    update(parent, { flags: ChannelFlags.ChannelObfuscated });
+    return child;
+  });
+
+  await assert.rejects(child.edit({ parent, position: 1, lockPermissions: true }), { code: 'GuildChannelObfuscated' });
+  assert.equal(patch.mock.callCount(), 0);
+});
+
 test('moving without syncing and setting explicit overwrites do not read the hidden parent', async context => {
   const { child, parent, patch } = createChannels(context);
   update(child, { parent_id: null, flags: 0 });
