@@ -3779,3 +3779,24 @@ declare const authorizingIntegrationOwners: AuthorizingIntegrationOwners;
 
   await textChannel.send({ components: [overflowMenuRow], flags: MessageFlags.IsComponentsV2 });
 }
+
+// CDN image URL options: routes without GIF support reject `extension: 'gif'`
+{
+  const testUser = null as unknown as User;
+  const testGuild = null as unknown as Guild;
+  const testMember = null as unknown as GuildMember;
+  const testRole = null as unknown as Role;
+
+  expect(testUser.avatarURL({ extension: 'gif' })).type.toBe<string | null>();
+  expect(testGuild.bannerURL({ extension: 'gif' })).type.toBe<string | null>();
+  expect(testUser.avatarDecorationURL({ extension: 'avif', forceStatic: true })).type.toBe<string | null>();
+  expect(testMember.displayAvatarDecorationURL({ extension: 'webp', forceStatic: true })).type.toBe<string | null>();
+
+  expect(testUser.avatarDecorationURL).type.not.toBeCallableWith({ extension: 'gif' });
+  expect(testMember.avatarDecorationURL).type.not.toBeCallableWith({ extension: 'gif' });
+  expect(testMember.displayAvatarDecorationURL).type.not.toBeCallableWith({ extension: 'gif' });
+  expect(testUser.guildTagBadgeURL).type.not.toBeCallableWith({ extension: 'gif' });
+  expect(testGuild.splashURL).type.not.toBeCallableWith({ extension: 'gif' });
+  expect(testGuild.discoverySplashURL).type.not.toBeCallableWith({ extension: 'gif' });
+  expect(testRole.iconURL).type.not.toBeCallableWith({ extension: 'gif' });
+}

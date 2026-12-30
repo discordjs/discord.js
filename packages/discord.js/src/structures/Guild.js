@@ -566,7 +566,7 @@ export class Guild extends AnonymousGuild {
   /**
    * The URL to this guild's discovery splash image.
    *
-   * @param {ImageURLOptions} [options={}] Options for the image URL
+   * @param {BaseImageURLOptions} [options={}] Options for the image URL
    * @returns {?string}
    */
   discoverySplashURL(options = {}) {

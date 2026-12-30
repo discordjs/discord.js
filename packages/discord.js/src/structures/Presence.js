@@ -449,7 +449,7 @@ export class RichPresenceAssets {
   /**
    * Gets the URL of the invite cover image asset
    *
-   * @param {ImageURLOptions} [options={}] Options for the image URL
+   * @param {BaseImageURLOptions} [options={}] Options for the image URL
    * @returns {?string}
    */
   inviteCoverImageURL(options = {}) {
@@ -470,7 +470,7 @@ export class RichPresenceAssets {
   /**
    * Gets the URL of the small image asset
    *
-   * @param {ImageURLOptions} [options={}] Options for the image URL
+   * @param {BaseImageURLOptions} [options={}] Options for the image URL
    * @returns {?string}
    */
   smallImageURL(options = {}) {
@@ -491,7 +491,7 @@ export class RichPresenceAssets {
   /**
    * Gets the URL of the large image asset
    *
-   * @param {ImageURLOptions} [options={}] Options for the image URL
+   * @param {BaseImageURLOptions} [options={}] Options for the image URL
    * @returns {?string}
    */
   largeImageURL(options = {}) {

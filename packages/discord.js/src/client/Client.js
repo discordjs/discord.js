@@ -949,3 +949,8 @@ export class Client extends AsyncEventEmitter {
  * @external BaseImageURLOptions
  * @see {@link https://discord.js.org/docs/packages/rest/stable/BaseImageURLOptions:Interface}
  */
+
+/**
+ * @external StaticImageExtension
+ * @see {@link https://discord.js.org/docs/packages/rest/stable/StaticImageExtension:TypeAlias}
+ */
