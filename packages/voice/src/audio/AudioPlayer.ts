@@ -555,6 +555,13 @@ export class AudioPlayer extends EventEmitter {
 		// List of connections that can receive the packet
 		const playable = this.playable;
 
+		// Resource padding must finish even while paused. Pause silence does not advance the resource.
+		const isPadding = state.resource.silenceRemaining > 0;
+		if (isPadding && state.status !== AudioPlayerStatus.Playing) {
+			this._preparePacket(state.resource.read()!, playable, state);
+			return;
+		}
+
 		/* If the player was previously in the AutoPaused state, check to see whether there are newly available
 		   connections, allowing us to transition out of the AutoPaused state back into the Playing state */
 		if (state.status === AudioPlayerStatus.AutoPaused && playable.length > 0) {
@@ -581,7 +588,7 @@ export class AudioPlayer extends EventEmitter {
 
 		// If there are no available connections in this cycle, observe the configured "no subscriber" behavior.
 		if (playable.length === 0) {
-			if (this.behaviors.noSubscriber === NoSubscriberBehavior.Pause) {
+			if (this.behaviors.noSubscriber === NoSubscriberBehavior.Pause && !isPadding) {
 				this.state = {
 					...state,
 					status: AudioPlayerStatus.AutoPaused,
