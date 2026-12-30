@@ -10,6 +10,24 @@ import { Colors } from './Colors.js';
 import { PermissionsBitField } from './PermissionsBitField.js';
 
 /**
+ * Sends a gateway request whose response is handled by an event listener.
+ * Sharding strategies can throw synchronously or return a rejected promise.
+ *
+ * @param {Client} client The client sending the request
+ * @param {number} shardId The shard to send the request to
+ * @param {Object} payload The gateway payload
+ * @param {Function} onError Rejects the pending request and removes its listeners
+ * @private
+ */
+export async function sendGatewayRequest(client, shardId, payload, onError) {
+  try {
+    await client.ws.send(shardId, payload);
+  } catch (error) {
+    onError(error);
+  }
+}
+
+/**
  * @typedef {Object} FetchRecommendedShardCountOptions
  * @property {number} [guildsPerShard=1000] Number of guilds assigned per shard
  * @property {number} [multipleOf=1] The multiple the shard count should round up to. (16 for large bot sharding)
