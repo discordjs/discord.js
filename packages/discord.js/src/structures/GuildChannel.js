@@ -116,9 +116,11 @@ export class GuildChannel extends BaseChannel {
    */
   get permissionsLocked() {
     const { parent } = this;
-    if (!parent || this.flags.has(ChannelFlags.ChannelObfuscated) || parent.flags.has(ChannelFlags.ChannelObfuscated)) {
+    if (this.flags.has(ChannelFlags.ChannelObfuscated) || parent?.flags.has(ChannelFlags.ChannelObfuscated)) {
       return null;
     }
+
+    if (!parent) return null;
 
     // Get all overwrites
     const overwriteIds = new Set([
@@ -278,25 +280,15 @@ export class GuildChannel extends BaseChannel {
       .freeze();
   }
 
-  _getOverwritesForCopy() {
-    // Discord replaces the real overwrites with a single placeholder on obfuscated channels.
-    if (this.flags.has(ChannelFlags.ChannelObfuscated)) {
-      throw new DiscordjsError(ErrorCodes.GuildChannelObfuscated, this.id);
-    }
-
-    return this.permissionOverwrites.cache;
-  }
-
   /**
    * Locks in the permission overwrites from the parent channel.
-   * Rejects if the parent channel is obfuscated.
    *
    * @returns {Promise<GuildChannel>}
    */
   async lockPermissions() {
-    const { parent } = this;
-    if (!parent) throw new DiscordjsError(ErrorCodes.GuildChannelOrphan);
-    return this.edit({ permissionOverwrites: parent._getOverwritesForCopy() });
+    if (!this.parent) throw new DiscordjsError(ErrorCodes.GuildChannelOrphan);
+    const permissionOverwrites = this.parent.permissionOverwrites.cache.map(overwrite => overwrite.toJSON());
+    return this.edit({ permissionOverwrites });
   }
 
   /**
@@ -409,7 +401,7 @@ export class GuildChannel extends BaseChannel {
    */
 
   /**
-   * Clones this channel. Rejects if the channel is obfuscated.
+   * Clones this channel.
    *
    * @param {GuildChannelCloneOptions} [options] The options for cloning this channel
    * @returns {Promise<GuildChannel>}
@@ -417,7 +409,7 @@ export class GuildChannel extends BaseChannel {
   async clone(options = {}) {
     return this.guild.channels.create({
       name: options.name ?? this.name,
-      permissionOverwrites: this._getOverwritesForCopy(),
+      permissionOverwrites: this.permissionOverwrites.cache,
       topic: this.topic,
       type: this.type,
       nsfw: this.nsfw,

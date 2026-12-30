@@ -276,7 +276,7 @@ export class GuildChannelManager extends CachedManager {
    * @property {number} [userLimit] The user limit of the voice channel
    * @property {?CategoryChannelResolvable} [parent] The parent of the channel
    * @property {boolean} [lockPermissions]
-   * Copy the parent channel's permission overwrites. Rejects if the parent is obfuscated.
+   * Lock the permissions of the channel to what the parent's permissions are
    * @property {OverwriteResolvable[]|Collection<Snowflake, OverwriteResolvable>} [permissionOverwrites]
    * Permission overwrites for the channel
    * @property {number} [rateLimitPerUser] The rate limit per user (slowmode) for the channel in seconds
@@ -311,21 +311,28 @@ export class GuildChannelManager extends CachedManager {
 
     const parentId = options.parent && this.client.channels.resolveId(options.parent);
 
-    const getOverwrites = () => {
-      if (!options.lockPermissions) return options.permissionOverwrites;
-      const parent = parentId ? this.cache.get(parentId) : resolvedChannel.parent;
-      return parent?.type === ChannelType.GuildCategory ? parent._getOverwritesForCopy() : options.permissionOverwrites;
-    };
-
     if (options.position !== undefined) {
-      // Reject an obfuscated parent before moving, then read again in case it changed during the request.
-      if (options.lockPermissions) getOverwrites();
       await this.setPosition(resolvedChannel, options.position, { position: options.position, reason: options.reason });
     }
 
-    const permission_overwrites = getOverwrites()?.map(overwrite =>
+    let permission_overwrites = options.permissionOverwrites?.map(overwrite =>
       PermissionOverwrites.resolve(overwrite, this.guild),
     );
+
+    if (options.lockPermissions) {
+      if (parentId) {
+        const newParent = this.cache.get(parentId);
+        if (newParent?.type === ChannelType.GuildCategory) {
+          permission_overwrites = newParent.permissionOverwrites.cache.map(overwrite =>
+            PermissionOverwrites.resolve(overwrite, this.guild),
+          );
+        }
+      } else if (resolvedChannel.parent) {
+        permission_overwrites = resolvedChannel.parent.permissionOverwrites.cache.map(overwrite =>
+          PermissionOverwrites.resolve(overwrite, this.guild),
+        );
+      }
+    }
 
     const newData = await this.client.rest.patch(Routes.channel(resolvedChannel.id), {
       body: {

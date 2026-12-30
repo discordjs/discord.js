@@ -61,7 +61,6 @@ export const Messages = {
   [ErrorCodes.GuildChannelResolve]: 'Could not resolve channel to a guild channel.',
   [ErrorCodes.GuildVoiceChannelResolve]: 'Could not resolve channel to a guild voice channel.',
   [ErrorCodes.GuildChannelOrphan]: 'Could not find a parent to this guild channel.',
-  [ErrorCodes.GuildChannelObfuscated]: id => `Cannot copy settings from obfuscated channel ${id}.`,
   [ErrorCodes.GuildChannelUnowned]: "The fetched channel does not belong to this manager's guild.",
   [ErrorCodes.GuildMembersTimeout]: "Members didn't arrive in time.",
   [ErrorCodes.GuildSoundboardSoundsTimeout]: "Soundboard sounds didn't arrive in time.",

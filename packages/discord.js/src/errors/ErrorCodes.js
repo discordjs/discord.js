@@ -56,7 +56,6 @@
  * @property {'GuildChannelResolve'} GuildChannelResolve
  * @property {'GuildVoiceChannelResolve'} GuildVoiceChannelResolve
  * @property {'GuildChannelOrphan'} GuildChannelOrphan
- * @property {'GuildChannelObfuscated'} GuildChannelObfuscated
  * @property {'GuildChannelUnowned'} GuildChannelUnowned
  * @property {'GuildMembersTimeout'} GuildMembersTimeout
  * @property {'GuildSoundboardSoundsTimeout'} GuildSoundboardSoundsTimeout
@@ -194,7 +193,6 @@ const keys = [
   'GuildChannelResolve',
   'GuildVoiceChannelResolve',
   'GuildChannelOrphan',
-  'GuildChannelObfuscated',
   'GuildChannelUnowned',
   'GuildMembersTimeout',
   'GuildSoundboardSoundsTimeout',
