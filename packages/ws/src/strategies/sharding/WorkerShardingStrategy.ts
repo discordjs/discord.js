@@ -85,8 +85,6 @@ export class WorkerShardingStrategy implements IShardingStrategy {
 
 	private readonly options: WorkerShardingStrategyOptions;
 
-	#workers: Worker[] = [];
-
 	readonly #workerByShardId = new Collection<number, Worker>();
 
 	private readonly connectPromises = new Collection<number, () => void>();
@@ -152,7 +150,7 @@ export class WorkerShardingStrategy implements IShardingStrategy {
 	 * {@inheritDoc IShardingStrategy.destroy}
 	 */
 	public async destroy(options: Omit<WebSocketShardDestroyOptions, 'recover'> = {}) {
-		const promises = [];
+		const pendingByWorker = new Collection<Worker, Promise<void>[]>();
 
 		for (const [shardId, worker] of this.#workerByShardId.entries()) {
 			const payload: WorkerSendPayload = {
@@ -161,17 +159,21 @@ export class WorkerShardingStrategy implements IShardingStrategy {
 				options,
 			};
 
-			promises.push(
-				// eslint-disable-next-line no-promise-executor-return, promise/prefer-await-to-then
-				new Promise<void>((resolve) => this.destroyPromises.set(shardId, resolve)).then(async () => worker.terminate()),
-			);
+			const promise = new Promise<void>((resolve) => {
+				this.destroyPromises.set(shardId, resolve);
+			});
+			pendingByWorker.ensure(worker, () => []).push(promise);
 			worker.postMessage(payload);
 		}
 
-		this.#workers = [];
 		this.#workerByShardId.clear();
 
-		await Promise.all(promises);
+		await Promise.all(
+			pendingByWorker.map(async (pending, worker) => {
+				await Promise.all(pending);
+				await worker.terminate();
+			}),
+		);
 	}
 
 	/**
@@ -238,7 +240,6 @@ export class WorkerShardingStrategy implements IShardingStrategy {
 				}
 			});
 
-		this.#workers.push(worker);
 		for (const shardId of workerData.shardIds) {
 			this.#workerByShardId.set(shardId, worker);
 		}

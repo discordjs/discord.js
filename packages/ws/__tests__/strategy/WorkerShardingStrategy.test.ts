@@ -1,4 +1,5 @@
 /* eslint-disable id-length */
+import { setImmediate as nextTurn } from 'node:timers/promises';
 import type { GatewayDispatchPayload, GatewaySendPayload } from 'discord-api-types/v10';
 import { GatewayDispatchEvents, GatewayOpcodes } from 'discord-api-types/v10';
 import { test, vi, expect, afterEach } from 'vitest';
@@ -15,6 +16,7 @@ import {
 import { mockGatewayInformation } from '../gateway.mock.js';
 
 const mockConstructor = vi.fn();
+const mockDestroy = vi.fn((_shardId: number, acknowledge: () => void) => acknowledge());
 const mockSend = vi.fn();
 const mockTerminate = vi.fn();
 
@@ -72,7 +74,7 @@ vi.mock('node:worker_threads', async () => {
 						op: WorkerReceivePayloadOp.Destroyed,
 						shardId: message.shardId,
 					};
-					this.emit('message', response);
+					mockDestroy(message.shardId, () => this.emit('message', response));
 					break;
 				}
 
@@ -132,6 +134,7 @@ vi.mock('node:worker_threads', async () => {
 
 afterEach(() => {
 	mockConstructor.mockClear();
+	mockDestroy.mockReset();
 	mockSend.mockClear();
 	mockTerminate.mockClear();
 });
@@ -173,5 +176,35 @@ test('spawn, connect, send a message, session info, and destroy', async () => {
 	expect(mockUpdateSessionInfo).toHaveBeenCalledWith(0, { ...sessionInfo, sequence: sessionInfo.sequence + 1 });
 
 	await manager.destroy({ reason: 'souji is a soft boi :3' });
-	expect(mockTerminate).toHaveBeenCalled();
+	expect(mockTerminate).toHaveBeenCalledOnce();
+});
+
+test('each worker terminates once its own shards have acknowledged destruction', async () => {
+	const manager = new WebSocketManager({
+		token: 'A-Very-Fake-Token',
+		intents: 0,
+		shardIds: [0, 1, 2],
+		buildStrategy: (manager) => new WorkerShardingStrategy(manager, { shardsPerWorker: 2 }),
+	});
+	await manager.connect({ gatewayInformation: mockGatewayInformation });
+
+	const acknowledgements = new Map<number, () => void>();
+	mockDestroy.mockImplementation((shardId, acknowledge) => {
+		acknowledgements.set(shardId, acknowledge);
+	});
+	const destroyed = manager.destroy();
+
+	// Shards 0 and 1 share a worker. Shard 2 can finish independently.
+	acknowledgements.get(1)!();
+	await nextTurn();
+	expect(mockTerminate).not.toHaveBeenCalled();
+
+	acknowledgements.get(2)!();
+	await nextTurn();
+	expect(mockTerminate).toHaveBeenCalledOnce();
+
+	acknowledgements.get(0)!();
+	await destroyed;
+	expect(mockTerminate).toHaveBeenCalledTimes(2);
+	expect(new Set(mockTerminate.mock.contexts).size).toBe(2);
 });
