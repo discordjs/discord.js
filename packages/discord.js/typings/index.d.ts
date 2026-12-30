@@ -572,6 +572,7 @@ export abstract class CommandInteraction<Cached extends CacheType = CacheType> e
   public type: InteractionType.ApplicationCommand;
   public get command(): ApplicationCommand | ApplicationCommand<{ guild: GuildResolvable }> | null;
   public channelId: Snowflake;
+  public channelType: ChannelType;
   public commandId: Snowflake;
   public commandName: string;
   public commandType: ApplicationCommandType;
@@ -2145,6 +2146,7 @@ export class BaseInteraction<Cached extends CacheType = CacheType> extends Base 
     TextBasedChannel | null
   >;
   public channelId: Snowflake | null;
+  public channelType: ChannelType | null;
   public context: InteractionContextType | null;
   public get createdAt(): Date;
   public get createdTimestamp(): number;
@@ -2592,6 +2594,7 @@ export class MessageComponentInteraction<Cached extends CacheType = CacheType> e
   public componentType: MessageComponentType;
   public customId: string;
   public channelId: Snowflake;
+  public channelType: ChannelType;
   public deferred: boolean;
   public ephemeral: boolean | null;
   public message: Message<BooleanCache<Cached>>;
