@@ -229,19 +229,19 @@ describe('equals() tests', () => {
 		const collWithNaN1 = new Collection<string, number>([
 			['a', 1],
 			['b', Number.NaN],
-	]);
+		]);
 		const collWithNaN2 = new Collection<string, number>([
 			['a', 1],
 			['b', Number.NaN],
-	]);
+		]);
 		const collWithoutNaN = new Collection<string, number>([
 			['a', 1],
 			['b', 2],
-	]);
+		]);
 		expect(collWithNaN1.equals(collWithNaN2)).toBeTruthy();
 		expect(collWithNaN1.clone().equals(collWithNaN1)).toBeTruthy();
 		expect(collWithNaN1.equals(collWithoutNaN)).toBeFalsy();
-});
+	});
 });
 
 describe('every() tests', () => {
