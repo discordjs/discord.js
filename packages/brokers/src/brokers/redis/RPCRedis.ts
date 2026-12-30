@@ -72,12 +72,11 @@ export class RPCRedisBroker<TEvents extends Record<string, any[]>, TResponses ex
 		this.options = { ...DefaultRPCRedisBrokerOptions, ...options };
 
 		this.streamReadClient.on('messageBuffer', (channel: Buffer, message: Buffer) => {
-			const [, id] = channel.toString().split(':');
-			if (id && this.promises.has(id)) {
-				const { resolve, timeout } = this.promises.get(id)!;
-				resolve(this.options.decode(message));
-				clearTimeout(timeout);
-			}
+			const pending = this.promises.get(channel.toString());
+			if (!pending) return;
+
+			pending.resolve(this.options.decode(message));
+			clearTimeout(pending.timeout);
 		});
 	}
 
@@ -107,10 +106,10 @@ export class RPCRedisBroker<TEvents extends Record<string, any[]>, TResponses ex
 		return new Promise<TResponses[Event]>((resolve, reject) => {
 			const timeout = setTimeout(() => reject(timedOut), timeoutDuration).unref();
 
-			this.promises.set(id!, { resolve, reject, timeout });
+			this.promises.set(rpcChannel, { resolve, reject, timeout });
 		}).finally(() => {
 			void this.streamReadClient.unsubscribe(rpcChannel);
-			this.promises.delete(id!);
+			this.promises.delete(rpcChannel);
 		});
 	}
 
