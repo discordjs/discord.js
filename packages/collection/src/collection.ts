@@ -224,7 +224,7 @@ export class Collection<Key, Value> extends Map<Key, Value> {
 	public random(amount: number): Value[];
 	public random(amount?: number): Value | Value[] | undefined {
 		if (amount === undefined) return this.at(Math.floor(Math.random() * this.size));
-		amount = Math.min(this.size, amount);
+		amount = Math.max(0, Math.min(this.size, Math.trunc(amount)));
 		if (!amount) return [];
 
 		const values = [...this.values()];
@@ -246,7 +246,7 @@ export class Collection<Key, Value> extends Map<Key, Value> {
 	public randomKey(amount: number): Key[];
 	public randomKey(amount?: number): Key | Key[] | undefined {
 		if (amount === undefined) return this.keyAt(Math.floor(Math.random() * this.size));
-		amount = Math.min(this.size, amount);
+		amount = Math.max(0, Math.min(this.size, Math.trunc(amount)));
 		if (!amount) return [];
 
 		const keys = [...this.keys()];
