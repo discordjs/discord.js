@@ -171,6 +171,7 @@ import type {
   MessageReaction,
   ModalSubmitInteraction,
   NonThreadGuildBasedChannel,
+  OAuth2Guild,
   OverflowMenuComponentData,
   PartialDMChannel,
   PartialGroupDMChannel,
@@ -292,6 +293,11 @@ const testGuildId = '222078108977594368'; // DJS
 const testUserId = '987654321098765432'; // example id
 const globalCommandId = '123456789012345678'; // example id
 const guildCommandId = '234567890123456789'; // example id
+
+expect(client.guilds.fetch({ shard: 0 })).type.toBe<Promise<Collection<Snowflake, OAuth2Guild>>>();
+expect(client.guilds.fetch({ limit: 100 })).type.toBe<Promise<Collection<Snowflake, OAuth2Guild>>>();
+expect(client.guilds.fetch(testGuildId)).type.toBe<Promise<Guild>>();
+expect(client.guilds.fetch).type.not.toBeCallableWith({ shard: '0' });
 
 client.on('autoModerationActionExecution', autoModerationActionExecution =>
   expect(autoModerationActionExecution).type.toBe<AutoModerationActionExecution>(),
