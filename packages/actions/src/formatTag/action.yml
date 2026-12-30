@@ -12,5 +12,5 @@ outputs:
   semver:
     description: 'The semver string that was extracted from this tag'
 runs:
-  using: node20
+  using: node24
   main: ../../dist/formatTag/index.js
