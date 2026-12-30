@@ -1,5 +1,5 @@
 import { Snowflake } from '@sapphire/snowflake';
-import { PermissionFlagsBits, ChannelType } from 'discord-api-types/v10';
+import { ChannelFlags, ChannelType, PermissionFlagsBits } from 'discord-api-types/v10';
 import { DiscordjsError, ErrorCodes } from '../errors/index.js';
 import { PermissionOverwriteManager } from '../managers/PermissionOverwriteManager.js';
 import { VoiceBasedChannelTypes } from '../util/Constants.js';
@@ -108,14 +108,17 @@ export class GuildChannel extends BaseChannel {
   }
 
   /**
-   * If the permissionOverwrites match the parent channel, null if no parent
+   * Whether the permission overwrites match the parent channel.
+   * Returns null if the parent is unavailable or either channel is obfuscated.
    *
    * @type {?boolean}
    * @readonly
    */
   get permissionsLocked() {
     const { parent } = this;
-    if (!parent) return null;
+    if (!parent || this.flags.has(ChannelFlags.ChannelObfuscated) || parent.flags.has(ChannelFlags.ChannelObfuscated)) {
+      return null;
+    }
 
     // Get all overwrites
     const overwriteIds = new Set([
@@ -275,15 +278,25 @@ export class GuildChannel extends BaseChannel {
       .freeze();
   }
 
+  _getOverwritesForCopy() {
+    // Discord replaces the real overwrites with a single placeholder on obfuscated channels.
+    if (this.flags.has(ChannelFlags.ChannelObfuscated)) {
+      throw new DiscordjsError(ErrorCodes.GuildChannelObfuscated, this.id);
+    }
+
+    return this.permissionOverwrites.cache;
+  }
+
   /**
    * Locks in the permission overwrites from the parent channel.
+   * Rejects if the parent channel is obfuscated.
    *
    * @returns {Promise<GuildChannel>}
    */
   async lockPermissions() {
-    if (!this.parent) throw new DiscordjsError(ErrorCodes.GuildChannelOrphan);
-    const permissionOverwrites = this.parent.permissionOverwrites.cache.map(overwrite => overwrite.toJSON());
-    return this.edit({ permissionOverwrites });
+    const { parent } = this;
+    if (!parent) throw new DiscordjsError(ErrorCodes.GuildChannelOrphan);
+    return this.edit({ permissionOverwrites: parent._getOverwritesForCopy() });
   }
 
   /**
@@ -396,7 +409,7 @@ export class GuildChannel extends BaseChannel {
    */
 
   /**
-   * Clones this channel.
+   * Clones this channel. Rejects if the channel is obfuscated.
    *
    * @param {GuildChannelCloneOptions} [options] The options for cloning this channel
    * @returns {Promise<GuildChannel>}
@@ -404,7 +417,7 @@ export class GuildChannel extends BaseChannel {
   async clone(options = {}) {
     return this.guild.channels.create({
       name: options.name ?? this.name,
-      permissionOverwrites: this.permissionOverwrites.cache,
+      permissionOverwrites: this._getOverwritesForCopy(),
       topic: this.topic,
       type: this.type,
       nsfw: this.nsfw,

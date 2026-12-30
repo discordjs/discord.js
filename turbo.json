@@ -114,7 +114,7 @@
 		},
 		"discord.js#test": {
 			"dependsOn": ["^build"],
-			"inputs": ["src/**", "typings/**", "package.json", "tsconfig.json"],
+			"inputs": ["src/**", "test/obfuscatedChannels.test.js", "typings/**", "package.json", "tsconfig.json"],
 			"outputs": [],
 			"outputLogs": "full"
 		},

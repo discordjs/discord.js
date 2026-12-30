@@ -4368,6 +4368,7 @@ export enum DiscordjsErrorCodes {
   GuildChannelResolve = 'GuildChannelResolve',
   GuildVoiceChannelResolve = 'GuildVoiceChannelResolve',
   GuildChannelOrphan = 'GuildChannelOrphan',
+  GuildChannelObfuscated = 'GuildChannelObfuscated',
   GuildChannelUnowned = 'GuildChannelUnowned',
   GuildMembersTimeout = 'GuildMembersTimeout',
   GuildSoundboardSoundsTimeout = 'GuildSoundboardSoundsTimeout',
