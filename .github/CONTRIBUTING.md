@@ -17,6 +17,17 @@ To get ready to work on the codebase, please do the following:
 5. Run `pnpm run lint` and `pnpm run test` to check formatting, lint the codebase, and run the test suite
 6. [Submit a pull request](https://github.com/discordjs/discord.js/compare) (Make sure you follow the [conventional commit format](https://github.com/discordjs/discord.js/blob/main/.github/COMMIT_CONVENTION.md))
 
+## AI-assisted contributions
+
+You may use AI tools, but you are responsible for every change you submit: you must understand it, test it, and be able to explain it during review. Pull requests with unreviewed AI output may be closed without review.
+
+- Credit the AI with a `Co-authored-by` trailer in your commits (optional only for extremely trivial changes), and always fill in the AI disclosure section of the pull request template.
+- Do not let agents add `Signed-off-by` trailers. Only humans can sign off.
+- Reply to reviews yourself. Do not post AI-generated text you have not read and edited.
+- Do not use AI to solve issues labeled `good first issue`.
+
+Rules for the agents themselves live in [AGENTS.md](../AGENTS.md).
+
 ## Testing changes locally
 
 If you want to test changes you've made locally, you can do so by using `pnpm link <package-you-want-to-link-to-your-current-package>`. This will create a symlink to your local copy of the discord.js libraries.
