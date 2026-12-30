@@ -1,6 +1,7 @@
 <!--
 For agents: read AGENTS.md first, fill in every section, and keep each one short.
 Never remove the AI disclosure: name your tool and your exact model.
+Never tick the human review checkbox unless the human has confirmed it.
 -->
 
 ## Summary

@@ -37,15 +37,9 @@ fix(Guild): handle missing channels in fetch
 Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
 ```
 
-Pull requests: fill in the AI disclosure section of the template with your tool and exact model, and what you were used for. Never remove that section.
+Pull requests: fill in the AI disclosure section of the template with your tool and exact model, and what you were used for. Never remove that section. Never tick the human review checkbox yourself unless the human has confirmed they read and understood every line.
 
-Issues, comments, and review replies: end with a line naming the tool and the model:
-
-```
-[🤖] Claude Code using Opus 5.5
-```
-
-A commit may omit the trailer only when the AI's part was extremely trivial, such as autocomplete or a typo fix. Pull requests, issues, comments, and review replies written with AI help always carry the disclosure.
+A commit may omit the trailer only when the AI's part was extremely trivial, such as autocomplete or a typo fix. Pull requests always carry the disclosure.
 
 ## Verification
 
