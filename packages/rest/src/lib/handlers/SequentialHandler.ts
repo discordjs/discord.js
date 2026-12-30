@@ -451,15 +451,14 @@ export class SequentialHandler implements IHandler {
 				this.#sublimitPromise?.resolve();
 				this.#sublimitPromise = null;
 				await sleep(sublimitTimeout);
-				let resolve: () => void;
-				// eslint-disable-next-line promise/param-names, no-promise-executor-return
-				const promise = new Promise<void>((res) => (resolve = res));
-				this.#sublimitPromise = { promise, resolve: resolve! };
+
 				if (firstSublimit) {
-					// Re-queue this request so it can be shifted by the finally
+					// Requests ahead of this retry must be able to release the standard queue without waiting for it.
 					await this.#asyncQueue.wait();
 					this.#shiftSublimit = true;
 				}
+
+				this.#sublimitPromise = Promise.withResolvers();
 			}
 
 			// Since this is not a server side issue, the next request should pass, so we don't bump the retries counter

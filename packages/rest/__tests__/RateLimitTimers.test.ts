@@ -1,6 +1,6 @@
 import { Response } from 'undici';
 import { afterEach, beforeEach, expect, test, vitest } from 'vitest';
-import { RateLimitError, REST, RESTEvents } from '../src/index.js';
+import { RateLimitError, REST, RESTEvents, type RESTOptions } from '../src/index.js';
 import { incrementInvalidCount } from '../src/lib/handlers/Shared.js';
 
 beforeEach(() => {
@@ -62,6 +62,47 @@ test('the invalid request count resets at exactly the expiration timestamp', () 
 	expect(warning).toHaveBeenLastCalledWith({ count: 1, remainingTime: duration });
 	incrementInvalidCount(api);
 	expect(warning).toHaveBeenLastCalledWith({ count: 2, remainingTime: duration });
+});
+
+test('a channel rename retry lets edits ahead of it finish when the sublimit expires', async () => {
+	const route = '/channels/100000000000000000';
+	const headers = { 'x-ratelimit-bucket': 'channel-edit', 'x-ratelimit-remaining': '7' };
+	const success = () => new Response(null, { status: 204, headers });
+	const active = Promise.withResolvers<Response>();
+	const makeRequest = vitest
+		.fn<RESTOptions['makeRequest']>()
+		.mockResolvedValueOnce(success())
+		.mockResolvedValueOnce(new Response(null, { status: 429, headers: { ...headers, 'retry-after': '1' } }))
+		.mockReturnValueOnce(active.promise)
+		.mockImplementation(async () => success());
+	const api = new REST({ hashSweepInterval: 0, handlerSweepInterval: 0, offset: 0, makeRequest }).setToken(
+		'A-Very-Fake-Token',
+	);
+
+	// Discover the bucket before the rename so all subsequent edits use the same handler.
+	await api.patch(route, { body: { bitrate: 32_000 } });
+	const rename = api.patch(route, { body: { name: 'new-name' } });
+	await vitest.advanceTimersByTimeAsync(0);
+	const first = api.patch(route, { body: { bitrate: 40_000 } });
+	const second = api.patch(route, { body: { bitrate: 48_000 } });
+
+	// The retry rejoins the standard queue behind both edits while the first is still in flight.
+	await vitest.advanceTimersByTimeAsync(1_000);
+	expect(makeRequest).toHaveBeenCalledTimes(3);
+	const later = api.patch(route, { body: { bitrate: 56_000 } });
+	active.resolve(success());
+	await vitest.advanceTimersByTimeAsync(0);
+
+	expect(makeRequest.mock.calls.map(([, options]) => options.body)).toEqual([
+		JSON.stringify({ bitrate: 32_000 }),
+		JSON.stringify({ name: 'new-name' }),
+		JSON.stringify({ bitrate: 40_000 }),
+		JSON.stringify({ bitrate: 48_000 }),
+		JSON.stringify({ name: 'new-name' }),
+		JSON.stringify({ bitrate: 56_000 }),
+	]);
+	await Promise.all([rename, first, second, later]);
+	expect(vitest.getTimerCount()).toBe(0);
 });
 
 test('rejecting a global rate limit cancels its unused shared timer', async () => {
