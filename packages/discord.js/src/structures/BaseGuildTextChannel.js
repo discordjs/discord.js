@@ -159,8 +159,10 @@ export class BaseGuildTextChannel extends GuildChannel {
    * required if `targetType` is {@link InviteTargetType.Stream}, the application must have the
    * {@link InviteTargetType.EmbeddedApplication} flag
    * @property {InviteTargetType} [targetType] The type of the target for this voice channel invite
+   * @property {Snowflake[]} [targetUserIds] Up to 1,000 user ids allowed to see and accept this invite.
+   * Cannot be combined with `targetUsersFile`.
    * @property {UserResolvable[]|BufferResolvable} [targetUsersFile] An array of users or a CSV file with a single column of user ids
-   * for all the users able to accept this invite
+   * for all the users able to accept this invite. Cannot be combined with `targetUserIds`.
    * @property {RoleResolvable[]} [roles] The roles in the guild given to users that accept this invite
    * @property {string} [reason] The reason for creating the invite
    */

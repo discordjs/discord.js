@@ -4404,6 +4404,8 @@ export enum DiscordjsErrorCodes {
 
   InviteResolveCode = 'InviteResolveCode',
   InviteNotFound = 'InviteNotFound',
+  InviteTargetUserIdsLimit = 'InviteTargetUserIdsLimit',
+  InviteTargetUsersConflict = 'InviteTargetUsersConflict',
 
   DeleteGroupDMChannel = 'DeleteGroupDMChannel',
   FetchGroupDMChannel = 'FetchGroupDMChannel',
@@ -7013,6 +7015,7 @@ export interface InviteCreateOptions {
   targetApplication?: ApplicationResolvable;
   targetType?: InviteTargetType;
   targetUser?: UserResolvable;
+  targetUserIds?: readonly Snowflake[];
   targetUsersFile?: BufferResolvable | readonly UserResolvable[];
   temporary?: boolean;
   unique?: boolean;
