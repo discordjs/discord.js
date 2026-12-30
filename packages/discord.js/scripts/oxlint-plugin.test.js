@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import process from 'node:process';
 import { describe, it, test } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { RuleTester } from 'oxlint/plugins-dev';
 import plugin from './oxlint-plugin.js';
@@ -68,7 +68,7 @@ test('repository config scopes rules, allows handler exports, and honors inline 
   // Keep the repository's file overrides while isolating these fixtures from preset rules.
   await writeFile(
     join(root, 'oxlint.config.ts'),
-    `import config from ${JSON.stringify(join(repositoryRoot, 'oxlint.config.ts'))};
+    `import config from ${JSON.stringify(pathToFileURL(join(repositoryRoot, 'oxlint.config.ts')))};
      export default {
        ...config, extends: [], rules: {},
        jsPlugins: [${JSON.stringify(join(repositoryRoot, 'packages/discord.js/scripts/oxlint-plugin.js'))}],
