@@ -60,6 +60,22 @@ export class GuildMember extends Base {
      */
     Object.defineProperty(this, '_roles', { value: [], writable: true });
 
+    /**
+     * The server mute state of the member
+     * @name GuildMember#_serverMute
+     * @type {?boolean}
+     * @private
+     */
+    Object.defineProperty(this, '_serverMute', { value: null, writable: true });
+
+    /**
+     * The server deaf state of the member
+     * @name GuildMember#_serverDeaf
+     * @type {?boolean}
+     * @private
+     */
+    Object.defineProperty(this, '_serverDeaf', { value: null, writable: true });
+
     this._patch(data);
   }
 
@@ -112,6 +128,8 @@ export class GuildMember extends Base {
     }
 
     if ('roles' in data) this._roles = data.roles;
+    if ('mute' in data) this._serverMute = data.mute;
+    if ('deaf' in data) this._serverDeaf = data.deaf;
 
     if ('pending' in data) {
       this.pending = data.pending;
@@ -167,6 +185,8 @@ export class GuildMember extends Base {
   _clone() {
     const clone = super._clone();
     clone._roles = this._roles.slice();
+    clone._serverMute = this._serverMute;
+    clone._serverDeaf = this._serverDeaf;
     return clone;
   }
 
@@ -197,7 +217,14 @@ export class GuildMember extends Base {
    * @readonly
    */
   get voice() {
-    return this.guild.voiceStates.cache.get(this.id) ?? new VoiceState(this.guild, { user_id: this.id });
+    return (
+      this.guild.voiceStates.cache.get(this.id) ??
+      new VoiceState(this.guild, {
+        user_id: this.id,
+        mute: this._serverMute,
+        deaf: this._serverDeaf,
+      })
+    );
   }
 
   /**
@@ -213,10 +240,13 @@ export class GuildMember extends Base {
   /**
    * A link to the member's avatar decoration.
    *
+   * @param {ImageURLOptions} [options={}] Options for the image URL
    * @returns {?string}
    */
-  avatarDecorationURL() {
-    return this.avatarDecorationData ? this.client.rest.cdn.avatarDecoration(this.avatarDecorationData.asset) : null;
+  avatarDecorationURL(options = {}) {
+    return this.avatarDecorationData
+      ? this.client.rest.cdn.avatarDecoration(this.avatarDecorationData.asset, options)
+      : null;
   }
 
   /**
@@ -255,10 +285,11 @@ export class GuildMember extends Base {
    * A link to the member's guild avatar decoration if they have one.
    * Otherwise, a link to their {@link User#avatarDecorationURL} will be returned.
    *
+   * @param {ImageURLOptions} [options={}] Options for the image URL
    * @returns {?string}
    */
-  displayAvatarDecorationURL() {
-    return this.avatarDecorationURL() ?? this.user.avatarDecorationURL();
+  displayAvatarDecorationURL(options) {
+    return this.avatarDecorationURL(options) ?? this.user.avatarDecorationURL(options);
   }
 
   /**

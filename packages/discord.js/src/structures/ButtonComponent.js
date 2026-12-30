@@ -65,4 +65,14 @@ export class ButtonComponent extends Component {
   get url() {
     return this.data.url ?? null;
   }
+
+  /**
+   * The id of the SKU of this button (only defined on premium buttons)
+   *
+   * @type {?Snowflake}
+   * @readonly
+   */
+  get skuId() {
+    return this.data.sku_id ?? null;
+  }
 }
