@@ -402,19 +402,15 @@ export class Client extends AsyncEventEmitter {
    * @private
    */
   async _handlePacket(packet, shardId) {
-    if (this.status !== Status.Ready && !BeforeReadyWhitelist.includes(packet.t)) {
+    // Keep new dispatches behind the startup backlog, but let READY start a new session.
+    const shouldQueue =
+      this.status === Status.Ready
+        ? this.incomingPacketQueue.length > 0 && packet.t !== GatewayDispatchEvents.Ready
+        : !BeforeReadyWhitelist.includes(packet.t);
+    if (shouldQueue) {
       this.incomingPacketQueue.push({ packet, shardId });
     } else {
-      if (this.incomingPacketQueue.length) {
-        const item = this.incomingPacketQueue.shift();
-        setImmediate(async () => {
-          await this._handlePacket(item.packet, item.shardId);
-        }).unref();
-      }
-
-      if (PacketHandlers[packet.t]) {
-        PacketHandlers[packet.t](this, packet, shardId);
-      }
+      PacketHandlers[packet.t]?.(this, packet, shardId);
 
       if (packet.t === GatewayDispatchEvents.Ready) {
         await this._checkReady();
@@ -460,6 +456,29 @@ export class Client extends AsyncEventEmitter {
      * @param {Client} client The client
      */
     this.emit(Events.ClientReady, this);
+
+    const queue = this.incomingPacketQueue;
+    if (!queue.length) return;
+
+    // Replay in arrival order, yielding between batches so a busy startup doesn't block the event loop.
+    const drain = () => {
+      if (this.status !== Status.Ready) return;
+
+      const count = Math.min(queue.length, 100);
+      for (let index = 0; index < count; index++) {
+        const { packet, shardId } = queue[index];
+        try {
+          PacketHandlers[packet.t]?.(this, packet, shardId);
+        } catch (error) {
+          this.emit(Events.Error, error);
+        }
+      }
+
+      queue.splice(0, count);
+      if (queue.length) setImmediate(drain);
+    };
+
+    setImmediate(drain);
   }
 
   /**
