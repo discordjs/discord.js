@@ -12,7 +12,7 @@ export abstract class ResolvedInteractionData<
 	Omitted extends keyof APIInteractionDataResolved | '' = '',
 > extends Structure<APIInteractionDataResolved, Omitted> {
 	/**
-	 * @param data - The raw data received from the API for the connection
+	 * @param data - The raw data received from the API for the resolved interaction data
 	 */
 	public constructor(data: Partialize<APIInteractionDataResolved, Omitted>) {
 		super(data);

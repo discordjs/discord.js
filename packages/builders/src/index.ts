@@ -4,6 +4,13 @@ export * from './components/button/CustomIdButton.js';
 export * from './components/button/LinkButton.js';
 export * from './components/button/PremiumButton.js';
 
+export * from './components/checkbox/Checkbox.js';
+export * from './components/checkbox/CheckboxGroup.js';
+export * from './components/checkbox/CheckboxGroupOption.js';
+export * from './components/checkbox/RadioGroup.js';
+export * from './components/checkbox/RadioGroupOption.js';
+export * from './components/checkbox/Assertions.js';
+
 export * from './components/colorPicker/ColorPicker.js';
 export * from './components/colorPicker/Assertions.js';
 
@@ -73,6 +80,9 @@ export * from './interactions/commands/contextMenu/Assertions.js';
 export * from './interactions/commands/contextMenu/ContextMenuCommand.js';
 export * from './interactions/commands/contextMenu/MessageCommand.js';
 export * from './interactions/commands/contextMenu/UserCommand.js';
+
+export * from './interactions/commands/primaryEntryPoint/Assertions.js';
+export * from './interactions/commands/primaryEntryPoint/PrimaryEntryPointCommand.js';
 
 export * from './interactions/commands/Command.js';
 export * from './interactions/commands/SharedName.js';
