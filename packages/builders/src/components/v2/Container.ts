@@ -9,6 +9,7 @@ import {
 	type APIMediaGalleryComponent,
 	type APISectionComponent,
 	ComponentType,
+	type APICollapsibleComponent,
 } from 'discord-api-types/v10';
 import { normalizeArray, type RestOrArray } from '../../util/normalizeArray.js';
 import { resolveBuilder } from '../../util/resolveBuilder.js';
@@ -17,6 +18,7 @@ import { ActionRowBuilder } from '../ActionRow.js';
 import { ComponentBuilder } from '../Component.js';
 import { createComponentBuilder } from '../Components.js';
 import { containerPredicate } from './Assertions.js';
+import { CollapsibleBuilder } from './Collapsible.js';
 import { FileBuilder } from './File.js';
 import { MediaGalleryBuilder } from './MediaGallery.js';
 import { SectionBuilder } from './Section.js';
@@ -25,6 +27,7 @@ import { TextDisplayBuilder } from './TextDisplay.js';
 
 export type ContainerComponentBuilders =
 	| ActionRowBuilder
+	| CollapsibleBuilder
 	| FileBuilder
 	| MediaGalleryBuilder
 	| SectionBuilder
@@ -110,6 +113,23 @@ export class ContainerBuilder extends ComponentBuilder<APIContainerComponent> {
 	): this {
 		const normalized = normalizeArray(input);
 		const resolved = normalized.map((component) => resolveBuilder(component, ActionRowBuilder));
+
+		this.data.components.push(...resolved);
+		return this;
+	}
+
+	/**
+	 * Adds collapsible components to this container.
+	 *
+	 * @param input - The collapsible components to add
+	 */
+	public addCollapsibleComponents(
+		...input: RestOrArray<
+			APICollapsibleComponent | CollapsibleBuilder | ((builder: CollapsibleBuilder) => CollapsibleBuilder)
+		>
+	): this {
+		const normalized = normalizeArray(input);
+		const resolved = normalized.map((component) => resolveBuilder(component, CollapsibleBuilder));
 
 		this.data.components.push(...resolved);
 		return this;

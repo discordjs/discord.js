@@ -396,8 +396,7 @@ export function cleanContent(str, channel) {
         }
 
         case '@&': {
-          if (channel.type === ChannelType.DM) return match;
-          const role = channel.guild.roles.cache.get(id);
+          const role = channel.guild?.roles.cache.get(id);
           return role ? `@${role.name}` : match;
         }
 
@@ -532,7 +531,7 @@ export function transformResolved(
   if (attachments) {
     result.attachments = new Collection();
     for (const attachment of Object.values(attachments)) {
-      const patched = new Attachment(attachment);
+      const patched = new Attachment(client, attachment);
       result.attachments.set(attachment.id, patched);
     }
   }

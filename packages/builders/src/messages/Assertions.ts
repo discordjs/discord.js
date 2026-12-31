@@ -52,13 +52,18 @@ export const allowedMentionPredicate = z
 		},
 	);
 
-export const messageReferencePredicate = z.object({
-	channel_id: z.string().optional(),
-	fail_if_not_exists: z.boolean().optional(),
-	guild_id: z.string().optional(),
-	message_id: z.string(),
-	type: z.enum(MessageReferenceType).optional(),
-});
+export const messageReferencePredicate = z
+	.object({
+		channel_id: z.string().optional(),
+		fail_if_not_exists: z.boolean().optional(),
+		guild_id: z.string().optional(),
+		message_id: z.string(),
+		type: z.enum(MessageReferenceType).optional(),
+	})
+	.refine((data) => data.type !== MessageReferenceType.Forward || data.channel_id !== undefined, {
+		error: 'Forward message references must have a channel id',
+		path: ['channel_id'],
+	});
 
 const baseMessagePredicate = z.object({
 	nonce: z.union([z.string().max(25), z.number()]).optional(),
@@ -118,18 +123,37 @@ const messageNoComponentsV2Predicate = baseMessagePredicate
 			(data.attachments !== undefined && data.attachments.length > 0) ||
 			(data.components !== undefined && data.components.length > 0) ||
 			(data.sticker_ids !== undefined && data.sticker_ids.length > 0) ||
-			data.shared_client_theme !== undefined,
+			data.shared_client_theme !== undefined ||
+			data.message_reference?.type === MessageReferenceType.Forward,
 		{
-			error: 'Messages must have content, embeds, a poll, attachments, components, stickers, or a shared client theme',
+			error:
+				'Messages must have content, embeds, a poll, attachments, components, stickers, a shared client theme, or a forward message reference',
 		},
 	);
 
+const actionRowPredicateV2 = basicActionRowPredicate.extend({
+	components: z
+		.object({
+			type: z.literal([
+				ComponentType.Button,
+				ComponentType.ChannelSelect,
+				ComponentType.MentionableSelect,
+				ComponentType.OverflowMenu,
+				ComponentType.RoleSelect,
+				ComponentType.StringSelect,
+				ComponentType.UserSelect,
+			]),
+		})
+		.array(),
+});
+
 const allTopLevelComponentsPredicate = z
 	.union([
-		basicActionRowPredicate,
+		actionRowPredicateV2,
 		z.object({
 			type: z.literal([
 				// Components v2
+				ComponentType.Collapsible,
 				ComponentType.Container,
 				ComponentType.File,
 				ComponentType.MediaGallery,

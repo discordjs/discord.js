@@ -1,15 +1,16 @@
 import { DiscordSnowflake } from '@sapphire/snowflake';
-import type { APIUser } from 'discord-api-types/v10';
+import type { APIUser, UserFlags } from 'discord-api-types/v10';
+import { UserFlagsBitField } from '../bitfields/UserFlagsBitField.js';
 import { Structure } from '../Structure.js';
 import { kData } from '../utils/symbols.js';
-import { isIdSet } from '../utils/type-guards.js';
+import { isFieldSet, isIdSet } from '../utils/type-guards.js';
 import type { Partialize } from '../utils/types.js';
 
 /**
  * Represents any user on Discord.
  *
  * @typeParam Omitted - Specify the properties that will not be stored in the raw data field as a union, implement via `DataTemplate`
- * @remarks has a substructure `AvatarDecorationData`, which needs to be instantiated and stored by an extending class using it
+ * @remarks has substructures `AvatarDecorationData`, `Collectibles`, `UserPrimaryGuild` which need to be instantiated and stored by an extending class using it
  */
 export class User<Omitted extends keyof APIUser | '' = ''> extends Structure<APIUser, Omitted> {
 	/**
@@ -135,12 +136,30 @@ export class User<Omitted extends keyof APIUser | '' = ''> extends Structure<API
 	}
 
 	/**
+	 * The flags on the user's account combined as a bitfield
+	 *
+	 * @remarks This can include flags that are not public. Use {@link (User:class).publicFlags} for the flags visible on any user
+	 */
+	public get flags() {
+		return isFieldSet(this[kData], 'flags', 'number') ? new UserFlagsBitField(this[kData].flags as UserFlags) : null;
+	}
+
+	/**
 	 * The type of nitro subscription on the user's account
 	 *
 	 * @remarks This property is only set when the user was fetched with an OAuth2 token and the `identify` scope
 	 */
 	public get premiumType() {
 		return this[kData].premium_type;
+	}
+
+	/**
+	 * The public flags on the user's account combined as a bitfield
+	 */
+	public get publicFlags() {
+		return isFieldSet(this[kData], 'public_flags', 'number')
+			? new UserFlagsBitField(this[kData].public_flags as UserFlags)
+			: null;
 	}
 
 	/**
