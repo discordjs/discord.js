@@ -6813,6 +6813,7 @@ export interface FetchGuildsOptions {
   before?: Snowflake;
   after?: Snowflake;
   limit?: number;
+  shard?: number;
 }
 
 export interface FetchGuildScheduledEventOptions extends BaseFetchOptions {

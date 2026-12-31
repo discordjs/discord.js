@@ -257,6 +257,10 @@ class GuildManager extends CachedManager {
    * @property {Snowflake} [before] Get guilds before this guild id
    * @property {Snowflake} [after] Get guilds after this guild id
    * @property {number} [limit] Maximum number of guilds to request (1-200)
+   * @property {number} [shard] Only return guilds in this shard. Required for apps using
+   * {@link https://docs.discord.com/developers/resources/user#get-current-user-guilds large bot sharding}.
+   * Values range from `0` to `max_concurrency - 1`, where `max_concurrency` comes from Get Gateway Bot.
+   * This value differs from the shard id used to connect to the Gateway.
    */
 
   /**
