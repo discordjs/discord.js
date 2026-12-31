@@ -275,9 +275,23 @@ export class GuildAuditLogsEntry {
       case AuditLogEvent.AutoModerationBlockMessage:
       case AuditLogEvent.AutoModerationFlagToChannel:
       case AuditLogEvent.AutoModerationUserCommunicationDisabled:
+      case AuditLogEvent.AutoModerationQuarantineUser:
         this.extra = {
           autoModerationRuleName: data.options.auto_moderation_rule_name,
           autoModerationRuleTriggerType: data.options.auto_moderation_rule_trigger_type,
+          channel: guild.client.channels.cache.get(data.options?.channel_id) ?? { id: data.options?.channel_id },
+        };
+        break;
+
+      case AuditLogEvent.VoiceChannelStatusCreate:
+        this.extra = {
+          channel: guild.client.channels.cache.get(data.options?.channel_id) ?? { id: data.options?.channel_id },
+          status: data.options?.status,
+        };
+        break;
+
+      case AuditLogEvent.VoiceChannelStatusDelete:
+        this.extra = {
           channel: guild.client.channels.cache.get(data.options?.channel_id) ?? { id: data.options?.channel_id },
         };
         break;
@@ -416,8 +430,9 @@ export class GuildAuditLogsEntry {
     if (target < 130) return Targets.ApplicationCommand;
     if (target < 140) return Targets.SoundboardSound;
     if (target < 143) return Targets.AutoModeration;
-    if (target < 146) return Targets.User;
+    if (target < 147) return Targets.User;
     if (target >= 163 && target <= 165) return Targets.GuildOnboardingPrompt;
+    if (target >= 192 && target <= 193) return Targets.Channel;
     return Targets.Unknown;
   }
 
@@ -447,6 +462,7 @@ export class GuildAuditLogsEntry {
         AuditLogEvent.SoundboardSoundCreate,
         AuditLogEvent.AutoModerationRuleCreate,
         AuditLogEvent.OnboardingPromptCreate,
+        AuditLogEvent.VoiceChannelStatusCreate,
       ].includes(action)
     ) {
       return 'Create';
@@ -475,6 +491,7 @@ export class GuildAuditLogsEntry {
         AuditLogEvent.SoundboardSoundDelete,
         AuditLogEvent.AutoModerationRuleDelete,
         AuditLogEvent.OnboardingPromptDelete,
+        AuditLogEvent.VoiceChannelStatusDelete,
       ].includes(action)
     ) {
       return 'Delete';
@@ -503,6 +520,7 @@ export class GuildAuditLogsEntry {
         AuditLogEvent.AutoModerationBlockMessage,
         AuditLogEvent.AutoModerationFlagToChannel,
         AuditLogEvent.AutoModerationUserCommunicationDisabled,
+        AuditLogEvent.AutoModerationQuarantineUser,
         AuditLogEvent.OnboardingPromptUpdate,
       ].includes(action)
     ) {
