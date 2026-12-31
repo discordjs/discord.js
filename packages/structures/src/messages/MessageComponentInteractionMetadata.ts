@@ -17,7 +17,7 @@ export class MessageComponentInteractionMetadata<
 	public static override readonly DataTemplate: Partial<APIMessageComponentInteractionMetadata> = {};
 
 	/**
-	 * @param data - The raw data received from the API for the connection
+	 * @param data - The raw data received from the API for the message component interaction metadata
 	 */
 	public constructor(data: Partialize<APIMessageComponentInteractionMetadata, Omitted>) {
 		super(data);

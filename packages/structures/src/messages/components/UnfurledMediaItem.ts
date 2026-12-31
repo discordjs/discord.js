@@ -9,6 +9,7 @@ import type { Partialize } from '../../utils/types.js';
  * Represents a media item in a component on a message.
  *
  * @typeParam Omitted - Specify the properties that will not be stored in the raw data field as a union, implement via `DataTemplate`
+ * @remarks has a substructure `UnfurledMediaItemContentScanMetadata` which needs to be instantiated and stored by an extending class using it
  */
 export class UnfurledMediaItem<Omitted extends keyof APIUnfurledMediaItem | '' = ''> extends Structure<
 	APIUnfurledMediaItem,
