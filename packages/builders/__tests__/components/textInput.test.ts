@@ -30,6 +30,34 @@ describe('Text Input Components', () => {
 				textInputComponent().setCustomId('Custom').setStyle(TextInputStyle.Short).toJSON();
 			}).not.toThrow();
 		});
+
+		test('rejects text input bounds when min_length exceeds max_length', () => {
+			expect(() =>
+				textInputComponent()
+					.setCustomId('test')
+					.setStyle(TextInputStyle.Paragraph)
+					.setMinLength(2)
+					.setMaxLength(1)
+					.toJSON(),
+			).toThrow();
+		});
+
+		test('allows equal and individually set text input length bounds', () => {
+			expect(() =>
+				textInputComponent()
+					.setCustomId('test')
+					.setStyle(TextInputStyle.Paragraph)
+					.setMinLength(2)
+					.setMaxLength(2)
+					.toJSON(),
+			).not.toThrow();
+			expect(() =>
+				textInputComponent().setCustomId('test').setStyle(TextInputStyle.Paragraph).setMinLength(2).toJSON(),
+			).not.toThrow();
+			expect(() =>
+				textInputComponent().setCustomId('test').setStyle(TextInputStyle.Paragraph).setMaxLength(2).toJSON(),
+			).not.toThrow();
+		});
 	});
 
 	test('GIVEN invalid fields THEN builder throws', () => {

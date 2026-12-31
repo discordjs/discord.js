@@ -151,6 +151,7 @@ import type {
   GuildScheduledEventRecurrenceRuleOptions,
   GuildTextBasedChannel,
   GuildTextThreadManager,
+  Integration,
   Interaction,
   InteractionCallbackResponse,
   InteractionCollector,
@@ -176,6 +177,7 @@ import type {
   PartialDMChannel,
   PartialGroupDMChannel,
   PartialGuildMember,
+  PartialIntegration,
   PartialMessage,
   PartialMessageReaction,
   PartialPoll,
@@ -380,17 +382,47 @@ client.on('guildUpdate', ({ client: oldClient }, { client: newClient }) => {
   expect(newClient).type.toBe<Client<true>>();
 });
 
+client.on('integrationCreate', ({ client }) => expect(client).type.toBe<Client<true>>());
+
+client.on('integrationDelete', integration => {
+  expect(integration.client).type.toBe<Client<true>>();
+
+  if (integration.partial) {
+    expect(integration.enabled).type.toBe<null>();
+    expect(integration.name).type.toBe<string | null>();
+    expect(integration.applicationId).type.toBe<Snowflake | null>();
+  } else {
+    expect(integration.name).type.toBe<string>();
+  }
+});
+
+client.on('integrationUpdate', (oldIntegration, { client: newClient }) => {
+  expect(oldIntegration).type.toBe<Integration | PartialIntegration | null>();
+  expect(newClient).type.toBe<Client<true>>();
+});
+
 client.on('interactionCreate', async interaction => {
   expect(interaction.client).type.toBe<Client<true>>();
   expect(interaction.guildId).type.toBe<Snowflake | null>();
   expect(interaction.channelId).type.toBe<Snowflake | null>();
+  expect(interaction.channelType).type.toBe<ChannelType | null>();
   expect(interaction.member).type.toBe<APIInteractionGuildMember | GuildMember | null>();
 
   if (interaction.type === InteractionType.MessageComponent) {
     expect(interaction.channelId).type.toBe<Snowflake>();
+    expect(interaction.channelType).type.toBe<ChannelType>();
+  }
+
+  if (
+    interaction.type === InteractionType.ModalSubmit ||
+    interaction.type === InteractionType.ApplicationCommandAutocomplete
+  ) {
+    expect(interaction.channelType).type.toBe<ChannelType | null>();
   }
 
   if (interaction.type !== InteractionType.ApplicationCommand) return;
+
+  expect(interaction.channelType).type.toBe<ChannelType>();
 
   const button = {
     custom_id: '123',
