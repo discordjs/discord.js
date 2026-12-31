@@ -21,6 +21,7 @@ export enum CompressionMethod {
 	ZlibNative,
 	ZlibSync,
 	ZstdNative,
+	Zinflate,
 }
 
 export const DefaultDeviceProperty = `@discordjs/ws [VI]{{inject}}[/VI]` as `@discordjs/ws ${string}`;
@@ -31,6 +32,7 @@ export const CompressionParameterMap = {
 	[CompressionMethod.ZlibNative]: 'zlib-stream',
 	[CompressionMethod.ZlibSync]: 'zlib-stream',
 	[CompressionMethod.ZstdNative]: 'zstd-stream',
+	[CompressionMethod.Zinflate]: 'zlib-stream',
 } as const satisfies Record<CompressionMethod, string>;
 
 /**
