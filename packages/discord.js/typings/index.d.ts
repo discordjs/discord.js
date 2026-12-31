@@ -5921,7 +5921,7 @@ export interface ClientEventTypes {
   guildUpdate: [oldGuild: Guild, newGuild: Guild];
   integrationCreate: [integration: Integration];
   integrationDelete: [integration: Integration | PartialIntegration];
-  integrationUpdate: [oldIntegration: Integration | null, newIntegration: Integration];
+  integrationUpdate: [oldIntegration: Integration | PartialIntegration | null, newIntegration: Integration];
   interactionCreate: [interaction: Interaction];
   invalidated: [];
   inviteCreate: [invite: GuildInvite];
@@ -7550,7 +7550,7 @@ export interface PartialThreadMember extends Partialize<ThreadMember, 'flags' | 
 
 export interface PartialSoundboardSound extends Partialize<SoundboardSound, 'available' | 'name' | 'volume'> {}
 
-export interface PartialIntegration extends Partialize<Integration, 'account' | 'enabled' | 'name' | 'type'> {}
+export interface PartialIntegration extends Partialize<Integration, 'enabled', 'account' | 'name' | 'type'> {}
 
 export enum Partials {
   User,

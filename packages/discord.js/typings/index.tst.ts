@@ -177,6 +177,7 @@ import type {
   PartialDMChannel,
   PartialGroupDMChannel,
   PartialGuildMember,
+  PartialIntegration,
   PartialMessage,
   PartialMessageReaction,
   PartialPoll,
@@ -387,7 +388,8 @@ client.on('integrationDelete', integration => {
   expect(integration.client).type.toBe<Client<true>>();
 
   if (integration.partial) {
-    expect(integration.name).type.toBe<null>();
+    expect(integration.enabled).type.toBe<null>();
+    expect(integration.name).type.toBe<string | null>();
     expect(integration.applicationId).type.toBe<Snowflake | null>();
   } else {
     expect(integration.name).type.toBe<string>();
@@ -395,7 +397,7 @@ client.on('integrationDelete', integration => {
 });
 
 client.on('integrationUpdate', (oldIntegration, { client: newClient }) => {
-  expect(oldIntegration).type.toBe<Integration | null>();
+  expect(oldIntegration).type.toBe<Integration | PartialIntegration | null>();
   expect(newClient).type.toBe<Client<true>>();
 });
 
