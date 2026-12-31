@@ -13,6 +13,7 @@ import { resolveImage } from '../util/DataResolver.js';
 import { Events } from '../util/Events.js';
 import { GuildMemberFlagsBitField } from '../util/GuildMemberFlagsBitField.js';
 import { Partials } from '../util/Partials.js';
+import { sendGatewayRequest } from '../util/Util.js';
 import { CachedManager } from './CachedManager.js';
 
 /**
@@ -251,7 +252,9 @@ export class GuildMemberManager extends CachedManager {
 
       const cleanup = () => {
         /* eslint-disable no-use-before-define */
+        if (!timeout) return;
         clearTimeout(timeout);
+        timeout = null;
 
         this.client.ws.removeListener(WebSocketShardEvents.Dispatch, rateLimitHandler);
         this.client.removeListener(Events.GuildMembersChunk, handler);
@@ -259,13 +262,15 @@ export class GuildMemberManager extends CachedManager {
         /* eslint-enable no-use-before-define */
       };
 
-      const timeout = setTimeout(() => {
+      const fail = error => {
         cleanup();
-        reject(new DiscordjsError(ErrorCodes.GuildMembersTimeout));
-      }, time).unref();
+        reject(error);
+      };
+
+      let timeout = setTimeout(() => fail(new DiscordjsError(ErrorCodes.GuildMembersTimeout)), time).unref();
 
       const handler = (members, _, chunk) => {
-        if (chunk.nonce !== nonce) return;
+        if (!timeout || chunk.nonce !== nonce) return;
 
         timeout.refresh();
         index++;
@@ -290,8 +295,7 @@ export class GuildMemberManager extends CachedManager {
 
       const rateLimitHandler = payload => {
         if (payload.t === GatewayDispatchEvents.RateLimited && payload.d.meta.nonce === nonce) {
-          cleanup();
-          reject(new GatewayRateLimitError(payload.d, requestData));
+          fail(new GatewayRateLimitError(payload.d, requestData));
         }
       };
 
@@ -300,11 +304,12 @@ export class GuildMemberManager extends CachedManager {
       this.client.incrementMaxListeners();
       this.client.on(Events.GuildMembersChunk, handler);
 
-      this.guild.client.ws.send(this.guild.shardId, {
+      const request = {
         op: GatewayOpcodes.RequestGuildMembers,
         // eslint-disable-next-line id-length
         d: requestData,
-      });
+      };
+      void sendGatewayRequest(this.client, this.guild.shardId, request, fail);
     });
   }
 

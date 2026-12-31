@@ -14,6 +14,7 @@ import { OAuth2Guild } from '../structures/OAuth2Guild.js';
 import { Role } from '../structures/Role.js';
 import { Events } from '../util/Events.js';
 import { _transformAPIIncidentsData } from '../util/Transformers.js';
+import { sendGatewayRequest } from '../util/Util.js';
 import { CachedManager } from './CachedManager.js';
 
 let cacheWarningEmitted = false;
@@ -170,23 +171,29 @@ export class GuildManager extends CachedManager {
     const shardCount = this.client.ws.getShardCount();
     const shardIds = Map.groupBy(guildIds, guildId => ShardClientUtil.shardIdForGuildId(guildId, shardCount));
 
-    for (const [shardId, shardGuildIds] of shardIds) {
-      this.client.ws.send(shardId, {
-        op: GatewayOpcodes.RequestSoundboardSounds,
-        // eslint-disable-next-line id-length
-        d: {
-          guild_ids: shardGuildIds,
-        },
-      });
-    }
-
     return new Promise((resolve, reject) => {
       const remainingGuildIds = new Set(guildIds);
-
       const fetchedSoundboardSounds = new Collection();
 
+      const cleanup = () => {
+        /* eslint-disable no-use-before-define */
+        if (!timeout) return;
+        clearTimeout(timeout);
+        timeout = null;
+        this.client.removeListener(Events.SoundboardSounds, handler);
+        this.client.decrementMaxListeners();
+        /* eslint-enable no-use-before-define */
+      };
+
+      const fail = error => {
+        cleanup();
+        reject(error);
+      };
+
+      let timeout = setTimeout(() => fail(new DiscordjsError(ErrorCodes.GuildSoundboardSoundsTimeout)), time).unref();
+
       const handler = (soundboardSounds, guild) => {
-        // eslint-disable-next-line no-use-before-define
+        if (!timeout) return;
         timeout.refresh();
 
         if (!remainingGuildIds.has(guild.id)) return;
@@ -196,23 +203,25 @@ export class GuildManager extends CachedManager {
         remainingGuildIds.delete(guild.id);
 
         if (remainingGuildIds.size === 0) {
-          // eslint-disable-next-line no-use-before-define
-          clearTimeout(timeout);
-          this.client.removeListener(Events.SoundboardSounds, handler);
-          this.client.decrementMaxListeners();
-
+          cleanup();
           resolve(fetchedSoundboardSounds);
         }
       };
 
-      const timeout = setTimeout(() => {
-        this.client.removeListener(Events.SoundboardSounds, handler);
-        this.client.decrementMaxListeners();
-        reject(new DiscordjsError(ErrorCodes.GuildSoundboardSoundsTimeout));
-      }, time).unref();
-
       this.client.incrementMaxListeners();
       this.client.on(Events.SoundboardSounds, handler);
+
+      for (const [shardId, shardGuildIds] of shardIds) {
+        const payload = {
+          op: GatewayOpcodes.RequestSoundboardSounds,
+          // eslint-disable-next-line id-length
+          d: {
+            guild_ids: shardGuildIds,
+          },
+        };
+        void sendGatewayRequest(this.client, shardId, payload, fail);
+        if (!timeout) break;
+      }
     });
   }
 

@@ -29,7 +29,7 @@ import { resolveImage } from '../util/DataResolver.js';
 import { Events } from '../util/Events.js';
 import { SystemChannelFlagsBitField } from '../util/SystemChannelFlagsBitField.js';
 import { _transformAPIIncidentsData } from '../util/Transformers.js';
-import { discordSort, getSortableGroupTypes, resolvePartialEmoji } from '../util/Util.js';
+import { discordSort, getSortableGroupTypes, resolvePartialEmoji, sendGatewayRequest } from '../util/Util.js';
 import { AnonymousGuild } from './AnonymousGuild.js';
 import { GuildAuditLogs } from './GuildAuditLogs.js';
 import { GuildOnboarding } from './GuildOnboarding.js';
@@ -1672,34 +1672,41 @@ export class Guild extends AnonymousGuild {
    */
   requestChannelInfo({ fields, time = 10_000 }) {
     return new Promise((resolve, reject) => {
-      const handler = (channels, guild) => {
-        if (guild.id !== this.id) return;
-
-        // eslint-disable-next-line no-use-before-define
+      const cleanup = () => {
+        /* eslint-disable no-use-before-define */
+        if (!timeout) return;
         clearTimeout(timeout);
+        timeout = null;
         this.client.removeListener(Events.ChannelInfo, handler);
         this.client.decrementMaxListeners();
-
-        resolve(channels);
+        /* eslint-enable no-use-before-define */
       };
 
-      const timeout = setTimeout(() => {
-        this.client.removeListener(Events.ChannelInfo, handler);
-        this.client.decrementMaxListeners();
-        reject(new DiscordjsError(ErrorCodes.GuildChannelInfoTimeout));
-      }, time).unref();
+      const fail = error => {
+        cleanup();
+        reject(error);
+      };
+
+      let timeout = setTimeout(() => fail(new DiscordjsError(ErrorCodes.GuildChannelInfoTimeout)), time).unref();
+
+      const handler = (channels, guild) => {
+        if (guild.id !== this.id) return;
+        cleanup();
+        resolve(channels);
+      };
 
       this.client.incrementMaxListeners();
       this.client.on(Events.ChannelInfo, handler);
 
-      this.client.ws.send(this.shardId, {
+      const payload = {
         op: GatewayOpcodes.RequestChannelInfo,
         // eslint-disable-next-line id-length
         d: {
           guild_id: this.id,
           fields,
         },
-      });
+      };
+      void sendGatewayRequest(this.client, this.shardId, payload, fail);
     });
   }
 
