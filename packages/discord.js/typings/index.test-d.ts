@@ -254,6 +254,8 @@ import {
   UnfurledMediaItemData,
   UnfurledMediaItem,
   UnfurledMediaItemFlagsBitField,
+  ContentScanMetadata,
+  UnfurledMediaItemContentScanMetadataFlagsBitField,
   ClipApplication,
   EmbedFlagsBitField,
   EmbedMediaFlagsBitField,
@@ -2912,6 +2914,10 @@ new EmbedBuilder({ image: { url: 'https://discord.js.org' } });
 declare const unfurledMediaItem: UnfurledMediaItem;
 expectType<Readonly<UnfurledMediaItemFlagsBitField>>(unfurledMediaItem.flags);
 expectType<Snowflake | null>(unfurledMediaItem.attachmentId);
+expectType<ContentScanMetadata | null>(unfurledMediaItem.contentScanMetadata);
+expectType<Readonly<UnfurledMediaItemContentScanMetadataFlagsBitField> | undefined>(
+  unfurledMediaItem.contentScanMetadata?.flags,
+);
 expectType<string | null>(unfurledMediaItem.proxyURL);
 
 declare const attachment: Attachment;

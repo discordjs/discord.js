@@ -247,6 +247,7 @@ import {
   APISeparatorComponent,
   SeparatorSpacingSize,
   ThumbnailSize,
+  UnfurledMediaItemContentScanMetadataFlags,
   UnfurledMediaItemFlags,
   APIFileComponent,
   APIMessageTopLevelComponent,
@@ -4328,6 +4329,13 @@ export interface UnfurledMediaItemData {
   url: string;
 }
 
+export type UnfurledMediaItemContentScanMetadataFlagsString = keyof typeof UnfurledMediaItemContentScanMetadataFlags;
+
+export class UnfurledMediaItemContentScanMetadataFlagsBitField extends BitField<UnfurledMediaItemContentScanMetadataFlagsString> {
+  public static Flags: typeof UnfurledMediaItemContentScanMetadataFlags;
+  public static resolve(bit?: BitFieldResolvable<UnfurledMediaItemContentScanMetadataFlagsString, number>): number;
+}
+
 export type UnfurledMediaItemFlagsString = keyof typeof UnfurledMediaItemFlags;
 
 export class UnfurledMediaItemFlagsBitField extends BitField<UnfurledMediaItemFlagsString> {
@@ -4335,10 +4343,15 @@ export class UnfurledMediaItemFlagsBitField extends BitField<UnfurledMediaItemFl
   public static resolve(bit?: BitFieldResolvable<UnfurledMediaItemFlagsString, number>): number;
 }
 
+export interface ContentScanMetadata {
+  flags: Readonly<UnfurledMediaItemContentScanMetadataFlagsBitField>;
+}
+
 export class UnfurledMediaItem {
   private constructor(data: APIUnfurledMediaItem);
   public readonly data: APIUnfurledMediaItem;
   public get attachmentId(): Snowflake | null;
+  public get contentScanMetadata(): ContentScanMetadata | null;
   public get contentType(): string | null;
   public get flags(): Readonly<UnfurledMediaItemFlagsBitField>;
   public get height(): number | null;
