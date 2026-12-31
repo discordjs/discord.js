@@ -264,6 +264,7 @@ import {
   PollAnswer,
   PollAnswerVoterManager,
   DefaultSoundboardSound,
+  OAuth2Guild,
 } from './index.js';
 import {
   expectAssignable,
@@ -310,6 +311,12 @@ const testGuildId = '222078108977594368'; // DJS
 const testUserId = '987654321098765432'; // example id
 const globalCommandId = '123456789012345678'; // example id
 const guildCommandId = '234567890123456789'; // example id
+
+expectType<Promise<Collection<Snowflake, OAuth2Guild>>>(client.guilds.fetch({ shard: 0 }));
+expectType<Promise<Collection<Snowflake, OAuth2Guild>>>(client.guilds.fetch({ limit: 100 }));
+expectType<Promise<Guild>>(client.guilds.fetch(testGuildId));
+// @ts-expect-error
+client.guilds.fetch({ shard: '0' });
 
 client.on('autoModerationActionExecution', autoModerationActionExecution =>
   expectType<AutoModerationActionExecution>(autoModerationActionExecution),
