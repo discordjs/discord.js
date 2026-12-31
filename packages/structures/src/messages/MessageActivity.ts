@@ -13,7 +13,7 @@ export class MessageActivity<Omitted extends keyof APIMessageActivity | '' = ''>
 	public static override readonly DataTemplate: Partial<APIMessageActivity> = {};
 
 	/**
-	 * @param data - The raw data received from the API for the connection
+	 * @param data - The raw data received from the API for the message activity
 	 */
 	public constructor(data: Partialize<APIMessageActivity, Omitted>) {
 		super(data);

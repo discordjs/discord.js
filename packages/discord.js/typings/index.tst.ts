@@ -41,6 +41,7 @@ import {
   ApplicationCommandOptionType,
   ApplicationCommandPermissionType,
   ApplicationCommandType,
+  ApplicationFlags,
   ApplicationIntegrationType,
   AuditLogEvent,
   ButtonStyle,
@@ -51,6 +52,7 @@ import {
   GuildScheduledEventRecurrenceRuleMonth,
   GuildScheduledEventRecurrenceRuleWeekday,
   InteractionType,
+  MenuActionItemStyle,
   MessageFlags,
   PermissionFlagsBits,
   TextInputStyle,
@@ -149,6 +151,7 @@ import type {
   GuildScheduledEventRecurrenceRuleOptions,
   GuildTextBasedChannel,
   GuildTextThreadManager,
+  Integration,
   Interaction,
   InteractionCallbackResponse,
   InteractionCollector,
@@ -158,6 +161,7 @@ import type {
   MediaGalleryItemData,
   MentionableSelectMenuComponent,
   MentionableSelectMenuInteraction,
+  MenuActionItemComponentData,
   Message,
   MessageActionRowComponentData,
   MessageCollector,
@@ -168,9 +172,12 @@ import type {
   MessageReaction,
   ModalSubmitInteraction,
   NonThreadGuildBasedChannel,
+  OAuth2Guild,
+  OverflowMenuComponentData,
   PartialDMChannel,
   PartialGroupDMChannel,
   PartialGuildMember,
+  PartialIntegration,
   PartialMessage,
   PartialMessageReaction,
   PartialPoll,
@@ -238,6 +245,7 @@ import type {
   MessageComponentInteractionComponent,
 } from './index.js';
 import {
+  ApplicationFlagsBitField,
   Client,
   Collection,
   Events,
@@ -287,6 +295,11 @@ const testGuildId = '222078108977594368'; // DJS
 const testUserId = '987654321098765432'; // example id
 const globalCommandId = '123456789012345678'; // example id
 const guildCommandId = '234567890123456789'; // example id
+
+expect(client.guilds.fetch({ shard: 0 })).type.toBe<Promise<Collection<Snowflake, OAuth2Guild>>>();
+expect(client.guilds.fetch({ limit: 100 })).type.toBe<Promise<Collection<Snowflake, OAuth2Guild>>>();
+expect(client.guilds.fetch(testGuildId)).type.toBe<Promise<Guild>>();
+expect(client.guilds.fetch).type.not.toBeCallableWith({ shard: '0' });
 
 client.on('autoModerationActionExecution', autoModerationActionExecution =>
   expect(autoModerationActionExecution).type.toBe<AutoModerationActionExecution>(),
@@ -369,17 +382,47 @@ client.on('guildUpdate', ({ client: oldClient }, { client: newClient }) => {
   expect(newClient).type.toBe<Client<true>>();
 });
 
+client.on('integrationCreate', ({ client }) => expect(client).type.toBe<Client<true>>());
+
+client.on('integrationDelete', integration => {
+  expect(integration.client).type.toBe<Client<true>>();
+
+  if (integration.partial) {
+    expect(integration.enabled).type.toBe<null>();
+    expect(integration.name).type.toBe<string | null>();
+    expect(integration.applicationId).type.toBe<Snowflake | null>();
+  } else {
+    expect(integration.name).type.toBe<string>();
+  }
+});
+
+client.on('integrationUpdate', (oldIntegration, { client: newClient }) => {
+  expect(oldIntegration).type.toBe<Integration | PartialIntegration | null>();
+  expect(newClient).type.toBe<Client<true>>();
+});
+
 client.on('interactionCreate', async interaction => {
   expect(interaction.client).type.toBe<Client<true>>();
   expect(interaction.guildId).type.toBe<Snowflake | null>();
   expect(interaction.channelId).type.toBe<Snowflake | null>();
+  expect(interaction.channelType).type.toBe<ChannelType | null>();
   expect(interaction.member).type.toBe<APIInteractionGuildMember | GuildMember | null>();
 
   if (interaction.type === InteractionType.MessageComponent) {
     expect(interaction.channelId).type.toBe<Snowflake>();
+    expect(interaction.channelType).type.toBe<ChannelType>();
+  }
+
+  if (
+    interaction.type === InteractionType.ModalSubmit ||
+    interaction.type === InteractionType.ApplicationCommandAutocomplete
+  ) {
+    expect(interaction.channelType).type.toBe<ChannelType | null>();
   }
 
   if (interaction.type !== InteractionType.ApplicationCommand) return;
+
+  expect(interaction.channelType).type.toBe<ChannelType>();
 
   const button = {
     custom_id: '123',
@@ -3102,9 +3145,26 @@ expect(guild.fetchAuditLogs({ type: AuditLogEvent.MessageDelete }).then(al => al
   Promise<{ channel: GuildTextBasedChannel | { id: Snowflake }; count: number } | undefined>
 >();
 
+expect(
+  guild.fetchAuditLogs({ type: AuditLogEvent.ChannelPositionUpdate }).then(al => al.entries.first()?.extra),
+).type.toBe<Promise<{ count: number } | undefined>>();
+
+expect(
+  guild.fetchAuditLogs({ type: AuditLogEvent.VoiceChannelStatusCreate }).then(al => al.entries.first()?.extra),
+).type.toBe<Promise<{ channel: VoiceBasedChannel | { id: Snowflake }; status: string } | undefined>>();
+expect(guild.fetchAuditLogs({ type: AuditLogEvent.VoiceChannelStatusDelete }).then(al => al.entries.first())).type.toBe<
+  Promise<GuildAuditLogsEntry<AuditLogEvent.VoiceChannelStatusDelete, 'Delete', 'Channel'> | undefined>
+>();
+
 expect(guild.fetchAuditLogs({ type: AuditLogEvent.MemberKick }).then(al => al.entries.first()?.target)).type.toBe<
   Promise<PartialUser | User | null | undefined>
 >();
+expect(guild.fetchAuditLogs({ type: AuditLogEvent.RolePositionUpdate }).then(al => al.entries.first())).type.toBe<
+  Promise<GuildAuditLogsEntry<AuditLogEvent.RolePositionUpdate, 'Update', 'Role'> | undefined>
+>();
+expect(
+  guild.fetchAuditLogs({ type: AuditLogEvent.RolePositionUpdate }).then(al => al.entries.first()?.target),
+).type.toBe<Promise<Role | { id: Snowflake } | null | undefined>>();
 expect(
   guild.fetchAuditLogs({ type: AuditLogEvent.StageInstanceCreate }).then(al => al.entries.first()?.target),
 ).type.toBe<Promise<StageInstance | undefined>>();
@@ -3443,6 +3503,29 @@ declare const application: ClientApplication;
 declare const entitlement: Entitlement;
 declare const sku: SKU;
 {
+  expect(application.flags.bitfield).type.toBe<bigint>();
+  expect(application.flags.toJSON()).type.toBe<string>();
+  expect(ApplicationFlagsBitField.resolve(ApplicationFlags.GatewayPresenceLimited)).type.toBe<bigint>();
+  expect(ApplicationFlagsBitField.resolve('GatewayPresenceLimited')).type.toBe<bigint>();
+  expect(ApplicationFlagsBitField.resolve(1n << 40n)).type.toBe<bigint>();
+
+  const applicationFlag = ApplicationFlags.GatewayPresenceLimited;
+  expect(ApplicationFlagsBitField).type.toBeConstructableWith(applicationFlag);
+  expect(ApplicationFlagsBitField).type.toBeConstructableWith([applicationFlag, 1n, 'Embedded']);
+  expect(application.flags.any).type.toBeCallableWith(applicationFlag);
+  expect(application.flags.equals).type.toBeCallableWith(applicationFlag);
+  expect(application.flags.has).type.toBeCallableWith(applicationFlag);
+  expect(application.flags.missing).type.toBeCallableWith(applicationFlag);
+  expect(application.flags.add(applicationFlag).has).type.toBeCallableWith(applicationFlag);
+  expect(application.flags.remove(applicationFlag).has).type.toBeCallableWith(applicationFlag);
+  expect(application.flags.freeze().has).type.toBeCallableWith(applicationFlag);
+  expect(application.flags.add(applicationFlag).bitfield).type.toBe<bigint>();
+  expect(application.flags.has).type.not.toBeCallableWith(MessageFlags.Ephemeral);
+  expect(new PermissionsBitField().has).type.not.toBeCallableWith(applicationFlag);
+
+  await application.edit({ flags: ApplicationFlags.GatewayPresenceLimited });
+  await application.edit({ flags: ['GatewayPresenceLimited', ApplicationFlags.GatewayGuildMembersLimited] });
+
   expect(await application.fetchSKUs()).type.toBe<Collection<Snowflake, SKU>>();
   expect(await application.entitlements.fetch()).type.toBe<Collection<Snowflake, Entitlement>>();
 
@@ -3693,4 +3776,61 @@ declare const authorizingIntegrationOwners: AuthorizingIntegrationOwners;
   expect(authorizingIntegrationOwners.userId).type.toBe<Snowflake | null>();
   expect(authorizingIntegrationOwners.user).type.toBe<User | null>();
   expect(authorizingIntegrationOwners[ApplicationIntegrationType.GuildInstall]).type.toBe<Snowflake | undefined>();
+}
+
+{
+  // Menu action items with a custom id can omit their style, which defaults to `MenuActionItemStyle.Default`
+  expect({
+    type: ComponentType.MenuActionItem,
+    customId: 'kick',
+    label: 'Kick',
+  } as const).type.toBeAssignableTo<MenuActionItemComponentData>();
+  expect({
+    type: ComponentType.MenuActionItem,
+    customId: 'ban',
+    label: 'Ban',
+    style: MenuActionItemStyle.Danger,
+  } as const).type.toBeAssignableTo<MenuActionItemComponentData>();
+  expect({
+    type: ComponentType.MenuActionItem,
+    label: 'View History',
+    style: MenuActionItemStyle.Link,
+    url: 'https://discord.com/developers/docs',
+  } as const).type.toBeAssignableTo<MenuActionItemComponentData>();
+
+  // Link items need their style and an url
+  expect({
+    type: ComponentType.MenuActionItem,
+    label: 'View History',
+    url: 'https://discord.com/developers/docs',
+  } as const).type.not.toBeAssignableTo<MenuActionItemComponentData>();
+  expect({
+    type: ComponentType.MenuActionItem,
+    customId: 'history',
+    label: 'View History',
+    style: MenuActionItemStyle.Link,
+  } as const).type.not.toBeAssignableTo<MenuActionItemComponentData>();
+
+  const overflowMenu: OverflowMenuComponentData = {
+    type: ComponentType.OverflowMenu,
+    groups: [
+      {
+        label: 'Additional Actions',
+        components: [
+          { type: ComponentType.MenuActionItem, customId: 'kick', label: 'Kick' },
+          { type: ComponentType.MenuActionItem, customId: 'ban', label: 'Ban', style: MenuActionItemStyle.Danger },
+        ],
+      },
+    ],
+  };
+
+  const overflowMenuRow: ActionRowData<MessageActionRowComponentData> = {
+    type: ComponentType.ActionRow,
+    components: [
+      { type: ComponentType.Button, customId: 'mute', label: 'Mute', style: ButtonStyle.Primary },
+      overflowMenu,
+    ],
+  };
+
+  await textChannel.send({ components: [overflowMenuRow], flags: MessageFlags.IsComponentsV2 });
 }
