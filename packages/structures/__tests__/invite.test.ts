@@ -1,5 +1,5 @@
 import type { APIExtendedInvite, APIInvite } from 'discord-api-types/v10';
-import { InviteTargetType, InviteType } from 'discord-api-types/v10';
+import { InviteFlags, InviteTargetType, InviteType } from 'discord-api-types/v10';
 import { describe, expect, test } from 'vitest';
 import { Invite } from '../src/invites/Invite.js';
 import { dateToDiscordISOTimestamp } from '../src/utils/optimization.js';
@@ -19,6 +19,7 @@ describe('Invite', () => {
 	const data: Omit<APIInvite, 'expires_at'> = {
 		...dataNoCode,
 		code: '123',
+		flags: InviteFlags.IsGuestInvite,
 	};
 
 	const dataExtended: Omit<APIExtendedInvite, 'expires_at'> = {
@@ -41,6 +42,7 @@ describe('Invite', () => {
 		expect(instance.approximateMemberCount).toBe(data.approximate_member_count);
 		expect(instance.approximatePresenceCount).toBe(data.approximate_presence_count);
 		expect(instance.targetType).toBe(data.target_type);
+		expect(instance.flags?.toJSON()).toBe(data.flags);
 		expect(instance.temporary).toBeUndefined();
 		expect(instance.uses).toBeUndefined();
 		expect(instance.expiresTimestamp).toBeNull();
@@ -80,6 +82,7 @@ describe('Invite', () => {
 		expect(instance.toJSON()).toEqual(dataNoCode);
 		expect(instance.url).toBe(null);
 		expect(instance.code).toBe(undefined);
+		expect(instance.flags).toBeNull();
 		expect(`${instance}`).toBe('');
 		expect(instance.valueOf()).toEqual(Object.prototype.valueOf.apply(instance));
 	});
