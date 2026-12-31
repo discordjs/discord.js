@@ -107,13 +107,13 @@ export class ClipApplication extends Application {
       this.customInstallURL = null;
     }
 
-    if ('flags' in data) {
+    if ('flags_new' in data) {
       /**
        * The flags this application has
        *
        * @type {ApplicationFlagsBitField}
        */
-      this.flags = new ApplicationFlagsBitField(data.flags).freeze();
+      this.flags = new ApplicationFlagsBitField(data.flags_new).freeze();
     }
 
     if ('approximate_guild_count' in data) {
@@ -278,5 +278,11 @@ export class ClipApplication extends Application {
    */
   get partial() {
     return !this.name;
+  }
+
+  toJSON() {
+    const application = super.toJSON();
+    if (this.flags) application.flags = this.flags.toJSON();
+    return application;
   }
 }
