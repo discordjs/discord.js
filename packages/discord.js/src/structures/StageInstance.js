@@ -118,6 +118,7 @@ class StageInstance extends Base {
 
   /**
    * Deletes this stage instance.
+   * @param {string} [reason] The reason for deleting the stage instance
    * @returns {Promise<StageInstance>}
    * @example
    * // Delete a stage instance
@@ -125,8 +126,8 @@ class StageInstance extends Base {
    *  .then(stageInstance => console.log(stageInstance))
    *  .catch(console.error);
    */
-  async delete() {
-    await this.guild.stageInstances.delete(this.channelId);
+  async delete(reason) {
+    await this.guild.stageInstances.delete(this.channelId, reason);
     const clone = this._clone();
     return clone;
   }
@@ -134,6 +135,7 @@ class StageInstance extends Base {
   /**
    * Sets the topic of this stage instance.
    * @param {string} topic The topic for the stage instance
+   * @param {string} [reason] The reason for changing the topic
    * @returns {Promise<StageInstance>}
    * @example
    * // Set topic of a stage instance
@@ -141,8 +143,8 @@ class StageInstance extends Base {
    *  .then(stageInstance => console.log(`Set the topic to: ${stageInstance.topic}`))
    *  .catch(console.error);
    */
-  setTopic(topic) {
-    return this.guild.stageInstances.edit(this.channelId, { topic });
+  setTopic(topic, reason) {
+    return this.guild.stageInstances.edit(this.channelId, { topic, reason });
   }
 
   /**

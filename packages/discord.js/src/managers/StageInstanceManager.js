@@ -34,6 +34,7 @@ class StageInstanceManager extends CachedManager {
    * @property {boolean} [sendStartNotification] Whether to notify `@everyone` that the stage instance has started
    * @property {GuildScheduledEventResolvable} [guildScheduledEvent]
    * The guild scheduled event associated with the stage instance
+   * @property {string} [reason] The reason for creating the stage instance
    */
 
   /**
@@ -61,7 +62,7 @@ class StageInstanceManager extends CachedManager {
     const channelId = this.guild.channels.resolveId(channel);
     if (!channelId) throw new DiscordjsError(ErrorCodes.StageChannelResolve);
     if (typeof options !== 'object') throw new DiscordjsTypeError(ErrorCodes.InvalidType, 'options', 'object', true);
-    const { guildScheduledEvent, topic, privacyLevel, sendStartNotification } = options;
+    const { guildScheduledEvent, topic, privacyLevel, sendStartNotification, reason } = options;
 
     const guildScheduledEventId = guildScheduledEvent && this.guild.scheduledEvents.resolveId(guildScheduledEvent);
 
@@ -73,6 +74,7 @@ class StageInstanceManager extends CachedManager {
         send_start_notification: sendStartNotification,
         guild_scheduled_event_id: guildScheduledEventId,
       },
+      reason,
     });
 
     return this._add(data);
@@ -107,6 +109,7 @@ class StageInstanceManager extends CachedManager {
    * @typedef {Object} StageInstanceEditOptions
    * @property {string} [topic] The new topic of the stage instance
    * @property {StageInstancePrivacyLevel} [privacyLevel] The new privacy level of the stage instance
+   * @property {string} [reason] The reason for editing the stage instance
    */
 
   /**
@@ -125,13 +128,14 @@ class StageInstanceManager extends CachedManager {
     const channelId = this.guild.channels.resolveId(channel);
     if (!channelId) throw new DiscordjsError(ErrorCodes.StageChannelResolve);
 
-    let { topic, privacyLevel } = options;
+    const { topic, privacyLevel, reason } = options;
 
     const data = await this.client.rest.patch(Routes.stageInstance(channelId), {
       body: {
         topic,
         privacy_level: privacyLevel,
       },
+      reason,
     });
 
     if (this.cache.has(data.id)) {
@@ -146,13 +150,14 @@ class StageInstanceManager extends CachedManager {
   /**
    * Deletes an existing stage instance.
    * @param {StageChannelResolvable} channel The stage channel whose associated stage instance is to be deleted
+   * @param {string} [reason] The reason for deleting the stage instance
    * @returns {Promise<void>}
    */
-  async delete(channel) {
+  async delete(channel, reason) {
     const channelId = this.guild.channels.resolveId(channel);
     if (!channelId) throw new DiscordjsError(ErrorCodes.StageChannelResolve);
 
-    await this.client.rest.delete(Routes.stageInstance(channelId));
+    await this.client.rest.delete(Routes.stageInstance(channelId), { reason });
   }
 }
 
