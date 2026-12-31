@@ -6594,7 +6594,7 @@ export interface GuildAuditLogsEntryTargetField<TAction extends AuditLogEvent> {
   Emoji: GuildEmoji | { id: Snowflake };
   Guild: Guild;
   GuildOnboardingPrompt: GuildOnboardingPrompt | { [x: string]: unknown; id: Snowflake };
-  GuildScheduledEvent: GuildScheduledEvent;
+  GuildScheduledEvent: GuildScheduledEvent | PartialGuildScheduledEvent;
   Integration: Integration;
   Invite: GuildInvite;
   Message: TAction extends AuditLogEvent.MessageBulkDelete ? GuildTextBasedChannel | { id: Snowflake } : User | null;
