@@ -224,6 +224,24 @@ describe('equals() tests', () => {
 		expect(collWithUndefined1.equals(collWithUndefined2)).toBeTruthy();
 		expect(collWithUndefined1.equals(collWithDifferentKeys)).toBeFalsy();
 	});
+
+	test('collections with NaN values should be compared correctly', () => {
+		const collWithNaN1 = new Collection<string, number>([
+			['a', 1],
+			['b', Number.NaN],
+		]);
+		const collWithNaN2 = new Collection<string, number>([
+			['a', 1],
+			['b', Number.NaN],
+		]);
+		const collWithoutNaN = new Collection<string, number>([
+			['a', 1],
+			['b', 2],
+		]);
+		expect(collWithNaN1.equals(collWithNaN2)).toBeTruthy();
+		expect(collWithNaN1.clone().equals(collWithNaN1)).toBeTruthy();
+		expect(collWithNaN1.equals(collWithoutNaN)).toBeFalsy();
+	});
 });
 
 describe('every() tests', () => {
@@ -359,6 +377,13 @@ describe('first() tests', () => {
 	test('returns all values of the collection when the amount is bigger than the size', () => {
 		expect(coll.first(4)).toStrictEqual([1, 2, 3]);
 	});
+
+	test('truncates a fractional amount', () => {
+		expect(coll.first(1.5)).toStrictEqual([1]);
+		expect(coll.first(0.5)).toStrictEqual([]);
+		expect(coll.first(-1.5)).toStrictEqual([3]);
+		expect(coll.first(Number.NaN)).toStrictEqual([]);
+	});
 });
 
 describe('firstKey() tests', () => {
@@ -391,9 +416,24 @@ describe('firstKey() tests', () => {
 	test('returns all keys of the collection when the amount is bigger than the size', () => {
 		expect(coll.firstKey(3)).toStrictEqual(['a', 'b', 'c']);
 	});
+
+	test('truncates a fractional amount', () => {
+		expect(coll.firstKey(1.5)).toStrictEqual(['a']);
+		expect(coll.firstKey(Number.NaN)).toStrictEqual([]);
+	});
 });
 
 describe('flatMap', () => {
+	test('flattens every result when the callback deletes the current entry', () => {
+		const coll = createTestCollection();
+		const mapped = coll.flatMap((value, key, collection) => {
+			collection.delete(key);
+			return createCollectionFrom([key, value]);
+		});
+
+		expect([...mapped]).toStrictEqual([...createTestCollection()]);
+	});
+
 	test('flats items from collection into a single collection', () => {
 		const coll = new Collection<string, { a: Collection<string, number> }>();
 		const coll1 = createCollectionFrom(['z', 1], ['x', 2]);
@@ -508,6 +548,13 @@ describe('last() tests', () => {
 	test('returns all values of the collection when the amount is bigger than the size', () => {
 		expect(coll.last(4)).toStrictEqual([1, 2, 3]);
 	});
+
+	test('truncates a fractional amount', () => {
+		expect(coll.last(1.5)).toStrictEqual([3]);
+		expect(coll.last(0.5)).toStrictEqual([]);
+		expect(coll.last(-1.5)).toStrictEqual([1]);
+		expect(coll.last(Number.NaN)).toStrictEqual([]);
+	});
 });
 
 describe('lastKey() tests', () => {
@@ -540,6 +587,11 @@ describe('lastKey() tests', () => {
 	test('returns all keys of the collection when the amount is bigger than the size', () => {
 		expect(coll.lastKey(4)).toStrictEqual(['a', 'b', 'c']);
 	});
+
+	test('truncates a fractional amount', () => {
+		expect(coll.lastKey(1.5)).toStrictEqual(['c']);
+		expect(coll.lastKey(Number.NaN)).toStrictEqual([]);
+	});
 });
 
 describe('map() tests', () => {
@@ -557,6 +609,33 @@ describe('map() tests', () => {
 			expect(this).toBeNull();
 			return true;
 		}, null);
+	});
+
+	test('maps every entry when the callback deletes the current key', () => {
+		const mapped = createTestCollection().map((value, key, collection) => {
+			collection.delete(key);
+			return value;
+		});
+
+		expect(mapped).toStrictEqual([1, 2, 3]);
+	});
+
+	test('skips deleted entries without leaving holes in the result', () => {
+		const mapped = createTestCollection().map((value, key, collection) => {
+			if (key === 'a') collection.delete('b');
+			return value;
+		});
+
+		expect(mapped).toStrictEqual([1, 3]);
+	});
+
+	test('does not extend the iteration when the callback appends an entry', () => {
+		const mapped = createTestCollection().map((value, key, collection) => {
+			if (key === 'a') collection.set('d', 4);
+			return value;
+		});
+
+		expect(mapped).toStrictEqual([1, 2, 3]);
 	});
 
 	test('map items in a collection into an array', () => {
@@ -704,6 +783,16 @@ describe('random() tests', () => {
 		const random = coll.random(5);
 		expect(random.length).toEqual(coll.size);
 	});
+
+	test('returns empty array if the amount is negative', () => {
+		expect(coll.random(-1)).toStrictEqual([]);
+		expect(coll.random(-100)).toStrictEqual([]);
+	});
+
+	test('truncates a fractional amount', () => {
+		expect(coll.random(1.9)).toHaveLength(1);
+		expect(coll.random(-0.5)).toStrictEqual([]);
+	});
 });
 
 describe('randomKey() tests', () => {
@@ -723,6 +812,16 @@ describe('randomKey() tests', () => {
 
 	test('returns n keys if the amount option is used', () => {
 		expect(coll.randomKey(2)).toHaveLength(2);
+	});
+
+	test('returns empty array if the amount is negative', () => {
+		expect(coll.randomKey(-1)).toStrictEqual([]);
+		expect(coll.randomKey(-100)).toStrictEqual([]);
+	});
+
+	test('truncates a fractional amount', () => {
+		expect(coll.randomKey(1.9)).toHaveLength(1);
+		expect(coll.randomKey(-0.5)).toStrictEqual([]);
 	});
 });
 
@@ -1196,4 +1295,31 @@ describe('subclassing tests', () => {
 			expect(DerivedCollection.groupBy([], Object)).toBeInstanceOf(DerivedCollection);
 		});
 	});
+});
+
+describe('explicit undefined reduction accumulator', () => {
+	test.each(['reduce', 'reduceRight'] as const)(
+		'%s returns undefined for an empty collection with an explicit initial value',
+		(method) => {
+			const collection = new Collection<string, number>();
+			expect(collection[method]<undefined>(() => undefined, undefined)).toBeUndefined();
+		},
+	);
+	test.each(['reduce', 'reduceRight'] as const)(
+		'%s visits every entry when the initial value is undefined',
+		(method) => {
+			const collection = new Collection([
+				['a', 1],
+				['b', 2],
+			]);
+			const visited: number[] = [];
+			const result = collection[method]<undefined>((accumulator, value) => {
+				expect(accumulator).toBeUndefined();
+				visited.push(value);
+				return undefined;
+			}, undefined);
+			expect(result).toBeUndefined();
+			expect(visited).toEqual(method === 'reduce' ? [1, 2] : [2, 1]);
+		},
+	);
 });
