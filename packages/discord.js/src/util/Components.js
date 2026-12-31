@@ -28,14 +28,17 @@ import { UserSelectMenuComponent } from '../structures/UserSelectMenuComponent.j
 
 /**
  * @typedef {BaseComponentData} ActionRowData
- * @property {ComponentData[]} components The components in this action row
+ * @property {Array<(JSONEncodable<APIComponentInMessageActionRow>|ComponentData)>} components
+ * The components in this action row
  */
 
 /**
  * @typedef {Object} ModalComponentData
  * @property {string} title The title of the modal
  * @property {string} customId The custom id of the modal
- * @property {Array<TextDisplayComponentData|LabelData>} components The components within this modal
+ * @property {Array<(JSONEncodable<APILabelComponent>|JSONEncodable<APITextDisplayComponent>|LabelData|
+ * TextDisplayComponentData)>} components
+ * The components within this modal
  */
 
 /**
@@ -48,7 +51,7 @@ import { UserSelectMenuComponent } from '../structures/UserSelectMenuComponent.j
  * @typedef {BaseComponentData} LabelData
  * @property {string} label The label to use
  * @property {string} [description] The optional description for the label
- * @property {ComponentInLabelData} component The component within the label
+ * @property {JSONEncodable<APIComponentInLabel>|ComponentInLabelData} component The component within the label
  */
 
 /**
@@ -247,8 +250,10 @@ import { UserSelectMenuComponent } from '../structures/UserSelectMenuComponent.j
 
 /**
  * @typedef {BaseComponentData} SectionComponentData
- * @property {TextDisplayComponentData[]} components The components in this section
- * @property {ButtonComponentData|OverflowMenuComponentData|ThumbnailComponentData} accessory
+ * @property {Array<(JSONEncodable<APITextDisplayComponent>|TextDisplayComponentData)>} components
+ * The components in this section
+ * @property {JSONEncodable<APISectionAccessoryComponent>|ButtonComponentData|OverflowMenuComponentData|
+ * ThumbnailComponentData} accessory
  * The accessory shown next to this section
  */
 
@@ -264,7 +269,8 @@ import { UserSelectMenuComponent } from '../structures/UserSelectMenuComponent.j
 
 /**
  * @typedef {Object} CollapsibleItemData
- * @property {ComponentInCollapsibleData[]} components The components in this collapsible item
+ * @property {Array<(JSONEncodable<APIComponentInCollapsibleItem>|ComponentInCollapsibleData)>} components
+ * The components in this collapsible item
  * @property {string} [description] The description of the collapsible item
  * @property {string} label The label of the collapsible item
  * @property {boolean} [expanded] Whether the collapsible item should be expanded from the start
@@ -282,7 +288,8 @@ import { UserSelectMenuComponent } from '../structures/UserSelectMenuComponent.j
 
 /**
  * @typedef {BaseComponentData} ContainerComponentData
- * @property {ComponentInContainerData[]} components The components in this container
+ * @property {Array<(JSONEncodable<APIComponentInContainer>|ComponentInContainerData)>} components
+ * The components in this container
  * @property {?number} [accentColor] The accent color of this container
  * @property {boolean} [spoiler] Whether the container should be spoilered
  */

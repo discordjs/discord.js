@@ -301,7 +301,8 @@ export class InteractionResponses {
   /**
    * Shows a modal component
    *
-   * @param {JSONEncodable<APIModalInteractionResponseCallbackData>|ModalComponentData|APIModalInteractionResponseCallbackData} modal The modal to show
+   * @param {JSONEncodable<APIModalInteractionResponseCallbackData>|ModalComponentData|
+   * APIModalInteractionResponseCallbackData} modal The modal to show
    * @param {ShowModalOptions} [options={}] The options for sending this interaction response
    * @returns {Promise<InteractionCallbackResponse|undefined>}
    */

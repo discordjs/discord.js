@@ -81,6 +81,21 @@
  */
 
 /**
+ * @external APIComponentInCollapsibleItem
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10#APIComponentInCollapsibleItem}
+ */
+
+/**
+ * @external APIComponentInContainer
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10#APIComponentInContainer}
+ */
+
+/**
+ * @external APIComponentInLabel
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10#APIComponentInLabel}
+ */
+
+/**
  * @external APIContainerComponent
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIContainerComponent}
  */
@@ -216,6 +231,11 @@
  */
 
 /**
+ * @external APIMessageSharedClientTheme
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIMessageSharedClientTheme}
+ */
+
+/**
  * @external APIMessageTopLevelComponent
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10#APIMessageTopLevelComponent}
  */
@@ -281,6 +301,11 @@
  */
 
 /**
+ * @external APISectionAccessoryComponent
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10#APISectionAccessoryComponent}
+ */
+
+/**
  * @external APISectionComponent
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APISectionComponent}
  */
@@ -298,6 +323,11 @@
 /**
  * @external APIStringSelectComponent
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIStringSelectComponent}
+ */
+
+/**
+ * @external APITextDisplayComponent
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APITextDisplayComponent}
  */
 
 /**
@@ -705,6 +735,11 @@
  */
 
 /**
+ * @external RESTAPIPoll
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/RESTAPIPoll}
+ */
+
+/**
  * @external RESTGetAPIGuildThreadsResult
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10#RESTGetAPIGuildThreadsResult}
  */
@@ -827,6 +862,11 @@
 /**
  * @external RESTPatchAPIChannelMessageJSONBody
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/RESTPatchAPIChannelMessageJSONBody}
+ */
+
+/**
+ * @external RESTPostAPIApplicationCommandsJSONBody
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10#RESTPostAPIApplicationCommandsJSONBody}
  */
 
 /**

@@ -73,7 +73,8 @@ export class ApplicationCommandManager extends CachedManager {
   /**
    * Data that resolves to the data of an ApplicationCommand
    *
-   * @typedef {ApplicationCommandData|APIApplicationCommand} ApplicationCommandDataResolvable
+   * @typedef {ApplicationCommandData|JSONEncodable<RESTPostAPIApplicationCommandsJSONBody>|
+   * RESTPostAPIApplicationCommandsJSONBody} ApplicationCommandDataResolvable
    */
 
   /**
