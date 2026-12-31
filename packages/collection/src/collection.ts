@@ -224,7 +224,7 @@ export class Collection<Key, Value> extends Map<Key, Value> {
 	public random(amount: number): Value[];
 	public random(amount?: number): Value | Value[] | undefined {
 		if (amount === undefined) return this.at(Math.floor(Math.random() * this.size));
-		amount = Math.min(this.size, amount);
+		amount = Math.max(0, Math.min(this.size, Math.trunc(amount)));
 		if (!amount) return [];
 
 		const values = [...this.values()];
@@ -246,7 +246,7 @@ export class Collection<Key, Value> extends Map<Key, Value> {
 	public randomKey(amount: number): Key[];
 	public randomKey(amount?: number): Key | Key[] | undefined {
 		if (amount === undefined) return this.keyAt(Math.floor(Math.random() * this.size));
-		amount = Math.min(this.size, amount);
+		amount = Math.max(0, Math.min(this.size, Math.trunc(amount)));
 		if (!amount) return [];
 
 		const keys = [...this.keys()];
@@ -679,9 +679,10 @@ export class Collection<Key, Value> extends Map<Key, Value> {
 	 * collection.reduce((acc, guild) => acc + guild.memberCount, 0);
 	 * ```
 	 */
+	public reduce(fn: (accumulator: Value, value: Value, key: Key, collection: this) => Value): Value;
 	public reduce(
 		fn: (accumulator: Value, value: Value, key: Key, collection: this) => Value,
-		initialValue?: Value,
+		initialValue: Value,
 	): Value;
 	public reduce<InitialValue>(
 		fn: (accumulator: InitialValue, value: Value, key: Key, collection: this) => InitialValue,
@@ -689,17 +690,17 @@ export class Collection<Key, Value> extends Map<Key, Value> {
 	): InitialValue;
 	public reduce<InitialValue>(
 		fn: (accumulator: InitialValue, value: Value, key: Key, collection: this) => InitialValue,
-		initialValue?: InitialValue,
+		...initialValue: [InitialValue?]
 	): InitialValue {
 		if (typeof fn !== 'function') throw new TypeError(`${fn} is not a function`);
 		let accumulator!: InitialValue;
 
 		const iterator = this.entries();
-		if (initialValue === undefined) {
+		if (initialValue.length === 0) {
 			if (this.size === 0) throw new TypeError('Reduce of empty collection with no initial value');
 			accumulator = iterator.next().value![1] as unknown as InitialValue;
 		} else {
-			accumulator = initialValue;
+			accumulator = initialValue[0] as InitialValue;
 		}
 
 		for (const { 0: key, 1: value } of iterator) {
@@ -716,9 +717,10 @@ export class Collection<Key, Value> extends Map<Key, Value> {
 	 * @param fn - Function used to reduce, taking four arguments; `accumulator`, `value`, `key`, and `collection`
 	 * @param initialValue - Starting value for the accumulator
 	 */
+	public reduceRight(fn: (accumulator: Value, value: Value, key: Key, collection: this) => Value): Value;
 	public reduceRight(
 		fn: (accumulator: Value, value: Value, key: Key, collection: this) => Value,
-		initialValue?: Value,
+		initialValue: Value,
 	): Value;
 	public reduceRight<InitialValue>(
 		fn: (accumulator: InitialValue, value: Value, key: Key, collection: this) => InitialValue,
@@ -726,19 +728,19 @@ export class Collection<Key, Value> extends Map<Key, Value> {
 	): InitialValue;
 	public reduceRight<InitialValue>(
 		fn: (accumulator: InitialValue, value: Value, key: Key, collection: this) => InitialValue,
-		initialValue?: InitialValue,
+		...initialValue: [InitialValue?]
 	): InitialValue {
 		if (typeof fn !== 'function') throw new TypeError(`${fn} is not a function`);
 		const entries = [...this.entries()];
 		let accumulator!: InitialValue;
 
 		let index: number;
-		if (initialValue === undefined) {
+		if (initialValue.length === 0) {
 			if (entries.length === 0) throw new TypeError('Reduce of empty collection with no initial value');
 			accumulator = entries[entries.length - 1]![1] as unknown as InitialValue;
 			index = entries.length - 1;
 		} else {
-			accumulator = initialValue;
+			accumulator = initialValue[0] as InitialValue;
 			index = entries.length;
 		}
 
@@ -844,10 +846,12 @@ export class Collection<Key, Value> extends Map<Key, Value> {
 		if (this.size !== collection.size) return false;
 		for (const { 0: key, 1: value } of this) {
 			const otherValue = collection.get(key);
-			// If values differ, collections aren't equal.
+			// If values differ, collections aren't equal. NaN values are considered equal,
+			// matching the SameValueZero comparison Map uses for its keys.
 			// For undefined values, we must also verify the key exists in the other collection,
 			// since get() returns undefined for both missing keys and keys with undefined values.
-			if (otherValue !== value || (otherValue === undefined && !collection.has(key))) {
+			const valuesEqual = otherValue === value || (Number.isNaN(otherValue) && Number.isNaN(value));
+			if (!valuesEqual || (otherValue === undefined && !collection.has(key))) {
 				return false;
 			}
 		}

@@ -224,6 +224,24 @@ describe('equals() tests', () => {
 		expect(collWithUndefined1.equals(collWithUndefined2)).toBeTruthy();
 		expect(collWithUndefined1.equals(collWithDifferentKeys)).toBeFalsy();
 	});
+
+	test('collections with NaN values should be compared correctly', () => {
+		const collWithNaN1 = new Collection<string, number>([
+			['a', 1],
+			['b', Number.NaN],
+		]);
+		const collWithNaN2 = new Collection<string, number>([
+			['a', 1],
+			['b', Number.NaN],
+		]);
+		const collWithoutNaN = new Collection<string, number>([
+			['a', 1],
+			['b', 2],
+		]);
+		expect(collWithNaN1.equals(collWithNaN2)).toBeTruthy();
+		expect(collWithNaN1.clone().equals(collWithNaN1)).toBeTruthy();
+		expect(collWithNaN1.equals(collWithoutNaN)).toBeFalsy();
+	});
 });
 
 describe('every() tests', () => {
@@ -765,6 +783,16 @@ describe('random() tests', () => {
 		const random = coll.random(5);
 		expect(random.length).toEqual(coll.size);
 	});
+
+	test('returns empty array if the amount is negative', () => {
+		expect(coll.random(-1)).toStrictEqual([]);
+		expect(coll.random(-100)).toStrictEqual([]);
+	});
+
+	test('truncates a fractional amount', () => {
+		expect(coll.random(1.9)).toHaveLength(1);
+		expect(coll.random(-0.5)).toStrictEqual([]);
+	});
 });
 
 describe('randomKey() tests', () => {
@@ -784,6 +812,16 @@ describe('randomKey() tests', () => {
 
 	test('returns n keys if the amount option is used', () => {
 		expect(coll.randomKey(2)).toHaveLength(2);
+	});
+
+	test('returns empty array if the amount is negative', () => {
+		expect(coll.randomKey(-1)).toStrictEqual([]);
+		expect(coll.randomKey(-100)).toStrictEqual([]);
+	});
+
+	test('truncates a fractional amount', () => {
+		expect(coll.randomKey(1.9)).toHaveLength(1);
+		expect(coll.randomKey(-0.5)).toStrictEqual([]);
 	});
 });
 
@@ -1257,4 +1295,31 @@ describe('subclassing tests', () => {
 			expect(DerivedCollection.groupBy([], Object)).toBeInstanceOf(DerivedCollection);
 		});
 	});
+});
+
+describe('explicit undefined reduction accumulator', () => {
+	test.each(['reduce', 'reduceRight'] as const)(
+		'%s returns undefined for an empty collection with an explicit initial value',
+		(method) => {
+			const collection = new Collection<string, number>();
+			expect(collection[method]<undefined>(() => undefined, undefined)).toBeUndefined();
+		},
+	);
+	test.each(['reduce', 'reduceRight'] as const)(
+		'%s visits every entry when the initial value is undefined',
+		(method) => {
+			const collection = new Collection([
+				['a', 1],
+				['b', 2],
+			]);
+			const visited: number[] = [];
+			const result = collection[method]<undefined>((accumulator, value) => {
+				expect(accumulator).toBeUndefined();
+				visited.push(value);
+				return undefined;
+			}, undefined);
+			expect(result).toBeUndefined();
+			expect(visited).toEqual(method === 'reduce' ? [1, 2] : [2, 1]);
+		},
+	);
 });
