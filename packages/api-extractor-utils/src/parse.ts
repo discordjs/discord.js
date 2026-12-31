@@ -29,16 +29,22 @@ function hasOverloadIndex(item: ApiItem): item is ApiFunction | ApiMethod | ApiM
 	return 'overloadIndex' in item;
 }
 
+export function eventAnchor(name: string) {
+	return `${name}:event`;
+}
+
 export function generatePath(items: readonly ApiItem[], version: string) {
 	let path = '/docs/packages';
 
 	for (const item of items) {
 		switch (item.kind) {
 			case ApiItemKind.Model:
+				break;
 			case ApiItemKind.EntryPoint:
+				if (item.displayName.length) path += `/${item.displayName}`;
 				break;
 			case ApiItemKind.Package:
-				path += `/${item.displayName}`;
+				path += `/${item.displayName}/${version}`;
 				break;
 			case ApiItemKind.Function:
 				path += `/${item.displayName}${
@@ -51,9 +57,11 @@ export function generatePath(items: readonly ApiItem[], version: string) {
 					hasOverloadIndex(item) && item.overloadIndex > 1 ? `:${item.overloadIndex}` : ''
 				}`;
 				break;
+			case ApiItemKind.Event:
+				path += `#${eventAnchor(item.displayName)}`;
+				break;
 			case ApiItemKind.Property:
 			case ApiItemKind.PropertySignature:
-			case ApiItemKind.Event:
 			case ApiItemKind.EnumMember:
 				path += `#${item.displayName}`;
 				break;
@@ -62,9 +70,7 @@ export function generatePath(items: readonly ApiItem[], version: string) {
 		}
 	}
 
-	return path.includes('@discordjs/')
-		? path.replace(/@discordjs\/(?<package>.*)\/(?<member>.*)?/, `$<package>/${version}/$<member>`)
-		: path.replace(/(?<package>.*)\/(?<member>.*)?/, `$<package>/${version}/$<member>`);
+	return path.replace('@discordjs/', '');
 }
 
 export function resolveDocComment(item: ApiDeclaredItem) {

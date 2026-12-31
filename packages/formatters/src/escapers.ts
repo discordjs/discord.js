@@ -109,6 +109,13 @@ export interface EscapeMarkdownOptions {
 	strikethrough?: boolean;
 
 	/**
+	 * Whether to escape subtext.
+	 *
+	 * @defaultValue `true`
+	 */
+	subtext?: boolean;
+
+	/**
 	 * Whether to escape underlines.
 	 *
 	 * @defaultValue `true`
@@ -140,6 +147,7 @@ export function escapeMarkdown(text: string, options: EscapeMarkdownOptions = {}
 		maskedLink = true,
 		blockQuote = true,
 		quote = true,
+		subtext = true,
 	} = options;
 
 	if (!codeBlockContent) {
@@ -162,6 +170,7 @@ export function escapeMarkdown(text: string, options: EscapeMarkdownOptions = {}
 					maskedLink,
 					blockQuote,
 					quote,
+					subtext,
 				});
 			})
 			.join(codeBlock ? '\\`\\`\\`' : '```');
@@ -186,6 +195,7 @@ export function escapeMarkdown(text: string, options: EscapeMarkdownOptions = {}
 					maskedLink,
 					blockQuote,
 					quote,
+					subtext,
 				});
 			})
 			.join(inlineCode ? '\\`' : '`');
@@ -201,6 +211,7 @@ export function escapeMarkdown(text: string, options: EscapeMarkdownOptions = {}
 	if (strikethrough) res = escapeStrikethrough(res);
 	if (spoiler) res = escapeSpoiler(res);
 	if (heading) res = escapeHeading(res);
+	if (subtext) res = escapeSubtext(res);
 	if (bulletedList) res = escapeBulletedList(res);
 	if (numberedList) res = escapeNumberedList(res);
 	if (maskedLink) res = escapeMaskedLink(res);
@@ -243,7 +254,7 @@ export function escapeItalic(text: string): string {
 	);
 	idx = 0;
 	return newText.replaceAll(
-		/(?<=^|[^_])(?<!<a?:.+|(?<!<)https?:\/\/\S*|<[^\s:]+:\/[^\s>]*)_(?!:\d+>)([^_]|__|$)/g,
+		/(?<=^|[^_])(?<!<a?:\w*(?=\w*:\d+>)|(?<!<)https?:\/\/\S*|<[^\s:]+:\/[^\s>]*)_(?!:\d+>)([^_]|__|$)/g,
 		(_, match) => {
 			if (match === '__') return ++idx % 2 ? `\\_${match}` : `${match}\\_`;
 			return `\\_${match}`;
@@ -271,7 +282,7 @@ export function escapeBold(text: string): string {
  */
 export function escapeUnderline(text: string): string {
 	let idx = 0;
-	return text.replaceAll(/(?<!<a?:.+|https?:\/\/\S+)__(_)?(?!:\d+>)/g, (_, match) => {
+	return text.replaceAll(/(?<!<a?:\w*(?=\w*:\d+>)|https?:\/\/\S+)__(_)?(?!:\d+>)/g, (_, match) => {
 		if (match) return ++idx % 2 ? `${match}\\_\\_` : `\\_\\_${match}`;
 		return '\\_\\_';
 	});
@@ -314,6 +325,15 @@ export function escapeHeading(text: string): string {
 }
 
 /**
+ * Escapes subtext characters in a string.
+ *
+ * @param text - Content to escape
+ */
+export function escapeSubtext(text: string): string {
+	return text.replaceAll(/^( {0,2})([*-] )?( *)(-# )/gm, '$1$2$3\\$4');
+}
+
+/**
  * Escapes bulleted list characters in a string.
  *
  * @param text - Content to escape
@@ -337,7 +357,7 @@ export function escapeNumberedList(text: string): string {
  * @param text - Content to escape
  */
 export function escapeMaskedLink(text: string): string {
-	return text.replaceAll(/\[.+]\(.+\)/gm, '\\$&');
+	return text.replaceAll(/(?<!\\)((?:\\\\)*)\[(?=.+?]\()/g, '$1\\[');
 }
 
 /**
