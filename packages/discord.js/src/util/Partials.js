@@ -28,6 +28,7 @@ import { createEnum } from './Enums.js';
  * @property {number} Poll The partial to receive uncached polls.
  * @property {number} PollAnswer The partial to receive uncached poll answers.
  * @property {number} SoundboardSound The partial to receive uncached soundboard sounds.
+ * @property {number} Integration The partial to receive uncached integrations.
  */
 
 // JSDoc for IntelliSense purposes
@@ -46,4 +47,5 @@ export const Partials = createEnum([
   'Poll',
   'PollAnswer',
   'SoundboardSound',
+  'Integration',
 ]);
