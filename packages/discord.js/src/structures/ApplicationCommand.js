@@ -671,8 +671,3 @@ export class ApplicationCommand extends Base {
     };
   }
 }
-
-/**
- * @external ApplicationCommandOptionAllowedChannelType
- * @see {@link https://discord.js.org/docs/packages/builders/stable/ApplicationCommandOptionAllowedChannelType:TypeAlias}
- */
