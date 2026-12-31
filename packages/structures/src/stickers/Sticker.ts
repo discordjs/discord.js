@@ -13,12 +13,12 @@ import type { Partialize } from '../utils/types.js';
  */
 export class Sticker<Omitted extends keyof APISticker | '' = ''> extends Structure<APISticker, Omitted> {
 	/**
-	 * The template used for removing data from the raw data stored for each SitckerItem.
+	 * The template used for removing data from the raw data stored for each Sticker.
 	 */
 	public static override DataTemplate: Partial<APISticker> = {};
 
 	/**
-	 * @param data - The raw data received from the API for the sticker item
+	 * @param data - The raw data received from the API for the sticker
 	 */
 	public constructor(data: Partialize<APISticker, Omitted>) {
 		super(data);
