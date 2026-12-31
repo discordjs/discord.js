@@ -29,6 +29,8 @@ exports.ChannelFlagsBitField = require('./util/ChannelFlagsBitField');
 exports.Collection = require('@discordjs/collection').Collection;
 exports.Constants = require('./util/Constants');
 exports.Colors = require('./util/Colors');
+exports.EmbedFlagsBitField = require('./util/EmbedFlagsBitField').EmbedFlagsBitField;
+exports.EmbedMediaFlagsBitField = require('./util/EmbedMediaFlagsBitField').EmbedMediaFlagsBitField;
 exports.Events = require('./util/Events');
 exports.Formatters = require('./util/Formatters');
 exports.GuildMemberFlagsBitField = require('./util/GuildMemberFlagsBitField').GuildMemberFlagsBitField;
@@ -47,6 +49,8 @@ exports.SnowflakeUtil = require('@sapphire/snowflake').DiscordSnowflake;
 exports.Sweepers = require('./util/Sweepers');
 exports.SystemChannelFlagsBitField = require('./util/SystemChannelFlagsBitField');
 exports.ThreadMemberFlagsBitField = require('./util/ThreadMemberFlagsBitField');
+exports.UnfurledMediaItemFlagsBitField =
+  require('./util/UnfurledMediaItemFlagsBitField').UnfurledMediaItemFlagsBitField;
 exports.UserFlagsBitField = require('./util/UserFlagsBitField');
 __exportStar(require('./util/Util.js'), exports);
 exports.WebSocketShardEvents = require('./util/WebSocketShardEvents');
@@ -128,6 +132,7 @@ exports.ChatInputCommandInteraction = require('./structures/ChatInputCommandInte
 exports.ClientApplication = require('./structures/ClientApplication');
 exports.ClientPresence = require('./structures/ClientPresence');
 exports.ClientUser = require('./structures/ClientUser');
+exports.ClipApplication = require('./structures/ClipApplication').ClipApplication;
 exports.CollapsibleComponent = require('./structures/CollapsibleComponent');
 exports.CollapsibleItem = require('./structures/CollapsibleItem');
 exports.CommandInteraction = require('./structures/CommandInteraction');

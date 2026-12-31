@@ -242,7 +242,7 @@ class ModalSubmitInteraction extends BaseInteraction {
           data.attachments = new Collection();
           for (const [id, attachment] of Object.entries(attachments)) {
             if (valueSet.has(id)) {
-              data.attachments.set(id, new (getAttachment())(attachment));
+              data.attachments.set(id, new (getAttachment())(this.client, attachment));
             }
           }
         }
