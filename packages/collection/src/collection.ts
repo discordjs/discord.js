@@ -791,7 +791,10 @@ export class Collection<Key, Value> extends Map<Key, Value> {
 		if (this === collection) return true;
 		if (this.size !== collection.size) return false;
 		for (const { 0: key, 1: value } of this) {
-			if (!collection.has(key) || value !== collection.get(key)) {
+			const otherValue = collection.get(key);
+			// NaN values are considered equal, matching the SameValueZero comparison Map uses for its keys.
+			const valuesEqual = otherValue === value || (Number.isNaN(otherValue) && Number.isNaN(value));
+			if (!valuesEqual || !collection.has(key)) {
 				return false;
 			}
 		}
