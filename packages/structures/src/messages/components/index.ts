@@ -34,3 +34,4 @@ export * from './OverflowMenuGroup.js';
 export * from './SelectMenuDefaultValue.js';
 export * from './StringSelectMenuOption.js';
 export * from './UnfurledMediaItem.js';
+export * from './UnfurledMediaItemContentScanMetadata.js';
