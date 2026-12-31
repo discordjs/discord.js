@@ -23,7 +23,7 @@ export class PermissionOverwrite<Omitted extends keyof APIOverwrite | '' = 'allo
 	}
 
 	/**
-	 * The template used for removing data from the raw data stored for each ThreadMetadata
+	 * The template used for removing data from the raw data stored for each PermissionOverwrite
 	 *
 	 * @remarks This template has defaults, if you want to remove additional data and keep the defaults,
 	 * use `Object.defineProperties`. To override the defaults, set this value directly.
