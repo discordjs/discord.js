@@ -54,6 +54,13 @@ export class BaseInteraction extends Base {
     this.channelId = data.channel?.id ?? null;
 
     /**
+     * The channel type provided with the interaction, even if the channel is not cached
+     *
+     * @type {?ChannelType}
+     */
+    this.channelType = data.channel?.type ?? null;
+
+    /**
      * The id of the guild this interaction was sent in
      *
      * @type {?Snowflake}

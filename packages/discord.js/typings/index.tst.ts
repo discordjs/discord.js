@@ -384,13 +384,24 @@ client.on('interactionCreate', async interaction => {
   expect(interaction.client).type.toBe<Client<true>>();
   expect(interaction.guildId).type.toBe<Snowflake | null>();
   expect(interaction.channelId).type.toBe<Snowflake | null>();
+  expect(interaction.channelType).type.toBe<ChannelType | null>();
   expect(interaction.member).type.toBe<APIInteractionGuildMember | GuildMember | null>();
 
   if (interaction.type === InteractionType.MessageComponent) {
     expect(interaction.channelId).type.toBe<Snowflake>();
+    expect(interaction.channelType).type.toBe<ChannelType>();
+  }
+
+  if (
+    interaction.type === InteractionType.ModalSubmit ||
+    interaction.type === InteractionType.ApplicationCommandAutocomplete
+  ) {
+    expect(interaction.channelType).type.toBe<ChannelType | null>();
   }
 
   if (interaction.type !== InteractionType.ApplicationCommand) return;
+
+  expect(interaction.channelType).type.toBe<ChannelType>();
 
   const button = {
     custom_id: '123',
