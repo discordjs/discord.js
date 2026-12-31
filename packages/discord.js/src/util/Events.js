@@ -49,6 +49,9 @@
  * @property {string} GuildStickerUpdate stickerUpdate
  * @property {string} GuildUnavailable guildUnavailable
  * @property {string} GuildUpdate guildUpdate
+ * @property {string} IntegrationCreate integrationCreate
+ * @property {string} IntegrationDelete integrationDelete
+ * @property {string} IntegrationUpdate integrationUpdate
  * @property {string} InteractionCreate interactionCreate
  * @property {string} Invalidated invalidated
  * @property {string} InviteCreate inviteCreate
@@ -143,6 +146,9 @@ export const Events = {
   GuildStickerUpdate: 'stickerUpdate',
   GuildUnavailable: 'guildUnavailable',
   GuildUpdate: 'guildUpdate',
+  IntegrationCreate: 'integrationCreate',
+  IntegrationDelete: 'integrationDelete',
+  IntegrationUpdate: 'integrationUpdate',
   InteractionCreate: 'interactionCreate',
   Invalidated: 'invalidated',
   InviteCreate: 'inviteCreate',

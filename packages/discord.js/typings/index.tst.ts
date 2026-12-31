@@ -151,6 +151,7 @@ import type {
   GuildScheduledEventRecurrenceRuleOptions,
   GuildTextBasedChannel,
   GuildTextThreadManager,
+  Integration,
   Interaction,
   InteractionCallbackResponse,
   InteractionCollector,
@@ -176,6 +177,7 @@ import type {
   PartialDMChannel,
   PartialGroupDMChannel,
   PartialGuildMember,
+  PartialIntegration,
   PartialMessage,
   PartialMessageReaction,
   PartialPoll,
@@ -377,6 +379,25 @@ client.on('guildUnavailable', ({ client }) => expect(client).type.toBe<Client<tr
 
 client.on('guildUpdate', ({ client: oldClient }, { client: newClient }) => {
   expect(oldClient).type.toBe<Client<true>>();
+  expect(newClient).type.toBe<Client<true>>();
+});
+
+client.on('integrationCreate', ({ client }) => expect(client).type.toBe<Client<true>>());
+
+client.on('integrationDelete', integration => {
+  expect(integration.client).type.toBe<Client<true>>();
+
+  if (integration.partial) {
+    expect(integration.enabled).type.toBe<null>();
+    expect(integration.name).type.toBe<string | null>();
+    expect(integration.applicationId).type.toBe<Snowflake | null>();
+  } else {
+    expect(integration.name).type.toBe<string>();
+  }
+});
+
+client.on('integrationUpdate', (oldIntegration, { client: newClient }) => {
+  expect(oldIntegration).type.toBe<Integration | PartialIntegration | null>();
   expect(newClient).type.toBe<Client<true>>();
 });
 
