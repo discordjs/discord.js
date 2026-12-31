@@ -49,6 +49,8 @@ exports.SnowflakeUtil = require('@sapphire/snowflake').DiscordSnowflake;
 exports.Sweepers = require('./util/Sweepers');
 exports.SystemChannelFlagsBitField = require('./util/SystemChannelFlagsBitField');
 exports.ThreadMemberFlagsBitField = require('./util/ThreadMemberFlagsBitField');
+exports.UnfurledMediaItemContentScanMetadataFlagsBitField =
+  require('./util/UnfurledMediaItemContentScanMetadataFlagsBitField').UnfurledMediaItemContentScanMetadataFlagsBitField;
 exports.UnfurledMediaItemFlagsBitField =
   require('./util/UnfurledMediaItemFlagsBitField').UnfurledMediaItemFlagsBitField;
 exports.UserFlagsBitField = require('./util/UserFlagsBitField');
