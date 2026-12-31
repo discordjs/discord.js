@@ -165,9 +165,10 @@ export class CDN {
 	 * Generates a user avatar decoration preset URL.
 	 *
 	 * @param asset - The avatar decoration hash
+	 * @param options - Optional options for the avatar decoration
 	 */
-	public avatarDecoration(asset: string): string {
-		return this.makeURL(`/avatar-decoration-presets/${asset}`, { extension: 'png' });
+	public avatarDecoration(asset: string, options?: Readonly<ImageURLOptions>): string {
+		return this.dynamicMakeURL(`/avatar-decoration-presets/${asset}`, asset, options);
 	}
 
 	/**
