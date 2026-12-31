@@ -5,7 +5,7 @@ import { Routes } from 'discord-api-types/v10';
 import { FormData, fetch, MockAgent, setGlobalDispatcher } from 'undici';
 import type { Interceptable, MockInterceptor } from 'undici/types/mock-interceptor.js';
 import { beforeEach, afterEach, test, expect, vitest } from 'vitest';
-import { REST } from '../src/index.js';
+import { REST, type DispatcherRequestInit } from '../src/index.js';
 import { toUndiciRequestInit } from '../src/strategies/undiciRequest.js';
 import { genPath } from './util.js';
 
@@ -16,7 +16,7 @@ const api = new REST().setToken('A-Very-Fake-Token');
 const makeRequestMock = vitest.fn(fetch);
 
 const fetchApi = new REST({
-	makeRequest(url, options) {
+	makeRequest(url, options: DispatcherRequestInit) {
 		return makeRequestMock(url, toUndiciRequestInit(options));
 	},
 }).setToken('A-Very-Fake-Token');
@@ -472,7 +472,9 @@ test('POST with fetch preserves FormData fields and files', async () => {
 		body: { foo: 'bar' },
 	});
 
-	const body = makeRequestMock.mock.lastCall?.[1]?.body;
+	const options = makeRequestMock.mock.lastCall?.[1];
+	expect(options?.dispatcher).toBe(mockAgent);
+	const body = options?.body;
 
 	if (!(body instanceof FormData)) {
 		throw new TypeError('Expected Undici FormData');

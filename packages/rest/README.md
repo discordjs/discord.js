@@ -103,6 +103,26 @@ try {
 }
 ```
 
+### Custom request strategies
+
+Use `makeRequest: fetch` for the global fetch. If a custom strategy needs the dispatcher, type its second parameter as `DispatcherRequestInit`. The request's `dispatcher` takes precedence over the REST instance's `agent`.
+
+When using an Undici 8 dispatcher with an older Node.js built-in fetch that expects the legacy dispatcher API, pass `new Dispatcher1Wrapper(agent)` as the REST instance's `agent`. Import `Dispatcher1Wrapper` from `undici`.
+
+For `fetch` imported from Undici, use `toUndiciRequestInit` to convert global `FormData` and omit undefined options. Pass the dispatcher directly without a wrapper.
+
+```ts
+import { REST, type DispatcherRequestInit } from '@discordjs/rest';
+import { toUndiciRequestInit } from '@discordjs/rest/undiciRequest';
+import { fetch } from 'undici';
+
+const rest = new REST({
+	makeRequest(url, options: DispatcherRequestInit) {
+		return fetch(url, toUndiciRequestInit(options));
+	},
+});
+```
+
 ## Links
 
 - [Website][website] ([source][website-source])
