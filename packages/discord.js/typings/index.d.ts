@@ -14,6 +14,7 @@ import {
   ActivityLocationKind,
   ActivityType,
   APIActionRowComponent,
+  APIApplication,
   APIApplicationCommand,
   APIApplicationCommandInteractionData,
   APIApplicationCommandOption,
@@ -130,6 +131,8 @@ import {
   ChannelFlags,
   ChannelType,
   ComponentType,
+  EmbedFlags,
+  EmbedMediaFlags,
   EmbedType,
   EntitlementType,
   EntryPointCommandHandlerType,
@@ -219,6 +222,7 @@ import {
   Snowflake,
   SortOrderType,
   StageInstancePrivacyLevel,
+  StatusDisplayType,
   StickerFormatType,
   StickerType,
   SubscriptionStatus,
@@ -230,6 +234,8 @@ import {
   ThreadChannelType,
   ThreadMemberFlags,
   ThumbnailSize,
+  UnfurledMediaItemContentScanMetadataFlags,
+  UnfurledMediaItemFlags,
   UserFlags,
   VideoQualityMode,
   VoiceChannelEffectSendAnimationType,
@@ -251,6 +257,7 @@ export class Activity {
   public get createdAt(): Date;
   public createdTimestamp: number;
   public details: string | null;
+  public detailsURL: string | null;
   public emoji: Emoji | null;
   public flags: Readonly<ActivityFlagsBitField>;
   public name: string;
@@ -259,6 +266,8 @@ export class Activity {
     size: [number, number];
   } | null;
   public state: string | null;
+  public stateURL: string | null;
+  public statusDisplayType: StatusDisplayType | null;
   public syncId: string | null;
   public timestamps: {
     end: Date | null;
@@ -534,12 +543,12 @@ export class ApplicationRoleConnectionMetadata {
 
 export type ApplicationResolvable = Activity | Application | Snowflake;
 
-export class ApplicationFlagsBitField extends BitField<ApplicationFlagsString> {
+export class ApplicationFlagsBitField extends BitField<ApplicationFlagsString, bigint, ApplicationFlags | bigint> {
   public static Flags: typeof ApplicationFlags;
-  public static resolve(bit?: BitFieldResolvable<ApplicationFlagsString, number>): number;
+  public static resolve(bit?: ApplicationFlagsResolvable): bigint;
 }
 
-export type ApplicationFlagsResolvable = BitFieldResolvable<ApplicationFlagsString, number>;
+export type ApplicationFlagsResolvable = BitFieldResolvable<ApplicationFlagsString, ApplicationFlags | bigint>;
 
 export type AutoModerationRuleResolvable = AutoModerationRule | Snowflake;
 
@@ -717,16 +726,20 @@ export class BaseGuildVoiceChannel extends GuildChannel {
 
 export type EnumLike<Enum, Value> = Record<keyof Enum, Value>;
 
-export class BitField<Flags extends string, Type extends bigint | number = number> {
-  public constructor(bits?: BitFieldResolvable<Flags, Type>);
+export class BitField<
+  Flags extends string,
+  Type extends bigint | number = number,
+  Input extends bigint | number = Type,
+> {
+  public constructor(bits?: BitFieldResolvable<Flags, Input>);
   public bitfield: Type;
-  public add(...bits: BitFieldResolvable<Flags, Type>[]): BitField<Flags, Type>;
-  public any(bit: BitFieldResolvable<Flags, Type>): boolean;
-  public equals(bit: BitFieldResolvable<Flags, Type>): boolean;
-  public freeze(): Readonly<BitField<Flags, Type>>;
-  public has(bit: BitFieldResolvable<Flags, Type>): boolean;
-  public missing(bits: BitFieldResolvable<Flags, Type>, ...hasParams: readonly unknown[]): Flags[];
-  public remove(...bits: BitFieldResolvable<Flags, Type>[]): BitField<Flags, Type>;
+  public add(...bits: BitFieldResolvable<Flags, Input>[]): BitField<Flags, Type, Input>;
+  public any(bit: BitFieldResolvable<Flags, Input>): boolean;
+  public equals(bit: BitFieldResolvable<Flags, Input>): boolean;
+  public freeze(): Readonly<BitField<Flags, Type, Input>>;
+  public has(bit: BitFieldResolvable<Flags, Input>): boolean;
+  public missing(bits: BitFieldResolvable<Flags, Input>, ...hasParams: readonly unknown[]): Flags[];
+  public remove(...bits: BitFieldResolvable<Flags, Input>[]): BitField<Flags, Type, Input>;
   public serialize(...hasParams: readonly unknown[]): Record<Flags, boolean>;
   public toArray(...hasParams: readonly unknown[]): Flags[];
   public toJSON(): Type extends number ? number : string;
@@ -795,6 +808,7 @@ export class ButtonComponent extends Component<APIButtonComponent> {
   public get disabled(): boolean;
   public get customId(): string | null;
   public get url(): string | null;
+  public get skuId(): Snowflake | null;
 }
 
 export type ComponentEmojiResolvable = APIMessageComponentEmoji | string;
@@ -901,6 +915,16 @@ export class CollapsibleComponent extends Component<APICollapsibleComponent> {
   public readonly items: CollapsibleItem[];
 }
 
+export class EmbedFlagsBitField extends BitField<EmbedFlagsString> {
+  public static Flags: typeof EmbedFlags;
+  public static resolve(bit?: BitFieldResolvable<EmbedFlagsString, number>): number;
+}
+
+export class EmbedMediaFlagsBitField extends BitField<EmbedMediaFlagsString> {
+  public static Flags: typeof EmbedMediaFlags;
+  public static resolve(bit?: BitFieldResolvable<EmbedMediaFlagsString, number>): number;
+}
+
 export interface EmbedData {
   author?: EmbedAuthorData;
   color?: number;
@@ -932,10 +956,22 @@ export interface EmbedFooterData extends IconData {
 }
 
 export interface EmbedAssetData {
+  contentType?: string;
+  description?: string;
+  flags: Readonly<EmbedMediaFlagsBitField>;
   height?: number;
+  placeholder?: string;
+  placeholderVersion?: number;
   proxyURL?: string;
   url: string;
   width?: number;
+}
+
+export interface EmbedAudioData {
+  contentType: string | null;
+  description: string | null;
+  proxyURL: string | null;
+  url: string | null;
 }
 
 export class Embed {
@@ -954,7 +990,10 @@ export class Embed {
   public get author(): EmbedAuthorData | null;
   public get provider(): APIEmbedProvider | null;
   public get video(): EmbedAssetData | null;
+  public get audio(): EmbedAudioData | null;
+  public get components(): ContainerComponent[];
   public get length(): number;
+  public get flags(): Readonly<EmbedFlagsBitField>;
   public equals(other: APIEmbed | Embed): boolean;
   public toJSON(): APIEmbed;
 }
@@ -1136,6 +1175,33 @@ export class ClientApplication extends Application {
   public editRoleConnectionMetadataRecords(
     records: readonly ApplicationRoleConnectionMetadataEditOptions[],
   ): Promise<ApplicationRoleConnectionMetadata[]>;
+}
+
+export class ClipApplication extends Application {
+  private constructor(client: Client<true>, data: unknown);
+  public botPublic: boolean | null;
+  public botRequireCodeGrant: boolean | null;
+  public bot: User | null;
+  public guildId: Snowflake | null;
+  public get guild(): Guild | null;
+  public flags: Readonly<ApplicationFlagsBitField>;
+  public approximateGuildCount: number | null;
+  public approximateUserInstallCount: number | null;
+  public approximateUserAuthorizationCount: number | null;
+  public tags: string[];
+  public installParams: ClipApplicationInstallParams | null;
+  public integrationTypesConfig: IntegrationTypesConfiguration | null;
+  public customInstallURL: string | null;
+  public owner: Team | User | null;
+  public get partial(): boolean;
+  public interactionsEndpointURL: string | null;
+  public eventWebhooksURL: string | null;
+  public eventWebhooksStatus: ApplicationWebhookEventStatus | null;
+  public eventWebhooksTypes: ApplicationWebhookEventType[] | null;
+  public primarySKUId: Snowflake | null;
+  public redirectURIs: string[];
+  public roleConnectionsVerificationURL: string | null;
+  public slug: string | null;
 }
 
 export class ClientPresence extends Presence {
@@ -1519,6 +1585,8 @@ export class FileComponent extends Component<APIFileComponent> {
   private constructor(data: APIFileComponent);
   public readonly file: UnfurledMediaItem;
   public get spoiler(): boolean;
+  public get name(): string | null;
+  public get size(): number | null;
 }
 
 export interface RequestChannelInfoOptions {
@@ -1801,7 +1869,7 @@ export class GuildMember extends Base {
   public user: User;
   public get voice(): VoiceState;
   public avatarURL(options?: ImageURLOptions): string | null;
-  public avatarDecorationURL(): string | null;
+  public avatarDecorationURL(options?: ImageURLOptions): string | null;
   public bannerURL(options?: ImageURLOptions): string | null;
   public ban(options?: BanOptions): Promise<void>;
   public disableCommunicationUntil(timeout: DateResolvable | null, reason?: string): Promise<GuildMember>;
@@ -1811,7 +1879,7 @@ export class GuildMember extends Base {
   public deleteDM(): Promise<DMChannel>;
   public displayAvatarURL(options?: ImageURLOptions): string;
   public displayBannerURL(options?: ImageURLOptions): string | null;
-  public displayAvatarDecorationURL(): string | null;
+  public displayAvatarDecorationURL(options?: ImageURLOptions): string | null;
   public edit(options: GuildMemberEditOptions): Promise<GuildMember>;
   public isCommunicationDisabled(): this is GuildMember & {
     readonly communicationDisabledUntil: Date;
@@ -2462,9 +2530,14 @@ export class AuthorizingIntegrationOwners extends Base {
   public toJSON(): APIAuthorizingIntegrationOwnersMap;
 }
 
-export class Attachment {
-  private constructor(data: APIAttachment);
+export class Attachment extends Base {
+  private constructor(client: Client<true>, data: APIAttachment);
   private readonly attachment: BufferResolvable | Stream;
+  public application: ClipApplication | null;
+  public get clipCreatedAt(): Date | null;
+  public clipCreatedTimestamp: number | null;
+  public clipParticipantIds: readonly Snowflake[] | null;
+  public get clipParticipants(): Collection<Snowflake, User> | null;
   public contentType: string | null;
   public description: string | null;
   public duration: number | null;
@@ -2473,6 +2546,8 @@ export class Attachment {
   public height: number | null;
   public id: Snowflake;
   public name: string;
+  public placeholder: string | null;
+  public placeholderVersion: number | null;
   public proxyURL: string;
   public size: number;
   public get spoiler(): boolean;
@@ -2728,6 +2803,10 @@ export class MessageReaction {
 export interface MessageReactionEventDetails {
   burst: boolean;
   type: ReactionType;
+}
+
+export interface MessageReactionAddEventDetails extends MessageReactionEventDetails {
+  messageAuthorId: Snowflake | null;
 }
 
 export interface ModalComponentData {
@@ -3157,10 +3236,15 @@ export class ReactionEmoji extends Emoji {
 export class RichPresenceAssets {
   private constructor(activity: Activity, assets: GatewayActivityAssets);
   public readonly activity: Activity;
+  public inviteCoverImage: string | null;
   public largeImage: Snowflake | null;
   public largeText: string | null;
+  public largeURL: string | null;
   public smallImage: Snowflake | null;
   public smallText: string | null;
+  public smallURL: string | null;
+  public equals(assets: RichPresenceAssets): boolean;
+  public inviteCoverImageURL(options?: ImageURLOptions): string | null;
   public largeImageURL(options?: ImageURLOptions): string | null;
   public smallImageURL(options?: ImageURLOptions): string | null;
 }
@@ -3549,7 +3633,7 @@ export class StageChannel extends BaseGuildVoiceChannel {
   public topic: string | null;
   public type: ChannelType.GuildStageVoice;
   public createStageInstance(options: StageInstanceCreateOptions): Promise<StageInstance>;
-  public setTopic(topic: string): Promise<StageChannel>;
+  public setTopic(topic: string, reason?: string): Promise<StageChannel>;
 }
 
 export class DirectoryChannel extends BaseChannel {
@@ -3572,8 +3656,8 @@ export class StageInstance extends Base {
   public get guild(): Guild | null;
   public get guildScheduledEvent(): GuildScheduledEvent | null;
   public edit(options: StageInstanceEditOptions): Promise<StageInstance>;
-  public delete(): Promise<StageInstance>;
-  public setTopic(topic: string): Promise<StageInstance>;
+  public delete(reason?: string): Promise<StageInstance>;
+  public setTopic(topic: string, reason?: string): Promise<StageInstance>;
   public get createdTimestamp(): number;
   public get createdAt(): Date;
 }
@@ -3897,10 +3981,33 @@ export interface UnfurledMediaItemData {
   url: string;
 }
 
+export class UnfurledMediaItemContentScanMetadataFlagsBitField extends BitField<UnfurledMediaItemContentScanMetadataFlagsString> {
+  public static Flags: typeof UnfurledMediaItemContentScanMetadataFlags;
+  public static resolve(bit?: BitFieldResolvable<UnfurledMediaItemContentScanMetadataFlagsString, number>): number;
+}
+
+export class UnfurledMediaItemFlagsBitField extends BitField<UnfurledMediaItemFlagsString> {
+  public static Flags: typeof UnfurledMediaItemFlags;
+  public static resolve(bit?: BitFieldResolvable<UnfurledMediaItemFlagsString, number>): number;
+}
+
+export interface ContentScanMetadata {
+  flags: Readonly<UnfurledMediaItemContentScanMetadataFlagsBitField>;
+}
+
 export class UnfurledMediaItem {
   private constructor(data: APIUnfurledMediaItem);
   public readonly data: APIUnfurledMediaItem;
+  public get attachmentId(): Snowflake | null;
+  public get contentScanMetadata(): ContentScanMetadata | null;
+  public get contentType(): string | null;
+  public get height(): number | null;
+  public get flags(): Readonly<UnfurledMediaItemFlagsBitField>;
+  public get placeholder(): string | null;
+  public get placeholderVersion(): number | null;
+  public get proxyURL(): string | null;
   public get url(): string;
+  public get width(): number | null;
 }
 
 export interface User extends SendMethod<false> {}
@@ -3930,7 +4037,7 @@ export class User extends Base {
   public get tag(): string;
   public username: string;
   public avatarURL(options?: ImageURLOptions): string | null;
-  public avatarDecorationURL(): string | null;
+  public avatarDecorationURL(options?: ImageURLOptions): string | null;
   public bannerURL(options?: ImageURLOptions): string | null | undefined;
   public guildTagBadgeURL(options?: ImageURLOptions): string | null;
   public createDM(force?: boolean): Promise<DMChannel>;
@@ -4990,7 +5097,7 @@ export class RoleManager extends CachedManager<Snowflake, Role, RoleResolvable> 
   public edit(role: RoleResolvable, options: RoleEditOptions): Promise<Role>;
   public delete(role: RoleResolvable, reason?: string): Promise<void>;
   public setPosition(role: RoleResolvable, position: number, options?: SetRolePositionOptions): Promise<Role>;
-  public setPositions(rolePositions: readonly RolePosition[]): Promise<Guild>;
+  public setPositions(rolePositions: readonly RolePosition[], reason?: string): Promise<Guild>;
   public comparePositions(role1: RoleResolvable, role2: RoleResolvable): number;
 }
 
@@ -5000,7 +5107,7 @@ export class StageInstanceManager extends CachedManager<Snowflake, StageInstance
   public create(channel: StageChannelResolvable, options: StageInstanceCreateOptions): Promise<StageInstance>;
   public fetch(channel: StageChannelResolvable, options?: BaseFetchOptions): Promise<StageInstance>;
   public edit(channel: StageChannelResolvable, options: StageInstanceEditOptions): Promise<StageInstance>;
-  public delete(channel: StageChannelResolvable): Promise<void>;
+  public delete(channel: StageChannelResolvable, reason?: string): Promise<void>;
 }
 
 export class ThreadManager<ThreadOnly extends boolean = boolean> extends CachedManager<
@@ -5101,8 +5208,13 @@ export interface PinnableChannelFields {
 export interface BulkDeleteMethod {
   bulkDelete(
     messages: Collection<Snowflake, Message> | number | readonly MessageResolvable[],
-    filterOld?: boolean,
+    options?: BulkDeleteOptions,
   ): Promise<Snowflake[]>;
+}
+
+export interface BulkDeleteOptions {
+  filterOld?: boolean;
+  reason?: string;
 }
 
 export interface SetRateLimitPerUserMethod {
@@ -5810,7 +5922,7 @@ export interface ClientEventTypes {
   messageReactionAdd: [
     reaction: MessageReaction | PartialMessageReaction,
     user: PartialUser | User,
-    details: MessageReactionEventDetails,
+    details: MessageReactionAddEventDetails,
   ];
   messageReactionRemove: [
     reaction: MessageReaction | PartialMessageReaction,
@@ -5887,6 +5999,7 @@ export type ClientPresenceStatus = 'dnd' | 'idle' | 'online';
 export interface ClientPresenceStatusData {
   desktop?: ClientPresenceStatus;
   mobile?: ClientPresenceStatus;
+  vr?: ClientPresenceStatus;
   web?: ClientPresenceStatus;
 }
 
@@ -6117,6 +6230,7 @@ export interface RoleEditOptions extends RoleData {
 export interface StageInstanceCreateOptions {
   guildScheduledEvent?: GuildScheduledEventResolvable;
   privacyLevel?: StageInstancePrivacyLevel;
+  reason?: string;
   sendStartNotification?: boolean;
   topic: string;
 }
@@ -6134,6 +6248,10 @@ export interface GuildTemplateEditOptions {
   description?: string;
   name?: string;
 }
+
+export type EmbedFlagsString = keyof typeof EmbedFlags;
+
+export type EmbedMediaFlagsString = keyof typeof EmbedMediaFlags;
 
 export interface EmbedField {
   inline: boolean;
@@ -6201,6 +6319,7 @@ export interface FetchGuildsOptions {
   after?: Snowflake;
   before?: Snowflake;
   limit?: number;
+  shard?: number;
 }
 
 export interface FetchGuildScheduledEventOptions extends BaseFetchOptions {
@@ -6988,7 +7107,7 @@ export interface BaseMenuActionItemComponentData<
   Style extends MenuActionItemStyle,
 > extends BaseComponentData<ComponentType.MenuActionItem> {
   label: string;
-  style: Style;
+  style?: Style;
   description?: string;
   emoji?: ComponentEmojiResolvable;
   disabled?: boolean;
@@ -7001,6 +7120,7 @@ export interface MenuActionItemComponentWithCustomIdData extends BaseMenuActionI
 }
 
 export interface MenuActionItemComponentWithURLData extends BaseMenuActionItemComponentData<MenuActionItemStyle.Link> {
+  style: MenuActionItemStyle.Link;
   url: string;
 }
 
@@ -7522,6 +7642,10 @@ export interface StartThreadOptions {
   reason?: string;
 }
 
+export type UnfurledMediaItemContentScanMetadataFlagsString = keyof typeof UnfurledMediaItemContentScanMetadataFlags;
+
+export type UnfurledMediaItemFlagsString = keyof typeof UnfurledMediaItemFlags;
+
 export type ClientStatus = number;
 
 export type StickerResolvable = Snowflake | Sticker;
@@ -7532,6 +7656,7 @@ export type StageChannelResolvable = Snowflake | StageChannel;
 
 export interface StageInstanceEditOptions {
   privacyLevel?: StageInstancePrivacyLevel;
+  reason?: string;
   topic?: string;
 }
 
@@ -7724,6 +7849,7 @@ export interface WelcomeChannelData {
 export interface WelcomeScreenEditOptions {
   description?: string;
   enabled?: boolean;
+  reason?: string;
   welcomeChannels?: readonly WelcomeChannelData[];
 }
 
@@ -7746,6 +7872,8 @@ export interface ClientApplicationInstallParams {
   permissions: Readonly<PermissionsBitField>;
   scopes: readonly OAuth2Scopes[];
 }
+
+export interface ClipApplicationInstallParams extends ClientApplicationInstallParams {}
 
 export type Serialized<Value> = Value extends bigint | symbol | (() => any)
   ? never
