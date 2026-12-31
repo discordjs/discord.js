@@ -9,6 +9,7 @@ import {
 	escapeMaskedLink,
 	escapeSpoiler,
 	escapeHeading,
+	escapeSubtext,
 	escapeBulletedList,
 	escapeNumberedList,
 	escapeMarkdown,
@@ -163,6 +164,31 @@ describe('Markdown escapers', () => {
 
 		test('basic', () => {
 			expect(escapeHeading('# test')).toEqual('\\# test');
+		});
+	});
+
+	describe('escapeSubtext', () => {
+		test('basic', () => {
+			expect(escapeSubtext('-# test')).toEqual('\\-# test');
+		});
+
+		test('multiple lines', () => {
+			expect(escapeSubtext('-# first\ntext\n-# second')).toEqual('\\-# first\ntext\n\\-# second');
+		});
+
+		test('inside a bulleted list', () => {
+			expect(escapeSubtext('- -# test')).toEqual('- \\-# test');
+		});
+
+		test('not at the start of a line or without a space', () => {
+			expect(escapeSubtext('a -# test\n-#test')).toEqual('a -# test\n-#test');
+		});
+
+		test('escapeMarkdown', () => {
+			expect(escapeMarkdown('-# test')).toEqual('\\-# test');
+			expect(escapeMarkdown('-# test', { subtext: false })).toEqual('-# test');
+			expect(escapeMarkdown('-# test', { codeBlockContent: false, subtext: false })).toEqual('-# test');
+			expect(escapeMarkdown('-# test', { inlineCodeContent: false, subtext: false })).toEqual('-# test');
 		});
 	});
 
