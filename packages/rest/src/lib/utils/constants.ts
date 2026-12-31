@@ -50,7 +50,7 @@ export enum RESTEvents {
 	Response = 'response',
 }
 
-export const ALLOWED_EXTENSIONS = ['webp', 'png', 'jpg', 'jpeg', 'gif'] as const satisfies readonly string[];
+export const ALLOWED_EXTENSIONS = ['webp', 'avif', 'png', 'jpg', 'jpeg', 'gif'] as const satisfies readonly string[];
 export const ALLOWED_STICKER_EXTENSIONS = ['png', 'json', 'gif'] as const satisfies readonly string[];
 export const ALLOWED_SIZES: readonly number[] = [
 	16, 32, 64, 128, 256, 512, 1_024, 2_048, 4_096,

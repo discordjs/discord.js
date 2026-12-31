@@ -82,11 +82,11 @@ You can find the full documentation for the guide framework at <https://fumadocs
 
 ### Callouts
 
-You can use [Callouts](https://fumadocs.dev/docs/ui/markdown#callouts) to describe additional context that doesn't fully fit into the flow of the paragraph or requires special attention. Prefer to MDX syntax `<Callout />` over Remark `:::` admonitions.
+You can use [Callouts](https://fumadocs.dev/docs/markdown#callouts) to describe additional context that doesn't fully fit into the flow of the paragraph or requires special attention. Prefer to MDX syntax `<Callout />` over Remark `:::` admonitions.
 
 ### Code
 
-Fumadocs integrates [Shiki transformers](https://fumadocs.dev/docs/ui/markdown#shiki-transformers) for visual highlighting through the use of [Rhype Code](https://fumadocs.dev/docs/headless/mdx/rehype-code).
+Fumadocs integrates [Shiki transformers](https://fumadocs.dev/docs/markdown#shiki-transformers) for visual highlighting through the use of [Rehype Code](https://fumadocs.dev/docs/headless/mdx/rehype-code).
 
 When describing changes or additions to code, prefer using the appropriate language (`js` in most cases for this guide) with diff transformers over `diff` highlights:
 
@@ -118,7 +118,7 @@ When introducing new functions in a paragraph, consider highlighting them in the
 console.log('Hello World'); // [!code word:log]
 ```
 
-Make sure to denote the file names or paths if you describe progress in a specific code sample. When describing multiple files, use [tab groups](https://fumadocs.dev/docs/ui/markdown#tab-groups).
+Make sure to denote the file names or paths if you describe progress in a specific code sample. When describing multiple files, use [tab groups](https://fumadocs.dev/docs/markdown#tab-groups).
 
 ````md
 ```json title="package.json" tab="Configuration"

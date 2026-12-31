@@ -10,6 +10,7 @@ import type {
 	RESTPostAPIChannelMessageJSONBody,
 	Snowflake,
 	MessageFlags,
+	APICollapsibleComponent,
 	APIContainerComponent,
 	APIFileComponent,
 	APIMediaGalleryComponent,
@@ -23,6 +24,7 @@ import { ActionRowBuilder } from '../components/ActionRow.js';
 import { ComponentBuilder } from '../components/Component.js';
 import type { MessageTopLevelComponentBuilder } from '../components/Components.js';
 import { createComponentBuilder } from '../components/Components.js';
+import { CollapsibleBuilder } from '../components/v2/Collapsible.js';
 import { ContainerBuilder } from '../components/v2/Container.js';
 import { FileBuilder } from '../components/v2/File.js';
 import { MediaGalleryBuilder } from '../components/v2/MediaGallery.js';
@@ -324,6 +326,24 @@ export class MessageBuilder
 		this.data.components ??= [];
 
 		const resolved = normalizeArray(components).map((component) => resolveBuilder(component, ActionRowBuilder));
+		this.data.components.push(...resolved);
+
+		return this;
+	}
+
+	/**
+	 * Adds collapsible components to this message.
+	 *
+	 * @param components - The collapsible components to add
+	 */
+	public addCollapsibleComponents(
+		...components: RestOrArray<
+			APICollapsibleComponent | CollapsibleBuilder | ((builder: CollapsibleBuilder) => CollapsibleBuilder)
+		>
+	): this {
+		this.data.components ??= [];
+
+		const resolved = normalizeArray(components).map((component) => resolveBuilder(component, CollapsibleBuilder));
 		this.data.components.push(...resolved);
 
 		return this;

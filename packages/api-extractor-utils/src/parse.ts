@@ -39,10 +39,12 @@ export function generatePath(items: readonly ApiItem[], version: string) {
 	for (const item of items) {
 		switch (item.kind) {
 			case ApiItemKind.Model:
+				break;
 			case ApiItemKind.EntryPoint:
+				if (item.displayName.length) path += `/${item.displayName}`;
 				break;
 			case ApiItemKind.Package:
-				path += `/${item.displayName}`;
+				path += `/${item.displayName}/${version}`;
 				break;
 			case ApiItemKind.Function:
 				path += `/${item.displayName}${
@@ -68,9 +70,7 @@ export function generatePath(items: readonly ApiItem[], version: string) {
 		}
 	}
 
-	return path.includes('@discordjs/')
-		? path.replace(/@discordjs\/(?<package>.*)\/(?<member>.*)?/, `$<package>/${version}/$<member>`)
-		: path.replace(/(?<package>.*)\/(?<member>.*)?/, `$<package>/${version}/$<member>`);
+	return path.replace('@discordjs/', '');
 }
 
 export function resolveDocComment(item: ApiDeclaredItem) {

@@ -16,6 +16,9 @@ allowBuilds:
 
 autoInstallPeers: false
 
+minimumReleaseAgeExclude:
+  - discord-api-types@0.38.63
+
 peerDependencyRules:
   allowAny:
     - '*'

@@ -25,22 +25,37 @@ export interface BaseImageURLOptions {
 	size?: ImageSize;
 }
 
-export interface EmojiURLOptionsWebp extends BaseImageURLOptions {
+/**
+ * Options for emoji formats that support query parameters beyond `size`.
+ */
+export interface EmojiURLOptionsWithParameters extends BaseImageURLOptions {
 	/**
 	 * Whether to use the `animated` query parameter.
 	 */
 	animated?: boolean;
+	extension?: 'avif' | 'webp';
+}
+
+export interface EmojiURLOptionsWithoutAnimatedParameter extends BaseImageURLOptions {
+	extension: Exclude<ImageExtension, EmojiURLOptionsWithParameters['extension']>;
+}
+
+/**
+ * @deprecated Use {@link EmojiURLOptionsWithParameters} instead.
+ */
+export interface EmojiURLOptionsWebp extends EmojiURLOptionsWithParameters {
 	extension?: 'webp';
 }
 
-export interface EmojiURLOptionsNotWebp extends BaseImageURLOptions {
-	extension: Exclude<ImageExtension, 'webp'>;
-}
+/**
+ * @deprecated Use {@link EmojiURLOptionsWithoutAnimatedParameter} instead.
+ */
+export type EmojiURLOptionsNotWebp = EmojiURLOptionsWithoutAnimatedParameter;
 
 /**
  * The options used for emoji URLs.
  */
-export type EmojiURLOptions = EmojiURLOptionsNotWebp | EmojiURLOptionsWebp;
+export type EmojiURLOptions = EmojiURLOptionsWithParameters | EmojiURLOptionsWithoutAnimatedParameter;
 
 /**
  * The options used for image URLs that may be animated.
@@ -150,9 +165,10 @@ export class CDN {
 	 * Generates a user avatar decoration preset URL.
 	 *
 	 * @param asset - The avatar decoration hash
+	 * @param options - Optional options for the avatar decoration
 	 */
-	public avatarDecoration(asset: string): string {
-		return this.makeURL(`/avatar-decoration-presets/${asset}`, { extension: 'png' });
+	public avatarDecoration(asset: string, options?: Readonly<ImageURLOptions>): string {
+		return this.dynamicMakeURL(`/avatar-decoration-presets/${asset}`, asset, options);
 	}
 
 	/**
