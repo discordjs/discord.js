@@ -228,6 +228,8 @@ export class GuildAuditLogsEntry {
 
       case AuditLogEvent.MessageBulkDelete:
       case AuditLogEvent.MemberDisconnect:
+      case AuditLogEvent.ChannelPositionUpdate:
+      case AuditLogEvent.RolePositionUpdate:
         this.extra = {
           count: Number(data.options.count),
         };
@@ -298,9 +300,9 @@ export class GuildAuditLogsEntry {
 
       case AuditLogEvent.MemberKick:
       case AuditLogEvent.MemberRoleUpdate: {
-        if (data.integration_type) {
+        if (data.options?.integration_type) {
           this.extra = {
-            integrationType: data.integration_type,
+            integrationType: data.options.integration_type,
           };
         }
 
@@ -361,7 +363,7 @@ export class GuildAuditLogsEntry {
         logs?.integrations.get(data.target_id) ??
         guild.integrations.cache.get(data.target_id) ??
         new Integration(guild.client, changesReduce(this.changes, { id: data.target_id }), guild);
-    } else if (targetType === Targets.Channel || targetType === Targets.Thread) {
+    } else if ((targetType === Targets.Channel || targetType === Targets.Thread) && data.target_id) {
       this.target = guild.channels.cache.get(data.target_id) ?? changesReduce(this.changes, { id: data.target_id });
     } else if (targetType === Targets.StageInstance) {
       this.target =
@@ -397,7 +399,7 @@ export class GuildAuditLogsEntry {
         data.action_type === AuditLogEvent.OnboardingPromptCreate
           ? new GuildOnboardingPrompt(guild.client, changesReduce(this.changes, { id: data.target_id }), guild.id)
           : changesReduce(this.changes, { id: data.target_id });
-    } else if (targetType === Targets.Role) {
+    } else if (targetType === Targets.Role && data.target_id) {
       this.target = guild.roles.cache.get(data.target_id) ?? { id: data.target_id };
     } else if (targetType === Targets.Emoji) {
       this.target = guild.emojis.cache.get(data.target_id) ?? { id: data.target_id };
@@ -503,10 +505,12 @@ export class GuildAuditLogsEntry {
         AuditLogEvent.GuildUpdate,
         AuditLogEvent.ChannelUpdate,
         AuditLogEvent.ChannelOverwriteUpdate,
+        AuditLogEvent.ChannelPositionUpdate,
         AuditLogEvent.MemberUpdate,
         AuditLogEvent.MemberRoleUpdate,
         AuditLogEvent.MemberMove,
         AuditLogEvent.RoleUpdate,
+        AuditLogEvent.RolePositionUpdate,
         AuditLogEvent.InviteUpdate,
         AuditLogEvent.WebhookUpdate,
         AuditLogEvent.EmojiUpdate,

@@ -573,6 +573,7 @@ export abstract class CommandInteraction<Cached extends CacheType = CacheType> e
   public type: InteractionType.ApplicationCommand;
   public get command(): ApplicationCommand | ApplicationCommand<{ guild: GuildResolvable }> | null;
   public channelId: Snowflake;
+  public channelType: ChannelType;
   public commandId: Snowflake;
   public commandName: string;
   public commandType: ApplicationCommandType;
@@ -1675,6 +1676,7 @@ export class Guild extends AnonymousGuild {
   public fetchPreview(): Promise<GuildPreview>;
   public fetchTemplates(): Promise<Collection<GuildTemplate['code'], GuildTemplate>>;
   public fetchVanityData(): Promise<Vanity>;
+  public fetchVoiceRegions(): Promise<Collection<string, VoiceRegion>>;
   public fetchWebhooks(): Promise<Collection<Snowflake, Webhook<WebhookType.ChannelFollower | WebhookType.Incoming>>>;
   public fetchWelcomeScreen(): Promise<WelcomeScreen>;
   public fetchWidget(): Promise<Widget>;
@@ -2152,6 +2154,7 @@ export class BaseInteraction<Cached extends CacheType = CacheType> extends Base 
     TextBasedChannel | null
   >;
   public channelId: Snowflake | null;
+  public channelType: ChannelType | null;
   public context: InteractionContextType | null;
   public get createdAt(): Date;
   public get createdTimestamp(): number;
@@ -2599,6 +2602,7 @@ export class MessageComponentInteraction<Cached extends CacheType = CacheType> e
   public componentType: MessageComponentType;
   public customId: string;
   public channelId: Snowflake;
+  public channelType: ChannelType;
   public deferred: boolean;
   public ephemeral: boolean | null;
   public message: Message<BooleanCache<Cached>>;
@@ -4765,12 +4769,17 @@ export class GuildChannelManager extends CachedManager<Snowflake, GuildBasedChan
   public fetchWebhooks(
     channel: GuildChannelResolvable,
   ): Promise<Collection<Snowflake, Webhook<WebhookType.ChannelFollower | WebhookType.Incoming>>>;
+  public fetchMemberPermissions(options: FetchChannelMemberPermissionsOptions): Promise<Readonly<PermissionsBitField>>;
+  public fetchRolePermissions(options: FetchChannelRolePermissionsOptions): Promise<Readonly<PermissionsBitField>>;
   public setPosition(
     channel: GuildChannelResolvable,
     position: number,
     options?: SetChannelPositionOptions,
   ): Promise<GuildChannel>;
-  public setPositions(channelPositions: readonly ChannelPosition[]): Promise<Guild>;
+  public setPositions(
+    channelPositions: readonly ChannelPosition[],
+    options?: SetChannelPositionsOptions,
+  ): Promise<Guild>;
   public fetchActiveThreads(cache?: boolean): Promise<FetchedThreads>;
   private rawFetchGuildActiveThreads(): Promise<RESTGetAPIGuildThreadsResult>;
   public delete(channel: GuildChannelResolvable, reason?: string): Promise<void>;
@@ -4847,6 +4856,7 @@ export class GuildMemberManager extends CachedManager<Snowflake, GuildMember, Us
   ): Promise<GuildMember>;
   public fetch(options?: FetchMembersOptions): Promise<Collection<Snowflake, GuildMember>>;
   public fetchMe(options?: BaseFetchOptions): Promise<GuildMember>;
+  public fetchPermissions(user: UserResolvable): Promise<Readonly<PermissionsBitField>>;
   public kick(user: UserResolvable, reason?: string): Promise<void>;
   public list(options?: GuildListMembersOptions): Promise<Collection<Snowflake, GuildMember>>;
   public prune(options: GuildPruneMembersOptions & { count: false; dry?: false }): Promise<null>;
@@ -5103,6 +5113,7 @@ export class RoleManager extends CachedManager<Snowflake, Role, RoleResolvable> 
   public fetch(id: Snowflake, options?: BaseFetchOptions): Promise<Role>;
   public fetch(id?: undefined, options?: BaseFetchOptions): Promise<Collection<Snowflake, Role>>;
   public fetchMemberCounts(): Promise<Collection<Snowflake, number>>;
+  public fetchPermissions(role: RoleResolvable): Promise<Readonly<PermissionsBitField>>;
   public create(options?: RoleCreateOptions): Promise<Role>;
   public edit(role: RoleResolvable, options: RoleEditOptions): Promise<Role>;
   public delete(role: RoleResolvable, reason?: string): Promise<void>;
@@ -6319,6 +6330,18 @@ export interface FetchChannelOptions extends BaseFetchOptions {
   allowUnknownGuild?: boolean;
 }
 
+export interface FetchChannelMemberPermissionsOptions {
+  channel: GuildChannelResolvable;
+  implicit?: boolean;
+  user: UserResolvable;
+}
+
+export interface FetchChannelRolePermissionsOptions {
+  channel: GuildChannelResolvable;
+  implicit?: boolean;
+  role: RoleResolvable;
+}
+
 export interface FetchedThreads {
   members: ReadonlyCollection<Snowflake, ThreadMember>;
   threads: ReadonlyCollection<Snowflake, AnyThreadChannel>;
@@ -6466,6 +6489,7 @@ export interface GuildAuditLogsTypes {
   [AuditLogEvent.ChannelOverwriteCreate]: ['Channel', 'Create'];
   [AuditLogEvent.ChannelOverwriteUpdate]: ['Channel', 'Update'];
   [AuditLogEvent.ChannelOverwriteDelete]: ['Channel', 'Delete'];
+  [AuditLogEvent.ChannelPositionUpdate]: ['Channel', 'Update'];
   [AuditLogEvent.MemberKick]: ['User', 'Delete'];
   [AuditLogEvent.MemberPrune]: ['User', 'Delete'];
   [AuditLogEvent.MemberBanAdd]: ['User', 'Delete'];
@@ -6478,6 +6502,7 @@ export interface GuildAuditLogsTypes {
   [AuditLogEvent.RoleCreate]: ['Role', 'Create'];
   [AuditLogEvent.RoleUpdate]: ['Role', 'Update'];
   [AuditLogEvent.RoleDelete]: ['Role', 'Delete'];
+  [AuditLogEvent.RolePositionUpdate]: ['Role', 'Update'];
   [AuditLogEvent.InviteCreate]: ['Invite', 'Create'];
   [AuditLogEvent.InviteUpdate]: ['Invite', 'Update'];
   [AuditLogEvent.InviteDelete]: ['Invite', 'Delete'];
@@ -6537,6 +6562,8 @@ export interface GuildAuditLogsEntryExtraField {
   [AuditLogEvent.MessagePin]: { channel: GuildTextBasedChannel | { id: Snowflake }; messageId: Snowflake };
   [AuditLogEvent.MessageUnpin]: { channel: GuildTextBasedChannel | { id: Snowflake }; messageId: Snowflake };
   [AuditLogEvent.MemberDisconnect]: { count: number };
+  [AuditLogEvent.ChannelPositionUpdate]: { count: number };
+  [AuditLogEvent.RolePositionUpdate]: { count: number };
   [AuditLogEvent.ChannelOverwriteCreate]:
     | GuildMember
     | Role
@@ -6583,7 +6610,9 @@ export interface GuildAuditLogsEntryExtraField {
 export interface GuildAuditLogsEntryTargetField<TAction extends AuditLogEvent> {
   ApplicationCommand: ApplicationCommand | { id: Snowflake };
   AutoModeration: AutoModerationRule;
-  Channel: NonThreadGuildBasedChannel | { [x: string]: unknown; id: Snowflake };
+  Channel: TAction extends AuditLogEvent.ChannelPositionUpdate
+    ? NonThreadGuildBasedChannel | { [x: string]: unknown; id: Snowflake } | null
+    : NonThreadGuildBasedChannel | { [x: string]: unknown; id: Snowflake };
   Emoji: GuildEmoji | { id: Snowflake };
   Guild: Guild;
   GuildOnboardingPrompt: GuildOnboardingPrompt | { [x: string]: unknown; id: Snowflake };
@@ -6591,7 +6620,7 @@ export interface GuildAuditLogsEntryTargetField<TAction extends AuditLogEvent> {
   Integration: Integration | PartialIntegration;
   Invite: GuildInvite;
   Message: TAction extends AuditLogEvent.MessageBulkDelete ? GuildTextBasedChannel | { id: Snowflake } : User | null;
-  Role: Role | { id: Snowflake };
+  Role: TAction extends AuditLogEvent.RolePositionUpdate ? Role | { id: Snowflake } | null : Role | { id: Snowflake };
   SoundboardSound: SoundboardSound | { id: Snowflake };
   StageInstance: StageInstance;
   Sticker: Sticker;
@@ -7625,6 +7654,10 @@ export interface RoleTagData {
 export interface SetChannelPositionOptions {
   reason?: string;
   relative?: boolean;
+}
+
+export interface SetChannelPositionsOptions {
+  reason?: string;
 }
 
 export interface SetParentOptions {

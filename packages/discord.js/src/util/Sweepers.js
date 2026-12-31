@@ -125,7 +125,7 @@ export class Sweepers {
       throw new DiscordjsTypeError(ErrorCodes.InvalidType, 'filter', 'function');
     }
 
-    const entitlements = this.client.application.entitlements.cache.sweep(filter);
+    const entitlements = this.client.application?.entitlements.cache.sweep(filter) ?? 0;
 
     this.client.emit(Events.CacheSweep, `Swept ${entitlements} entitlements.`);
 

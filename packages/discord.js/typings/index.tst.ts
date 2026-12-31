@@ -405,13 +405,24 @@ client.on('interactionCreate', async interaction => {
   expect(interaction.client).type.toBe<Client<true>>();
   expect(interaction.guildId).type.toBe<Snowflake | null>();
   expect(interaction.channelId).type.toBe<Snowflake | null>();
+  expect(interaction.channelType).type.toBe<ChannelType | null>();
   expect(interaction.member).type.toBe<APIInteractionGuildMember | GuildMember | null>();
 
   if (interaction.type === InteractionType.MessageComponent) {
     expect(interaction.channelId).type.toBe<Snowflake>();
+    expect(interaction.channelType).type.toBe<ChannelType>();
+  }
+
+  if (
+    interaction.type === InteractionType.ModalSubmit ||
+    interaction.type === InteractionType.ApplicationCommandAutocomplete
+  ) {
+    expect(interaction.channelType).type.toBe<ChannelType | null>();
   }
 
   if (interaction.type !== InteractionType.ApplicationCommand) return;
+
+  expect(interaction.channelType).type.toBe<ChannelType>();
 
   const button = {
     custom_id: '123',
@@ -3135,6 +3146,10 @@ expect(guild.fetchAuditLogs({ type: AuditLogEvent.MessageDelete }).then(al => al
 >();
 
 expect(
+  guild.fetchAuditLogs({ type: AuditLogEvent.ChannelPositionUpdate }).then(al => al.entries.first()?.extra),
+).type.toBe<Promise<{ count: number } | undefined>>();
+
+expect(
   guild.fetchAuditLogs({ type: AuditLogEvent.VoiceChannelStatusCreate }).then(al => al.entries.first()?.extra),
 ).type.toBe<Promise<{ channel: VoiceBasedChannel | { id: Snowflake }; status: string } | undefined>>();
 expect(guild.fetchAuditLogs({ type: AuditLogEvent.VoiceChannelStatusDelete }).then(al => al.entries.first())).type.toBe<
@@ -3144,6 +3159,12 @@ expect(guild.fetchAuditLogs({ type: AuditLogEvent.VoiceChannelStatusDelete }).th
 expect(guild.fetchAuditLogs({ type: AuditLogEvent.MemberKick }).then(al => al.entries.first()?.target)).type.toBe<
   Promise<PartialUser | User | null | undefined>
 >();
+expect(guild.fetchAuditLogs({ type: AuditLogEvent.RolePositionUpdate }).then(al => al.entries.first())).type.toBe<
+  Promise<GuildAuditLogsEntry<AuditLogEvent.RolePositionUpdate, 'Update', 'Role'> | undefined>
+>();
+expect(
+  guild.fetchAuditLogs({ type: AuditLogEvent.RolePositionUpdate }).then(al => al.entries.first()?.target),
+).type.toBe<Promise<Role | { id: Snowflake } | null | undefined>>();
 expect(
   guild.fetchAuditLogs({ type: AuditLogEvent.StageInstanceCreate }).then(al => al.entries.first()?.target),
 ).type.toBe<Promise<StageInstance | undefined>>();
