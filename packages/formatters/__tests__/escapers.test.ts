@@ -220,6 +220,29 @@ describe('Markdown escapers', () => {
 		test('basic', () => {
 			expect(escapeMaskedLink('[test](https://discord.js.org)')).toEqual('\\[test](https://discord.js.org)');
 		});
+
+		test.each([
+			[
+				'[one](https://discord.js.org) [two](https://discord.js.org)',
+				'\\[one](https://discord.js.org) \\[two](https://discord.js.org)',
+			],
+			['[one] [two](https://discord.js.org)', '\\[one] \\[two](https://discord.js.org)'],
+			['\\[one](https://discord.js.org)', '\\[one](https://discord.js.org)'],
+			['\\\\[one](https://discord.js.org)', '\\\\\\[one](https://discord.js.org)'],
+		])('every link on a line: %s', (text, escaped) => {
+			expect(escapeMaskedLink(text)).toEqual(escaped);
+		});
+
+		test('nested brackets', () => {
+			expect(escapeMaskedLink('[a [b] c](https://discord.js.org)')).toEqual('\\[a \\[b] c](https://discord.js.org)');
+		});
+
+		test.each([
+			['unfinished links', '[a]('.repeat(1_000), '\\[a]('.repeat(1_000)],
+			['brackets', `${'['.repeat(4_000)}a](url)`, `${'\\['.repeat(4_000)}a](url)`],
+		])('long input with many %s', (_, text, escaped) => {
+			expect(escapeMaskedLink(text)).toEqual(escaped);
+		});
 	});
 
 	describe('escapeQuote', () => {

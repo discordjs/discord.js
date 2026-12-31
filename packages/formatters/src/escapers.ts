@@ -357,7 +357,7 @@ export function escapeNumberedList(text: string): string {
  * @param text - Content to escape
  */
 export function escapeMaskedLink(text: string): string {
-	return text.replaceAll(/\[.+]\(.+\)/gm, '\\$&');
+	return text.replaceAll(/(?<!\\)((?:\\\\)*)\[(?=.+?]\()/g, '$1\\[');
 }
 
 /**
