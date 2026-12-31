@@ -140,6 +140,14 @@ describe('message with embeds and attachments', () => {
 		expect(instances?.[0]?.size).toBe(data.attachments?.[0]?.size);
 		expect(instances?.[0]?.url).toBe(data.attachments?.[0]?.url);
 		expect(instances?.[0]?.proxyURL).toBe(data.attachments?.[0]?.proxy_url);
+		expect(instances?.[0]?.clipCreatedTimestamp).toBeNull();
+	});
+
+	test('GIVEN a clip attachment THEN clip_created_at survives the optimization round trip', () => {
+		const clip = { ...data.attachments[0]!, clip_created_at: '2025-10-09T17:40:20.192000+00:00' };
+		const instance = new Attachment(clip);
+		expect(instance.clipCreatedTimestamp).toBe(Date.parse(clip.clip_created_at));
+		expect(instance.toJSON()).toEqual(clip);
 	});
 
 	test('Embed sub-structure', () => {
