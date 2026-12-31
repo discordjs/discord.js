@@ -224,7 +224,7 @@ export class Collection<Key, Value> extends Map<Key, Value> {
 	public random(amount: number): Value[];
 	public random(amount?: number): Value | Value[] | undefined {
 		if (amount === undefined) return this.at(Math.floor(Math.random() * this.size));
-		amount = Math.min(this.size, amount);
+		amount = Math.max(0, Math.min(this.size, Math.trunc(amount)));
 		if (!amount) return [];
 
 		const values = [...this.values()];
@@ -246,7 +246,7 @@ export class Collection<Key, Value> extends Map<Key, Value> {
 	public randomKey(amount: number): Key[];
 	public randomKey(amount?: number): Key | Key[] | undefined {
 		if (amount === undefined) return this.keyAt(Math.floor(Math.random() * this.size));
-		amount = Math.min(this.size, amount);
+		amount = Math.max(0, Math.min(this.size, Math.trunc(amount)));
 		if (!amount) return [];
 
 		const keys = [...this.keys()];
@@ -566,8 +566,14 @@ export class Collection<Key, Value> extends Map<Key, Value> {
 		const iter = this.entries();
 		// eslint-disable-next-line unicorn/no-new-array
 		const results: NewValue[] = new Array(this.size);
-		for (let index = 0; index < this.size; index++) {
-			const { 0: key, 1: value } = iter.next().value!;
+		for (let index = 0; index < results.length; index++) {
+			const entry = iter.next();
+			if (entry.done) {
+				results.length = index;
+				break;
+			}
+
+			const { 0: key, 1: value } = entry.value;
 			results[index] = fn(value, key, this);
 		}
 
@@ -840,10 +846,12 @@ export class Collection<Key, Value> extends Map<Key, Value> {
 		if (this.size !== collection.size) return false;
 		for (const { 0: key, 1: value } of this) {
 			const otherValue = collection.get(key);
-			// If values differ, collections aren't equal.
+			// If values differ, collections aren't equal. NaN values are considered equal,
+			// matching the SameValueZero comparison Map uses for its keys.
 			// For undefined values, we must also verify the key exists in the other collection,
 			// since get() returns undefined for both missing keys and keys with undefined values.
-			if (otherValue !== value || (otherValue === undefined && !collection.has(key))) {
+			const valuesEqual = otherValue === value || (Number.isNaN(otherValue) && Number.isNaN(value));
+			if (!valuesEqual || (otherValue === undefined && !collection.has(key))) {
 				return false;
 			}
 		}

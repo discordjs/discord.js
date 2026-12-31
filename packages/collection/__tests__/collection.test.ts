@@ -224,6 +224,24 @@ describe('equals() tests', () => {
 		expect(collWithUndefined1.equals(collWithUndefined2)).toBeTruthy();
 		expect(collWithUndefined1.equals(collWithDifferentKeys)).toBeFalsy();
 	});
+
+	test('collections with NaN values should be compared correctly', () => {
+		const collWithNaN1 = new Collection<string, number>([
+			['a', 1],
+			['b', Number.NaN],
+		]);
+		const collWithNaN2 = new Collection<string, number>([
+			['a', 1],
+			['b', Number.NaN],
+		]);
+		const collWithoutNaN = new Collection<string, number>([
+			['a', 1],
+			['b', 2],
+		]);
+		expect(collWithNaN1.equals(collWithNaN2)).toBeTruthy();
+		expect(collWithNaN1.clone().equals(collWithNaN1)).toBeTruthy();
+		expect(collWithNaN1.equals(collWithoutNaN)).toBeFalsy();
+	});
 });
 
 describe('every() tests', () => {
@@ -406,6 +424,16 @@ describe('firstKey() tests', () => {
 });
 
 describe('flatMap', () => {
+	test('flattens every result when the callback deletes the current entry', () => {
+		const coll = createTestCollection();
+		const mapped = coll.flatMap((value, key, collection) => {
+			collection.delete(key);
+			return createCollectionFrom([key, value]);
+		});
+
+		expect([...mapped]).toStrictEqual([...createTestCollection()]);
+	});
+
 	test('flats items from collection into a single collection', () => {
 		const coll = new Collection<string, { a: Collection<string, number> }>();
 		const coll1 = createCollectionFrom(['z', 1], ['x', 2]);
@@ -583,6 +611,33 @@ describe('map() tests', () => {
 		}, null);
 	});
 
+	test('maps every entry when the callback deletes the current key', () => {
+		const mapped = createTestCollection().map((value, key, collection) => {
+			collection.delete(key);
+			return value;
+		});
+
+		expect(mapped).toStrictEqual([1, 2, 3]);
+	});
+
+	test('skips deleted entries without leaving holes in the result', () => {
+		const mapped = createTestCollection().map((value, key, collection) => {
+			if (key === 'a') collection.delete('b');
+			return value;
+		});
+
+		expect(mapped).toStrictEqual([1, 3]);
+	});
+
+	test('does not extend the iteration when the callback appends an entry', () => {
+		const mapped = createTestCollection().map((value, key, collection) => {
+			if (key === 'a') collection.set('d', 4);
+			return value;
+		});
+
+		expect(mapped).toStrictEqual([1, 2, 3]);
+	});
+
 	test('map items in a collection into an array', () => {
 		const mapped = coll.map((x) => x + 1);
 		expect(mapped).toStrictEqual([2, 3, 4]);
@@ -728,6 +783,16 @@ describe('random() tests', () => {
 		const random = coll.random(5);
 		expect(random.length).toEqual(coll.size);
 	});
+
+	test('returns empty array if the amount is negative', () => {
+		expect(coll.random(-1)).toStrictEqual([]);
+		expect(coll.random(-100)).toStrictEqual([]);
+	});
+
+	test('truncates a fractional amount', () => {
+		expect(coll.random(1.9)).toHaveLength(1);
+		expect(coll.random(-0.5)).toStrictEqual([]);
+	});
 });
 
 describe('randomKey() tests', () => {
@@ -747,6 +812,16 @@ describe('randomKey() tests', () => {
 
 	test('returns n keys if the amount option is used', () => {
 		expect(coll.randomKey(2)).toHaveLength(2);
+	});
+
+	test('returns empty array if the amount is negative', () => {
+		expect(coll.randomKey(-1)).toStrictEqual([]);
+		expect(coll.randomKey(-100)).toStrictEqual([]);
+	});
+
+	test('truncates a fractional amount', () => {
+		expect(coll.randomKey(1.9)).toHaveLength(1);
+		expect(coll.randomKey(-0.5)).toStrictEqual([]);
 	});
 });
 

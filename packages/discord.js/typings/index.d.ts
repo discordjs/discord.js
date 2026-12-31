@@ -242,6 +242,7 @@ import {
   ThreadChannelType,
   ThreadMemberFlags,
   ThumbnailSize,
+  UnfurledMediaItemContentScanMetadataFlags,
   UnfurledMediaItemFlags,
   UserFlags,
   VideoQualityMode,
@@ -3988,15 +3989,25 @@ export interface UnfurledMediaItemData {
   url: string;
 }
 
+export class UnfurledMediaItemContentScanMetadataFlagsBitField extends BitField<UnfurledMediaItemContentScanMetadataFlagsString> {
+  public static Flags: typeof UnfurledMediaItemContentScanMetadataFlags;
+  public static resolve(bit?: BitFieldResolvable<UnfurledMediaItemContentScanMetadataFlagsString, number>): number;
+}
+
 export class UnfurledMediaItemFlagsBitField extends BitField<UnfurledMediaItemFlagsString> {
   public static Flags: typeof UnfurledMediaItemFlags;
   public static resolve(bit?: BitFieldResolvable<UnfurledMediaItemFlagsString, number>): number;
+}
+
+export interface ContentScanMetadata {
+  flags: Readonly<UnfurledMediaItemContentScanMetadataFlagsBitField>;
 }
 
 export class UnfurledMediaItem {
   private constructor(data: APIUnfurledMediaItem);
   public readonly data: APIUnfurledMediaItem;
   public get attachmentId(): Snowflake | null;
+  public get contentScanMetadata(): ContentScanMetadata | null;
   public get contentType(): string | null;
   public get height(): number | null;
   public get flags(): Readonly<UnfurledMediaItemFlagsBitField>;
@@ -4765,7 +4776,10 @@ export class GuildChannelManager extends CachedManager<Snowflake, GuildBasedChan
     position: number,
     options?: SetChannelPositionOptions,
   ): Promise<GuildChannel>;
-  public setPositions(channelPositions: readonly ChannelPosition[]): Promise<Guild>;
+  public setPositions(
+    channelPositions: readonly ChannelPosition[],
+    options?: SetChannelPositionsOptions,
+  ): Promise<Guild>;
   public fetchActiveThreads(cache?: boolean): Promise<FetchedThreads>;
   private rawFetchGuildActiveThreads(): Promise<RESTGetAPIGuildThreadsResult>;
   public delete(channel: GuildChannelResolvable, reason?: string): Promise<void>;
@@ -6316,6 +6330,7 @@ export interface FetchGuildsOptions {
   after?: Snowflake;
   before?: Snowflake;
   limit?: number;
+  shard?: number;
 }
 
 export interface FetchGuildScheduledEventOptions extends BaseFetchOptions {
@@ -6440,6 +6455,7 @@ export interface GuildAuditLogsTypes {
   [AuditLogEvent.ChannelOverwriteCreate]: ['Channel', 'Create'];
   [AuditLogEvent.ChannelOverwriteUpdate]: ['Channel', 'Update'];
   [AuditLogEvent.ChannelOverwriteDelete]: ['Channel', 'Delete'];
+  [AuditLogEvent.ChannelPositionUpdate]: ['Channel', 'Update'];
   [AuditLogEvent.MemberKick]: ['User', 'Delete'];
   [AuditLogEvent.MemberPrune]: ['User', 'Delete'];
   [AuditLogEvent.MemberBanAdd]: ['User', 'Delete'];
@@ -6452,6 +6468,7 @@ export interface GuildAuditLogsTypes {
   [AuditLogEvent.RoleCreate]: ['Role', 'Create'];
   [AuditLogEvent.RoleUpdate]: ['Role', 'Update'];
   [AuditLogEvent.RoleDelete]: ['Role', 'Delete'];
+  [AuditLogEvent.RolePositionUpdate]: ['Role', 'Update'];
   [AuditLogEvent.InviteCreate]: ['Invite', 'Create'];
   [AuditLogEvent.InviteUpdate]: ['Invite', 'Update'];
   [AuditLogEvent.InviteDelete]: ['Invite', 'Delete'];
@@ -6490,9 +6507,12 @@ export interface GuildAuditLogsTypes {
   [AuditLogEvent.AutoModerationBlockMessage]: ['User', 'Update'];
   [AuditLogEvent.AutoModerationFlagToChannel]: ['User', 'Update'];
   [AuditLogEvent.AutoModerationUserCommunicationDisabled]: ['User', 'Update'];
+  [AuditLogEvent.AutoModerationQuarantineUser]: ['User', 'Update'];
   [AuditLogEvent.OnboardingPromptCreate]: ['GuildOnboardingPrompt', 'Create'];
   [AuditLogEvent.OnboardingPromptUpdate]: ['GuildOnboardingPrompt', 'Update'];
   [AuditLogEvent.OnboardingPromptDelete]: ['GuildOnboardingPrompt', 'Delete'];
+  [AuditLogEvent.VoiceChannelStatusCreate]: ['Channel', 'Create'];
+  [AuditLogEvent.VoiceChannelStatusDelete]: ['Channel', 'Delete'];
   // Never have a target: CreatorMonetizationRequestCreated, CreatorMonetizationTermsAccepted, OnboardingCreate, OnboardingUpdate, HomeSettingsCreate, HomeSettingsUpdate
 }
 
@@ -6508,6 +6528,8 @@ export interface GuildAuditLogsEntryExtraField {
   [AuditLogEvent.MessagePin]: { channel: GuildTextBasedChannel | { id: Snowflake }; messageId: Snowflake };
   [AuditLogEvent.MessageUnpin]: { channel: GuildTextBasedChannel | { id: Snowflake }; messageId: Snowflake };
   [AuditLogEvent.MemberDisconnect]: { count: number };
+  [AuditLogEvent.ChannelPositionUpdate]: { count: number };
+  [AuditLogEvent.RolePositionUpdate]: { count: number };
   [AuditLogEvent.ChannelOverwriteCreate]:
     | GuildMember
     | Role
@@ -6542,12 +6564,21 @@ export interface GuildAuditLogsEntryExtraField {
     autoModerationRuleTriggerType: AuditLogRuleTriggerType;
     channel: GuildTextBasedChannel | { id: Snowflake };
   };
+  [AuditLogEvent.AutoModerationQuarantineUser]: {
+    autoModerationRuleName: string;
+    autoModerationRuleTriggerType: AuditLogRuleTriggerType;
+    channel: GuildTextBasedChannel | { id: Snowflake };
+  };
+  [AuditLogEvent.VoiceChannelStatusCreate]: { channel: VoiceBasedChannel | { id: Snowflake }; status: string };
+  [AuditLogEvent.VoiceChannelStatusDelete]: { channel: VoiceBasedChannel | { id: Snowflake } };
 }
 
 export interface GuildAuditLogsEntryTargetField<TAction extends AuditLogEvent> {
   ApplicationCommand: ApplicationCommand | { id: Snowflake };
   AutoModeration: AutoModerationRule;
-  Channel: NonThreadGuildBasedChannel | { [x: string]: unknown; id: Snowflake };
+  Channel: TAction extends AuditLogEvent.ChannelPositionUpdate
+    ? NonThreadGuildBasedChannel | { [x: string]: unknown; id: Snowflake } | null
+    : NonThreadGuildBasedChannel | { [x: string]: unknown; id: Snowflake };
   Emoji: GuildEmoji | { id: Snowflake };
   Guild: Guild;
   GuildOnboardingPrompt: GuildOnboardingPrompt | { [x: string]: unknown; id: Snowflake };
@@ -6555,7 +6586,7 @@ export interface GuildAuditLogsEntryTargetField<TAction extends AuditLogEvent> {
   Integration: Integration;
   Invite: GuildInvite;
   Message: TAction extends AuditLogEvent.MessageBulkDelete ? GuildTextBasedChannel | { id: Snowflake } : User | null;
-  Role: Role | { id: Snowflake };
+  Role: TAction extends AuditLogEvent.RolePositionUpdate ? Role | { id: Snowflake } | null : Role | { id: Snowflake };
   SoundboardSound: SoundboardSound | { id: Snowflake };
   StageInstance: StageInstance;
   Sticker: Sticker;
@@ -7586,6 +7617,10 @@ export interface SetChannelPositionOptions {
   relative?: boolean;
 }
 
+export interface SetChannelPositionsOptions {
+  reason?: string;
+}
+
 export interface SetParentOptions {
   lockPermissions?: boolean;
   reason?: string;
@@ -7627,6 +7662,8 @@ export interface StartThreadOptions {
   rateLimitPerUser?: number;
   reason?: string;
 }
+
+export type UnfurledMediaItemContentScanMetadataFlagsString = keyof typeof UnfurledMediaItemContentScanMetadataFlags;
 
 export type UnfurledMediaItemFlagsString = keyof typeof UnfurledMediaItemFlags;
 
