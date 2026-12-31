@@ -9,4 +9,5 @@ export * from './InviteFlagsBitField.js';
 export * from './MessageFlagsBitField.js';
 export * from './PermissionsBitField.js';
 export * from './SKUFlagsBitField.js';
+export * from './UnfurledMediaItemContentScanMetadataFlagsBitField.js';
 export * from './UnfurledMediaItemFlagsBitField.js';
