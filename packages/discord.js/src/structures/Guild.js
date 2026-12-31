@@ -1236,6 +1236,7 @@ class Guild extends AnonymousGuild {
    * @property {boolean} [enabled] Whether the welcome screen is enabled
    * @property {string} [description] The description for the welcome screen
    * @property {WelcomeChannelData[]} [welcomeChannels] The welcome channel data for the welcome screen
+   * @property {string} [reason] The reason for editing the welcome screen
    */
 
   /**
@@ -1271,7 +1272,7 @@ class Guild extends AnonymousGuild {
    * })
    */
   async editWelcomeScreen(options) {
-    const { enabled, description, welcomeChannels } = options;
+    const { enabled, description, welcomeChannels, reason } = options;
     const welcome_channels = welcomeChannels?.map(welcomeChannelData => {
       const emoji = this.emojis.resolve(welcomeChannelData.emoji);
       return {
@@ -1288,6 +1289,7 @@ class Guild extends AnonymousGuild {
         description,
         enabled,
       },
+      reason,
     });
     return new WelcomeScreen(this, patchData);
   }

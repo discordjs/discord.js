@@ -3916,7 +3916,7 @@ export class StageChannel extends BaseGuildVoiceChannel {
   public topic: string | null;
   public type: ChannelType.GuildStageVoice;
   public createStageInstance(options: StageInstanceCreateOptions): Promise<StageInstance>;
-  public setTopic(topic: string): Promise<StageChannel>;
+  public setTopic(topic: string, reason?: string): Promise<StageChannel>;
 }
 
 export class DirectoryChannel extends BaseChannel {
@@ -3941,8 +3941,8 @@ export class StageInstance extends Base {
   public get guild(): Guild | null;
   public get guildScheduledEvent(): GuildScheduledEvent | null;
   public edit(options: StageInstanceEditOptions): Promise<StageInstance>;
-  public delete(): Promise<StageInstance>;
-  public setTopic(topic: string): Promise<StageInstance>;
+  public delete(reason?: string): Promise<StageInstance>;
+  public setTopic(topic: string, reason?: string): Promise<StageInstance>;
   public get createdTimestamp(): number;
   public get createdAt(): Date;
 }
@@ -5585,7 +5585,7 @@ export class RoleManager extends CachedManager<Snowflake, Role, RoleResolvable> 
   public edit(role: RoleResolvable, options: RoleEditOptions): Promise<Role>;
   public delete(role: RoleResolvable, reason?: string): Promise<void>;
   public setPosition(role: RoleResolvable, position: number, options?: SetRolePositionOptions): Promise<Role>;
-  public setPositions(rolePositions: readonly RolePosition[]): Promise<Guild>;
+  public setPositions(rolePositions: readonly RolePosition[], reason?: string): Promise<Guild>;
   public comparePositions(role1: RoleResolvable, role2: RoleResolvable): number;
 }
 
@@ -5595,7 +5595,7 @@ export class StageInstanceManager extends CachedManager<Snowflake, StageInstance
   public create(channel: StageChannelResolvable, options: StageInstanceCreateOptions): Promise<StageInstance>;
   public fetch(channel: StageChannelResolvable, options?: BaseFetchOptions): Promise<StageInstance>;
   public edit(channel: StageChannelResolvable, options: StageInstanceEditOptions): Promise<StageInstance>;
-  public delete(channel: StageChannelResolvable): Promise<void>;
+  public delete(channel: StageChannelResolvable, reason?: string): Promise<void>;
 }
 
 export class ThreadManager<ThreadOnly extends boolean = boolean> extends CachedManager<
@@ -5689,6 +5689,11 @@ export class VoiceStateManager extends CachedManager<Snowflake, VoiceState, type
 
 export type Constructable<Entity> = abstract new (...args: any[]) => Entity;
 
+export interface BulkDeleteOptions {
+  filterOld?: boolean;
+  reason?: string;
+}
+
 export interface PartialTextBasedChannelFields<InGuild extends boolean = boolean> {
   send(options: string | MessagePayload | MessageCreateOptions): Promise<Message<InGuild>>;
 }
@@ -5708,6 +5713,12 @@ export interface TextBasedChannelFields<
   awaitMessages(options?: AwaitMessagesOptions): Promise<Collection<Snowflake, Message>>;
   bulkDelete(
     messages: Collection<Snowflake, Message> | readonly MessageResolvable[] | number,
+    options?: BulkDeleteOptions,
+  ): Promise<Collection<Snowflake, Message | PartialMessage | undefined>>;
+  /** @deprecated Passing `filterOld` directly is deprecated. Use the `filterOld` option instead. */
+  bulkDelete(
+    messages: Collection<Snowflake, Message> | readonly MessageResolvable[] | number,
+    // tslint:disable-next-line unified-signatures
     filterOld?: boolean,
   ): Promise<Collection<Snowflake, Message | PartialMessage | undefined>>;
   createMessageComponentCollector<ComponentType extends MessageComponentType>(
@@ -6732,6 +6743,7 @@ export interface StageInstanceCreateOptions {
   privacyLevel?: StageInstancePrivacyLevel;
   sendStartNotification?: boolean;
   guildScheduledEvent?: GuildScheduledEventResolvable;
+  reason?: string;
 }
 
 export interface CrosspostedChannel {
@@ -8205,6 +8217,7 @@ export type StageChannelResolvable = StageChannel | Snowflake;
 export interface StageInstanceEditOptions {
   topic?: string;
   privacyLevel?: StageInstancePrivacyLevel;
+  reason?: string;
 }
 
 /** @internal */
@@ -8424,6 +8437,7 @@ export interface WelcomeScreenEditOptions {
   enabled?: boolean;
   description?: string;
   welcomeChannels?: readonly WelcomeChannelData[];
+  reason?: string;
 }
 
 export interface ClientApplicationEditOptions {

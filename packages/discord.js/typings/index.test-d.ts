@@ -2985,6 +2985,14 @@ expectType<Readonly<ChannelFlagsBitField>>(threadChannel.flags);
 
 expectType<null>(partialGroupDMChannel.flags);
 
+expectType<Promise<Collection<Snowflake, Message | PartialMessage | undefined>>>(textChannel.bulkDelete(5, true));
+expectDeprecated(textChannel.bulkDelete(5, true));
+expectNotDeprecated(textChannel.bulkDelete(5));
+expectType<Promise<Collection<Snowflake, Message | PartialMessage | undefined>>>(
+  textChannel.bulkDelete(5, { filterOld: true, reason: 'reason' }),
+);
+expectNotDeprecated(textChannel.bulkDelete(5, { filterOld: true, reason: 'reason' }));
+
 // Select menu type narrowing
 if (interaction.isAnySelectMenu()) {
   expectType<AnySelectMenuInteraction>(interaction);
