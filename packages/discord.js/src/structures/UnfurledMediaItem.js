@@ -1,3 +1,4 @@
+import { UnfurledMediaItemContentScanMetadataFlagsBitField } from '../util/UnfurledMediaItemContentScanMetadataFlagsBitField.js';
 import { UnfurledMediaItemFlagsBitField } from '../util/UnfurledMediaItemFlagsBitField.js';
 
 /**
@@ -22,6 +23,27 @@ export class UnfurledMediaItem {
    */
   get attachmentId() {
     return this.data.attachment_id ?? null;
+  }
+
+  /**
+   * The results of Discord's content scanning of a media item.
+   *
+   * @typedef {Object} ContentScanMetadata
+   * @property {Readonly<UnfurledMediaItemContentScanMetadataFlagsBitField>} flags The content scan metadata flags
+   */
+
+  /**
+   * The results of Discord's content scanning, if this media item has been scanned
+   * <info>Content scanning can run after the message is sent, so this may only be present after a message update.</info>
+   *
+   * @type {?ContentScanMetadata}
+   * @readonly
+   */
+  get contentScanMetadata() {
+    if (!this.data.content_scan_metadata) return null;
+    return {
+      flags: new UnfurledMediaItemContentScanMetadataFlagsBitField(this.data.content_scan_metadata.flags).freeze(),
+    };
   }
 
   /**
