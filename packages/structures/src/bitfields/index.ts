@@ -11,3 +11,4 @@ export * from './PermissionsBitField.js';
 export * from './SKUFlagsBitField.js';
 export * from './UnfurledMediaItemContentScanMetadataFlagsBitField.js';
 export * from './UnfurledMediaItemFlagsBitField.js';
+export * from './UserFlagsBitField.js';
