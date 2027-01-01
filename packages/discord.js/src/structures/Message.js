@@ -471,7 +471,6 @@ export class Message extends Base {
        * @type {Collection<Snowflake, Message>}
        */
       this.messageSnapshots = data.message_snapshots.reduce((coll, snapshot) => {
-        const channel = this.client.channels.resolve(this.reference.channelId);
         const snapshotData = {
           ...snapshot.message,
           id: this.reference.messageId,
@@ -479,10 +478,8 @@ export class Message extends Base {
           guild_id: this.reference.guildId,
         };
 
-        return coll.set(
-          this.reference.messageId,
-          channel ? channel.messages._add(snapshotData) : new this.constructor(this.client, snapshotData),
-        );
+        // A snapshot shares the id of the original message, so it must never reach the message cache.
+        return coll.set(this.reference.messageId, new this.constructor(this.client, snapshotData));
       }, new Collection());
     } else {
       this.messageSnapshots ??= new Collection();
