@@ -165,7 +165,7 @@ export class ThreadMemberManager extends CachedManager {
   async fetch(options) {
     if (!options) return this._fetchMany();
     const { member, withMember, cache, force } = options;
-    const resolvedMember = this.resolveId(member ?? options);
+    const resolvedMember = this.client.users.resolveId(member ?? options);
     if (resolvedMember) return this._fetchSingle({ member: resolvedMember, withMember, cache, force });
     return this._fetchMany(options);
   }
