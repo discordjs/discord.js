@@ -220,6 +220,9 @@ export class Shard extends AsyncEventEmitter {
    * Immediately kills the shard's process/worker and does not restart it.
    */
   kill() {
+    // The process/worker already exited, so there is nothing to kill
+    if (!this.process && !this.worker) return;
+
     if (this.process) {
       this.process.removeListener('exit', this._exitListener);
       this.process.kill();
