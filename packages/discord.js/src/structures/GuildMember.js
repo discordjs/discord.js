@@ -240,7 +240,7 @@ export class GuildMember extends Base {
   /**
    * A link to the member's avatar decoration.
    *
-   * @param {ImageURLOptions} [options={}] Options for the image URL
+   * @param {ImageURLOptions<StaticImageExtension>} [options={}] Options for the image URL
    * @returns {?string}
    */
   avatarDecorationURL(options = {}) {
@@ -285,7 +285,7 @@ export class GuildMember extends Base {
    * A link to the member's guild avatar decoration if they have one.
    * Otherwise, a link to their {@link User#avatarDecorationURL} will be returned.
    *
-   * @param {ImageURLOptions} [options={}] Options for the image URL
+   * @param {ImageURLOptions<StaticImageExtension>} [options={}] Options for the image URL
    * @returns {?string}
    */
   displayAvatarDecorationURL(options) {

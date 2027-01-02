@@ -2,23 +2,25 @@ import { CDNRoutes } from 'discord-api-types/v10';
 import {
 	ALLOWED_EXTENSIONS,
 	ALLOWED_SIZES,
+	ALLOWED_STATIC_EXTENSIONS,
 	ALLOWED_STICKER_EXTENSIONS,
 	DefaultRestOptions,
 	type ImageExtension,
 	type ImageSize,
+	type StaticImageExtension,
 	type StickerExtension,
 } from './utils/constants.js';
 
 /**
  * The options used for image URLs.
  */
-export interface BaseImageURLOptions {
+export interface BaseImageURLOptions<Extension extends ImageExtension = StaticImageExtension> {
 	/**
 	 * The extension to use for the image URL.
 	 *
 	 * @defaultValue `'webp'`
 	 */
-	extension?: ImageExtension;
+	extension?: Extension;
 	/**
 	 * The size specified in the image URL.
 	 */
@@ -28,15 +30,14 @@ export interface BaseImageURLOptions {
 /**
  * Options for emoji formats that support query parameters beyond `size`.
  */
-export interface EmojiURLOptionsWithParameters extends BaseImageURLOptions {
+export interface EmojiURLOptionsWithParameters extends BaseImageURLOptions<'avif' | 'webp'> {
 	/**
 	 * Whether to use the `animated` query parameter.
 	 */
 	animated?: boolean;
-	extension?: 'avif' | 'webp';
 }
 
-export interface EmojiURLOptionsWithoutAnimatedParameter extends BaseImageURLOptions {
+export interface EmojiURLOptionsWithoutAnimatedParameter extends BaseImageURLOptions<ImageExtension> {
 	extension: Exclude<ImageExtension, EmojiURLOptionsWithParameters['extension']>;
 }
 
@@ -60,7 +61,9 @@ export type EmojiURLOptions = EmojiURLOptionsWithParameters | EmojiURLOptionsWit
 /**
  * The options used for image URLs that may be animated.
  */
-export interface ImageURLOptions extends BaseImageURLOptions {
+export interface ImageURLOptions<
+	Extension extends ImageExtension = ImageExtension,
+> extends BaseImageURLOptions<Extension> {
 	/**
 	 * Whether to prefer the static asset.
 	 */
@@ -167,8 +170,8 @@ export class CDN {
 	 * @param asset - The avatar decoration hash
 	 * @param options - Optional options for the avatar decoration
 	 */
-	public avatarDecoration(asset: string, options?: Readonly<ImageURLOptions>): string {
-		return this.dynamicMakeURL(`/avatar-decoration-presets/${asset}`, asset, options);
+	public avatarDecoration(asset: string, options?: Readonly<ImageURLOptions<StaticImageExtension>>): string {
+		return this.dynamicMakeURL(`/avatar-decoration-presets/${asset}`, asset, options, ALLOWED_STATIC_EXTENSIONS);
 	}
 
 	/**
@@ -223,7 +226,7 @@ export class CDN {
 	 * @param options - Optional options for the emoji
 	 */
 	public emoji(emojiId: string, options?: Readonly<EmojiURLOptions>): string {
-		return this.makeURL(`/emojis/${emojiId}`, options);
+		return this.makeURL(`/emojis/${emojiId}`, { ...options, allowedExtensions: ALLOWED_EXTENSIONS });
 	}
 
 	/**
@@ -372,13 +375,19 @@ export class CDN {
 	 * @param route - The base cdn route
 	 * @param hash - The hash provided by Discord for this icon
 	 * @param options - Optional options for the link
+	 * @param allowedExtensions - The allowed extensions that can be used
 	 */
 	private dynamicMakeURL(
 		route: string,
 		hash: string,
 		{ forceStatic = false, ...options }: Readonly<ImageURLOptions> = {},
+		allowedExtensions: readonly string[] = ALLOWED_EXTENSIONS,
 	): string {
-		return this.makeURL(route, !forceStatic && hash.startsWith('a_') ? { ...options, animated: true } : options);
+		return this.makeURL(route, {
+			...options,
+			allowedExtensions,
+			...(!forceStatic && hash.startsWith('a_') ? { animated: true } : undefined),
+		});
 	}
 
 	/**
@@ -390,7 +399,7 @@ export class CDN {
 	private makeURL(
 		route: string,
 		{
-			allowedExtensions = ALLOWED_EXTENSIONS,
+			allowedExtensions = ALLOWED_STATIC_EXTENSIONS,
 			base = this.cdn,
 			extension = 'webp',
 			size,

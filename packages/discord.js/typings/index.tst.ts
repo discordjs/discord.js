@@ -3834,3 +3834,20 @@ declare const authorizingIntegrationOwners: AuthorizingIntegrationOwners;
 
   await textChannel.send({ components: [overflowMenuRow], flags: MessageFlags.IsComponentsV2 });
 }
+
+// CDN image URL options: routes without GIF support reject `extension: 'gif'`
+declare const role: Role;
+{
+  expect(user.avatarURL({ extension: 'gif' })).type.toBe<string | null>();
+  expect(guild.bannerURL({ extension: 'gif' })).type.toBe<string | null>();
+  expect(user.avatarDecorationURL({ extension: 'avif', forceStatic: true })).type.toBe<string | null>();
+  expect(guildMember.displayAvatarDecorationURL({ extension: 'webp', forceStatic: true })).type.toBe<string | null>();
+
+  expect(user.avatarDecorationURL).type.not.toBeCallableWith({ extension: 'gif' });
+  expect(guildMember.avatarDecorationURL).type.not.toBeCallableWith({ extension: 'gif' });
+  expect(guildMember.displayAvatarDecorationURL).type.not.toBeCallableWith({ extension: 'gif' });
+  expect(user.guildTagBadgeURL).type.not.toBeCallableWith({ extension: 'gif' });
+  expect(guild.splashURL).type.not.toBeCallableWith({ extension: 'gif' });
+  expect(guild.discoverySplashURL).type.not.toBeCallableWith({ extension: 'gif' });
+  expect(role.iconURL).type.not.toBeCallableWith({ extension: 'gif' });
+}

@@ -189,3 +189,48 @@ test('makeURL valid size', () => {
 		`${baseCDN}/avatars/${id}/${animatedHash}.webp?animated=true&size=512`,
 	);
 });
+
+test('GIF-capable routes accept gif extension', () => {
+	expect(cdn.avatar(id, animatedHash, { extension: 'gif' })).toEqual(
+		`${baseCDN}/avatars/${id}/${animatedHash}.gif?animated=true`,
+	);
+	expect(cdn.banner(id, animatedHash, { extension: 'gif' })).toEqual(
+		`${baseCDN}/banners/${id}/${animatedHash}.gif?animated=true`,
+	);
+	expect(cdn.guildMemberAvatar(id, id, animatedHash, { extension: 'gif' })).toEqual(
+		`${baseCDN}/guilds/${id}/users/${id}/avatars/${animatedHash}.gif?animated=true`,
+	);
+	expect(cdn.guildMemberBanner(id, id, animatedHash, { extension: 'gif' })).toEqual(
+		`${baseCDN}/guilds/${id}/users/${id}/banners/${animatedHash}.gif?animated=true`,
+	);
+	expect(cdn.icon(id, animatedHash, { extension: 'gif' })).toEqual(
+		`${baseCDN}/icons/${id}/${animatedHash}.gif?animated=true`,
+	);
+});
+
+test('non-GIF routes reject gif extension', () => {
+	// @ts-expect-error: App assets do not support GIF.
+	expect(() => cdn.appAsset(id, hash, { extension: 'gif' })).toThrow(RangeError);
+	// @ts-expect-error: App icons do not support GIF.
+	expect(() => cdn.appIcon(id, hash, { extension: 'gif' })).toThrow(RangeError);
+	// @ts-expect-error: Avatar decorations do not support GIF.
+	expect(() => cdn.avatarDecoration(hash, { extension: 'gif' })).toThrow(RangeError);
+	// @ts-expect-error: Animated avatar decorations do not support GIF.
+	expect(() => cdn.avatarDecoration(animatedHash, { extension: 'gif' })).toThrow(RangeError);
+	// @ts-expect-error: Channel icons do not support GIF.
+	expect(() => cdn.channelIcon(id, hash, { extension: 'gif' })).toThrow(RangeError);
+	// @ts-expect-error: Discovery splashes do not support GIF.
+	expect(() => cdn.discoverySplash(id, hash, { extension: 'gif' })).toThrow(RangeError);
+	// @ts-expect-error: Role icons do not support GIF.
+	expect(() => cdn.roleIcon(id, hash, { extension: 'gif' })).toThrow(RangeError);
+	// @ts-expect-error: Guild splashes do not support GIF.
+	expect(() => cdn.splash(id, hash, { extension: 'gif' })).toThrow(RangeError);
+	// @ts-expect-error: Sticker pack banners do not support GIF.
+	expect(() => cdn.stickerPackBanner(id, { extension: 'gif' })).toThrow(RangeError);
+	// @ts-expect-error: Team icons do not support GIF.
+	expect(() => cdn.teamIcon(id, hash, { extension: 'gif' })).toThrow(RangeError);
+	// @ts-expect-error: Guild scheduled event covers do not support GIF.
+	expect(() => cdn.guildScheduledEventCover(id, hash, { extension: 'gif' })).toThrow(RangeError);
+	// @ts-expect-error: Guild tag badges do not support GIF.
+	expect(() => cdn.guildTagBadge(id, hash, { extension: 'gif' })).toThrow(RangeError);
+});

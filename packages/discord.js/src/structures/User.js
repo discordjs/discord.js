@@ -251,7 +251,7 @@ export class User extends Base {
   /**
    * A link to the user's avatar decoration.
    *
-   * @param {ImageURLOptions} [options={}] Options for the image URL
+   * @param {ImageURLOptions<StaticImageExtension>} [options={}] Options for the image URL
    * @returns {?string}
    */
   avatarDecorationURL(options = {}) {
@@ -311,7 +311,7 @@ export class User extends Base {
   /**
    * A link to the user's guild tag badge.
    *
-   * @param {ImageURLOptions} [options={}] Options for the image URL
+   * @param {BaseImageURLOptions} [options={}] Options for the image URL
    * @returns {?string}
    */
   guildTagBadgeURL(options = {}) {

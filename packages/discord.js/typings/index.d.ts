@@ -3,7 +3,15 @@ import { ChildProcess } from 'node:child_process';
 import { Stream } from 'node:stream';
 import { MessagePort, Worker } from 'node:worker_threads';
 import { Collection, ReadonlyCollection } from '@discordjs/collection';
-import { BaseImageURLOptions, ImageURLOptions, RawFile, REST, RESTOptions, EmojiURLOptions } from '@discordjs/rest';
+import {
+  BaseImageURLOptions,
+  ImageURLOptions,
+  RawFile,
+  REST,
+  RESTOptions,
+  EmojiURLOptions,
+  StaticImageExtension,
+} from '@discordjs/rest';
 import { Awaitable, FileBodyEncodable, JSONEncodable, RawFileEncodable } from '@discordjs/util';
 import { WebSocketManager, WebSocketManagerOptions } from '@discordjs/ws';
 import { AsyncEventEmitter } from '@vladfrangu/async_event_emitter';
@@ -385,7 +393,7 @@ export abstract class AnonymousGuild extends BaseGuild {
   public vanityURLCode: string | null;
   public verificationLevel: GuildVerificationLevel;
   public bannerURL(options?: ImageURLOptions): string | null;
-  public splashURL(options?: ImageURLOptions): string | null;
+  public splashURL(options?: BaseImageURLOptions): string | null;
 }
 
 export class AutoModerationActionExecution {
@@ -461,8 +469,8 @@ export abstract class Application extends Base {
   public rpcOrigins: string[];
   public cover: string | null;
   public verifyKey: string | null;
-  public coverURL(options?: ImageURLOptions): string | null;
-  public iconURL(options?: ImageURLOptions): string | null;
+  public coverURL(options?: BaseImageURLOptions): string | null;
+  public iconURL(options?: BaseImageURLOptions): string | null;
   public toJSON(): unknown;
   public toString(): string | null;
 }
@@ -1663,7 +1671,7 @@ export class Guild extends AnonymousGuild {
   public get maximumBitrate(): number;
   public get maximumStageBitrate(): number;
   public createTemplate(name: string, description?: string): Promise<GuildTemplate>;
-  public discoverySplashURL(options?: ImageURLOptions): string | null;
+  public discoverySplashURL(options?: BaseImageURLOptions): string | null;
   public edit(options: GuildEditOptions): Promise<Guild>;
   public editOnboarding(options: GuildOnboardingEditOptions): Promise<GuildOnboarding>;
   public editWelcomeScreen(options: WelcomeScreenEditOptions): Promise<WelcomeScreen>;
@@ -1871,7 +1879,7 @@ export class GuildMember extends Base {
   public user: User;
   public get voice(): VoiceState;
   public avatarURL(options?: ImageURLOptions): string | null;
-  public avatarDecorationURL(options?: ImageURLOptions): string | null;
+  public avatarDecorationURL(options?: ImageURLOptions<StaticImageExtension>): string | null;
   public bannerURL(options?: ImageURLOptions): string | null;
   public ban(options?: BanOptions): Promise<void>;
   public disableCommunicationUntil(timeout: DateResolvable | null, reason?: string): Promise<GuildMember>;
@@ -1881,7 +1889,7 @@ export class GuildMember extends Base {
   public deleteDM(): Promise<DMChannel>;
   public displayAvatarURL(options?: ImageURLOptions): string;
   public displayBannerURL(options?: ImageURLOptions): string | null;
-  public displayAvatarDecorationURL(options?: ImageURLOptions): string | null;
+  public displayAvatarDecorationURL(options?: ImageURLOptions<StaticImageExtension>): string | null;
   public edit(options: GuildMemberEditOptions): Promise<GuildMember>;
   public isCommunicationDisabled(): this is GuildMember & {
     readonly communicationDisabledUntil: Date;
@@ -1948,9 +1956,9 @@ export class GuildPreview extends Base {
   public id: Snowflake;
   public name: string;
   public splash: string | null;
-  public discoverySplashURL(options?: ImageURLOptions): string | null;
+  public discoverySplashURL(options?: BaseImageURLOptions): string | null;
   public iconURL(options?: ImageURLOptions): string | null;
-  public splashURL(options?: ImageURLOptions): string | null;
+  public splashURL(options?: BaseImageURLOptions): string | null;
   public fetch(): Promise<GuildPreview>;
   public toJSON(): unknown;
   public toString(): string;
@@ -3055,7 +3063,7 @@ export class PartialGroupDMChannel extends BaseChannel {
   public icon: string | null;
   public recipients: PartialRecipient[];
   public ownerId: Snowflake | null;
-  public iconURL(options?: ImageURLOptions): string | null;
+  public iconURL(options?: BaseImageURLOptions): string | null;
   public fetchOwner(options?: BaseFetchOptions): Promise<User>;
   public toString(): ChannelMention;
 }
@@ -3250,9 +3258,9 @@ export class RichPresenceAssets {
   public smallText: string | null;
   public smallURL: string | null;
   public equals(assets: RichPresenceAssets): boolean;
-  public inviteCoverImageURL(options?: ImageURLOptions): string | null;
-  public largeImageURL(options?: ImageURLOptions): string | null;
-  public smallImageURL(options?: ImageURLOptions): string | null;
+  public inviteCoverImageURL(options?: BaseImageURLOptions): string | null;
+  public largeImageURL(options?: BaseImageURLOptions): string | null;
+  public smallImageURL(options?: BaseImageURLOptions): string | null;
 }
 
 export interface RoleColors {
@@ -3284,7 +3292,7 @@ export class BaseRole extends Base {
   public rawPosition: number;
   public icon: string | null;
   public unicodeEmoji: string | null;
-  public iconURL(options?: ImageURLOptions): string | null;
+  public iconURL(options?: BaseImageURLOptions): string | null;
   public toJSON(): unknown;
   public toString(): RoleMention;
 }
@@ -3706,7 +3714,7 @@ export class StickerPack extends Base {
   public name: string;
   public skuId: Snowflake;
   public stickers: Collection<Snowflake, Sticker>;
-  public bannerURL(options?: ImageURLOptions): string | null;
+  public bannerURL(options?: BaseImageURLOptions): string | null;
 }
 
 export class Sweepers {
@@ -3800,7 +3808,7 @@ export class Team extends Base {
   public get createdAt(): Date;
   public get createdTimestamp(): number;
 
-  public iconURL(options?: ImageURLOptions): string | null;
+  public iconURL(options?: BaseImageURLOptions): string | null;
   public toJSON(): unknown;
   public toString(): string;
 }
@@ -4043,9 +4051,9 @@ export class User extends Base {
   public get tag(): string;
   public username: string;
   public avatarURL(options?: ImageURLOptions): string | null;
-  public avatarDecorationURL(options?: ImageURLOptions): string | null;
+  public avatarDecorationURL(options?: ImageURLOptions<StaticImageExtension>): string | null;
   public bannerURL(options?: ImageURLOptions): string | null | undefined;
-  public guildTagBadgeURL(options?: ImageURLOptions): string | null;
+  public guildTagBadgeURL(options?: BaseImageURLOptions): string | null;
   public createDM(force?: boolean): Promise<DMChannel>;
   public deleteDM(): Promise<DMChannel>;
   public displayAvatarURL(options?: ImageURLOptions): string;

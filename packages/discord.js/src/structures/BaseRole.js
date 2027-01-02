@@ -114,7 +114,7 @@ export class BaseRole extends Base {
   /**
    * A link to the role's icon
    *
-   * @param {ImageURLOptions} [options={}] Options for the image URL
+   * @param {BaseImageURLOptions} [options={}] Options for the image URL
    * @returns {?string}
    */
   iconURL(options = {}) {

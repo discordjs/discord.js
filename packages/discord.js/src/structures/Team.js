@@ -99,7 +99,7 @@ export class Team extends Base {
   /**
    * A link to the team's icon.
    *
-   * @param {ImageURLOptions} [options={}] Options for the image URL
+   * @param {BaseImageURLOptions} [options={}] Options for the image URL
    * @returns {?string}
    */
   iconURL(options = {}) {

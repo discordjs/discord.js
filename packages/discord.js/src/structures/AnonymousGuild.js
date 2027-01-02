@@ -94,7 +94,7 @@ export class AnonymousGuild extends BaseGuild {
   /**
    * The URL to this guild's invite splash image.
    *
-   * @param {ImageURLOptions} [options={}] Options for the image URL
+   * @param {BaseImageURLOptions} [options={}] Options for the image URL
    * @returns {?string}
    */
   splashURL(options = {}) {
