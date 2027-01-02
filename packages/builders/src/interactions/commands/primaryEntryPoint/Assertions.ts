@@ -17,13 +17,13 @@ const namePredicate = z
 
 export const primaryEntryPointCommandPredicate = z.object({
 	contexts: z.array(z.enum(InteractionContextType)).optional(),
-	default_member_permissions: memberPermissionsPredicate.optional(),
+	default_member_permissions: memberPermissionsPredicate.nullish(),
 	description: z.string().min(1).max(100).optional(),
-	description_localizations: localeMapPredicate.optional(),
+	description_localizations: localeMapPredicate.nullish(),
 	handler: z.enum(EntryPointCommandHandlerType).optional(),
 	integration_types: z.array(z.enum(ApplicationIntegrationType)).optional(),
 	name: namePredicate,
-	name_localizations: localeMapPredicate.optional(),
+	name_localizations: localeMapPredicate.nullish(),
 	nsfw: z.boolean().optional(),
 	type: z.literal(ApplicationCommandType.PrimaryEntryPoint),
 });
