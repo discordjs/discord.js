@@ -126,6 +126,8 @@ export class WebSocketShard extends AsyncEventEmitter<WebSocketShardEventsMap> {
 
 	private readonly timeoutAbortControllers = new Collection<WebSocketShardEvents, AbortController>();
 
+	private reconnectController: AbortController | null = null;
+
 	private readonly strategy: IContextFetchingStrategy;
 
 	public readonly id: number;
@@ -322,6 +324,10 @@ export class WebSocketShard extends AsyncEventEmitter<WebSocketShardEventsMap> {
 
 	public async destroy(options: WebSocketShardDestroyOptions = {}) {
 		if (this.#status === WebSocketShardStatus.Idle) {
+			if(options.recover === undefined) {
+				this.reconnectController?.abort();
+			}
+
 			this.debug(['Tried to destroy a shard that was idle']);
 			return;
 		}
@@ -397,6 +403,12 @@ export class WebSocketShard extends AsyncEventEmitter<WebSocketShardEventsMap> {
 			// Lastly, remove the error event.
 			// Doing this earlier would cause a hard crash in case an error event fired on our `close` call
 			this.connection.onerror = null;
+
+			// closing a socket that is still connecting emits an error
+			if(this.connection.readyState === WebSocket.CONNECTING) {
+				this.connection.onerror = () => {};
+				this.connection.close();
+			}
 		} else {
 			this.debug(['Destroying a shard that has no connection; please open an issue on GitHub']);
 		}
@@ -406,7 +418,16 @@ export class WebSocketShard extends AsyncEventEmitter<WebSocketShardEventsMap> {
 		if (options.recover !== undefined) {
 			// There's cases (like no internet connection) where we immediately fail to connect,
 			// causing a very fast and draining reconnection loop.
-			await sleep(500);
+			const controller = new AbortController();
+			this.reconnectController = controller;
+			const cancelled = await sleep(500, false, { signal: controller.signal }).catch(() => true);
+			this.reconnectController = null;
+
+			if(cancelled) {
+				this.debug(['Reconnect cancelled by destroy()']);
+				return;
+			}
+
 			return this.internalConnect();
 		}
 	}
