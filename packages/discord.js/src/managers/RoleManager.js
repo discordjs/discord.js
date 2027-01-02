@@ -362,7 +362,7 @@ export class RoleManager extends CachedManager {
    */
 
   /**
-   * Options used to batch-update the positions of channels.
+   * Options used to batch-update the positions of roles.
    *
    * @typedef {Object} SetRolePositionsOptions
    * @property {string} [reason] The reason for changing the positions
