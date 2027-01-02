@@ -420,7 +420,8 @@ export function cleanContent(str, channel) {
  * @returns {string}
  */
 export function cleanCodeBlockContent(text) {
-  return text.replaceAll('```', '`\u200B``');
+  // Leave the last two backticks in each run intact to minimize zero-width spaces.
+  return text.replaceAll(/`{1,2}(?=``)/g, '$&\u200B');
 }
 
 /**
