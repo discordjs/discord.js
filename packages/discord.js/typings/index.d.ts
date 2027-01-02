@@ -197,6 +197,7 @@ import {
   PermissionFlagsBits,
   PollLayoutType,
   ReactionType,
+  RESTAPIAttachment,
   RESTAPIInteractionCallbackActivityInstanceResource,
   RESTAPIInteractionCallbackObject,
   RESTAPIInteractionCallbackResourceObject,
@@ -6473,6 +6474,7 @@ export interface AttachmentPayload {
   description?: string;
   duration?: number;
   name?: string;
+  spoiler?: boolean;
   title?: string;
   waveform?: string;
 }
@@ -7307,8 +7309,14 @@ export interface MessageCreateOptions extends BaseMessageCreateOptions {
 export interface GuildForumThreadMessageCreateOptions
   extends BaseMessageSendOptions, MessageOptionsFlags, MessageOptionsStickers {}
 
+export interface MessageEditAttachmentData {
+  description?: string;
+  id: Snowflake;
+  spoiler?: boolean;
+}
+
 export interface MessageEditOptions extends BaseMessageOptions {
-  attachments?: readonly (Attachment | JSONEncodable<APIAttachment>)[];
+  attachments?: readonly (Attachment | JSONEncodable<RESTAPIAttachment> | MessageEditAttachmentData)[];
   flags?:
     | BitFieldResolvable<
         Extract<MessageFlagsString, 'IsComponentsV2' | 'SuppressEmbeds'>,
