@@ -9,10 +9,10 @@ import {
 } from 'discord-api-types/v10';
 import { Structure } from '../Structure.js';
 import { kData } from '../utils/symbols.js';
-import { isFieldSet, isIdSet } from '../utils/type-guards.js';
+import { isEnumValue, isFieldSet, isIdSet } from '../utils/type-guards.js';
 import type { Partialize } from '../utils/types.js';
 
-const StickerFormatExtensionMap = {
+export const StickerFormatExtensionMap = {
 	[StickerFormatType.PNG]: ImageFormat.PNG,
 	[StickerFormatType.APNG]: ImageFormat.PNG,
 	[StickerFormatType.Lottie]: ImageFormat.Lottie,
@@ -112,8 +112,10 @@ export class Sticker<Omitted extends keyof APISticker | '' = ''> extends Structu
 	 * Get the URL to the sticker
 	 */
 	public get url() {
-		return isIdSet(this[kData].id) && isFieldSet(this[kData], 'format_type', 'number')
-			? `${RouteBases.cdn}${CDNRoutes.sticker(this[kData].id.toString(), StickerFormatExtensionMap[this[kData].format_type] as StickerFormat)}`
+		return isIdSet(this[kData].id) &&
+			isFieldSet(this[kData], 'format_type', 'number') &&
+			isEnumValue(this[kData].format_type, StickerFormatType)
+			? `${this[kData].format_type === StickerFormatType.GIF ? RouteBases.media : RouteBases.cdn}${CDNRoutes.sticker(this[kData].id.toString(), StickerFormatExtensionMap[this[kData].format_type])}`
 			: null;
 	}
 

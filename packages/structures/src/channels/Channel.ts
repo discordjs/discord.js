@@ -1,9 +1,9 @@
 import { DiscordSnowflake } from '@sapphire/snowflake';
-import type { APIChannel, APIPartialChannel, ChannelType, ChannelFlags } from 'discord-api-types/v10';
+import { type APIChannel, type APIPartialChannel, type ChannelType, ChannelFlags } from 'discord-api-types/v10';
 import { ChannelFlagsBitField } from '../bitfields/ChannelFlagsBitField.js';
 import { Structure } from '../Structure.js';
 import { kData } from '../utils/symbols.js';
-import { isFieldSet, isIdSet } from '../utils/type-guards.js';
+import { isEnumValue, isFieldSet, isIdSet } from '../utils/type-guards.js';
 import type { Partialize } from '../utils/types.js';
 import type { ChannelPermissionMixin } from './mixins/ChannelPermissionMixin.js';
 import type { ChannelWebhookMixin } from './mixins/ChannelWebhookMixin.js';
@@ -82,8 +82,8 @@ export class Channel<
 	 * to null, respecting Omit behaviors
 	 */
 	public get flags() {
-		return isFieldSet(this[kData], 'flags', 'number')
-			? new ChannelFlagsBitField(this[kData].flags as ChannelFlags)
+		return isFieldSet(this[kData], 'flags', 'number') && isEnumValue(this[kData].flags, ChannelFlags)
+			? new ChannelFlagsBitField(this[kData].flags)
 			: null;
 	}
 

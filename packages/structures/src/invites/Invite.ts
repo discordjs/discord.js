@@ -114,8 +114,8 @@ export class Invite<Omitted extends keyof APIActualInvite | '' = 'created_at' | 
 
 		const createdTimestamp = this.createdTimestamp;
 		const maxAge = this.maxAge;
-		if (createdTimestamp && maxAge) {
-			this[kExpiresTimestamp] = createdTimestamp + (maxAge as number) * 1_000;
+		if (createdTimestamp && typeof maxAge === 'number') {
+			this[kExpiresTimestamp] = createdTimestamp + maxAge * 1_000;
 		}
 
 		return this[kExpiresTimestamp];

@@ -4,7 +4,6 @@ import {
 	ImageFormat,
 	RouteBases,
 	type APIUser,
-	type DefaultUserAvatarAssets,
 	type UserAvatarFormat,
 	type UserBannerFormat,
 	type UserFlags,
@@ -12,7 +11,7 @@ import {
 import { UserFlagsBitField } from '../bitfields/UserFlagsBitField.js';
 import { Structure } from '../Structure.js';
 import { kData } from '../utils/symbols.js';
-import { isFieldSet, isIdSet } from '../utils/type-guards.js';
+import { defaultUserAvatarIndex, isFieldSet, isIdSet } from '../utils/type-guards.js';
 import type { Partialize } from '../utils/types.js';
 
 /**
@@ -91,13 +90,8 @@ export class User<Omitted extends keyof APIUser | '' = ''> extends Structure<API
 	 * Get the URL to the user's default avatar
 	 */
 	public get defaultAvatarURL() {
-		return isIdSet(this[kData].id)
-			? `${RouteBases.cdn}${CDNRoutes.defaultUserAvatar(
-					(isFieldSet(this[kData], 'discriminator', 'string') && this[kData].discriminator.length === 4
-						? Number(this[kData].discriminator) % 5
-						: Number(BigInt(this[kData].id) >> 22n) % 6) as DefaultUserAvatarAssets,
-				)}`
-			: null;
+		const asset = defaultUserAvatarIndex(this[kData]);
+		return asset ? `${RouteBases.cdn}${CDNRoutes.defaultUserAvatar(asset)}` : null;
 	}
 
 	/**

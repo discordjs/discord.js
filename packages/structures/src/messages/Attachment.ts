@@ -1,9 +1,9 @@
-import type { APIAttachment, AttachmentFlags } from 'discord-api-types/v10';
+import { type APIAttachment, AttachmentFlags } from 'discord-api-types/v10';
 import { AttachmentFlagsBitField } from '../bitfields/AttachmentFlagsBitField.js';
 import { Structure } from '../Structure.js';
 import { dateToDiscordISOTimestamp } from '../utils/optimization.js';
 import { kClipCreatedTimestamp, kData } from '../utils/symbols.js';
-import { isFieldSet } from '../utils/type-guards.js';
+import { isEnumValue, isFieldSet } from '../utils/type-guards.js';
 import type { Partialize } from '../utils/types.js';
 
 /**
@@ -159,8 +159,8 @@ export class Attachment<Omitted extends keyof APIAttachment | '' = 'clip_created
 	 * Attachment flags combined as a bitfield
 	 */
 	public get flags() {
-		return isFieldSet(this[kData], 'flags', 'number')
-			? new AttachmentFlagsBitField(this[kData].flags as AttachmentFlags)
+		return isFieldSet(this[kData], 'flags', 'number') && isEnumValue(this[kData].flags, AttachmentFlags)
+			? new AttachmentFlagsBitField(this[kData].flags)
 			: null;
 	}
 

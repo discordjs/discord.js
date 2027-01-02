@@ -1,3 +1,6 @@
+import type { DefaultUserAvatarAssets } from 'discord-api-types/v10';
+import type { EnumLike } from './types.js';
+
 export function isIdSet(id: unknown): id is bigint | string {
 	return typeof id === 'string' || typeof id === 'bigint';
 }
@@ -31,6 +34,13 @@ export function isFieldSet<Value extends object, Key extends string, Type extend
 	return hasProperty(data, fieldName) && typeof data[fieldName] === type;
 }
 
+export function isEnumValue<Enum extends EnumLike<unknown, string | number | bigint>, Key extends keyof Enum>(
+	value: Enum[Key],
+	type: Enum,
+): value is Enum[Key] {
+	return Object.entries(type).some(([_, val]) => val === value);
+}
+
 /**
  * This typeguard will determine whether a specified array field is the specified
  * type.
@@ -51,4 +61,13 @@ export function isArrayFieldSet<Type extends TypeofType, Index extends number>(
 				typeof array[targetIndex] === type
 			: false
 		: false;
+}
+
+export function defaultUserAvatarIndex<Value extends { id: unknown }>(data: Value) {
+	if (isFieldSet(data, 'discriminator', 'string') && data.discriminator.length === 4) {
+		return (Number(data.discriminator) % 5) as DefaultUserAvatarAssets;
+	} else if (isIdSet(data.id)) {
+		return (Number(BigInt(data.id) >> 22n) % 6) as DefaultUserAvatarAssets;
+	}
+	return null;
 }

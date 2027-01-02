@@ -1,9 +1,9 @@
 import { DiscordSnowflake } from '@sapphire/snowflake';
-import type { SKUFlags, APISKU } from 'discord-api-types/v10';
+import { SKUFlags, type APISKU } from 'discord-api-types/v10';
 import { SKUFlagsBitField } from '../bitfields/SKUFlagsBitField.js';
 import { Structure } from '../Structure.js';
 import { kData } from '../utils/symbols.js';
-import { isIdSet, isFieldSet } from '../utils/type-guards.js';
+import { isIdSet, isFieldSet, isEnumValue } from '../utils/type-guards.js';
 import type { Partialize } from '../utils/types.js';
 
 /**
@@ -65,7 +65,9 @@ export class SKU<Omitted extends keyof APISKU | '' = ''> extends Structure<APISK
 	 * SKU flags combined as a bitfield
 	 */
 	public get flags() {
-		return isFieldSet(this[kData], 'flags', 'number') ? new SKUFlagsBitField(this[kData].flags as SKUFlags) : null;
+		return isFieldSet(this[kData], 'flags', 'number') && isEnumValue(this[kData].flags, SKUFlags)
+			? new SKUFlagsBitField(this[kData].flags)
+			: null;
 	}
 
 	/**

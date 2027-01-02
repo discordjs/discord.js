@@ -1,8 +1,8 @@
-import type { ActivityFlags, GatewayActivity, ActivityType } from 'discord-api-types/v10';
+import { ActivityFlags, type GatewayActivity, type ActivityType } from 'discord-api-types/v10';
 import { ActivityFlagsBitField } from '../../bitfields/ActivityFlagsBitField.js';
 import { Structure } from '../../Structure.js';
 import { kData } from '../../utils/symbols.js';
-import { isFieldSet } from '../../utils/type-guards.js';
+import { isEnumValue, isFieldSet } from '../../utils/type-guards.js';
 import type { Partialize } from '../../utils/types.js';
 
 /**
@@ -120,8 +120,8 @@ export class Activity<Omitted extends keyof GatewayActivity | '' = ''> extends S
 	 * @see {@link https://docs.discord.com/developers/events/gateway-events#activity-object-activity-flags}
 	 */
 	public get flags() {
-		return isFieldSet(this[kData], 'flags', 'number')
-			? new ActivityFlagsBitField(this[kData].flags as ActivityFlags)
+		return isFieldSet(this[kData], 'flags', 'number') && isEnumValue(this[kData].flags, ActivityFlags)
+			? new ActivityFlagsBitField(this[kData].flags)
 			: null;
 	}
 }
