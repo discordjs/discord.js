@@ -112,7 +112,7 @@ export class InteractionResponses {
    *   .catch(console.error);
    * @example
    * // Create an ephemeral reply with an embed
-   * const embed = new EmbedBuilder().setDescription('Pong!');
+   * const embed = { description: 'Pong!' };
    *
    * interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral })
    *   .then(() => console.log('Reply sent.'))
@@ -301,7 +301,8 @@ export class InteractionResponses {
   /**
    * Shows a modal component
    *
-   * @param {ModalBuilder|ModalComponentData|APIModalInteractionResponseCallbackData} modal The modal to show
+   * @param {JSONEncodable<APIModalInteractionResponseCallbackData>|ModalComponentData|
+   * APIModalInteractionResponseCallbackData} modal The modal to show
    * @param {ShowModalOptions} [options={}] The options for sending this interaction response
    * @returns {Promise<InteractionCallbackResponse|undefined>}
    */

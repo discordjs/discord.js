@@ -286,3 +286,8 @@ export class ShardClientUtil {
     }
   }
 }
+
+/**
+ * @external MessagePort
+ * @see {@link https://nodejs.org/api/worker_threads.html#class-messageport}
+ */

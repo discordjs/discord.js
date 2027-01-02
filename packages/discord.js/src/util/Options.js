@@ -203,6 +203,11 @@ export class Options extends null {
  */
 
 /**
+ * @external WebSocketManagerOptions
+ * @see {@link https://discord.js.org/docs/packages/ws/stable/WebSocketManagerOptions:Interface}
+ */
+
+/**
  * @external IShardingStrategy
  * @see {@link https://discord.js.org/docs/packages/ws/stable/IShardingStrategy:Interface}
  */

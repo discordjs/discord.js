@@ -49,7 +49,7 @@ export class Poll extends Base {
     /**
      * The answers of this poll
      *
-     * @type {Collection<number, PollAnswer|PartialPollAnswer>}
+     * @type {Collection<number, PollAnswer>}
      */
     this.answers = new Collection();
 

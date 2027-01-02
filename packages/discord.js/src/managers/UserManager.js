@@ -111,7 +111,9 @@ export class UserManager extends CachedManager {
    * Sends a message to a user.
    *
    * @param {UserResolvable} user The UserResolvable to identify
-   * @param {string|MessagePayload|MessageCreateOptions} options The options to provide
+   * @param {string|MessagePayload|MessageCreateOptions|JSONEncodable<RESTPostAPIChannelMessageJSONBody>|
+   * FileBodyEncodable<RESTPostAPIChannelMessageJSONBody>} options
+   * The options to provide
    * @returns {Promise<Message>}
    */
   async send(user, options) {

@@ -31,6 +31,11 @@
  */
 
 /**
+ * @external APIApplicationCommandInteractionData
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10#APIApplicationCommandInteractionData}
+ */
+
+/**
  * @external APIApplicationCommandOption
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10#APIApplicationCommandOption}
  */
@@ -57,7 +62,7 @@
 
 /**
  * @external APIChannelSelectComponent
- * @see {@link https://discord-api-types.dev/api/discord-api-types-v10#APIChannelSelectComponent}
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIChannelSelectComponent}
  */
 
 /**
@@ -68,6 +73,26 @@
 /**
  * @external APICollapsibleItem
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APICollapsibleItem}
+ */
+
+/**
+ * @external APICollectibles
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APICollectibles}
+ */
+
+/**
+ * @external APIComponentInCollapsibleItem
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10#APIComponentInCollapsibleItem}
+ */
+
+/**
+ * @external APIComponentInContainer
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10#APIComponentInContainer}
+ */
+
+/**
+ * @external APIComponentInLabel
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10#APIComponentInLabel}
  */
 
 /**
@@ -142,7 +167,7 @@
 
 /**
  * @external APIInteractionDataResolvedChannel
- * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIInteractionDataResolvedChannel}
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10#APIInteractionDataResolvedChannel}
  */
 
 /**
@@ -153,6 +178,11 @@
 /**
  * @external APIInteractionGuildMember
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIInteractionGuildMember}
+ */
+
+/**
+ * @external APILabelComponent
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APILabelComponent}
  */
 
 /**
@@ -197,7 +227,12 @@
 
 /**
  * @external APIMessageInteractionMetadata
- * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIMessageInteractionMetadata}
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10#APIMessageInteractionMetadata}
+ */
+
+/**
+ * @external APIMessageSharedClientTheme
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIMessageSharedClientTheme}
  */
 
 /**
@@ -266,8 +301,18 @@
  */
 
 /**
+ * @external APISectionAccessoryComponent
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10#APISectionAccessoryComponent}
+ */
+
+/**
  * @external APISectionComponent
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APISectionComponent}
+ */
+
+/**
+ * @external APISoundboardSound
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APISoundboardSound}
  */
 
 /**
@@ -278,6 +323,11 @@
 /**
  * @external APIStringSelectComponent
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APIStringSelectComponent}
+ */
+
+/**
+ * @external APITextDisplayComponent
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/APITextDisplayComponent}
  */
 
 /**
@@ -308,6 +358,11 @@
 /**
  * @external ApplicationCommandType
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/ApplicationCommandType}
+ */
+
+/**
+ * @external ApplicationCommandOptionAllowedChannelType
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10#ApplicationCommandOptionAllowedChannelType}
  */
 
 /**
@@ -396,6 +451,16 @@
  */
 
 /**
+ * @external EmbedFlags
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/EmbedFlags}
+ */
+
+/**
+ * @external EmbedMediaFlags
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/EmbedMediaFlags}
+ */
+
+/**
  * @external EntitlementType
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/EntitlementType}
  */
@@ -442,6 +507,11 @@
 /**
  * @external GatewayPresenceUpdateData
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/GatewayPresenceUpdateData}
+ */
+
+/**
+ * @external GatewayRequestChannelInfoField
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/GatewayRequestChannelInfoField}
  */
 
 /**
@@ -665,13 +735,28 @@
  */
 
 /**
+ * @external RESTAPIPoll
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/RESTAPIPoll}
+ */
+
+/**
  * @external RESTGetAPIGuildThreadsResult
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10#RESTGetAPIGuildThreadsResult}
  */
 
 /**
+ * @external RESTGetAPIInviteTargetUsersJobStatusResult
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/RESTGetAPIInviteTargetUsersJobStatusResult}
+ */
+
+/**
  * @external RESTJSONErrorCodes
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/RESTJSONErrorCodes}
+ */
+
+/**
+ * @external SeparatorSpacingSize
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/SeparatorSpacingSize}
  */
 
 /**
@@ -710,6 +795,11 @@
  */
 
 /**
+ * @external SubscriptionStatus
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/SubscriptionStatus}
+ */
+
+/**
  * @external TeamMemberMembershipState
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/TeamMemberMembershipState}
  */
@@ -745,6 +835,11 @@
  */
 
 /**
+ * @external UnfurledMediaItemFlags
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/UnfurledMediaItemFlags}
+ */
+
+/**
  * @external UserFlags
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/enum/UserFlags}
  */
@@ -767,6 +862,11 @@
 /**
  * @external RESTPatchAPIChannelMessageJSONBody
  * @see {@link https://discord-api-types.dev/api/discord-api-types-v10/interface/RESTPatchAPIChannelMessageJSONBody}
+ */
+
+/**
+ * @external RESTPostAPIApplicationCommandsJSONBody
+ * @see {@link https://discord-api-types.dev/api/discord-api-types-v10#RESTPostAPIApplicationCommandsJSONBody}
  */
 
 /**

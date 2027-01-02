@@ -16,7 +16,7 @@ export class PollAnswer extends Base {
      * The {@link Poll} this answer is part of
      *
      * @name PollAnswer#poll
-     * @type {Poll|PartialPoll}
+     * @type {Poll}
      * @readonly
      */
     Object.defineProperty(this, 'poll', { value: poll });

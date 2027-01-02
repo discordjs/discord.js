@@ -80,12 +80,13 @@ export class TextBasedChannel {
    *
    * @typedef {Object} BaseMessageOptions
    * @property {?string} [content=''] The content for the message. This can only be `null` when editing a message.
-   * @property {Array<(EmbedBuilder|Embed|APIEmbed)>} [embeds] The embeds for the message
+   * @property {Array<(JSONEncodable<APIEmbed>|Embed|APIEmbed)>} [embeds] The embeds for the message
    * @property {MessageMentionOptions} [allowedMentions] Which mentions should be parsed from the message content
    * (see {@link https://discord.com/developers/docs/resources/message#allowed-mentions-object here} for more details)
    * @property {Array<(Attachment|AttachmentPayload|BufferResolvable|RawFileEncodable|Stream)>} [files]
    * The files to send with the message.
-   * @property {Array<(ActionRowBuilder|MessageTopLevelComponent|APIMessageTopLevelComponent)>} [components]
+   * @property {Array<(JSONEncodable<APIMessageTopLevelComponent>|MessageTopLevelComponent|
+   * APIMessageTopLevelComponent)>} [components]
    * Action rows containing interactive components for the message (buttons, select menus) and other
    * top-level components.
    * <info>When using components v2, the flag {@link MessageFlags.IsComponentsV2} needs to be set
@@ -96,7 +97,7 @@ export class TextBasedChannel {
    * The base message options for messages including a poll.
    *
    * @typedef {BaseMessageOptions} BaseMessageOptionsWithPoll
-   * @property {PollData} [poll] The poll to send with the message
+   * @property {JSONEncodable<RESTAPIPoll>|PollData} [poll] The poll to send with the message
    */
 
   /**
@@ -109,6 +110,8 @@ export class TextBasedChannel {
    * @property {boolean} [enforceNonce] Whether the nonce should be checked for uniqueness in the past few minutes.
    * If another message was created by the same author with the same nonce,
    * that message will be returned and no new message will be created
+   * @property {JSONEncodable<APIMessageSharedClientTheme>|SharedClientTheme} [sharedClientTheme]
+   * The shared client theme to send with the message
    * @property {StickerResolvable[]} [stickers=[]] The stickers to send in the message
    * @property {MessageFlags} [flags] Which flags to set for the message.
    * <info>Only {@link MessageFlags.SuppressEmbeds}, {@link MessageFlags.SuppressNotifications},

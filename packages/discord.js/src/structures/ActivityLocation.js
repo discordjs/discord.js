@@ -41,7 +41,7 @@ export class ActivityLocation extends Base {
   /**
    * The channel of this activity location
    *
-   * @type {?Channel}
+   * @type {?BaseChannel}
    * @readonly
    */
   get channel() {

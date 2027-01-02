@@ -31,6 +31,7 @@ import {
   APIChannelSelectComponent,
   APIComponentInActionRow,
   APIComponentInContainer,
+  APIComponentInLabel,
   APIComponentInMessageActionRow,
   APIComponentInModalActionRow,
   APIContainerComponent,
@@ -86,6 +87,7 @@ import {
   APIPollAnswer,
   APIRole,
   APIRoleSelectComponent,
+  APISectionAccessoryComponent,
   APISectionComponent,
   APISelectMenuComponent,
   APISelectMenuDefaultValue,
@@ -339,7 +341,7 @@ export type ComponentInLabelData =
   | UserSelectMenuComponentData;
 
 export interface LabelData extends BaseComponentData<ComponentType.Label> {
-  component: ComponentInLabelData;
+  component: ComponentInLabelData | JSONEncodable<APIComponentInLabel>;
   description?: string;
   label: string;
 }
@@ -2767,7 +2769,7 @@ export class MessagePayload {
     extra?: MessagePayloadOption,
   ): MessagePayload;
   public static resolveFile(
-    fileLike: AttachmentPayload | BufferResolvable | JSONEncodable<AttachmentPayload> | Stream,
+    fileLike: AttachmentPayload | BufferResolvable | RawFileEncodable | Stream,
   ): Promise<RawFile>;
 
   public makeContent(): string | undefined;
@@ -2816,7 +2818,12 @@ export interface MessageReactionAddEventDetails extends MessageReactionEventDeta
 }
 
 export interface ModalComponentData {
-  components: readonly (LabelData | TextDisplayComponentData)[];
+  components: readonly (
+    | JSONEncodable<APILabelComponent>
+    | JSONEncodable<APITextDisplayComponent>
+    | LabelData
+    | TextDisplayComponentData
+  )[];
   customId: string;
   title: string;
 }
@@ -3331,8 +3338,12 @@ export class RoleFlagsBitField extends BitField<RoleFlagsString> {
 }
 
 export interface SectionComponentData extends BaseComponentData<ComponentType.Section> {
-  accessory: ButtonComponentData | ThumbnailComponentData | OverflowMenuComponentData;
-  components: readonly TextDisplayComponentData[];
+  accessory:
+    | ButtonComponentData
+    | JSONEncodable<APISectionAccessoryComponent>
+    | OverflowMenuComponentData
+    | ThumbnailComponentData;
+  components: readonly (JSONEncodable<APITextDisplayComponent> | TextDisplayComponentData)[];
 }
 
 export class SectionComponent<
@@ -5191,7 +5202,15 @@ export class UserManager extends CachedManager<Snowflake, User, UserResolvable> 
   public createDM(user: UserResolvable, options?: BaseFetchOptions): Promise<DMChannel>;
   public deleteDM(user: UserResolvable): Promise<DMChannel>;
   public fetch(user: UserResolvable, options?: BaseFetchOptions): Promise<User>;
-  public send(user: UserResolvable, options: MessageCreateOptions | MessagePayload | string): Promise<Message<false>>;
+  public send(
+    user: UserResolvable,
+    options:
+      | FileBodyEncodable<RESTPostAPIChannelMessageJSONBody>
+      | JSONEncodable<RESTPostAPIChannelMessageJSONBody>
+      | MessageCreateOptions
+      | MessagePayload
+      | string,
+  ): Promise<Message<false>>;
 }
 
 export class VoiceStateManager extends CachedManager<Snowflake, VoiceState, typeof VoiceState> {
