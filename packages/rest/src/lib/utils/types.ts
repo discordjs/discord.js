@@ -2,7 +2,7 @@ import type { Readable } from 'node:stream';
 import type { ReadableStream } from 'node:stream/web';
 import type { Collection } from '@discordjs/collection';
 import type { Awaitable, RawFile } from '@discordjs/util';
-import type { Agent, Dispatcher, Headers, RequestInit, BodyInit, Response } from 'undici';
+import type { Agent, Dispatcher, Headers, BodyInit, Response } from 'undici';
 import type { IHandler } from '../interfaces/Handler.js';
 
 export interface RestEvents {
@@ -83,9 +83,13 @@ export interface RESTOptions {
 	invalidRequestWarningInterval: number;
 	/**
 	 * The method called to perform the actual HTTP request given a url and web `fetch` options
-	 * For example, to use global fetch, simply provide `makeRequest: fetch`
+	 * To use the global fetch, provide `makeRequest: fetch`.
+	 *
+	 * To access the configured dispatcher in a custom strategy, type the second parameter as
+	 * {@link DispatcherRequestInit}. When using an Undici 8 dispatcher with a version of Node.js
+	 * whose built-in fetch expects the legacy dispatcher API, wrap it in Undici's `Dispatcher1Wrapper`.
 	 */
-	makeRequest(url: string, init: RequestInit): Promise<ResponseLike>;
+	makeRequest(url: string, init: RequestInitLike): Promise<ResponseLike>;
 	/**
 	 * The media proxy path
 	 *
@@ -247,7 +251,7 @@ export interface APIRequest {
 	/**
 	 * Additional HTTP options for this request
 	 */
-	options: RequestInit;
+	options: DispatcherRequestInit;
 	/**
 	 * The full path used to make the request
 	 */
@@ -262,13 +266,31 @@ export interface APIRequest {
 	route: string;
 }
 
+/**
+ * Options passed to a REST request strategy.
+ */
+export interface RequestInitLike extends Pick<RequestInit, 'body' | 'signal'> {
+	method: string;
+	headers: Record<string, string>;
+}
+
+/**
+ * Request options for strategies that support an Undici dispatcher.
+ */
+export interface DispatcherRequestInit extends RequestInitLike {
+	/**
+	 * The per-request dispatcher, falling back to the REST instance's agent.
+	 */
+	dispatcher?: Dispatcher | undefined;
+}
+
 export interface ResponseLike extends Pick<
 	Response,
 	'arrayBuffer' | 'bodyUsed' | 'json' | 'ok' | 'status' | 'statusText' | 'text'
 > {
-	body: Readable | ReadableStream | null;
+	body: Readable | ReadableStream | globalThis.ReadableStream | null;
 	clone?(): ResponseLike;
-	headers: Pick<Headers, typeof Symbol.iterator | 'get' | 'has'>;
+	headers: Pick<Headers, 'get' | 'has'> & Iterable<[string, string]>;
 }
 
 export interface InvalidRequestWarningData {

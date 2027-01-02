@@ -83,7 +83,7 @@ test('resolveBody', async () => {
 		const fd = new globalThis.FormData();
 		fd.append('key', 'value');
 
-		const resolved = await resolveBody(fd as UndiciFormData);
+		const resolved = await resolveBody(fd);
 
 		expect(resolved).toBeInstanceOf(UndiciFormData);
 		expect([...(resolved as UndiciFormData).entries()]).toStrictEqual([['key', 'value']]);
@@ -132,4 +132,29 @@ test('use passed undici request', async () => {
 
 	expect(await api.post('/simplePost')).toStrictEqual({ test: true });
 	expect(makeRequestMock).toHaveBeenCalledTimes(1);
+});
+
+test('resolveBody preserves global FormData fields and files', async () => {
+	const fd = new globalThis.FormData();
+	fd.append('message', 'Hello');
+	fd.append('file', new globalThis.Blob(['hello world']), 'example.txt');
+
+	const resolved = await resolveBody(fd);
+
+	expect(resolved).toBeInstanceOf(UndiciFormData);
+
+	if (!(resolved instanceof UndiciFormData)) {
+		throw new TypeError('Expected UndiciFormData');
+	}
+
+	expect(resolved.get('message')).toBe('Hello');
+
+	const file = resolved.get('file');
+
+	if (file === null || typeof file === 'string') {
+		throw new TypeError('Expected an uploaded file');
+	}
+
+	expect(file.name).toBe('example.txt');
+	expect(await file.text()).toBe('hello world');
 });
