@@ -1,5 +1,6 @@
 import { AsyncQueue } from '@sapphire/async-queue';
 import type { RequestInit } from 'undici';
+import { RateLimitError } from '../errors/RateLimitError.js';
 import type { IHandler } from '../interfaces/Handler.js';
 import type { REST } from '../REST.js';
 import { RESTEvents } from '../utils/constants.js';
@@ -219,6 +220,7 @@ export class SequentialHandler implements IHandler {
 	 * @param options - The fetch options needed to make the request
 	 * @param requestData - Extra data from the user's request needed for errors and additional processing
 	 * @param retries - The number of retries this request has already attempted (recursion)
+	 * @param rateLimitRetries - The number of times this request has already been retried after a 429 (recursion)
 	 */
 	private async runRequest(
 		routeId: RouteData,
@@ -226,6 +228,7 @@ export class SequentialHandler implements IHandler {
 		options: RequestInit,
 		requestData: HandlerRequestData,
 		retries = 0,
+		rateLimitRetries = 0,
 	): Promise<ResponseLike> {
 		/*
 		 * After calculations have been done, pre-emptively stop further requests
@@ -311,7 +314,7 @@ export class SequentialHandler implements IHandler {
 		// Retry requested
 		if (res === null) {
 			// eslint-disable-next-line no-param-reassign
-			return this.runRequest(routeId, url, options, requestData, ++retries);
+			return this.runRequest(routeId, url, options, requestData, ++retries, rateLimitRetries);
 		}
 
 		const status = res.status;
@@ -435,8 +438,27 @@ export class SequentialHandler implements IHandler {
 					`  Retry After    : ${retryAfter}ms`,
 					`  Sublimit       : ${sublimitTimeout ? `${sublimitTimeout}ms` : 'None'}`,
 					`  Scope          : ${scope}`,
+					`  Retries        : ${rateLimitRetries}/${this.manager.options.maxRateLimitRetries}`,
 				].join('\n'),
 			);
+
+			// A rate limit that keeps being reported as expired would retry this request forever, so give up once the
+			// dedicated 429 budget is spent. This is separate from the network and server error retries.
+			if (rateLimitRetries >= this.manager.options.maxRateLimitRetries) {
+				throw new RateLimitError({
+					global: isGlobal,
+					method,
+					url,
+					route: routeId.bucketRoute,
+					majorParameter: this.majorParameter,
+					hash: this.hash,
+					limit,
+					timeToReset: timeout,
+					retryAfter,
+					sublimitTimeout: sublimitTimeout ?? 0,
+					scope,
+				});
+			}
 
 			// If caused by a sublimit, wait it out here so other requests on the route can be handled
 			if (sublimitTimeout) {
@@ -463,12 +485,12 @@ export class SequentialHandler implements IHandler {
 			}
 
 			// Since this is not a server side issue, the next request should pass, so we don't bump the retries counter
-			return this.runRequest(routeId, url, options, requestData, retries);
+			return this.runRequest(routeId, url, options, requestData, retries, rateLimitRetries + 1);
 		} else {
 			const handled = await handleErrors(this.manager, res, method, url, requestData, retries, routeId);
 			if (handled === null) {
 				// eslint-disable-next-line no-param-reassign
-				return this.runRequest(routeId, url, options, requestData, ++retries);
+				return this.runRequest(routeId, url, options, requestData, ++retries, rateLimitRetries);
 			}
 
 			return handled;
