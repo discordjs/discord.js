@@ -41,8 +41,6 @@ export class AvatarDecorationData<Omitted extends keyof APIAvatarDecorationData 
 
 	/**
 	 * Get the URL to the asset of this avatar decoration
-	 *
-	 * @returns the URL to the asset of this avatar decoration
 	 */
 	public assetURL() {
 		return isFieldSet(this[kData], 'asset', 'string')
