@@ -16,6 +16,7 @@ import { GuildApplicationCommandManager } from '../managers/GuildApplicationComm
 import { GuildBanManager } from '../managers/GuildBanManager.js';
 import { GuildChannelManager } from '../managers/GuildChannelManager.js';
 import { GuildEmojiManager } from '../managers/GuildEmojiManager.js';
+import { GuildIntegrationManager } from '../managers/GuildIntegrationManager.js';
 import { GuildInviteManager } from '../managers/GuildInviteManager.js';
 import { GuildMemberManager } from '../managers/GuildMemberManager.js';
 import { GuildScheduledEventManager } from '../managers/GuildScheduledEventManager.js';
@@ -35,8 +36,8 @@ import { GuildAuditLogs } from './GuildAuditLogs.js';
 import { GuildOnboarding } from './GuildOnboarding.js';
 import { GuildPreview } from './GuildPreview.js';
 import { GuildTemplate } from './GuildTemplate.js';
-import { Integration } from './Integration.js';
 import { Message } from './Message.js';
+import { VoiceRegion } from './VoiceRegion.js';
 import { Webhook } from './Webhook.js';
 import { WelcomeScreen } from './WelcomeScreen.js';
 
@@ -134,6 +135,13 @@ export class Guild extends AnonymousGuild {
      * @type {GuildSoundboardSoundManager}
      */
     this.soundboardSounds = new GuildSoundboardSoundManager(this);
+
+    /**
+     * A manager of the integrations of this guild
+     *
+     * @type {GuildIntegrationManager}
+     */
+    this.integrations = new GuildIntegrationManager(this);
 
     if (!data) return;
     if (data.unavailable) {
@@ -682,25 +690,6 @@ export class Guild extends AnonymousGuild {
   }
 
   /**
-   * Fetches a collection of integrations to this guild.
-   * Resolves with a collection mapping integrations by their ids.
-   *
-   * @returns {Promise<Collection<Snowflake|string, Integration>>}
-   * @example
-   * // Fetch integrations
-   * guild.fetchIntegrations()
-   *   .then(integrations => console.log(`Fetched ${integrations.size} integrations`))
-   *   .catch(console.error);
-   */
-  async fetchIntegrations() {
-    const data = await this.client.rest.get(Routes.guildIntegrations(this.id));
-    return data.reduce(
-      (collection, integration) => collection.set(integration.id, new Integration(this.client, integration, this)),
-      new Collection(),
-    );
-  }
-
-  /**
    * Fetches a collection of templates from this guild.
    * Resolves with a collection mapping templates by their codes.
    *
@@ -770,6 +759,24 @@ export class Guild extends AnonymousGuild {
     this.vanityURLUses = data.uses;
 
     return data;
+  }
+
+  /**
+   * Fetches the available voice regions for the guild.
+   * Unlike {@link Client#fetchVoiceRegions}, this includes VIP regions when the guild is VIP-enabled.
+   *
+   * @returns {Promise<Collection<string, VoiceRegion>>}
+   * @example
+   * // Fetch voice regions, including any VIP regions
+   * guild.fetchVoiceRegions()
+   *   .then(regions => console.log(`Available regions are: ${regions.map(region => region.name).join(', ')}`))
+   *   .catch(console.error);
+   */
+  async fetchVoiceRegions() {
+    const apiRegions = await this.client.rest.get(Routes.guildVoiceRegions(this.id));
+    const regions = new Collection();
+    for (const region of apiRegions) regions.set(region.id, new VoiceRegion(region));
+    return regions;
   }
 
   /**
@@ -1285,6 +1292,7 @@ export class Guild extends AnonymousGuild {
    * @property {boolean} [enabled] Whether the welcome screen is enabled
    * @property {string} [description] The description for the welcome screen
    * @property {WelcomeChannelData[]} [welcomeChannels] The welcome channel data for the welcome screen
+   * @property {string} [reason] The reason for editing the welcome screen
    */
 
   /**
@@ -1323,7 +1331,7 @@ export class Guild extends AnonymousGuild {
    * })
    */
   async editWelcomeScreen(options) {
-    const { enabled, description, welcomeChannels } = options;
+    const { enabled, description, welcomeChannels, reason } = options;
     const welcome_channels = welcomeChannels?.map(welcomeChannelData => {
       const emoji = this.emojis.resolve(welcomeChannelData.emoji);
       return {
@@ -1340,6 +1348,7 @@ export class Guild extends AnonymousGuild {
         description,
         enabled,
       },
+      reason,
     });
     return new WelcomeScreen(this, patchData);
   }

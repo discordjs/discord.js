@@ -23,6 +23,13 @@ export class CommandInteraction extends BaseInteraction {
      */
 
     /**
+     * The channel type provided with the interaction, even if the channel is not cached
+     *
+     * @type {ChannelType}
+     * @name CommandInteraction#channelType
+     */
+
+    /**
      * The invoked application command's id
      *
      * @type {Snowflake}
