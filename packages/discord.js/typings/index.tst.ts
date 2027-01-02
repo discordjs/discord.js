@@ -3483,6 +3483,24 @@ expect(partialMessage.content).type.toBeAssignableTo<Message['content'] | null>(
 expect(partialMessage.cleanContent).type.toBeAssignableTo<Message['cleanContent'] | null>();
 expect(partialMessage.author).type.toBeAssignableTo<Message['author'] | null>();
 
+if (partialMessage.inGuild()) {
+  expect(partialMessage).type.toBe<PartialMessage<true>>();
+  expect(partialMessage.partial).type.toBe<true>();
+  expect(partialMessage.author).type.toBe<User | null>();
+  expect(partialMessage.guildId).type.toBe<Snowflake>();
+}
+
+declare const messageOrPartial: Message | PartialMessage;
+if (messageOrPartial.inGuild()) {
+  expect(messageOrPartial).type.toBe<Message<true> | PartialMessage<true>>();
+  expect(messageOrPartial.author).type.toBe<User | null>();
+  expect(messageOrPartial.guildId).type.toBe<Snowflake>();
+  if (!messageOrPartial.partial) {
+    expect(messageOrPartial).type.toBe<Message<true>>();
+    expect(messageOrPartial.author).type.toBe<User>();
+  }
+}
+
 declare const partialMessageReaction: PartialMessageReaction;
 expect(partialMessageReaction.partial).type.toBe<true>();
 expect(partialMessageReaction.count).type.toBe<null>();

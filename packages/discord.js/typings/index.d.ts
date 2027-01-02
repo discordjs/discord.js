@@ -7548,8 +7548,11 @@ export interface PartialGuildMember extends Partialize<GuildMember, 'joinedAt' |
 export interface PartialMessage<InGuild extends boolean = boolean> extends Partialize<
   Message<InGuild>,
   'pinned' | 'system' | 'tts' | 'type',
-  'author' | 'cleanContent' | 'content'
-> {}
+  'author' | 'cleanContent' | 'content',
+  'inGuild'
+> {
+  inGuild(): this is PartialMessage<true>;
+}
 
 export interface PartialMessageReaction extends Partialize<MessageReaction, 'count'> {}
 
