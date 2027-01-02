@@ -13,7 +13,7 @@ export interface SessionMethods {
 	getSerializedKeyPackage(): Buffer;
 	getVerificationCode(userId: string): Promise<string>;
 	prepareTransition(transitionId: number, protocolVersion: number): void;
-	processCommit(commit: Buffer): boolean;
+	processCommit(commit: Buffer, recognizedUserIds?: string[] | null): boolean;
 	processProposals(optype: 0 | 1, proposals: Buffer, recognizedUserIds?: string[]): ProposalsResult;
 	processWelcome(welcome: Buffer, recognizedUserIds?: string[] | null): void;
 	protocolVersion: number;
@@ -330,13 +330,14 @@ export class DAVESession extends EventEmitter {
 	 * Processes a commit from the MLS group.
 	 *
 	 * @param payload - The payload
+	 * @param connectedClients - The set of connected client IDs
 	 * @returns The transaction id and whether it was successful
 	 */
-	public processCommit(payload: Buffer): TransitionResult {
+	public processCommit(payload: Buffer, connectedClients: Set<string>): TransitionResult {
 		if (!this.session) throw new Error('No session available');
 		const transitionId = payload.readUInt16BE(0);
 		try {
-			if (!this.session.processCommit(payload.subarray(2))) {
+			if (!this.session.processCommit(payload.subarray(2), [...connectedClients, this.userId])) {
 				this.emit('debug', `MLS commit ignored (transition id: ${transitionId})`);
 				return { transitionId, success: false };
 			}

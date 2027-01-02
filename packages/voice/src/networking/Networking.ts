@@ -591,7 +591,10 @@ export class Networking extends EventEmitter {
 				const payload = this.state.dave.processProposals(message.payload, this.state.connectionData.connectedClients);
 				if (payload) this.state.ws.sendBinaryMessage(VoiceOpcodes.DaveMlsCommitWelcome, payload);
 			} else if (message.op === VoiceOpcodes.DaveMlsAnnounceCommitTransition) {
-				const { transitionId, success } = this.state.dave.processCommit(message.payload);
+				const { transitionId, success } = this.state.dave.processCommit(
+					message.payload,
+					this.state.connectionData.connectedClients,
+				);
 				if (success) {
 					if (transitionId === 0) this.emit('transitioned', transitionId);
 					else
