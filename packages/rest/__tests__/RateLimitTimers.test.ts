@@ -1,6 +1,6 @@
 import { Response } from 'undici';
 import { afterEach, beforeEach, expect, test, vitest } from 'vitest';
-import { RateLimitError, REST, RESTEvents } from '../src/index.js';
+import { RateLimitError, REST, RESTEvents, type RESTOptions } from '../src/index.js';
 import { incrementInvalidCount } from '../src/lib/handlers/Shared.js';
 
 beforeEach(() => {
@@ -63,6 +63,82 @@ test('the invalid request count resets at exactly the expiration timestamp', () 
 	incrementInvalidCount(api);
 	expect(warning).toHaveBeenLastCalledWith({ count: 2, remainingTime: duration });
 });
+
+function channelEditResponse(retryAfter?: number) {
+	const headers = { 'x-ratelimit-bucket': 'channel-edit', 'x-ratelimit-remaining': '7' };
+	return retryAfter
+		? new Response(null, { status: 429, headers: { ...headers, 'retry-after': String(retryAfter) } })
+		: new Response(null, { status: 204, headers });
+}
+
+async function queueChannelEdits(firstEditResponse: Promise<Response>) {
+	const route = '/channels/100000000000000000';
+	const makeRequest = vitest
+		.fn<RESTOptions['makeRequest']>()
+		.mockResolvedValueOnce(channelEditResponse())
+		.mockResolvedValueOnce(channelEditResponse(1))
+		.mockReturnValueOnce(firstEditResponse)
+		.mockImplementation(async () => channelEditResponse());
+	const api = new REST({ hashSweepInterval: 0, handlerSweepInterval: 0, offset: 0, makeRequest }).setToken(
+		'A-Very-Fake-Token',
+	);
+
+	// Discover the bucket before the rename so all subsequent edits use the same handler.
+	await api.patch(route, { body: { bitrate: 32_000 } });
+	const rename = api.patch(route, { body: { name: 'new-name' } });
+	await vitest.advanceTimersByTimeAsync(0);
+	const first = api.patch(route, { body: { bitrate: 40_000 } });
+	const second = api.patch(route, { body: { bitrate: 48_000 } });
+
+	return { api, route, makeRequest, rename, first, second } as const;
+}
+
+test('a channel rename retry lets edits ahead of it finish when the sublimit expires', async () => {
+	const active = Promise.withResolvers<Response>();
+	const { api, route, makeRequest, rename, first, second } = await queueChannelEdits(active.promise);
+
+	// The retry rejoins the standard queue behind both edits while the first is still in flight.
+	await vitest.advanceTimersByTimeAsync(1_000);
+	expect(makeRequest).toHaveBeenCalledTimes(3);
+	const later = api.patch(route, { body: { bitrate: 56_000 } });
+	active.resolve(channelEditResponse());
+	await vitest.advanceTimersByTimeAsync(0);
+
+	expect(makeRequest.mock.calls.map(([, options]) => options.body)).toEqual([
+		JSON.stringify({ bitrate: 32_000 }),
+		JSON.stringify({ name: 'new-name' }),
+		JSON.stringify({ bitrate: 40_000 }),
+		JSON.stringify({ bitrate: 48_000 }),
+		JSON.stringify({ name: 'new-name' }),
+		JSON.stringify({ bitrate: 56_000 }),
+	]);
+	await Promise.all([rename, first, second, later]);
+	expect(vitest.getTimerCount()).toBe(0);
+});
+
+test.each([0.5, 2])(
+	'a bitrate edit with its own %ss sublimit cannot block a pending rename retry',
+	async (retryAfter) => {
+		const { makeRequest, rename, first, second } = await queueChannelEdits(
+			Promise.resolve(channelEditResponse(retryAfter)),
+		);
+
+		// The second edit is ahead of the rename whether the first edit retries before or after it wakes.
+		await vitest.advanceTimersByTimeAsync(retryAfter * 1_000 - 1);
+		expect(makeRequest).toHaveBeenCalledTimes(3);
+		await vitest.advanceTimersByTimeAsync(1_000);
+		expect(makeRequest.mock.calls.map(([, options]) => options.body)).toEqual([
+			JSON.stringify({ bitrate: 32_000 }),
+			JSON.stringify({ name: 'new-name' }),
+			JSON.stringify({ bitrate: 40_000 }),
+			JSON.stringify({ bitrate: 40_000 }),
+			JSON.stringify({ bitrate: 48_000 }),
+			JSON.stringify({ name: 'new-name' }),
+		]);
+		await Promise.all([rename, first, second]);
+		expect(vitest.getTimerCount()).toBe(0);
+	},
+);
 
 test('rejecting a global rate limit cancels its unused shared timer', async () => {
 	const makeRequest = vitest.fn();

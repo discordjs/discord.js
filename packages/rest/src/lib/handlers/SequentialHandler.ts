@@ -183,6 +183,7 @@ export class SequentialHandler implements IHandler {
 				 * sublimit queue so there is no need to worry about shifting the wrong request
 				 */
 				queue = this.#sublimitedQueue!;
+				queueType = QueueType.Sublimit;
 				const wait = queue.wait();
 				this.#asyncQueue.shift();
 				await wait;
@@ -194,7 +195,7 @@ export class SequentialHandler implements IHandler {
 
 		try {
 			// Make the request, and return the results
-			return await this.runRequest(routeId, url, options, requestData);
+			return await this.runRequest(routeId, url, options, requestData, queueType);
 		} finally {
 			// Allow the next request to fire
 			queue.shift();
@@ -218,6 +219,7 @@ export class SequentialHandler implements IHandler {
 	 * @param url - The fully resolved url to make the request to
 	 * @param options - The fetch options needed to make the request
 	 * @param requestData - Extra data from the user's request needed for errors and additional processing
+	 * @param queueType - The queue responsible for this request and its retries
 	 * @param retries - The number of retries this request has already attempted (recursion)
 	 */
 	private async runRequest(
@@ -225,6 +227,7 @@ export class SequentialHandler implements IHandler {
 		url: string,
 		options: RequestInit,
 		requestData: HandlerRequestData,
+		queueType: QueueType,
 		retries = 0,
 	): Promise<ResponseLike> {
 		/*
@@ -310,8 +313,7 @@ export class SequentialHandler implements IHandler {
 
 		// Retry requested
 		if (res === null) {
-			// eslint-disable-next-line no-param-reassign
-			return this.runRequest(routeId, url, options, requestData, ++retries);
+			return this.runRequest(routeId, url, options, requestData, queueType, retries + 1);
 		}
 
 		const status = res.status;
@@ -438,8 +440,11 @@ export class SequentialHandler implements IHandler {
 				].join('\n'),
 			);
 
-			// If caused by a sublimit, wait it out here so other requests on the route can be handled
-			if (sublimitTimeout) {
+			let retryQueue = queueType;
+			if (sublimitTimeout && this.#sublimitedQueue && queueType === QueueType.Standard) {
+				// Retry in place. Blocking the next standard request could strand the sublimit retry behind it.
+				await sleep(sublimitTimeout);
+			} else if (sublimitTimeout) {
 				// Normally the sublimit queue will not exist, however, if a sublimit is hit while in the sublimit queue, it will
 				const firstSublimit = !this.#sublimitedQueue;
 				if (firstSublimit) {
@@ -451,24 +456,23 @@ export class SequentialHandler implements IHandler {
 				this.#sublimitPromise?.resolve();
 				this.#sublimitPromise = null;
 				await sleep(sublimitTimeout);
-				let resolve: () => void;
-				// eslint-disable-next-line promise/param-names, no-promise-executor-return
-				const promise = new Promise<void>((res) => (resolve = res));
-				this.#sublimitPromise = { promise, resolve: resolve! };
+
 				if (firstSublimit) {
-					// Re-queue this request so it can be shifted by the finally
+					// Requests ahead of this retry must be able to release the standard queue without waiting for it.
 					await this.#asyncQueue.wait();
 					this.#shiftSublimit = true;
 				}
+
+				this.#sublimitPromise = Promise.withResolvers();
+				retryQueue = QueueType.Sublimit;
 			}
 
 			// Since this is not a server side issue, the next request should pass, so we don't bump the retries counter
-			return this.runRequest(routeId, url, options, requestData, retries);
+			return this.runRequest(routeId, url, options, requestData, retryQueue, retries);
 		} else {
 			const handled = await handleErrors(this.manager, res, method, url, requestData, retries, routeId);
 			if (handled === null) {
-				// eslint-disable-next-line no-param-reassign
-				return this.runRequest(routeId, url, options, requestData, ++retries);
+				return this.runRequest(routeId, url, options, requestData, queueType, retries + 1);
 			}
 
 			return handled;
