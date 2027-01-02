@@ -1,4 +1,4 @@
-import type { APIUnfurledMediaItem, UnfurledMediaItemFlags } from 'discord-api-types/v10';
+import type { APIUnfurledMediaItem } from 'discord-api-types/v10';
 import { UnfurledMediaItemFlagsBitField } from '../../bitfields/UnfurledMediaItemFlagsBitField.js';
 import { Structure } from '../../Structure.js';
 import { kData } from '../../utils/symbols.js';
@@ -45,9 +45,7 @@ export class UnfurledMediaItem<Omitted extends keyof APIUnfurledMediaItem | '' =
 	 * Unfurled media item flags combined as a bitfield
 	 */
 	public get flags() {
-		return isFieldSet(this[kData], 'flags', 'number')
-			? new UnfurledMediaItemFlagsBitField(this[kData].flags as UnfurledMediaItemFlags)
-			: null;
+		return isFieldSet(this[kData], 'flags', 'number') ? new UnfurledMediaItemFlagsBitField(this[kData].flags) : null;
 	}
 
 	/**

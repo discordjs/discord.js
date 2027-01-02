@@ -1,6 +1,7 @@
 import { MessageReferenceType, type APIMessageReference } from 'discord-api-types/v10';
 import { Structure } from '../Structure.js';
 import { kData } from '../utils/symbols.js';
+import { isFieldSet } from '../utils/type-guards.js';
 import type { Partialize } from '../utils/types.js';
 
 /**
@@ -28,7 +29,7 @@ export class MessageReference<Omitted extends keyof APIMessageReference | '' = '
 	 * The type of this reference
 	 */
 	public get type() {
-		return 'type' in this[kData] ? (this[kData].type as MessageReferenceType) : MessageReferenceType.Default;
+		return isFieldSet(this[kData], 'type', 'number') ? this[kData].type : MessageReferenceType.Default;
 	}
 
 	/**

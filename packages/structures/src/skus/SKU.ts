@@ -1,5 +1,5 @@
 import { DiscordSnowflake } from '@sapphire/snowflake';
-import type { SKUFlags, APISKU } from 'discord-api-types/v10';
+import type { APISKU } from 'discord-api-types/v10';
 import { SKUFlagsBitField } from '../bitfields/SKUFlagsBitField.js';
 import { Structure } from '../Structure.js';
 import { kData } from '../utils/symbols.js';
@@ -65,7 +65,7 @@ export class SKU<Omitted extends keyof APISKU | '' = ''> extends Structure<APISK
 	 * SKU flags combined as a bitfield
 	 */
 	public get flags() {
-		return isFieldSet(this[kData], 'flags', 'number') ? new SKUFlagsBitField(this[kData].flags as SKUFlags) : null;
+		return isFieldSet(this[kData], 'flags', 'number') ? new SKUFlagsBitField(this[kData].flags) : null;
 	}
 
 	/**

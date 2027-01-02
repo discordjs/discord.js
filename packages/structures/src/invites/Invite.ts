@@ -1,4 +1,4 @@
-import { type APIInvite, type APIExtendedInvite, type InviteFlags, RouteBases } from 'discord-api-types/v10';
+import { type APIInvite, type APIExtendedInvite, RouteBases } from 'discord-api-types/v10';
 import { InviteFlagsBitField } from '../bitfields/InviteFlagsBitField.js';
 import { Structure } from '../Structure.js';
 import { dateToDiscordISOTimestamp } from '../utils/optimization.js';
@@ -114,8 +114,8 @@ export class Invite<Omitted extends keyof APIActualInvite | '' = 'created_at' | 
 
 		const createdTimestamp = this.createdTimestamp;
 		const maxAge = this.maxAge;
-		if (createdTimestamp && maxAge) {
-			this[kExpiresTimestamp] = createdTimestamp + (maxAge as number) * 1_000;
+		if (createdTimestamp && typeof maxAge === 'number') {
+			this[kExpiresTimestamp] = createdTimestamp + maxAge * 1_000;
 		}
 
 		return this[kExpiresTimestamp];
@@ -135,9 +135,7 @@ export class Invite<Omitted extends keyof APIActualInvite | '' = 'created_at' | 
 	 * @see {@link https://docs.discord.com/developers/resources/invite#invite-object-guild-invite-flags}
 	 */
 	public get flags() {
-		return isFieldSet(this[kData], 'flags', 'number')
-			? new InviteFlagsBitField(this[kData].flags as InviteFlags)
-			: null;
+		return isFieldSet(this[kData], 'flags', 'number') ? new InviteFlagsBitField(this[kData].flags) : null;
 	}
 
 	/**

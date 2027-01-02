@@ -1,9 +1,17 @@
 import { DiscordSnowflake } from '@sapphire/snowflake';
-import type { APIUser, UserFlags } from 'discord-api-types/v10';
+import {
+	CDNRoutes,
+	ImageFormat,
+	RouteBases,
+	UserFlags,
+	type APIUser,
+	type UserAvatarFormat,
+	type UserBannerFormat,
+} from 'discord-api-types/v10';
 import { UserFlagsBitField } from '../bitfields/UserFlagsBitField.js';
 import { Structure } from '../Structure.js';
 import { kData } from '../utils/symbols.js';
-import { isFieldSet, isIdSet } from '../utils/type-guards.js';
+import { defaultUserAvatarIndex, isEnumValue, isFieldSet, isIdSet } from '../utils/type-guards.js';
 import type { Partialize } from '../utils/types.js';
 
 /**
@@ -68,6 +76,32 @@ export class User<Omitted extends keyof APIUser | '' = ''> extends Structure<API
 	}
 
 	/**
+	 * Get the URL to the user's avatar
+	 *
+	 * @param format - the file format to use
+	 */
+	public avatarURL(format: UserAvatarFormat = ImageFormat.WebP) {
+		return isIdSet(this[kData].id) && isFieldSet(this[kData], 'avatar', 'string')
+			? `${RouteBases.cdn}${CDNRoutes.userAvatar(this[kData].id.toString(), this[kData].avatar, format)}`
+			: null;
+	}
+
+	/**
+	 * Get the URL to the user's default avatar
+	 */
+	public get defaultAvatarURL() {
+		const asset = defaultUserAvatarIndex(this[kData]);
+		return asset ? `${RouteBases.cdn}${CDNRoutes.defaultUserAvatar(asset)}` : null;
+	}
+
+	/**
+	 * Get the URL to the user avatar or their default avatar, if none is set
+	 */
+	public displayAvatarURL(format: UserAvatarFormat = ImageFormat.WebP) {
+		return this.avatarURL(format) ?? this.defaultAvatarURL;
+	}
+
+	/**
 	 * Whether the user is a bot
 	 */
 	public get bot() {
@@ -97,6 +131,17 @@ export class User<Omitted extends keyof APIUser | '' = ''> extends Structure<API
 	 */
 	public get banner() {
 		return this[kData].banner;
+	}
+
+	/**
+	 * Get the URL to the user's banner
+	 *
+	 * @param format - the file format to use
+	 */
+	public bannerURL(format: UserBannerFormat = ImageFormat.WebP) {
+		return isIdSet(this[kData].id) && isFieldSet(this[kData], 'banner', 'string')
+			? `${RouteBases.cdn}${CDNRoutes.userBanner(this[kData].id.toString(), this[kData].banner, format)}`
+			: null;
 	}
 
 	/**
@@ -141,7 +186,9 @@ export class User<Omitted extends keyof APIUser | '' = ''> extends Structure<API
 	 * @remarks This can include flags that are not public. Use {@link (User:class).publicFlags} for the flags visible on any user
 	 */
 	public get flags() {
-		return isFieldSet(this[kData], 'flags', 'number') ? new UserFlagsBitField(this[kData].flags as UserFlags) : null;
+		return isFieldSet(this[kData], 'flags', 'number') && isEnumValue(this[kData].flags, UserFlags)
+			? new UserFlagsBitField(this[kData].flags)
+			: null;
 	}
 
 	/**
