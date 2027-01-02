@@ -35,6 +35,7 @@ import {
 	ExcerptToken,
 	ApiOptionalMixin,
 } from '@discordjs/api-extractor-model';
+import { eventAnchor } from '@discordjs/api-extractor-utils';
 import { DocNodeKind, SelectorKind, StandardTags } from '@microsoft/tsdoc';
 import type {
 	DocEscapedText,
@@ -62,6 +63,10 @@ function findMember(entry: ApiEntryPoint, memberName: string | undefined) {
 	return entry.findMembersByName(memberName)[0];
 }
 
+function memberAnchor(item: { kind: string; displayName: string }) {
+	return item.kind === ApiItemKind.Event ? eventAnchor(item.displayName) : item.displayName;
+}
+
 /**
  * Resolves all inherited members (including merged members) of a given parent.
  *
@@ -74,7 +79,8 @@ export function resolveMembers<WantedItem extends ApiItem>(
 ) {
 	const seenItems = new Set<string>();
 	const inheritedMembers = parent.findMembersWithInheritance().items.reduce((acc, item) => {
-		if (predicate(item) && !seenItems.has(item.displayName)) {
+		const anchor = memberAnchor(item);
+		if (predicate(item) && !seenItems.has(anchor)) {
 			acc.push({
 				item,
 				inherited:
@@ -83,7 +89,7 @@ export function resolveMembers<WantedItem extends ApiItem>(
 						: (item.parent as ApiItemContainerMixin | undefined),
 			});
 
-			seenItems.add(item.displayName);
+			seenItems.add(anchor);
 		}
 
 		return acc;
@@ -93,7 +99,7 @@ export function resolveMembers<WantedItem extends ApiItem>(
 		.getMergedSiblings()
 		.filter((sibling) => sibling.containerKey !== parent.containerKey)
 		.flatMap((sibling) => (sibling as ApiItemContainerMixin).findMembersWithInheritance().items)
-		.filter((item) => predicate(item) && !seenItems.has(item.displayName))
+		.filter((item) => predicate(item) && !seenItems.has(memberAnchor(item)))
 		.map((item) => ({
 			item: item as WantedItem,
 			inherited: item.parent ? (item.parent as ApiItemContainerMixin) : undefined,
@@ -138,37 +144,60 @@ function resolveCanonicalReference(
 		canonicalReference.symbol?.componentPath &&
 		canonicalReference.symbol.meaning
 	)
-		return {
-			package: canonicalReference.source.packageName,
-			unscopedPackage: canonicalReference.source.unscopedPackageName,
-			item: {
-				kind: mapMeaningToKind(canonicalReference.symbol.meaning as unknown as Meaning),
-				displayName: canonicalReference.symbol.componentPath.component.toString(),
-				containerKey: `|${
-					canonicalReference.symbol.meaning
-				}|${canonicalReference.symbol.componentPath.component.toString()}`,
-				getAssociatedEntryPoint() {
-					return canonicalReference.source as ModuleSource;
+		if (canonicalReference.symbol.meaning === Meaning.Member && 'parent' in canonicalReference.symbol.componentPath) {
+			const meaning = canonicalReference.symbol.componentPath.navigation === '.' ? Meaning.Enum : Meaning.Class;
+			return {
+				package: canonicalReference.source.packageName,
+				unscopedPackage: canonicalReference.source.unscopedPackageName,
+				item: {
+					kind: mapMeaningToKind(canonicalReference.symbol.meaning),
+					displayName: canonicalReference.symbol.componentPath.component.toString(),
+					containerKey: `|${
+						canonicalReference.symbol.meaning
+					}|${canonicalReference.symbol.componentPath.component.toString()}`,
+					parent: {
+						kind: mapMeaningToKind(meaning),
+						displayName: canonicalReference.symbol.componentPath.parent.component.toString(),
+					},
+					getAssociatedEntryPoint() {
+						return canonicalReference.source as ModuleSource;
+					},
 				},
-			},
-			version: apiPackage?.dependencies?.[canonicalReference.source.packageName]?.replace(/[~^]/, ''),
-		};
+				version: apiPackage?.dependencies?.[canonicalReference.source.packageName]?.replace(/[~^]/, ''),
+			};
+		} else
+			return {
+				package: canonicalReference.source.packageName,
+				unscopedPackage: canonicalReference.source.unscopedPackageName,
+				item: {
+					kind: mapMeaningToKind(canonicalReference.symbol.meaning),
+					displayName: canonicalReference.symbol.componentPath.component.toString(),
+					containerKey: `|${
+						canonicalReference.symbol.meaning
+					}|${canonicalReference.symbol.componentPath.component.toString()}`,
+					getAssociatedEntryPoint() {
+						return canonicalReference.source as ModuleSource;
+					},
+				},
+				version: apiPackage?.dependencies?.[canonicalReference.source.packageName]?.replace(/[~^]/, ''),
+			};
 	else if (
 		'memberReferences' in canonicalReference &&
 		canonicalReference.memberReferences.length &&
 		canonicalReference.memberReferences[0]?.memberIdentifier &&
 		canonicalReference.memberReferences[0]?.selector?.selectorKind === SelectorKind.System
 	) {
-		const member = canonicalReference.memberReferences[0]!;
+		const member = canonicalReference.memberReferences[0];
 		return {
 			package: canonicalReference.packageName?.replace('@discordjs/', ''),
 			item: {
 				kind: member.selector!.selector,
-				displayName: member.memberIdentifier!.identifier,
-				containerKey: `|${member.selector!.selector}|${member.memberIdentifier!.identifier}`,
-				members: canonicalReference.memberReferences
-					.slice(1)
-					.map((member) => ({ kind: member.kind, displayName: member.memberIdentifier!.identifier! })),
+				displayName: canonicalReference.memberReferences.at(-1)!.memberIdentifier!.identifier,
+				containerKey: `|${member.selector!.selector}|${canonicalReference.memberReferences.at(-1)!.memberIdentifier!.identifier}`,
+				parent:
+					canonicalReference.memberReferences.length > 1
+						? { kind: member.selector!.selector, displayName: member.memberIdentifier!.identifier }
+						: undefined,
 				getAssociatedEntryPoint() {
 					return canonicalReference;
 				},
@@ -223,10 +252,10 @@ interface ApiItemLike {
 
 function resolveItemURI(item: ApiItemLike, entryPoint?: ApiEntryPoint): string {
 	const actualEntryPoint = entryPoint ?? item.getAssociatedEntryPoint?.();
-	return `${actualEntryPoint?.importPath ? `${actualEntryPoint.importPath}/` : ''}${
+	return `${actualEntryPoint?.importPath ? `${actualEntryPoint.importPath.replace(/^\//, '')}/` : ''}${
 		!item.parent || item.parent.kind === ApiItemKind.EntryPoint
 			? `${item.displayName}:${item.kind}`
-			: `${item.parent.displayName}:${item.parent.kind}#${item.displayName}`
+			: `${item.parent.displayName}:${item.parent.kind}#${memberAnchor(item)}`
 	}`;
 }
 
@@ -306,8 +335,19 @@ function itemTsDoc(item: DocNode, apiItem: ApiItem) {
 					text: (node as DocEscapedText).decodedText,
 				};
 			case DocNodeKind.Section:
-			case DocNodeKind.Paragraph:
 				return (node as DocNodeContainer).nodes.map((node) => createNode(node));
+			case DocNodeKind.Paragraph: {
+				const { nodes } = node as DocNodeContainer;
+				const first = nodes.findIndex((child) => child.kind !== DocNodeKind.SoftBreak);
+				const last = nodes.findLastIndex((child) => child.kind !== DocNodeKind.SoftBreak);
+
+				// A line break inside a paragraph separates words, so keep it as a space; edge breaks are dropped so empty sections stay empty
+				return nodes.map((child, idx) =>
+					child.kind === DocNodeKind.SoftBreak && idx > first && idx < last
+						? { kind: DocNodeKind.PlainText, text: ' ' }
+						: createNode(child),
+				);
+			}
 			case DocNodeKind.SoftBreak:
 				return {
 					kind: DocNodeKind.SoftBreak,
@@ -359,7 +399,7 @@ function itemTsDoc(item: DocNode, apiItem: ApiItem) {
 						text:
 							linkText ??
 							foundItem?.displayName ??
-							[resolved!.item.displayName, ...(resolved?.item.members?.map((mem) => mem.displayName) ?? [])].join('.'),
+							[resolved?.item.parent?.displayName, resolved!.item.displayName].filter(Boolean).join('.'),
 						uri: resolveItemURI(foundItem ?? resolved!.item),
 						resolvedPackage: {
 							packageName: resolved?.package ?? apiItem.getAssociatedPackage()?.displayName.replace('@discordjs/', ''),

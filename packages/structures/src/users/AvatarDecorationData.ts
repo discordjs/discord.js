@@ -14,12 +14,12 @@ export class AvatarDecorationData<Omitted extends keyof APIAvatarDecorationData 
 	Omitted
 > {
 	/**
-	 * The template used for removing data from the raw data stored for each Connection
+	 * The template used for removing data from the raw data stored for each AvatarDecorationData
 	 */
 	public static override readonly DataTemplate: Partial<APIAvatarDecorationData> = {};
 
 	/**
-	 * @param data - The raw data received from the API for the connection
+	 * @param data - The raw data received from the API for the avatar decoration data
 	 */
 	public constructor(data: Partialize<APIAvatarDecorationData, Omitted>) {
 		super(data);

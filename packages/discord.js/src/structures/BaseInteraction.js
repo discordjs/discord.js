@@ -54,6 +54,13 @@ export class BaseInteraction extends Base {
     this.channelId = data.channel?.id ?? null;
 
     /**
+     * The channel type provided with the interaction, even if the channel is not cached
+     *
+     * @type {?ChannelType}
+     */
+    this.channelType = data.channel?.type ?? null;
+
+    /**
      * The id of the guild this interaction was sent in
      *
      * @type {?Snowflake}
@@ -361,6 +368,15 @@ export class BaseInteraction extends Base {
    */
   isMentionableSelectMenu() {
     return this.type === InteractionType.MessageComponent && this.componentType === ComponentType.MentionableSelect;
+  }
+
+  /**
+   * Indicates whether this interaction is a {@link MenuActionItemInteraction}.
+   *
+   * @returns {boolean}
+   */
+  isMenuActionItem() {
+    return this.type === InteractionType.MessageComponent && this.componentType === ComponentType.MenuActionItem;
   }
 
   /**

@@ -9,6 +9,7 @@ import {
 	escapeMaskedLink,
 	escapeSpoiler,
 	escapeHeading,
+	escapeSubtext,
 	escapeBulletedList,
 	escapeNumberedList,
 	escapeMarkdown,
@@ -27,6 +28,12 @@ const testURLs = [
 	'https://example.com/name_with_underscores_and__double__underscores',
 	'https://*.example.com/globbed/*',
 	'https://example.com/*before*/>/*after*',
+];
+const testEmojis = [
+	'<:wave:123456789012345678>',
+	'<a:wave:123456789012345678>',
+	'<:Frost_ed__Wreath:1053399941210443826>',
+	'<a:__Frost_ed___:1053399941210443826>',
 ];
 
 describe('Markdown escapers', () => {
@@ -88,6 +95,16 @@ describe('Markdown escapers', () => {
 			);
 		});
 
+		test('after-emoji', () => {
+			for (const emoji of testEmojis) {
+				expect(escapeItalic(`${emoji} _hi_ ${emoji}_hi_ ${emoji}`)).toBe(`${emoji} \\_hi\\_ ${emoji}\\_hi\\_ ${emoji}`);
+			}
+		});
+
+		test('incomplete emoji', () => {
+			expect(escapeItalic('<:_hi_ <a:_hi_:')).toBe('<:\\_hi\\_ <a:\\_hi\\_:');
+		});
+
 		test('url', () => {
 			for (const url of testURLs) expect(escapeItalic(url)).toBe(url);
 		});
@@ -100,6 +117,10 @@ describe('Markdown escapers', () => {
 			]) {
 				expect(escapeItalic(url + input)).toBe(url + output);
 			}
+		});
+
+		test('url with embed suppressed', () => {
+			for (const url of testURLs.slice(0, 5)) expect(escapeItalic(`<${url}>`)).toBe(`<${url}>`);
 		});
 	});
 
@@ -119,6 +140,18 @@ describe('Markdown escapers', () => {
 			expect(escapeUnderline(testTwo)).toBe(
 				'This is a test with \\_\\_emojis\\_\\_ <:Frost__ed__Wreath:1053399939654352978> and **bold text**.',
 			);
+		});
+
+		test('after-emoji', () => {
+			for (const emoji of testEmojis) {
+				expect(escapeUnderline(`${emoji} __hi__ ${emoji}__hi__ ${emoji}`)).toBe(
+					`${emoji} \\_\\_hi\\_\\_ ${emoji}\\_\\_hi\\_\\_ ${emoji}`,
+				);
+			}
+		});
+
+		test('incomplete emoji', () => {
+			expect(escapeUnderline('<:__hi__ <a:__hi__:')).toBe('<:\\_\\_hi\\_\\_ <a:\\_\\_hi\\_\\_:');
 		});
 
 		test('url', () => {
@@ -162,6 +195,31 @@ describe('Markdown escapers', () => {
 		});
 	});
 
+	describe('escapeSubtext', () => {
+		test('basic', () => {
+			expect(escapeSubtext('-# test')).toEqual('\\-# test');
+		});
+
+		test('multiple lines', () => {
+			expect(escapeSubtext('-# first\ntext\n-# second')).toEqual('\\-# first\ntext\n\\-# second');
+		});
+
+		test('inside a bulleted list', () => {
+			expect(escapeSubtext('- -# test')).toEqual('- \\-# test');
+		});
+
+		test('not at the start of a line or without a space', () => {
+			expect(escapeSubtext('a -# test\n-#test')).toEqual('a -# test\n-#test');
+		});
+
+		test('escapeMarkdown', () => {
+			expect(escapeMarkdown('-# test')).toEqual('\\-# test');
+			expect(escapeMarkdown('-# test', { subtext: false })).toEqual('-# test');
+			expect(escapeMarkdown('-# test', { codeBlockContent: false, subtext: false })).toEqual('-# test');
+			expect(escapeMarkdown('-# test', { inlineCodeContent: false, subtext: false })).toEqual('-# test');
+		});
+	});
+
 	describe('escapeBulletedList', () => {
 		test('shared', () => {
 			expect(escapeBulletedList(testStringForums)).toEqual(
@@ -189,6 +247,29 @@ describe('Markdown escapers', () => {
 	describe('escapeMaskedLink', () => {
 		test('basic', () => {
 			expect(escapeMaskedLink('[test](https://discord.js.org)')).toEqual('\\[test](https://discord.js.org)');
+		});
+
+		test.each([
+			[
+				'[one](https://discord.js.org) [two](https://discord.js.org)',
+				'\\[one](https://discord.js.org) \\[two](https://discord.js.org)',
+			],
+			['[one] [two](https://discord.js.org)', '\\[one] \\[two](https://discord.js.org)'],
+			['\\[one](https://discord.js.org)', '\\[one](https://discord.js.org)'],
+			['\\\\[one](https://discord.js.org)', '\\\\\\[one](https://discord.js.org)'],
+		])('every link on a line: %s', (text, escaped) => {
+			expect(escapeMaskedLink(text)).toEqual(escaped);
+		});
+
+		test('nested brackets', () => {
+			expect(escapeMaskedLink('[a [b] c](https://discord.js.org)')).toEqual('\\[a \\[b] c](https://discord.js.org)');
+		});
+
+		test.each([
+			['unfinished links', '[a]('.repeat(1_000), '\\[a]('.repeat(1_000)],
+			['brackets', `${'['.repeat(4_000)}a](url)`, `${'\\['.repeat(4_000)}a](url)`],
+		])('long input with many %s', (_, text, escaped) => {
+			expect(escapeMaskedLink(text)).toEqual(escaped);
 		});
 	});
 
@@ -258,6 +339,14 @@ part of it
 			expect(escapeMarkdown(testString)).toEqual(
 				"\\> \\`\\_Behold!\\_\\`\n\\|\\|\\_\\_\\_\\~\\~\\*\\*\\*\\`\\`\\`js\n\\`use strict\\`;\nrequire('discord.js');\\`\\`\\`\\*\\*\\*\\~\\~\\_\\_\\_\\|\\|",
 			);
+		});
+
+		test('after-emoji', () => {
+			for (const emoji of testEmojis) {
+				expect(escapeMarkdown(`${emoji} _u_ ${emoji} __v__ ___w___ *x* ${emoji}`)).toBe(
+					`${emoji} \\_u\\_ ${emoji} \\_\\_v\\_\\_ \\_\\_\\_w\\_\\_\\_ \\*x\\* ${emoji}`,
+				);
+			}
 		});
 
 		test('no codeBlock', () => {

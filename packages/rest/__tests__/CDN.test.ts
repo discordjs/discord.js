@@ -30,8 +30,36 @@ test('avatar dynamic-not-animated', () => {
 	expect(cdn.avatar(id, hash)).toEqual(`${baseCDN}/avatars/${id}/${hash}.webp`);
 });
 
-test('avatar decoration preset', () => {
-	expect(cdn.avatarDecoration(hash)).toEqual(`${baseCDN}/avatar-decoration-presets/${hash}.png`);
+test('avatar with AVIF format', () => {
+	expect(cdn.avatar(id, hash, { extension: 'avif' })).toEqual(`${baseCDN}/avatars/${id}/${hash}.avif`);
+});
+
+test('animated AVIF avatar', () => {
+	expect(cdn.avatar(id, animatedHash, { extension: 'avif' })).toEqual(
+		`${baseCDN}/avatars/${id}/${animatedHash}.avif?animated=true`,
+	);
+});
+
+test('forced static AVIF avatar', () => {
+	expect(cdn.avatar(id, animatedHash, { extension: 'avif', forceStatic: true })).toEqual(
+		`${baseCDN}/avatars/${id}/${animatedHash}.avif`,
+	);
+});
+
+test('avatar decoration preset default', () => {
+	expect(cdn.avatarDecoration(hash)).toEqual(`${baseCDN}/avatar-decoration-presets/${hash}.webp`);
+});
+
+test('avatar decoration preset dynamic-animated', () => {
+	expect(cdn.avatarDecoration(animatedHash)).toEqual(
+		`${baseCDN}/avatar-decoration-presets/${animatedHash}.webp?animated=true`,
+	);
+});
+
+test('forced static avatar decoration preset with options', () => {
+	expect(cdn.avatarDecoration(animatedHash, { extension: 'avif', forceStatic: true, size: 128 })).toEqual(
+		`${baseCDN}/avatar-decoration-presets/${animatedHash}.avif?size=128`,
+	);
 });
 
 test('banner default', () => {
@@ -56,6 +84,10 @@ test('emoji', () => {
 
 test('emoji animated', () => {
 	expect(cdn.emoji(id, { animated: true })).toEqual(`${baseCDN}/emojis/${id}.webp?animated=true`);
+});
+
+test('animated AVIF emoji', () => {
+	expect(cdn.emoji(id, { extension: 'avif', animated: true })).toEqual(`${baseCDN}/emojis/${id}.avif?animated=true`);
 });
 
 test('emoji with GIF format', () => {
@@ -120,6 +152,11 @@ test('sticker default', () => {
 
 test('sticker GIF', () => {
 	expect(cdn.sticker(id, 'gif')).toEqual(`${baseMedia}/stickers/${id}.gif`);
+});
+
+test('sticker rejects AVIF', () => {
+	// @ts-expect-error: Stickers do not support AVIF.
+	expect(() => cdn.sticker(id, 'avif')).toThrow(RangeError);
 });
 
 test('stickerPackBanner default', () => {
