@@ -1,4 +1,7 @@
 import { strictEqual } from 'node:assert/strict';
-import { resolveGuildTemplateCode } from '../src/index.js';
+import { test } from 'node:test';
+import { resolveGuildTemplateCode } from '../src/util/DataResolver.js';
 
-strictEqual(await resolveGuildTemplateCode('https://discord.new/abc'), 'abc');
+test('resolveGuildTemplateCode extracts the code from a discord.new URL', async () => {
+  strictEqual(await resolveGuildTemplateCode('https://discord.new/abc'), 'abc');
+});

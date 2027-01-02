@@ -1,5 +1,5 @@
 import { Snowflake } from '@sapphire/snowflake';
-import { PermissionFlagsBits, ChannelType } from 'discord-api-types/v10';
+import { ChannelFlags, ChannelType, PermissionFlagsBits } from 'discord-api-types/v10';
 import { DiscordjsError, ErrorCodes } from '../errors/index.js';
 import { PermissionOverwriteManager } from '../managers/PermissionOverwriteManager.js';
 import { VoiceBasedChannelTypes } from '../util/Constants.js';
@@ -108,13 +108,18 @@ export class GuildChannel extends BaseChannel {
   }
 
   /**
-   * If the permissionOverwrites match the parent channel, null if no parent
+   * Whether the permission overwrites match the parent channel.
+   * Returns null if the parent is unavailable or either channel is obfuscated.
    *
    * @type {?boolean}
    * @readonly
    */
   get permissionsLocked() {
     const { parent } = this;
+    if (this.flags.has(ChannelFlags.ChannelObfuscated) || parent?.flags.has(ChannelFlags.ChannelObfuscated)) {
+      return null;
+    }
+
     if (!parent) return null;
 
     // Get all overwrites
