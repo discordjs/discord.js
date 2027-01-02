@@ -1851,6 +1851,9 @@ importers:
       vitest:
         specifier: ^5.1.1
         version: 5.1.1(@edge-runtime/vm@3.2.0)(@types/node@24.19.2)(@vitest/coverage-v8@5.1.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.21.0)(yaml@2.9.1))
+      zinflate:
+        specifier: ^1.1.0
+        version: 1.1.0
       zlib-sync:
         specifier: ^0.1.10
         version: 0.1.10
@@ -12787,6 +12790,12 @@ packages:
   zbsearch@4.0.4:
     resolution: {integrity: sha512-uajYItKQcOP6f1z+XqzJSIx1jQPe7PbXajElh7r60KGc1MoSIn/hH9d++SvtkT78GXrZB4fah/e8Ts8jFh2CGw==}
     engines: {node: '>= 20.0.0'}
+
+  zinflate@1.1.0:
+    resolution: {integrity: sha512-EMFeaAC4M6oRSzS9EZaL8Gwo4yQqUIFrg6PFg0YC/satGljbgBrdLIQ5W+x8YIuTHuZfxZmWLkUX7rW3afr6Xg==}
+    engines: {node: '>=18'}
+    cpu: [x64, arm64]
+    os: [linux, darwin, win32]
 
   zlib-sync@0.1.10:
     resolution: {integrity: sha512-t7/pYg5tLBznL1RuhmbAt8rNp5tbhr+TSrJFnMkRtrGIaPJZ6Dc0uR4u3OoQI2d6cGlVI62E3Gy6gwkxyIqr/w==}
@@ -25228,6 +25237,8 @@ snapshots:
       '@yuku-core/binding-win32-x64': 0.19.0
 
   zbsearch@4.0.4: {}
+
+  zinflate@1.1.0: {}
 
   zlib-sync@0.1.10:
     dependencies:

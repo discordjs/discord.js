@@ -37,6 +37,7 @@ bun add @discordjs/ws
 ### Optional packages
 
 - [zlib-sync](https://www.npmjs.com/package/zlib-sync) for WebSocket data compression and inflation (`npm install zlib-sync`)
+- [zinflate](https://www.npmjs.com/package/zinflate) as a prebuilt alternative to zlib-sync that also supports Bun (`npm install zinflate`)
 - [bufferutil](https://www.npmjs.com/package/bufferutil) for a much faster WebSocket connection (`npm install bufferutil`)
 
 ## Example usage
@@ -56,6 +57,9 @@ const manager = new WebSocketManager({
 	intents: 0, // for no intents
 	// uncomment if you have zlib-sync installed and want to use compression
 	// compression: CompressionMethod.ZlibSync,
+
+	// or if you have zinflate installed:
+	// compression: CompressionMethod.Zinflate,
 
 	// alternatively, we support compression using node's native `node:zlib` module:
 	// compression: CompressionMethod.ZlibNative,

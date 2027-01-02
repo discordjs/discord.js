@@ -17,6 +17,7 @@ import {
 	type GatewaySendPayload,
 } from 'discord-api-types/v10';
 import { WebSocket, type Data } from 'ws';
+import type * as Zinflate from 'zinflate';
 import type * as ZlibSync from 'zlib-sync';
 import type { IContextFetchingStrategy } from '../strategies/context/IContextFetchingStrategy.js';
 import {
@@ -29,6 +30,7 @@ import type { SessionInfo } from './WebSocketManager.js';
 
 /* eslint-disable promise/prefer-await-to-then */
 const getZlibSync = lazy(async () => import('zlib-sync').then((mod) => mod.default).catch(() => null));
+const getZinflate = lazy(async () => import('zinflate').then((mod) => mod.default).catch(() => null));
 const getNativeZlib = lazy(async () => import('node:zlib').then((mod) => mod).catch(() => null));
 /* eslint-enable promise/prefer-await-to-then */
 
@@ -93,12 +95,12 @@ export class WebSocketShard extends AsyncEventEmitter<WebSocketShardEventsMap> {
 
 	private nativeInflate: nativeZlib.Inflate | null = null;
 
-	private zLibSyncInflate: ZlibSync.Inflate | null = null;
+	private zLibSyncInflate: Zinflate.Inflate | ZlibSync.Inflate | null = null;
 
 	/**
 	 * @privateRemarks
 	 *
-	 * Used only for native zlib inflate, zlib-sync buffering is handled by the library itself.
+	 * Used only for native zlib inflate, zlib-sync and zinflate buffering is handled by the libraries themselves.
 	 */
 	private inflateBuffer: Buffer[] = [];
 
@@ -232,6 +234,21 @@ export class WebSocketShard extends AsyncEventEmitter<WebSocketShardEventsMap> {
 						});
 					} else {
 						console.warn('WebSocketShard: Compression is set to zlib-sync, but it is not installed.');
+						params.delete('compress');
+					}
+
+					break;
+				}
+
+				case CompressionMethod.Zinflate: {
+					const zlib = await getZinflate();
+					if (zlib) {
+						this.zLibSyncInflate = new zlib.Inflate({
+							chunkSize: 65_535,
+							to: 'string',
+						});
+					} else {
+						console.warn('WebSocketShard: Compression is set to zinflate, but it is not installed.');
 						params.delete('compress');
 					}
 
@@ -692,11 +709,14 @@ export class WebSocketShard extends AsyncEventEmitter<WebSocketShardEventsMap> {
 
 				return result;
 			} else if (this.zLibSyncInflate) {
-				const zLibSync = (await getZlibSync())!;
+				// zinflate exposes the same interface as zlib-sync
+				const zLibSync = (await (this.strategy.options.compression === CompressionMethod.Zinflate
+					? getZinflate()
+					: getZlibSync()))!;
 				this.zLibSyncInflate.push(Buffer.from(decompressable), flush ? zLibSync.Z_SYNC_FLUSH : zLibSync.Z_NO_FLUSH);
 
 				if (this.zLibSyncInflate.err) {
-					// Must be here because zlib-sync is lazily loaded
+					// Must be here because the library is lazily loaded
 					const ZlibErrorCodes = {
 						[zLibSync.Z_NEED_DICT]: 'Z_NEED_DICT',
 						[zLibSync.Z_STREAM_END]: 'Z_STREAM_END',
