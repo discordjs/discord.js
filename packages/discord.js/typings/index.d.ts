@@ -372,7 +372,7 @@ export class ActionRow<ComponentType extends MessageActionRowComponent> extends 
 
 export class ActivityFlagsBitField extends BitField<ActivityFlagsString> {
   public static Flags: typeof ActivityFlags;
-  public static resolve(bit?: BitFieldResolvable<ActivityFlagsString, number>): number;
+  public static resolve(bit: BitFieldResolvable<ActivityFlagsString, number>): number;
 }
 
 export abstract class AnonymousGuild extends BaseGuild {
@@ -545,7 +545,7 @@ export type ApplicationResolvable = Activity | Application | Snowflake;
 
 export class ApplicationFlagsBitField extends BitField<ApplicationFlagsString, bigint, ApplicationFlags | bigint> {
   public static Flags: typeof ApplicationFlags;
-  public static resolve(bit?: ApplicationFlagsResolvable): bigint;
+  public static resolve(bit: ApplicationFlagsResolvable): bigint;
 }
 
 export type ApplicationFlagsResolvable = BitFieldResolvable<ApplicationFlagsString, ApplicationFlags | bigint>;
@@ -747,7 +747,7 @@ export class BitField<
   public valueOf(): Type;
   public [Symbol.iterator](): IterableIterator<Flags>;
   public static Flags: EnumLike<unknown, bigint | number>;
-  public static resolve(bit?: BitFieldResolvable<string, bigint | number>): bigint | number;
+  public static resolve(bit: BitFieldResolvable<string, bigint | number>): bigint | number;
 }
 
 export class ButtonInteraction<Cached extends CacheType = CacheType> extends MessageComponentInteraction<Cached> {
@@ -918,12 +918,12 @@ export class CollapsibleComponent extends Component<APICollapsibleComponent> {
 
 export class EmbedFlagsBitField extends BitField<EmbedFlagsString> {
   public static Flags: typeof EmbedFlags;
-  public static resolve(bit?: BitFieldResolvable<EmbedFlagsString, number>): number;
+  public static resolve(bit: BitFieldResolvable<EmbedFlagsString, number>): number;
 }
 
 export class EmbedMediaFlagsBitField extends BitField<EmbedMediaFlagsString> {
   public static Flags: typeof EmbedMediaFlags;
-  public static resolve(bit?: BitFieldResolvable<EmbedMediaFlagsString, number>): number;
+  public static resolve(bit: BitFieldResolvable<EmbedMediaFlagsString, number>): number;
 }
 
 export interface EmbedData {
@@ -1031,7 +1031,7 @@ export type ChannelFlagsResolvable = BitFieldResolvable<ChannelFlagsString, numb
 
 export class ChannelFlagsBitField extends BitField<ChannelFlagsString> {
   public static Flags: typeof ChannelFlags;
-  public static resolve(bit?: BitFieldResolvable<ChannelFlagsString, ChannelFlags>): number;
+  public static resolve(bit: BitFieldResolvable<ChannelFlagsString, ChannelFlags>): number;
 }
 
 export abstract class BaseChannel extends Base {
@@ -1834,7 +1834,7 @@ export type GuildMemberFlagsResolvable = BitFieldResolvable<GuildMemberFlagsStri
 
 export class GuildMemberFlagsBitField extends BitField<GuildMemberFlagsString> {
   public static Flags: GuildMemberFlags;
-  public static resolve(bit?: BitFieldResolvable<GuildMemberFlagsString, GuildMemberFlags>): number;
+  public static resolve(bit: BitFieldResolvable<GuildMemberFlagsString, GuildMemberFlags>): number;
 }
 
 export interface GuildMember extends SendMethod<false> {}
@@ -2105,7 +2105,7 @@ export type GatewayIntentsString = keyof typeof GatewayIntentBits;
 
 export class IntentsBitField extends BitField<GatewayIntentsString> {
   public static Flags: typeof GatewayIntentBits;
-  public static resolve(bit?: BitFieldResolvable<GatewayIntentsString, number>): number;
+  public static resolve(bit: BitFieldResolvable<GatewayIntentsString, number>): number;
 }
 
 export type CacheType = 'cached' | 'raw' | undefined;
@@ -2301,7 +2301,7 @@ export type InviteFlagsString = keyof typeof InviteFlags;
 
 export class InviteFlagsBitField extends BitField<InviteFlagsString> {
   public static Flags: typeof InviteFlags;
-  public static resolve(bit?: BitFieldResolvable<InviteFlagsString, number>): number;
+  public static resolve(bit: BitFieldResolvable<InviteFlagsString, number>): number;
 }
 
 export class GroupDMInvite<WithCounts extends boolean = boolean> extends BaseInvite<WithCounts> {
@@ -2567,7 +2567,7 @@ export type AttachmentFlagsString = keyof typeof AttachmentFlags;
 
 export class AttachmentFlagsBitField extends BitField<AttachmentFlagsString> {
   public static Flags: Record<AttachmentFlagsString, number>;
-  public static resolve(bit?: BitFieldResolvable<AttachmentFlagsString, number>): number;
+  public static resolve(bit: BitFieldResolvable<AttachmentFlagsString, number>): number;
 }
 
 export class MessageCollector extends Collector<Snowflake, Message, [Collection<Snowflake, Message>]> {
@@ -2705,7 +2705,7 @@ export type MessageFlagsString = keyof typeof MessageFlags;
 
 export class MessageFlagsBitField extends BitField<MessageFlagsString> {
   public static Flags: typeof MessageFlags;
-  public static resolve(bit?: BitFieldResolvable<MessageFlagsString, number>): number;
+  public static resolve(bit: BitFieldResolvable<MessageFlagsString, number>): number;
 }
 
 export class MessageMentions<InGuild extends boolean = boolean> {
@@ -3146,7 +3146,7 @@ export class PermissionsBitField extends BitField<PermissionsString, bigint> {
   public static Default: bigint;
   public static StageModerator: bigint;
   public static Flags: typeof PermissionFlagsBits;
-  public static resolve(permission?: PermissionResolvable): bigint;
+  public static resolve(permission: PermissionResolvable): bigint;
 }
 
 export class Presence extends Base {
@@ -3327,7 +3327,7 @@ export type RoleFlagsString = keyof typeof RoleFlags;
 
 export class RoleFlagsBitField extends BitField<RoleFlagsString> {
   public static Flags: typeof RoleFlags;
-  public static resolve(bit?: BitFieldResolvable<RoleFlagsString, number>): number;
+  public static resolve(bit: BitFieldResolvable<RoleFlagsString, number>): number;
 }
 
 export interface SectionComponentData extends BaseComponentData<ComponentType.Section> {
@@ -3614,7 +3614,7 @@ export type SKUFlagsString = keyof typeof SKUFlags;
 
 export class SKUFlagsBitField extends BitField<SKUFlagsString> {
   public static FLAGS: typeof SKUFlags;
-  public static resolve(bit?: BitFieldResolvable<SKUFlagsString, number>): number;
+  public static resolve(bit: BitFieldResolvable<SKUFlagsString, number>): number;
 }
 
 export class Subscription extends Base {
@@ -3786,7 +3786,7 @@ export type SystemChannelFlagsString = keyof typeof GuildSystemChannelFlags;
 
 export class SystemChannelFlagsBitField extends BitField<SystemChannelFlagsString> {
   public static Flags: typeof GuildSystemChannelFlags;
-  public static resolve(bit?: BitFieldResolvable<SystemChannelFlagsString, number>): number;
+  public static resolve(bit: BitFieldResolvable<SystemChannelFlagsString, number>): number;
 }
 
 export class Team extends Base {
@@ -3928,7 +3928,7 @@ export type ThreadMemberFlagsString = keyof typeof ThreadMemberFlags;
 
 export class ThreadMemberFlagsBitField extends BitField<ThreadMemberFlagsString> {
   public static Flags: typeof ThreadMemberFlags;
-  public static resolve(bit?: BitFieldResolvable<ThreadMemberFlagsString, number>): number;
+  public static resolve(bit: BitFieldResolvable<ThreadMemberFlagsString, number>): number;
 }
 
 export interface ThumbnailComponentData extends BaseComponentData<ComponentType.Thumbnail> {
@@ -3989,12 +3989,12 @@ export interface UnfurledMediaItemData {
 
 export class UnfurledMediaItemContentScanMetadataFlagsBitField extends BitField<UnfurledMediaItemContentScanMetadataFlagsString> {
   public static Flags: typeof UnfurledMediaItemContentScanMetadataFlags;
-  public static resolve(bit?: BitFieldResolvable<UnfurledMediaItemContentScanMetadataFlagsString, number>): number;
+  public static resolve(bit: BitFieldResolvable<UnfurledMediaItemContentScanMetadataFlagsString, number>): number;
 }
 
 export class UnfurledMediaItemFlagsBitField extends BitField<UnfurledMediaItemFlagsString> {
   public static Flags: typeof UnfurledMediaItemFlags;
-  public static resolve(bit?: BitFieldResolvable<UnfurledMediaItemFlagsString, number>): number;
+  public static resolve(bit: BitFieldResolvable<UnfurledMediaItemFlagsString, number>): number;
 }
 
 export interface ContentScanMetadata {
@@ -4084,7 +4084,7 @@ export type UserFlagsString = keyof typeof UserFlags;
 
 export class UserFlagsBitField extends BitField<UserFlagsString> {
   public static Flags: typeof UserFlags;
-  public static resolve(bit?: BitFieldResolvable<UserFlagsString, number>): number;
+  public static resolve(bit: BitFieldResolvable<UserFlagsString, number>): number;
 }
 
 export function cleanCodeBlockContent(text: string): string;
