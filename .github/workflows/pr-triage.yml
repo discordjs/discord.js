@@ -6,11 +6,12 @@ on:
       - edited
       - reopened
       - synchronize
+  merge_group:
 permissions: {}
 jobs:
   label:
     name: Label
-    if: github.event.action != 'edited'
+    if: github.event_name != 'merge_group' && github.event.action != 'edited'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -23,6 +24,7 @@ jobs:
           sync-labels: true
   validate-title:
     name: Validate title
+    if: github.event_name != 'merge_group'
     runs-on: ubuntu-latest
     steps:
       - name: Validate pull request title
