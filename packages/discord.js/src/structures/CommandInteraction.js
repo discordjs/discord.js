@@ -23,6 +23,13 @@ export class CommandInteraction extends BaseInteraction {
      */
 
     /**
+     * The channel type provided with the interaction, even if the channel is not cached
+     *
+     * @type {ChannelType}
+     * @name CommandInteraction#channelType
+     */
+
+    /**
      * The invoked application command's id
      *
      * @type {Snowflake}
@@ -155,7 +162,7 @@ export class CommandInteraction extends BaseInteraction {
       if (role) result.role = this.guild?.roles._add(role) ?? role;
 
       const attachment = resolved.attachments?.[option.value];
-      if (attachment) result.attachment = new Attachment(attachment);
+      if (attachment) result.attachment = new Attachment(this.client, attachment);
     }
 
     return result;

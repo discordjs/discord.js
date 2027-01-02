@@ -9,15 +9,16 @@ import type { Partialize } from '../utils/types.js';
  * Represents a sticker on Discord.
  *
  * @typeParam Omitted - Specify the properties that will not be stored in the raw data field as a union, implement via `DataTemplate`
+ * @remarks has substructure `User` which needs to be instantiated and stored by an extending class using it
  */
 export class Sticker<Omitted extends keyof APISticker | '' = ''> extends Structure<APISticker, Omitted> {
 	/**
-	 * The template used for removing data from the raw data stored for each SitckerItem.
+	 * The template used for removing data from the raw data stored for each Sticker.
 	 */
 	public static override DataTemplate: Partial<APISticker> = {};
 
 	/**
-	 * @param data - The raw data received from the API for the sticker item
+	 * @param data - The raw data received from the API for the sticker
 	 */
 	public constructor(data: Partialize<APISticker, Omitted>) {
 		super(data);
@@ -28,6 +29,13 @@ export class Sticker<Omitted extends keyof APISticker | '' = ''> extends Structu
 	 */
 	public get id() {
 		return this[kData].id;
+	}
+
+	/**
+	 * The id of the pack this standard sticker is from
+	 */
+	public get packId() {
+		return this[kData].pack_id;
 	}
 
 	/**
@@ -52,6 +60,13 @@ export class Sticker<Omitted extends keyof APISticker | '' = ''> extends Structu
 	}
 
 	/**
+	 * The id of the guild that owns this sticker
+	 */
+	public get guildId() {
+		return this[kData].guild_id;
+	}
+
+	/**
 	 * The description of the sticker
 	 */
 	public get description() {
@@ -63,6 +78,13 @@ export class Sticker<Omitted extends keyof APISticker | '' = ''> extends Structu
 	 */
 	public get tags() {
 		return this[kData].tags;
+	}
+
+	/**
+	 * The sort order of this standard sticker within its pack
+	 */
+	public get sortValue() {
+		return this[kData].sort_value;
 	}
 
 	/**

@@ -1,8 +1,8 @@
 import { Collection } from '@discordjs/collection';
 import { flatten } from '../util/Flatten.js';
+import { Partials } from '../util/Partials.js';
 import { ApplicationCommand } from './ApplicationCommand.js';
 import { GuildAuditLogsEntry } from './GuildAuditLogsEntry.js';
-import { Integration } from './Integration.js';
 import { Webhook } from './Webhook.js';
 
 /**
@@ -33,8 +33,9 @@ export class GuildAuditLogs {
      */
     this.integrations = new Collection();
     if (data.integrations) {
+      const cache = guild.client.options.partials.includes(Partials.Integration);
       for (const integration of data.integrations) {
-        this.integrations.set(integration.id, new Integration(guild.client, integration, guild));
+        this.integrations.set(integration.id, guild.integrations._add(integration, cache));
       }
     }
 

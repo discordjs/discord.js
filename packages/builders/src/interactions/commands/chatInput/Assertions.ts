@@ -6,6 +6,7 @@ import {
 } from 'discord-api-types/v10';
 import { z } from 'zod';
 import { fileUploadTypesPredicate, localeMapPredicate, memberPermissionsPredicate } from '../../../Assertions.js';
+import { createMinMaxIssue } from '../../../util/validation.js';
 import { ApplicationCommandOptionAllowedChannelTypes } from './mixins/ApplicationCommandOptionChannelTypesMixin.js';
 
 const namePredicate = z
@@ -18,9 +19,9 @@ const descriptionPredicate = z.string().min(1).max(100);
 
 const sharedNameAndDescriptionPredicate = z.object({
 	name: namePredicate,
-	name_localizations: localeMapPredicate.optional(),
+	name_localizations: localeMapPredicate.nullish(),
 	description: descriptionPredicate,
-	description_localizations: localeMapPredicate.optional(),
+	description_localizations: localeMapPredicate.nullish(),
 });
 
 const numericMixinNumberOptionPredicate = z.object({
@@ -46,7 +47,7 @@ const choiceValueStringPredicate = z.string().min(1).max(100);
 const choiceValueNumberPredicate = z.number();
 const choiceBasePredicate = z.object({
 	name: choiceValueStringPredicate,
-	name_localizations: localeMapPredicate.optional(),
+	name_localizations: localeMapPredicate.nullish(),
 });
 const choiceStringPredicate = z.object({
 	...choiceBasePredicate.shape,
@@ -122,7 +123,19 @@ export const integerOptionPredicate = z
 		...numericMixinIntegerOptionPredicate.shape,
 		type: z.literal(ApplicationCommandOptionType.Integer),
 	})
-	.and(autocompleteOrNumberChoicesMixinOptionPredicate);
+	.and(autocompleteOrNumberChoicesMixinOptionPredicate)
+	.check((ctx) => {
+		const issue = createMinMaxIssue(
+			ctx.value.min_value,
+			ctx.value.max_value,
+			'min_value',
+			'The maximum value must be greater than or equal to the minimum value',
+		);
+
+		if (issue) {
+			ctx.issues.push(issue);
+		}
+	});
 
 export const numberOptionPredicate = z
 	.object({
@@ -130,7 +143,19 @@ export const numberOptionPredicate = z
 		...numericMixinNumberOptionPredicate.shape,
 		type: z.literal(ApplicationCommandOptionType.Number),
 	})
-	.and(autocompleteOrNumberChoicesMixinOptionPredicate);
+	.and(autocompleteOrNumberChoicesMixinOptionPredicate)
+	.check((ctx) => {
+		const issue = createMinMaxIssue(
+			ctx.value.min_value,
+			ctx.value.max_value,
+			'min_value',
+			'The maximum value must be greater than or equal to the minimum value',
+		);
+
+		if (issue) {
+			ctx.issues.push(issue);
+		}
+	});
 
 export const stringOptionPredicate = z
 	.object({
@@ -139,7 +164,19 @@ export const stringOptionPredicate = z
 		min_length: z.number().min(0).max(6_000).optional(),
 		type: z.literal(ApplicationCommandOptionType.String),
 	})
-	.and(autocompleteOrStringChoicesMixinOptionPredicate);
+	.and(autocompleteOrStringChoicesMixinOptionPredicate)
+	.check((ctx) => {
+		const issue = createMinMaxIssue(
+			ctx.value.min_length,
+			ctx.value.max_length,
+			'min_length',
+			'The maximum length must be greater than or equal to the minimum length',
+		);
+
+		if (issue) {
+			ctx.issues.push(issue);
+		}
+	});
 
 const basicOptionPredicates = [
 	attachmentOptionPredicate,
@@ -187,7 +224,7 @@ export const chatInputCommandSubcommandGroupPredicate = z.object({
 export const chatInputCommandPredicate = z.object({
 	...sharedNameAndDescriptionPredicate.shape,
 	contexts: z.array(z.enum(InteractionContextType)).optional(),
-	default_member_permissions: memberPermissionsPredicate.optional(),
+	default_member_permissions: memberPermissionsPredicate.nullish(),
 	integration_types: z.array(z.enum(ApplicationIntegrationType)).optional(),
 	nsfw: z.boolean().optional(),
 	options: z

@@ -22,6 +22,13 @@ export class MessageComponentInteraction extends BaseInteraction {
      */
 
     /**
+     * The channel type provided with the interaction, even if the channel is not cached
+     *
+     * @type {ChannelType}
+     * @name MessageComponentInteraction#channelType
+     */
+
+    /**
      * The message to which the component was attached
      *
      * @type {Message}
