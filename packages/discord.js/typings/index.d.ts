@@ -5118,7 +5118,7 @@ export class RoleManager extends CachedManager<Snowflake, Role, RoleResolvable> 
   public edit(role: RoleResolvable, options: RoleEditOptions): Promise<Role>;
   public delete(role: RoleResolvable, reason?: string): Promise<void>;
   public setPosition(role: RoleResolvable, position: number, options?: SetRolePositionOptions): Promise<Role>;
-  public setPositions(rolePositions: readonly RolePosition[], reason?: string): Promise<Guild>;
+  public setPositions(rolePositions: readonly RolePosition[], options?: SetRolePositionsOptions): Promise<Guild>;
   public comparePositions(role1: RoleResolvable, role2: RoleResolvable): number;
 }
 
@@ -7668,6 +7668,10 @@ export interface SetParentOptions {
 export interface SetRolePositionOptions {
   reason?: string;
   relative?: boolean;
+}
+
+export interface SetRolePositionsOptions {
+  reason?: string;
 }
 
 export type ShardingManagerMode = 'process' | 'worker';
