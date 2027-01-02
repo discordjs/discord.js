@@ -42,6 +42,7 @@ export { Status } from './util/Status.js';
 export { Sweepers } from './util/Sweepers.js';
 export { SystemChannelFlagsBitField } from './util/SystemChannelFlagsBitField.js';
 export { ThreadMemberFlagsBitField } from './util/ThreadMemberFlagsBitField.js';
+export { UnfurledMediaItemContentScanMetadataFlagsBitField } from './util/UnfurledMediaItemContentScanMetadataFlagsBitField.js';
 export { UnfurledMediaItemFlagsBitField } from './util/UnfurledMediaItemFlagsBitField.js';
 export { UserFlagsBitField } from './util/UserFlagsBitField.js';
 export {
@@ -76,6 +77,7 @@ export { GuildChannelManager } from './managers/GuildChannelManager.js';
 export { GuildEmojiManager } from './managers/GuildEmojiManager.js';
 export { GuildEmojiRoleManager } from './managers/GuildEmojiRoleManager.js';
 export { GuildForumThreadManager } from './managers/GuildForumThreadManager.js';
+export { GuildIntegrationManager } from './managers/GuildIntegrationManager.js';
 export { GuildInviteManager } from './managers/GuildInviteManager.js';
 export { GuildManager } from './managers/GuildManager.js';
 export { GuildMemberManager } from './managers/GuildMemberManager.js';

@@ -101,7 +101,8 @@ export class ClientApplication extends DetailedApplication {
         description,
         role_connections_verification_url: roleConnectionsVerificationURL,
         install_params: installParams,
-        flags: flags === undefined ? undefined : ApplicationFlagsBitField.resolve(flags),
+        // `flags` is still documented to be a `number`.
+        flags: flags === undefined ? undefined : Number(ApplicationFlagsBitField.resolve(flags)),
         icon: icon && (await resolveImage(icon)),
         cover_image: coverImage && (await resolveImage(coverImage)),
         interactions_endpoint_url: interactionsEndpointURL,
