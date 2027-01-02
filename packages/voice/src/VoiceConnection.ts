@@ -320,7 +320,7 @@ export class VoiceConnection extends EventEmitter {
 			this.rejoinAttempts = 0;
 		} else if (newState.status === VoiceConnectionStatus.Destroyed) {
 			for (const stream of this.receiver.subscriptions.values()) {
-				if (!stream.destroyed) stream.destroy();
+				if (!stream.destroyed) stream.finish();
 			}
 		}
 
