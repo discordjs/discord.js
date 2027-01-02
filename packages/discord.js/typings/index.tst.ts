@@ -1949,6 +1949,10 @@ declare const voiceChannel: VoiceChannel;
 declare const user: User;
 declare const guildMember: GuildMember;
 
+expect(textChannel.createInvite({ targetUserIds: [testUserId] as const })).type.toBe<Promise<GuildInvite>>();
+expect(guild.invites.create(textChannel, { targetUsersFile: [user] })).type.toBe<Promise<GuildInvite>>();
+expect(textChannel.createInvite).type.not.toBeCallableWith({ targetUserIds: [user] });
+
 // Test thread channels' parent inference
 expect(threadChannel.parent).type.toBe<AnnouncementChannel | ForumChannel | MediaChannel | TextChannel | null>();
 expect(threadChannelFromForum.parent).type.toBe<ForumChannel | MediaChannel | null>();
@@ -3657,6 +3661,7 @@ await guildScheduledEventManager.edit(snowflake, { description: null });
 
 {
   const event = await guildScheduledEventManager.fetch(snowflake);
+  expect(event.createInviteURL({ targetUserIds: [testUserId] })).type.toBe<Promise<string>>();
   await event.setDescription(null);
   await event.edit({ description: null });
   expect(event.setImage(Buffer.from('image'))).type.toBe<Promise<GuildScheduledEvent>>();

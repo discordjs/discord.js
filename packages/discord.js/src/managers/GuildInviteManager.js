@@ -1,7 +1,7 @@
 import { Buffer } from 'node:buffer';
 import { Collection } from '@discordjs/collection';
 import { Routes } from 'discord-api-types/v10';
-import { DiscordjsError, ErrorCodes } from '../errors/index.js';
+import { DiscordjsError, DiscordjsTypeError, ErrorCodes } from '../errors/index.js';
 import { GuildInvite } from '../structures/GuildInvite.js';
 import { resolveInviteCode, resolveInviteTargetUsersFile } from '../util/DataResolver.js';
 import { _transformAPIInviteTargetUsersJobStatus } from '../util/Transformers.js';
@@ -223,18 +223,33 @@ export class GuildInviteManager extends CachedManager {
       targetApplication,
       targetType,
       roles,
+      targetUserIds,
       targetUsersFile,
       reason,
     } = {},
   ) {
     const id = this.guild.channels.resolveId(channel);
     if (!id) throw new DiscordjsError(ErrorCodes.GuildChannelResolve);
+
+    if (targetUserIds !== undefined) {
+      if (targetUsersFile !== undefined) throw new DiscordjsTypeError(ErrorCodes.InviteTargetUsersConflict);
+      if (!Array.isArray(targetUserIds)) {
+        throw new DiscordjsTypeError(ErrorCodes.InvalidType, 'targetUserIds', 'array of user ids', true);
+      }
+      for (const userId of targetUserIds) {
+        if (typeof userId !== 'string') {
+          throw new DiscordjsTypeError(ErrorCodes.InvalidElement, 'Array', 'targetUserIds', userId);
+        }
+      }
+    }
+
     const options = {
       temporary,
       max_age: maxAge,
       max_uses: maxUses,
       unique,
       target_user_id: this.client.users.resolveId(targetUser),
+      target_user_ids: targetUserIds,
       target_application_id: targetApplication?.id ?? targetApplication?.applicationId ?? targetApplication,
       role_ids: roles?.map(role => this.guild.roles.resolveId(role)),
       target_type: targetType,

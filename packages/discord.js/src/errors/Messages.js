@@ -101,6 +101,7 @@ export const Messages = {
 
   [ErrorCodes.InviteResolveCode]: 'Could not resolve the code to fetch the invite.',
   [ErrorCodes.InviteNotFound]: 'Could not find the requested invite.',
+  [ErrorCodes.InviteTargetUsersConflict]: 'Cannot specify both targetUserIds and targetUsersFile for an invite.',
 
   [ErrorCodes.DeleteGroupDMChannel]: "Bots don't have access to Group DM Channels and cannot delete them",
   [ErrorCodes.FetchGroupDMChannel]: "Bots don't have access to Group DM Channels and cannot fetch them",
