@@ -245,19 +245,18 @@ export class REST extends AsyncEventEmitter<RestEvents> {
 		const routeId = REST.generateRouteData(request.fullRoute, request.method);
 		const customAuth = typeof request.auth === 'object' && request.auth.token !== this.#token;
 		const auth = customAuth ? uuidV5((request.auth as AuthData).token, AUTH_UUID_NAMESPACE) : request.auth !== false;
-		// Get the bucket hash for the generic route, or point to a global route otherwise
-		const hash = this.hashes.get(`${request.method}:${routeId.bucketRoute}${customAuth ? `:${auth}` : ''}`) ?? {
-			value: `Global(${request.method}:${routeId.bucketRoute}${customAuth ? `:${auth}` : ''})`,
-			lastAccess: -1,
-		};
+		const routeKey = `${request.method}:${routeId.bucketRoute}${customAuth ? `:${auth}` : ''}`;
 
-		// Get the request handler for the obtained hash, with its major parameter
-		const handler =
-			this.handlers.get(`${hash.value}:${routeId.majorParameter}`) ??
-			this.createHandler(hash.value, routeId.majorParameter);
-
-		// Resolve the request into usable fetch options
+		// A provisional handler can finish draining while the request is resolved.
 		const { url, fetchOptions } = await this.resolveRequest(request);
+		const hash = this.hashes.get(routeKey)?.value;
+		const provisional = `Global(${routeKey})`;
+
+		// Keep requests in order while a provisional queue is draining into a shared bucket.
+		const handler =
+			this.handlers.get(`${provisional}:${routeId.majorParameter}`) ??
+			(hash ? this.handlers.get(`${hash}:${routeId.majorParameter}`) : undefined) ??
+			this.createHandler(hash ?? provisional, routeId.majorParameter);
 
 		// Queue the request
 		return handler.queueRequest(routeId, url, fetchOptions, {

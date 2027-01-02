@@ -20,6 +20,10 @@ interface GlobalDelay {
 
 const globalDelays = new WeakMap<REST, GlobalDelay>();
 
+function isBucketLimited(remaining: number, reset: number) {
+	return remaining <= 0 && Date.now() < reset;
+}
+
 /**
  * The structure used to handle sequential requests for a given bucket
  */
@@ -27,7 +31,12 @@ export class SequentialHandler implements IHandler {
 	/**
 	 * {@inheritDoc IHandler.id}
 	 */
-	public readonly id: string;
+	public get id(): string {
+		return `${this.hash}:${this.majorParameter}`;
+	}
+
+	// The destination for pending requests when another route already owns the bucket.
+	private sharedBucketId: string | null = null;
 
 	/**
 	 * The time this rate limit bucket will reset
@@ -71,11 +80,9 @@ export class SequentialHandler implements IHandler {
 	 */
 	public constructor(
 		private readonly manager: REST,
-		private readonly hash: string,
+		private hash: string,
 		private readonly majorParameter: string,
-	) {
-		this.id = `${hash}:${majorParameter}`;
-	}
+	) {}
 
 	/**
 	 * {@inheritDoc IHandler.inactive}
@@ -99,7 +106,7 @@ export class SequentialHandler implements IHandler {
 	 * If the rate limit bucket is currently limited by its limit
 	 */
 	private get localLimited(): boolean {
-		return this.remaining <= 0 && Date.now() < this.reset;
+		return isBucketLimited(this.remaining, this.reset);
 	}
 
 	/**
@@ -115,6 +122,30 @@ export class SequentialHandler implements IHandler {
 	private getTimeToReset(routeId: RouteData): number {
 		const offset = normalizeRateLimitOffset(this.manager.options.offset, routeId.bucketRoute);
 		return this.reset + offset - Date.now();
+	}
+
+	private updateLimits(limit: number, remaining: number, reset: number) {
+		// Another route can exhaust this bucket while our request is in flight.
+		if (this.localLimited && (remaining > 0 || reset <= this.reset)) return;
+
+		this.limit = limit;
+		this.remaining = remaining;
+		this.reset = reset;
+	}
+
+	private discoverBucket(hash: string) {
+		const { handlers } = this.manager;
+		const existing = handlers.get(`${hash}:${this.majorParameter}`);
+		if (existing instanceof SequentialHandler) {
+			this.sharedBucketId = existing.id;
+			if (this.localLimited) existing.updateLimits(this.limit, this.remaining, this.reset);
+		} else if (!existing && handlers.get(this.id) === this) {
+			// Move the queue itself so it retains pending requests and the first response's limits.
+			handlers.delete(this.id);
+			this.hash = hash;
+			this.sharedBucketId = null;
+			handlers.set(this.id, this);
+		}
 	}
 
 	/**
@@ -193,6 +224,9 @@ export class SequentialHandler implements IHandler {
 		}
 
 		try {
+			const shared = this.sharedBucketId && this.manager.handlers.get(this.sharedBucketId);
+			if (shared) return await shared.queueRequest(routeId, url, options, requestData);
+
 			// Make the request, and return the results
 			return await this.runRequest(routeId, url, options, requestData);
 		} finally {
@@ -207,6 +241,15 @@ export class SequentialHandler implements IHandler {
 			if (this.#sublimitedQueue?.remaining === 0) {
 				this.#sublimitPromise?.resolve();
 				this.#sublimitedQueue = null;
+			}
+
+			if (
+				this.sharedBucketId &&
+				this.#asyncQueue.remaining === 0 &&
+				!this.#sublimitedQueue &&
+				this.manager.handlers.get(this.id) === this
+			) {
+				this.manager.handlers.delete(this.id);
 			}
 		}
 	}
@@ -326,12 +369,9 @@ export class SequentialHandler implements IHandler {
 
 		const offset = normalizeRateLimitOffset(this.manager.options.offset, routeId.bucketRoute);
 
-		// Update the total number of requests that can be made before the rate limit resets
-		this.limit = limit ? Number(limit) : Number.POSITIVE_INFINITY;
-		// Update the number of remaining requests that can be made before the rate limit resets
-		this.remaining = remaining ? Number(remaining) : 1;
-		// Update the time when this rate limit resets (reset-after is in seconds)
-		this.reset = reset ? Number(reset) * 1_000 + Date.now() + offset : Date.now();
+		const responseRemaining = remaining ? Number(remaining) : 1;
+		const responseReset = reset ? Number(reset) * 1_000 + Date.now() + offset : Date.now();
+		this.updateLimits(limit ? Number(limit) : Number.POSITIVE_INFINITY, responseRemaining, responseReset);
 
 		// Amount of time in milliseconds until we should retry if rate limited (globally or otherwise)
 		if (retry) retryAfter = Number(retry) * 1_000 + offset;
@@ -340,6 +380,7 @@ export class SequentialHandler implements IHandler {
 		// so requests made with a custom token need the token in their hash to avoid sharing a handler
 		const authPartition = typeof requestData.auth === 'string' ? `:${requestData.auth}` : '';
 		const partitionedHash = hash && `${hash}${authPartition}`;
+		const routeKey = `${method}:${routeId.bucketRoute}${authPartition}`;
 
 		// Handle buckets via the hash header retroactively
 		if (partitionedHash && partitionedHash !== this.hash) {
@@ -347,15 +388,16 @@ export class SequentialHandler implements IHandler {
 			this.debug(
 				['Received bucket hash update', `  Old Hash  : ${this.hash}`, `  New Hash  : ${partitionedHash}`].join('\n'),
 			);
-			// This queue will eventually be eliminated via attrition
-			this.manager.hashes.set(`${method}:${routeId.bucketRoute}${authPartition}`, {
+			// Only move provisional queues. An established bucket may still serve other routes.
+			if (this.hash === `Global(${routeKey})`) this.discoverBucket(partitionedHash);
+			this.manager.hashes.set(routeKey, {
 				value: partitionedHash,
 				lastAccess: Date.now(),
 			});
 		} else if (partitionedHash) {
 			// Handle the case where hash value doesn't change
 			// Fetch the hash data from the manager
-			const hashData = this.manager.hashes.get(`${method}:${routeId.bucketRoute}${authPartition}`);
+			const hashData = this.manager.hashes.get(routeKey);
 
 			// When fetched, update the last access of the hash
 			if (hashData) {
@@ -369,12 +411,8 @@ export class SequentialHandler implements IHandler {
 			if (res.headers.has('X-RateLimit-Global')) {
 				this.manager.globalRemaining = 0;
 				this.manager.globalReset = Date.now() + retryAfter;
-			} else if (!this.localLimited) {
-				/*
-				 * This is a sublimit (e.g. 2 channel name changes/10 minutes) since the headers don't indicate a
-				 * route-wide rate limit. Don't update remaining or reset to avoid rate limiting the whole
-				 * endpoint, just set a reset time on the request itself to avoid retrying too soon.
-				 */
+			} else if (!isBucketLimited(responseRemaining, responseReset)) {
+				// Another route may have exhausted the shared bucket while this request hit its own sublimit.
 				sublimitTimeout = retryAfter;
 			}
 		}
