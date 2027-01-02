@@ -104,20 +104,28 @@ export class Shard extends AsyncEventEmitter {
     this.worker = null;
 
     /**
-     * Ongoing promises for calls to {@link Shard#eval}, mapped by the `script` they were called with
+     * Pending evaluations keyed by script
      *
-     * @type {Map<string, Promise>}
+     * @type {Map<string, PromiseWithResolvers>}
      * @private
      */
     this._evals = new Map();
 
     /**
-     * Ongoing promises for calls to {@link Shard#fetchClientValue}, mapped by the `prop` they were called with
+     * Pending property fetches keyed by property path
      *
-     * @type {Map<string, Promise>}
+     * @type {Map<string, PromiseWithResolvers>}
      * @private
      */
     this._fetches = new Map();
+
+    /**
+     * Listener for messages from the current process/worker
+     *
+     * @type {Function}
+     * @private
+     */
+    this._messageListener = this._handleMessage.bind(this);
 
     /**
      * Listener function for the {@link ChildProcess}' `exit` event
@@ -144,14 +152,11 @@ export class Shard extends AsyncEventEmitter {
 
     switch (this.manager.mode) {
       case 'process':
-        this.process = childProcess
-          .fork(path.resolve(this.manager.file), this.args, {
-            env: this.env,
-            execArgv: this.execArgv,
-            silent: this.silent,
-          })
-          .on('message', this._handleMessage.bind(this))
-          .on('exit', this._exitListener);
+        this.process = childProcess.fork(path.resolve(this.manager.file), this.args, {
+          env: this.env,
+          execArgv: this.execArgv,
+          silent: this.silent,
+        });
         break;
       case 'worker':
         this.worker = new Worker(path.resolve(this.manager.file), {
@@ -159,18 +164,14 @@ export class Shard extends AsyncEventEmitter {
           env: SHARE_ENV,
           execArgv: this.execArgv,
           argv: this.args,
-        })
-          .on('message', this._handleMessage.bind(this))
-          .on('exit', this._exitListener);
+        });
         break;
       default:
         break;
     }
 
-    this._evals.clear();
-    this._fetches.clear();
-
     const child = this.process ?? this.worker;
+    child.on('message', this._messageListener).on('exit', this._exitListener);
 
     /**
      * Emitted upon the creation of the shard's child process/worker.
@@ -284,39 +285,7 @@ export class Shard extends AsyncEventEmitter {
    *   .catch(console.error);
    */
   async fetchClientValue(prop) {
-    // Shard is dead (maybe respawning), don't cache anything and error immediately
-    if (!this.process && !this.worker) {
-      throw new DiscordjsError(ErrorCodes.ShardingNoChildExists, this.id);
-    }
-
-    // Cached promise from previous call
-    if (this._fetches.has(prop)) return this._fetches.get(prop);
-
-    const promise = new Promise((resolve, reject) => {
-      const child = this.process ?? this.worker;
-
-      const listener = message => {
-        if (message?._fetchProp !== prop) return;
-        child.removeListener('message', listener);
-        this.decrementMaxListeners(child);
-        this._fetches.delete(prop);
-        if (message._error) reject(makeError(message._error));
-        else resolve(message._result);
-      };
-
-      this.incrementMaxListeners(child);
-      child.on('message', listener);
-
-      this.send({ _fetchProp: prop }).catch(error => {
-        child.removeListener('message', listener);
-        this.decrementMaxListeners(child);
-        this._fetches.delete(prop);
-        reject(error);
-      });
-    });
-
-    this._fetches.set(prop, promise);
-    return promise;
+    return this._request('_fetchProp', prop);
   }
 
   /**
@@ -330,39 +299,59 @@ export class Shard extends AsyncEventEmitter {
     // Stringify the script if it's a Function
     const _eval = typeof script === 'function' ? `(${script})(this, ${JSON.stringify(context)})` : script;
 
-    // Shard is dead (maybe respawning), don't cache anything and error immediately
+    return this._request('_eval', _eval);
+  }
+
+  /**
+   * Sends a request to the current child, sharing pending requests for the same key.
+   *
+   * @param {'_eval'|'_fetchProp'} type The request type
+   * @param {string} key The script or property path
+   * @returns {Promise<*>}
+   * @private
+   */
+  _request(type, key) {
     if (!this.process && !this.worker) {
-      throw new DiscordjsError(ErrorCodes.ShardingNoChildExists, this.id);
+      return Promise.reject(new DiscordjsError(ErrorCodes.ShardingNoChildExists, this.id));
     }
 
-    // Cached promise from previous call
-    if (this._evals.has(_eval)) return this._evals.get(_eval);
+    const requests = type === '_eval' ? this._evals : this._fetches;
+    const pending = requests.get(key);
+    if (pending) return pending.promise;
 
-    const promise = new Promise((resolve, reject) => {
-      const child = this.process ?? this.worker;
-
-      const listener = message => {
-        if (message?._eval !== _eval) return;
-        child.removeListener('message', listener);
-        this.decrementMaxListeners(child);
-        this._evals.delete(_eval);
-        if (message._error) reject(makeError(message._error));
-        else resolve(message._result);
-      };
-
-      this.incrementMaxListeners(child);
-      child.on('message', listener);
-
-      this.send({ _eval }).catch(error => {
-        child.removeListener('message', listener);
-        this.decrementMaxListeners(child);
-        this._evals.delete(_eval);
-        reject(error);
-      });
+    const request = Promise.withResolvers();
+    requests.set(key, request);
+    this.send({ [type]: key }).catch(error => {
+      // A replacement child may already have a new request for the same key.
+      if (requests.get(key) !== request) return;
+      requests.delete(key);
+      request.reject(error);
     });
+    return request.promise;
+  }
 
-    this._evals.set(_eval, promise);
-    return promise;
+  /**
+   * Sends a result or error back to the child that requested it.
+   *
+   * @param {Object} response The original request identifiers
+   * @param {Promise<*>} result The result of the manager operation
+   * @private
+   */
+  async _respond(response, result) {
+    const child = this.process ?? this.worker;
+    const isCurrent = () => child === (this.process ?? this.worker) && child.connected !== false;
+    try {
+      response._result = await result;
+    } catch (error) {
+      response._error = makePlainError(error);
+    }
+
+    if (!isCurrent()) return;
+    try {
+      await this.send(response);
+    } catch (error) {
+      if (isCurrent()) this.emit(ShardEvents.Error, error);
+    }
   }
 
   /**
@@ -412,20 +401,14 @@ export class Shard extends AsyncEventEmitter {
       // Shard is requesting a property fetch
       if (message._sFetchProp) {
         const resp = { _sFetchProp: message._sFetchProp, _sFetchPropShard: message._sFetchPropShard };
-        this.manager.fetchClientValues(message._sFetchProp, message._sFetchPropShard).then(
-          async results => this.send({ ...resp, _result: results }),
-          async error => this.send({ ...resp, _error: makePlainError(error) }),
-        );
+        this._respond(resp, this.manager.fetchClientValues(message._sFetchProp, message._sFetchPropShard));
         return;
       }
 
       // Shard is requesting an eval broadcast
       if (message._sEval) {
         const resp = { _sEval: message._sEval, _sEvalShard: message._sEvalShard };
-        this.manager._performOnShards('eval', [message._sEval], message._sEvalShard).then(
-          async results => this.send({ ...resp, _result: results }),
-          async error => this.send({ ...resp, _error: makePlainError(error) }),
-        );
+        this._respond(resp, this.manager._performOnShards('eval', [message._sEval], message._sEvalShard));
         return;
       }
 
@@ -436,6 +419,18 @@ export class Shard extends AsyncEventEmitter {
           // Do nothing
         });
         return;
+      }
+
+      // Settle replies before forwarding the message to user listeners.
+      if (message._eval !== undefined || message._fetchProp !== undefined) {
+        const requests = message._eval === undefined ? this._fetches : this._evals;
+        const key = message._eval ?? message._fetchProp;
+        const request = requests.get(key);
+        if (request) {
+          requests.delete(key);
+          if (message._error) request.reject(makeError(message._error));
+          else request.resolve(message._result);
+        }
       }
     }
 
@@ -457,46 +452,28 @@ export class Shard extends AsyncEventEmitter {
    * @private
    */
   _handleExit(respawn = this.manager.respawn, timeout = undefined) {
+    const child = this.process ?? this.worker;
+    child.removeListener('message', this._messageListener);
+
     /**
      * Emitted upon the shard's child process/worker exiting.
      *
      * @event Shard#death
      * @param {ChildProcess|Worker} process Child process/worker that exited
      */
-    this.emit(ShardEvents.Death, this.process ?? this.worker);
+    this.emit(ShardEvents.Death, child);
 
     this.ready = false;
     this.process = null;
     this.worker = null;
-    this._evals.clear();
-    this._fetches.clear();
+    for (const requests of [this._evals, this._fetches]) {
+      for (const request of requests.values()) {
+        request.reject(new DiscordjsError(ErrorCodes.ShardingNoChildExists, this.id));
+      }
+
+      requests.clear();
+    }
 
     if (respawn) this.spawn(timeout).catch(error => this.emit(ShardEvents.Error, error));
-  }
-
-  /**
-   * Increments max listeners by one for a given emitter, if they are not zero.
-   *
-   * @param {Worker|ChildProcess} emitter The emitter that emits the events.
-   * @private
-   */
-  incrementMaxListeners(emitter) {
-    const maxListeners = emitter.getMaxListeners();
-    if (maxListeners !== 0) {
-      emitter.setMaxListeners(maxListeners + 1);
-    }
-  }
-
-  /**
-   * Decrements max listeners by one for a given emitter, if they are not zero.
-   *
-   * @param {Worker|ChildProcess} emitter The emitter that emits the events.
-   * @private
-   */
-  decrementMaxListeners(emitter) {
-    const maxListeners = emitter.getMaxListeners();
-    if (maxListeners !== 0) {
-      emitter.setMaxListeners(maxListeners - 1);
-    }
   }
 }
