@@ -101,7 +101,7 @@ export async function makeNetworkRequest(
 			}
 
 			if (backoff > 0) {
-				await sleep(backoff);
+				await sleep(backoff, requestData.signal);
 			}
 
 			// Retry is handled by the handler upon receiving null
@@ -169,7 +169,7 @@ export async function handleErrors(
 			}
 
 			if (backoff > 0) {
-				await sleep(backoff);
+				await sleep(backoff, requestData.signal);
 			}
 
 			return null;

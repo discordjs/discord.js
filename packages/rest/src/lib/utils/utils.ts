@@ -173,10 +173,25 @@ export function calculateUserDefaultAvatarIndex(userId: Snowflake) {
  * Sleeps for a given amount of time.
  *
  * @param ms - The amount of time (in milliseconds) to sleep for
+ * @param signal - The signal that rejects the sleep early when aborted
  */
-export async function sleep(ms: number): Promise<void> {
-	return new Promise<void>((resolve) => {
-		setTimeout(() => resolve(), ms);
+export async function sleep(ms: number, signal?: AbortSignal): Promise<void> {
+	return new Promise<void>((resolve, reject) => {
+		let onAbort: (() => void) | undefined;
+		const timeout = setTimeout(() => {
+			if (onAbort) signal!.removeEventListener('abort', onAbort);
+			resolve();
+		}, ms);
+
+		if (signal) {
+			onAbort = () => {
+				clearTimeout(timeout);
+				reject(new DOMException('This operation was aborted', 'AbortError'));
+			};
+
+			if (signal.aborted) onAbort();
+			else signal.addEventListener('abort', onAbort, { once: true });
+		}
 	});
 }
 
