@@ -1,0 +1,1 @@
+import '@graindoc/npm/worker';

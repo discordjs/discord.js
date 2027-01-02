@@ -1,0 +1,124 @@
+.navigation-progress {
+  animation-delay: 150ms;
+  animation-fill-mode: both;
+}
+
+body .site-header {
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter: blur(18px);
+  position: sticky;
+  top: 0;
+  z-index: 9;
+  border-bottom: 1px solid var(--boundary);
+}
+.site-header .header-inner,
+body .reference {
+  --rail-inset: clamp(16px, 1.45vw, 24px);
+  --rail-width: clamp(224px, 18vw, 272px);
+  --article-gutter: clamp(26px, 3.1vw, 54px);
+  width: calc(100% - 2 * var(--rail-inset));
+  max-width: 1510px;
+  margin: auto;
+}
+.site-header .header-inner {
+  display: flex;
+  height: calc(var(--header-height) - 1px);
+  min-height: 0;
+  gap: 12px;
+}
+.site-header .header-inner a.wordmark {
+  font-size: 1.18rem;
+  letter-spacing: -0.045em;
+  font-weight: 720;
+  margin-right: 0;
+}
+.header-inner .header-tools {
+  gap: 4px;
+  margin: 0;
+  white-space: nowrap;
+}
+.header-inner .header-tools button {
+  font-size: 0.81rem;
+}
+.reference .reference-content,
+.reference .reference-context {
+  padding-top: 12px;
+}
+.reference .article-toolbar {
+  margin-bottom: 8px;
+}
+.reference .declaration-heading h2,
+.reference .overview-heading h2 {
+  font:
+    675 clamp(1.6rem, 4.9cqi, 2rem)/1.2 "Inter Variable",
+    sans-serif;
+  letter-spacing: -0.038em;
+}
+.reference .prose {
+  color: var(--text-body);
+  font-size: 1rem;
+  line-height: 1.55;
+  margin-top: 8px;
+}
+.reference .section-toggle {
+  letter-spacing: -0.024em;
+}
+@media (max-width: 1100px) {
+  body .reference,
+  .site-header .header-inner {
+    --article-gutter: 26px;
+  }
+
+  .reference .reference-grid {
+    grid-template-columns: var(--rail-width) minmax(0, 1fr) 156px;
+  }
+}
+@media (max-width: 950px) {
+  .reference .reference-grid {
+    grid-template-columns: var(--rail-width) minmax(0, 1fr);
+  }
+}
+@media (max-width: 820px) {
+  .site-header .header-inner {
+    display: flex;
+    gap: 0;
+  }
+  .site-header .header-inner a.wordmark {
+    height: 42px;
+    font-size: 1.08rem;
+    margin-right: 0;
+  }
+  .site-header .header-tools {
+    margin-left: auto;
+    gap: 0;
+  }
+  .site-header .quick-search ~ .header-tools {
+    margin-left: 0;
+  }
+}
+@media (max-width: 760px) {
+  .site-header .header-inner,
+  body .reference {
+    --rail-inset: 18px;
+  }
+  .reference .reference-content {
+    padding-top: 8px;
+  }
+  .reference .article-toolbar {
+    margin-bottom: 6px;
+  }
+  .reference .declaration-heading {
+    gap: 10px;
+  }
+  .reference .reference-content .prose {
+    font-size: 0.98rem;
+  }
+}
+
+/* Follow the navbar trigger where CSS anchor positioning is supported. */
+.package-trigger {
+  anchor-name: --package-button;
+}
+body:has(#package-menu:popover-open) .package-trigger {
+  background: var(--docs-tint);
+}

@@ -1,0 +1,259 @@
+/* Distinguish the declaration from the rest of the page. */
+.reference .article-toolbar .copy-action {
+  font-size: 0.78rem;
+  box-shadow: none;
+  border-color: transparent;
+  border-radius: 7px;
+  font-weight: 510;
+  color: var(--muted-foreground);
+}
+.reference .article-toolbar .copy-action:hover {
+  background: var(--canvas);
+  color: var(--ink);
+}
+.reference .declaration-heading {
+  gap: 10px 14px;
+}
+.declaration-kind {
+  font:
+    560 0.765rem/1.45 "Inter Variable",
+    sans-serif;
+  letter-spacing: -0.01em;
+  color: var(--docs-blue);
+  background: var(--docs-tint);
+  border-radius: 7px;
+  padding: 3px 9px;
+  align-self: center;
+}
+.reference .declaration-heading .call-suffix {
+  color: var(--muted-foreground);
+  font-weight: 450;
+}
+.reference .signature {
+  color-scheme: dark;
+  --paper: #1c202c;
+  --ink: #f2f5ff;
+  --muted-foreground: #bbc4d8;
+  --boundary: #303545;
+  --card: #252b3a;
+  --canvas: #2a3243;
+  --accent-foreground: #abbfff;
+  --accent-tint: #303a54;
+  --type-link: #aac7ff;
+  --code-surface: #181c27;
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--boundary);
+  border-radius: 14px;
+  box-shadow: 0 2px 4px #0b10200c;
+  margin-top: 16px;
+}
+.reference .signature .code-block {
+  border-radius: 0 0 13px 13px;
+  background: var(--code-surface);
+}
+.reference .signature pre {
+  padding: 12px 15px;
+  line-height: 1.62;
+  font-size: 0.86rem;
+}
+.reference .signature .code-block pre {
+  width: auto;
+  white-space: pre-wrap;
+  text-indent: 3ch hanging each-line;
+  overflow-wrap: anywhere;
+}
+.reference .signature .code-scroll {
+  max-height: max(22rem, 58vh);
+  scrollbar-color: #56627a transparent;
+  background: none;
+}
+.reference .signature .numbered {
+  padding-left: 0;
+}
+.reference .signature .line-start::before {
+  display: none;
+}
+.reference .signature .code-reference {
+  text-decoration-color: #64779c;
+  text-decoration-thickness: 1px;
+}
+.reference .signature .code-reference:hover {
+  text-decoration-color: currentColor;
+}
+@container (min-width: 710px) {
+  .reference .signature .numbered {
+    padding-left: 3.6ch;
+  }
+  .reference .signature .line-start::before {
+    display: inline-block;
+    margin-left: -4ch;
+    width: 2ch;
+    margin-right: 2ch;
+    color: #8d99b2;
+    font-variant-numeric: tabular-nums;
+  }
+}
+.reference .signature .signature-heading {
+  padding: 4px 10px 4px 15px;
+}
+.reference .signature .section-toggle {
+  font:
+    550 0.81rem "Inter Variable",
+    sans-serif;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.reference .signature .section-toggle::before {
+  content: "TS";
+  font:
+    700 0.66rem "Inter Variable",
+    sans-serif;
+  color: white;
+  background: #345881;
+  padding: 4px 3px 2px;
+  border-radius: 4px;
+  margin-right: 4px;
+}
+.reference .signature .type-views {
+  box-shadow: none;
+  background: transparent;
+  border: none;
+  border-inline-start: 1px solid var(--boundary);
+  border-radius: 0;
+  padding-inline-start: 6px;
+}
+.reference .signature .type-views button {
+  border-radius: 5px;
+}
+.reference .signature .source-file {
+  font-size: 0.71rem;
+  color: #acb6cc;
+}
+.reference .signature .code-reference {
+  color: var(--type-link);
+  text-underline-offset: 3px;
+}
+.reference .doc-details > .see-also.detail-section {
+  margin-top: 0;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--boundary);
+}
+.reference .doc-details > .see-also.detail-section h3 {
+  margin: 0;
+  font-size: 0.94rem;
+  letter-spacing: -0.024em;
+}
+.reference .doc-details > .see-also .prose {
+  margin-top: 0;
+  font-size: 0.88rem;
+}
+.reference .install-tabs {
+  margin: 6px 12px;
+}
+.reference .install-command {
+  padding: 5px 10px 5px 12px;
+}
+.reference .declaration-list li {
+  padding-block: 6px;
+}
+.reference .declaration-list {
+  --radius: 12px;
+}
+.reference .declaration-list .declaration-link {
+  font-size: 0.83rem;
+}
+.reference .signature-detail {
+  --detail-gap: 10px;
+  border-color: var(--soft-line);
+}
+.reference .signature-detail .definitions > div + div {
+  margin-top: 12px;
+}
+.reference .signature-detail .definitions dt code {
+  color: var(--ink);
+  font-weight: 600;
+}
+.reference .signature-detail .definitions dd,
+.reference .signature-detail .return-type {
+  line-height: 1.62;
+}
+.reference .signature-detail .definitions a,
+.reference .signature-detail .return-type a {
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+#type-parameters + .section-panel dd > span + span {
+  display: inline-block;
+  margin-inline-start: 0.5rem;
+  color: var(--muted-foreground);
+}
+.reference .signature-detail + .detail-section:not(.signature, .signature-detail) {
+  margin-top: 10px;
+}
+.reference .signature-detail h3 {
+  font-size: 0.875rem;
+  font-weight: 610;
+}
+.reference .detail-section:not(.signature, .signature-detail) {
+  margin-top: 18px;
+}
+.reference .detail-section:not(.signature, .signature-detail) h3 {
+  font-size: 1.125rem;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+.reference .detail-section:not(.signature, .signature-detail) > .signature-heading {
+  padding: 0;
+  margin-bottom: 7px;
+  justify-content: space-between;
+}
+.reference .detail-section:not(.signature, .signature-detail) > .signature-heading h3 {
+  margin: 0;
+}
+@container (max-width: 420px) {
+  .reference .signature .signature-heading:has(.type-views) .signature-tools > a:has(.source-file) {
+    flex: none;
+    width: 28px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+  }
+  .reference .signature .signature-heading:has(.type-views) a .source-file {
+    display: block;
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+  }
+  .reference .signature .signature-heading:has(.type-views) a:has(.source-file)::before {
+    content: "↗";
+    font-size: 1.1rem;
+    color: var(--muted-foreground);
+  }
+  .reference .signature .signature-tools {
+    gap: 2px;
+  }
+  .reference .signature .signature-heading:has(.type-views) > .signature-tools > .source-file {
+    display: none;
+  }
+}
+@container (max-width:579px) {
+  .reference .signature .signature-heading {
+    padding: 4px 8px;
+  }
+  .reference .signature .code-block pre {
+    padding: 12px;
+    font-size: 0.8rem;
+  }
+  .reference .signature .source-file {
+    font-size: 0.66rem;
+  }
+  .reference .detail-section:not(.signature, .signature-detail) h3 {
+    font-size: 1.05rem;
+  }
+}
+@media (max-width: 760px) {
+  .reference .signature {
+    margin-top: 14px;
+  }
+}
