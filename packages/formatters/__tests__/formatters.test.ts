@@ -330,11 +330,11 @@ describe('Message formatters', () => {
 		});
 
 		test('GIVEN a date THEN returns "<t:${time}>"', () => {
-			expect<'<t:1867424897>'>(time(1_867_424_897)).toEqual('<t:1867424897>');
+			expect<`<t:${number}>`>(time(1_867_424_897)).toEqual('<t:1867424897>');
 		});
 
 		test('GIVEN a date and a style from string THEN returns "<t:${time}:${style}>"', () => {
-			expect<'<t:1867424897:d>'>(time(1_867_424_897, 'd')).toEqual('<t:1867424897:d>');
+			expect<`<t:${number}:d>`>(time(1_867_424_897, 'd')).toEqual('<t:1867424897:d>');
 		});
 
 		test.each([
@@ -348,7 +348,7 @@ describe('Message formatters', () => {
 			[TimestampStyles.ShortDateMediumTime, 'S'],
 			[TimestampStyles.RelativeTime, 'R'],
 		])('GIVEN a date and style from enum THEN returns "<t:${time}:${style}>"', (style, expectedStyle) => {
-			expect<`<t:1867424897:${typeof style}>`>(time(1_867_424_897, style)).toEqual(`<t:1867424897:${expectedStyle}>`);
+			expect<`<t:${number}:${typeof style}>`>(time(1_867_424_897, style)).toEqual(`<t:1867424897:${expectedStyle}>`);
 		});
 
 		test('GIVEN a fractional timestamp THEN returns a floored integer timestamp', () => {

@@ -606,23 +606,18 @@ export function time<Style extends TimestampStylesString>(date: Date, style: Sty
 /**
  * Formats the given timestamp into a short date-time string.
  *
- * @typeParam Seconds - This is inferred by the supplied timestamp
  * @param seconds - A Unix timestamp in seconds
  */
-export function time<Seconds extends number>(seconds: Seconds): `<t:${Seconds}>`;
+export function time(seconds: number): `<t:${number}>`;
 
 /**
  * Formats the given timestamp into a short date-time string.
  *
- * @typeParam Seconds - This is inferred by the supplied timestamp
  * @typeParam Style - This is inferred by the supplied {@link TimestampStylesString}
  * @param seconds - A Unix timestamp in seconds
  * @param style - The style to use
  */
-export function time<Seconds extends number, Style extends TimestampStylesString>(
-	seconds: Seconds,
-	style: Style,
-): `<t:${Seconds}:${Style}>`;
+export function time<Style extends TimestampStylesString>(seconds: number, style: Style): `<t:${number}:${Style}>`;
 
 export function time(timeOrSeconds?: Date | number, style?: TimestampStylesString): string {
 	let seconds: number;
