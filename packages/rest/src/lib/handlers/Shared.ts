@@ -87,8 +87,8 @@ export async function makeNetworkRequest(
 		res = await manager.options.makeRequest(url, { ...options, signal: controller.signal });
 	} catch (error: unknown) {
 		if (!(error instanceof Error)) throw error;
-		// Retry the specified number of times if needed
-		if (shouldRetry(error) && retries !== manager.options.retries) {
+		// Retry the specified number of times if needed, unless the user aborted the request
+		if (!userSignal?.aborted && shouldRetry(error) && retries !== manager.options.retries) {
 			const backoff = normalizeRetryBackoff(
 				manager.options.retryBackoff,
 				routeId.bucketRoute,
@@ -101,7 +101,7 @@ export async function makeNetworkRequest(
 			}
 
 			if (backoff > 0) {
-				await sleep(backoff);
+				await sleep(backoff, requestData.signal);
 			}
 
 			// Retry is handled by the handler upon receiving null
@@ -169,7 +169,7 @@ export async function handleErrors(
 			}
 
 			if (backoff > 0) {
-				await sleep(backoff);
+				await sleep(backoff, requestData.signal);
 			}
 
 			return null;
