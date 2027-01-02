@@ -323,6 +323,55 @@ describe('State transitions', () => {
 		expect(deleteAudioPlayer).toHaveBeenCalledTimes(1);
 	});
 
+	test.each([AudioPlayerStatus.Playing, AudioPlayerStatus.AutoPaused])(
+		'stop() finishes without a ready connection when %s',
+		async (status) => {
+			const resource = await started(new AudioResource([], [Readable.from(silence())], null, 5));
+			player = createAudioPlayer();
+			player.play(resource);
+			if (status === AudioPlayerStatus.AutoPaused) player['_stepPrepare']();
+			expect(player.state.status).toBe(status);
+			expect(player.stop()).toBe(true);
+
+			for (let index = 0; index < resource.silencePaddingFrames; index++) {
+				expect(player.checkPlayable()).toBe(true);
+				player['_stepPrepare']();
+			}
+
+			expect(player.checkPlayable()).toBe(false);
+			expect(player.state.status).toBe(AudioPlayerStatus.Idle);
+			expect(resource.playStream.destroyed).toBe(true);
+			expect(deleteAudioPlayer).toHaveBeenCalledWith(player);
+		},
+	);
+
+	test('stop() finishes the resource padding while manually paused', async () => {
+		const connection = createVoiceConnectionMock();
+		if (connection.state.status !== VoiceConnectionStatus.Signalling) {
+			throw new Error('Voice connection should have been Signalling');
+		}
+
+		connection.state = { ...connection.state, status: VoiceConnectionStatus.Ready, networking: null as any };
+		const resource = await started(new AudioResource([], [Readable.from([Buffer.from([1, 2, 4, 8])])], null, 2));
+		player = createAudioPlayer();
+		connection.subscribe(player);
+		player.play(resource);
+		expect(player.pause()).toBe(true);
+		expect(player.stop()).toBe(true);
+
+		for (let index = 0; index < resource.silencePaddingFrames; index++) {
+			expect(player.checkPlayable()).toBe(true);
+			player['_stepPrepare']();
+			expect(player.state.status).toBe(AudioPlayerStatus.Paused);
+			expect(connection.prepareAudioPacket).toHaveBeenLastCalledWith(SILENCE_FRAME);
+		}
+
+		expect(player.checkPlayable()).toBe(false);
+		expect(player.state.status).toBe(AudioPlayerStatus.Idle);
+		expect(connection.prepareAudioPacket).toHaveBeenCalledTimes(2);
+		expect(deleteAudioPlayer).toHaveBeenCalledTimes(1);
+	});
+
 	test('Plays silence 5 times for unreadable stream before quitting', async () => {
 		const connection = createVoiceConnectionMock();
 		if (connection.state.status !== VoiceConnectionStatus.Signalling) {
