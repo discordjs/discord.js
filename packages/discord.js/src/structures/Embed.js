@@ -313,6 +313,7 @@ export class Embed {
       this.url === (other.url ?? null) &&
       this.video?.url === other.video?.url &&
       this.data.audio?.url === other.audio?.url &&
+      isEqual(this.data.components ?? [], other.components ?? []) &&
       isEqual(this.fields, other.fields?.map(field => ({ ...field, inline: field.inline ?? false })) ?? []) &&
       isEqual(this.provider, other.provider ?? null)
     );
