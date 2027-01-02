@@ -36,8 +36,7 @@
 		"test": "__tests__"
 	},
 	"files": [
-		"dist",
-		"scripts"
+		"dist"
 	],
 	"type": "module",
 	"main": "./dist/index.js",

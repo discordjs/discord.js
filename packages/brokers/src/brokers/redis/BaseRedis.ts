@@ -1,7 +1,5 @@
 import type { Buffer } from 'node:buffer';
 import { randomBytes } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { AsyncEventEmitter } from '@vladfrangu/async_event_emitter';
 import type { Redis } from 'ioredis';
 import { ReplyError } from 'ioredis';
@@ -120,6 +118,11 @@ export abstract class BaseRedisBroker<
 	 */
 	protected listening = false;
 
+	/**
+	 * How many times we have unsubscribed, used to tell whether a pending read was interrupted by us
+	 */
+	private unsubscribeCount = 0;
+
 	public constructor(
 		protected readonly redisClient: Redis,
 		options: RedisBrokerOptions,
@@ -127,10 +130,6 @@ export abstract class BaseRedisBroker<
 		super();
 		this.options = { ...DefaultRedisBrokerOptions, ...options };
 		this.group = this.options.group === kUseRandomGroupName ? randomBytes(16).toString('hex') : this.options.group;
-		redisClient.defineCommand('xcleangroup', {
-			numberOfKeys: 1,
-			lua: readFileSync(resolve(import.meta.dirname, '..', '..', '..', 'scripts', 'xcleangroup.lua'), 'utf8'),
-		});
 		this.streamReadClient = redisClient.duplicate();
 	}
 
@@ -139,16 +138,17 @@ export abstract class BaseRedisBroker<
 	 */
 	public async subscribe(events: (keyof TEvents)[]): Promise<void> {
 		await Promise.all(
-			// @ts-expect-error: Intended
 			events.map(async (event) => {
-				this.subscribedEvents.add(event as string);
 				try {
-					return await this.redisClient.xgroup('CREATE', event as string, this.group, 0, 'MKSTREAM');
+					await this.redisClient.xgroup('CREATE', event as string, this.group, 0, 'MKSTREAM');
 				} catch (error) {
 					if (!(error instanceof ReplyError)) {
 						throw error;
 					}
 				}
+
+				// Done last, as the polling loop may already be running and must not read from a group that doesn't exist yet
+				this.subscribedEvents.add(event as string);
 			}),
 		);
 		void this.listen();
@@ -158,18 +158,20 @@ export abstract class BaseRedisBroker<
 	 * {@inheritDoc IBaseBroker.unsubscribe}
 	 */
 	public async unsubscribe(events: (keyof TEvents)[]): Promise<void> {
-		const commands: unknown[][] = Array.from({ length: events.length * 2 });
-		for (let idx = 0; idx < commands.length; idx += 2) {
-			const event = events[idx / 2];
-			commands[idx] = ['xgroup', 'delconsumer', event as string, this.options.group, this.options.name];
-			commands[idx + 1] = ['xcleangroup', event as string, this.options.group];
-		}
+		const commands = events.map((event) =>
+			this.options.group === kUseRandomGroupName
+				? // Nothing else can use this group, so it would be left in Redis forever
+					['xgroup', 'destroy', event as string, this.group]
+				: ['xgroup', 'delconsumer', event as string, this.group, this.options.name],
+		);
 
-		await this.redisClient.pipeline(commands).exec();
-
+		// Done first so that the polling loop can tell that a failed read was caused by us
+		this.unsubscribeCount++;
 		for (const event of events) {
 			this.subscribedEvents.delete(event as string);
 		}
+
+		await this.redisClient.pipeline(commands).exec();
 	}
 
 	/**
@@ -184,21 +186,34 @@ export abstract class BaseRedisBroker<
 
 		// Enter regular polling
 		while (this.subscribedEvents.size > 0) {
+			const { unsubscribeCount } = this;
+
 			try {
 				await this.claimAndEmitDeadEvents();
 			} catch (error) {
-				// @ts-expect-error: Intended
-				this.emit('error', error);
+				if (unsubscribeCount === this.unsubscribeCount) {
+					// @ts-expect-error: Intended
+					this.emit('error', error);
+				}
 				// We don't break here to keep the loop running even if dead event processing fails
 			}
 
+			let data: RedisReadGroupData;
 			try {
 				// As per docs, '>' means "give me a new message"
-				const data = await this.readGroup('>', this.options.blockTimeout);
-				if (!data) {
+				data = await this.readGroup('>', this.options.blockTimeout);
+			} catch (error) {
+				// Unsubscribing destroys the group (or closes the connection) while we may be blocked reading from it
+				if (unsubscribeCount !== this.unsubscribeCount) {
 					continue;
 				}
 
+				// @ts-expect-error: Intended
+				this.emit('error', error);
+				break;
+			}
+
+			try {
 				await this.processMessages(data);
 			} catch (error) {
 				// @ts-expect-error: Intended
