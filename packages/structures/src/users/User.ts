@@ -3,15 +3,15 @@ import {
 	CDNRoutes,
 	ImageFormat,
 	RouteBases,
+	UserFlags,
 	type APIUser,
 	type UserAvatarFormat,
 	type UserBannerFormat,
-	type UserFlags,
 } from 'discord-api-types/v10';
 import { UserFlagsBitField } from '../bitfields/UserFlagsBitField.js';
 import { Structure } from '../Structure.js';
 import { kData } from '../utils/symbols.js';
-import { defaultUserAvatarIndex, isFieldSet, isIdSet } from '../utils/type-guards.js';
+import { defaultUserAvatarIndex, isEnumValue, isFieldSet, isIdSet } from '../utils/type-guards.js';
 import type { Partialize } from '../utils/types.js';
 
 /**
@@ -186,7 +186,9 @@ export class User<Omitted extends keyof APIUser | '' = ''> extends Structure<API
 	 * @remarks This can include flags that are not public. Use {@link (User:class).publicFlags} for the flags visible on any user
 	 */
 	public get flags() {
-		return isFieldSet(this[kData], 'flags', 'number') ? new UserFlagsBitField(this[kData].flags as UserFlags) : null;
+		return isFieldSet(this[kData], 'flags', 'number') && isEnumValue(this[kData].flags, UserFlags)
+			? new UserFlagsBitField(this[kData].flags)
+			: null;
 	}
 
 	/**

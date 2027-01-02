@@ -1,4 +1,4 @@
-import type { APIEmbedImage, EmbedMediaFlags } from 'discord-api-types/v10';
+import type { APIEmbedImage } from 'discord-api-types/v10';
 import { EmbedMediaFlagsBitField } from '../../bitfields/EmbedMediaFlagsBitField.js';
 import { Structure } from '../../Structure.js';
 import { kData } from '../../utils/symbols.js';
@@ -78,8 +78,6 @@ export class EmbedImage<Omitted extends keyof APIEmbedImage | '' = ''> extends S
 	 * Embed media flags combined as a bitfield
 	 */
 	public get flags() {
-		return isFieldSet(this[kData], 'flags', 'number')
-			? new EmbedMediaFlagsBitField(this[kData].flags as EmbedMediaFlags)
-			: null;
+		return isFieldSet(this[kData], 'flags', 'number') ? new EmbedMediaFlagsBitField(this[kData].flags) : null;
 	}
 }

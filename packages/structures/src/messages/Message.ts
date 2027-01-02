@@ -1,10 +1,10 @@
 import { DiscordSnowflake } from '@sapphire/snowflake';
-import { type APIMessage, MessageFlags } from 'discord-api-types/v10';
+import type { APIMessage } from 'discord-api-types/v10';
 import { MessageFlagsBitField } from '../bitfields/MessageFlagsBitField.js';
 import { Structure } from '../Structure.js';
 import { dateToDiscordISOTimestamp } from '../utils/optimization.js';
 import { kData, kEditedTimestamp } from '../utils/symbols.js';
-import { isEnumValue, isFieldSet, isIdSet } from '../utils/type-guards.js';
+import { isFieldSet, isIdSet } from '../utils/type-guards.js';
 import type { Partialize } from '../utils/types.js';
 
 // TODO: missing substructures: application
@@ -110,9 +110,7 @@ export class Message<Omitted extends keyof APIMessage | '' = 'edited_timestamp' 
 	 * The flags of this message as a bit field
 	 */
 	public get flags() {
-		return isFieldSet(this[kData], 'flags', 'number') && isEnumValue(this[kData].flags, MessageFlags)
-			? new MessageFlagsBitField(this[kData].flags)
-			: null;
+		return isFieldSet(this[kData], 'flags', 'number') ? new MessageFlagsBitField(this[kData].flags) : null;
 	}
 
 	/**

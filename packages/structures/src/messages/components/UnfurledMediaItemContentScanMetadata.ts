@@ -1,7 +1,4 @@
-import type {
-	UnfurledMediaItemContentScanMetadata as APIUnfurledMediaItemContentScanMetadata,
-	UnfurledMediaItemContentScanMetadataFlags,
-} from 'discord-api-types/v10';
+import type { UnfurledMediaItemContentScanMetadata as APIUnfurledMediaItemContentScanMetadata } from 'discord-api-types/v10';
 import { UnfurledMediaItemContentScanMetadataFlagsBitField } from '../../bitfields/UnfurledMediaItemContentScanMetadataFlagsBitField.js';
 import { Structure } from '../../Structure.js';
 import { kData } from '../../utils/symbols.js';
@@ -33,9 +30,7 @@ export class UnfurledMediaItemContentScanMetadata<
 	 */
 	public get flags() {
 		return isFieldSet(this[kData], 'flags', 'number')
-			? new UnfurledMediaItemContentScanMetadataFlagsBitField(
-					this[kData].flags as UnfurledMediaItemContentScanMetadataFlags,
-				)
+			? new UnfurledMediaItemContentScanMetadataFlagsBitField(this[kData].flags)
 			: null;
 	}
 }

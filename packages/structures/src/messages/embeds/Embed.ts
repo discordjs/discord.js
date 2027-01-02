@@ -1,4 +1,4 @@
-import type { APIEmbed, EmbedFlags } from 'discord-api-types/v10';
+import type { APIEmbed } from 'discord-api-types/v10';
 import { EmbedFlagsBitField } from '../../bitfields/EmbedFlagsBitField.js';
 import { Structure } from '../../Structure.js';
 import { dateToDiscordISOTimestamp } from '../../utils/optimization.js';
@@ -68,7 +68,7 @@ export class Embed<Omitted extends keyof APIEmbed | '' = ''> extends Structure<A
 	 * Embed flags combined as a bitfield
 	 */
 	public get flags() {
-		return isFieldSet(this[kData], 'flags', 'number') ? new EmbedFlagsBitField(this[kData].flags as EmbedFlags) : null;
+		return isFieldSet(this[kData], 'flags', 'number') ? new EmbedFlagsBitField(this[kData].flags) : null;
 	}
 
 	/**
