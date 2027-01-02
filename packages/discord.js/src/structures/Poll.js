@@ -1,4 +1,5 @@
 import { Collection } from '@discordjs/collection';
+import { Routes } from 'discord-api-types/v10';
 import { DiscordjsError, ErrorCodes } from '../errors/index.js';
 import { Base } from './Base.js';
 import { PollAnswer } from './PollAnswer.js';
@@ -76,9 +77,10 @@ export class Poll extends Base {
        */
       this.resultsFinalized = data.results.is_finalized;
 
-      for (const answerResult of data.results.answer_counts) {
-        const answer = this.answers.get(answerResult.id);
-        answer?._patch(answerResult);
+      // Discord can omit answers with zero votes from the results.
+      const counts = new Map(data.results.answer_counts.map(result => [result.id, result]));
+      for (const answer of this.answers.values()) {
+        answer._patch(counts.get(answer.id) ?? { count: 0 });
       }
     } else {
       this.resultsFinalized ??= false;
@@ -168,7 +170,11 @@ export class Poll extends Base {
   async fetch() {
     if (!this.channel) throw new DiscordjsError(ErrorCodes.ChannelNotCached);
 
-    await this.channel.messages.fetch(this.messageId);
+    const data = await this.client.rest.get(Routes.channelMessage(this.channelId, this.messageId));
+    const message = this.channel.messages._add(data);
+
+    // If the original message was evicted, the manager updated a different poll.
+    if (data.poll && message.poll !== this) this._patch(data.poll);
 
     return this;
   }
