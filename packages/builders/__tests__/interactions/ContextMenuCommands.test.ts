@@ -76,6 +76,16 @@ describe('Context Menu Commands', () => {
 				expect(() => getBuilder().setNameLocalizations({ 'en-U': 'foobar' }).toJSON()).toThrow();
 			});
 
+			test('GIVEN mixed case name localization with spaces THEN does not throw error', () => {
+				expect(() =>
+					getBuilder().setName('test').setNameLocalization(Locale.German, 'Ein Befehl').toJSON(),
+				).not.toThrow();
+			});
+
+			test.each(['', ' ', 'a'.repeat(33)])('GIVEN name localization %j THEN does throw error', (localizedName) => {
+				expect(() => getBuilder().setName('test').setNameLocalization(Locale.German, localizedName).toJSON()).toThrow();
+			});
+
 			test('GIVEN valid name localizations THEN valid data is stored', () => {
 				expect(
 					getBuilder().setName('hi').setNameLocalization(Locale.EnglishUS, 'foobar').toJSON().name_localizations,

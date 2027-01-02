@@ -447,6 +447,41 @@ describe('ChatInput Commands', () => {
 				});
 			});
 
+			test.each(['', 'a'.repeat(33), 'Foobar', 'foo bar'])(
+				'GIVEN name localization %j THEN does throw error',
+				(localizedName) => {
+					expect(() => getNamedBuilder().setNameLocalization(Locale.German, localizedName).toJSON()).toThrow();
+					expect(() => getStringOption().setNameLocalization(Locale.German, localizedName).toJSON()).toThrow();
+				},
+			);
+
+			test.each(['', 'a'.repeat(101)])(
+				'GIVEN description localization %j THEN does throw error',
+				(localizedDescription) => {
+					expect(() =>
+						getNamedBuilder().setDescriptionLocalization(Locale.German, localizedDescription).toJSON(),
+					).toThrow();
+					expect(() =>
+						getStringOption().setDescriptionLocalization(Locale.German, localizedDescription).toJSON(),
+					).toThrow();
+				},
+			);
+
+			test.each(['Schicke Hose', 'a'.repeat(100)])(
+				'GIVEN choice name localization %j THEN does not throw error',
+				(localizedName) => {
+					const choice = { name: 'Fancy Pants', name_localizations: { [Locale.German]: localizedName }, value: 'fp_1' };
+
+					expect(() => getStringOption().addChoices(choice).toJSON()).not.toThrow();
+				},
+			);
+
+			test.each(['', 'a'.repeat(101)])('GIVEN choice name localization %j THEN does throw error', (localizedName) => {
+				const choice = { name: 'Fancy Pants', name_localizations: { [Locale.German]: localizedName }, value: 'fp_1' };
+
+				expect(() => getStringOption().addChoices(choice).toJSON()).toThrow();
+			});
+
 			test('GIVEN a choice with null name localizations THEN keeps them', () => {
 				const choice = { name: 'Fancy Pants', name_localizations: null, value: 'fp_1' };
 

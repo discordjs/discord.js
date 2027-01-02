@@ -5,7 +5,7 @@ import {
 	InteractionContextType,
 } from 'discord-api-types/v10';
 import { z } from 'zod';
-import { localeMapPredicate, memberPermissionsPredicate } from '../../../Assertions.js';
+import { createLocaleMapPredicate, memberPermissionsPredicate } from '../../../Assertions.js';
 
 const namePredicate = z
 	.string()
@@ -15,15 +15,17 @@ const namePredicate = z
 		error: 'Must not consist of only whitespace.',
 	});
 
+const descriptionPredicate = z.string().min(1).max(100);
+
 export const primaryEntryPointCommandPredicate = z.object({
 	contexts: z.array(z.enum(InteractionContextType)).optional(),
 	default_member_permissions: memberPermissionsPredicate.nullish(),
-	description: z.string().min(1).max(100).optional(),
-	description_localizations: localeMapPredicate.nullish(),
+	description: descriptionPredicate.optional(),
+	description_localizations: createLocaleMapPredicate(descriptionPredicate).nullish(),
 	handler: z.enum(EntryPointCommandHandlerType).optional(),
 	integration_types: z.array(z.enum(ApplicationIntegrationType)).optional(),
 	name: namePredicate,
-	name_localizations: localeMapPredicate.nullish(),
+	name_localizations: createLocaleMapPredicate(namePredicate).nullish(),
 	nsfw: z.boolean().optional(),
 	type: z.literal(ApplicationCommandType.PrimaryEntryPoint),
 });
