@@ -50,7 +50,8 @@
     "provenance": true
   },
   "scripts": {
-    "test": "pnpm run test:source-policies && pnpm run docs:test && pnpm run test:typescript",
+    "test": "pnpm run test:source-policies && pnpm run test:unit && pnpm run docs:test && pnpm run test:typescript",
+    "test:unit": "node --test \"test/**/!(reactionCollectorCreated).test.js\"",
     "test:source-policies": "node --test scripts/oxlint-plugin.test.js",
     "test:typescript": "tsc --noEmit && tstyche",
     "lint": "oxfmt --check && oxlint --tsconfig=tsconfig.eslint.json scripts src typings",

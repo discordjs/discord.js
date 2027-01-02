@@ -1081,6 +1081,7 @@ export class Client<Ready extends boolean = boolean>
   private readonly actions: unknown;
   private readonly expectedGuilds: Collection<number, Set<Snowflake>>;
   private readonly incomingPacketQueue: unknown[];
+  private readonly lastQueuedMemberPacket: Map<Snowflake, GatewayDispatchPayload>;
   private readonly presence: ClientPresence;
   private readonly readyTimeout: NodeJS.Timeout | null;
   private _broadcast(packet: GatewaySendPayload): void;

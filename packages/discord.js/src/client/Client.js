@@ -34,14 +34,14 @@ import { ClientVoiceManager } from './voice/ClientVoiceManager.js';
 import { PacketHandlers } from './websocket/handlers/index.js';
 
 const WaitingForGuildEvents = [GatewayDispatchEvents.GuildCreate, GatewayDispatchEvents.GuildDelete];
+const MemberEvents = [GatewayDispatchEvents.GuildMemberAdd, GatewayDispatchEvents.GuildMemberRemove];
 const BeforeReadyWhitelist = [
   GatewayDispatchEvents.Ready,
   GatewayDispatchEvents.Resumed,
   GatewayDispatchEvents.GuildCreate,
   GatewayDispatchEvents.GuildDelete,
   GatewayDispatchEvents.GuildMembersChunk,
-  GatewayDispatchEvents.GuildMemberAdd,
-  GatewayDispatchEvents.GuildMemberRemove,
+  ...MemberEvents,
 ];
 
 /**
@@ -276,6 +276,14 @@ export class Client extends AsyncEventEmitter {
      */
     Object.defineProperty(this, 'incomingPacketQueue', { value: [] });
 
+    /**
+     * The last queued member add or remove for each guild
+     * @type {Map<Snowflake, GatewayDispatchPayload>}
+     * @private
+     * @name Client#lastQueuedMemberPacket
+     */
+    Object.defineProperty(this, 'lastQueuedMemberPacket', { value: new Map() });
+
     this._attachEvents();
   }
 
@@ -402,19 +410,18 @@ export class Client extends AsyncEventEmitter {
    * @private
    */
   async _handlePacket(packet, shardId) {
-    if (this.status !== Status.Ready && !BeforeReadyWhitelist.includes(packet.t)) {
+    // Keep new dispatches behind the startup backlog, but let READY start a new session.
+    const shouldQueue =
+      this.status === Status.Ready
+        ? this.incomingPacketQueue.length > 0 && packet.t !== GatewayDispatchEvents.Ready
+        : !BeforeReadyWhitelist.includes(packet.t) ||
+          (MemberEvents.includes(packet.t) && this.lastQueuedMemberPacket.has(packet.d.guild_id));
+    if (shouldQueue) {
+      // A new READY can pause replay. Keep joins and leaves ordered for guilds with pending member events.
+      if (MemberEvents.includes(packet.t)) this.lastQueuedMemberPacket.set(packet.d.guild_id, packet);
       this.incomingPacketQueue.push({ packet, shardId });
     } else {
-      if (this.incomingPacketQueue.length) {
-        const item = this.incomingPacketQueue.shift();
-        setImmediate(async () => {
-          await this._handlePacket(item.packet, item.shardId);
-        }).unref();
-      }
-
-      if (PacketHandlers[packet.t]) {
-        PacketHandlers[packet.t](this, packet, shardId);
-      }
+      PacketHandlers[packet.t]?.(this, packet, shardId);
 
       if (packet.t === GatewayDispatchEvents.Ready) {
         await this._checkReady();
@@ -453,13 +460,42 @@ export class Client extends AsyncEventEmitter {
 
     this.readyTimestamp = Date.now();
 
-    /**
-     * Emitted when the client becomes ready to start working.
-     *
-     * @event Client#clientReady
-     * @param {Client} client The client
-     */
-    this.emit(Events.ClientReady, this);
+    const queue = this.incomingPacketQueue;
+
+    // Replay in arrival order, yielding between batches so a busy startup doesn't block the event loop.
+    const drain = () => {
+      const count = Math.min(queue.length, 100);
+      let attempted = 0;
+      try {
+        while (attempted < count && this.status === Status.Ready) {
+          const { packet, shardId } = queue[attempted++];
+          if (MemberEvents.includes(packet.t) && this.lastQueuedMemberPacket.get(packet.d.guild_id) === packet) {
+            this.lastQueuedMemberPacket.delete(packet.d.guild_id);
+          }
+          try {
+            PacketHandlers[packet.t]?.(this, packet, shardId);
+          } catch (error) {
+            this.emit(Events.Error, error);
+          }
+        }
+      } finally {
+        // An error listener can throw partway through a batch. Leave unattempted packets for the next turn.
+        queue.splice(0, attempted);
+        if (queue.length && this.status === Status.Ready) setImmediate(drain);
+      }
+    };
+
+    try {
+      /**
+       * Emitted when the client becomes ready to start working.
+       *
+       * @event Client#clientReady
+       * @param {Client} client The client
+       */
+      this.emit(Events.ClientReady, this);
+    } finally {
+      if (queue.length) setImmediate(drain);
+    }
   }
 
   /**
